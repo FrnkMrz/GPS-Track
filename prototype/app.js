@@ -114,7 +114,9 @@ async function startBackground(){
 }
 function fit(){
   const data=parts.flatMap(p=>p.line);
-  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,125],paddingBottomRight:[75,155],maxZoom:17,animate:false});
+  // On low screens the controls leave less room, see style.css.
+  const low=matchMedia('(max-height:520px) and (min-width:500px)').matches;
+  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:125],paddingBottomRight:[75,low?125:155],maxZoom:17,animate:false});
   else map.setView([49.549,11.32],16,{animate:false});
 }
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
