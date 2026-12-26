@@ -105,6 +105,24 @@ function bindEnd(key,durationId,clockId,from){
 }
 bindEnd('before','beforeTime','newStart',()=>track.times[track.first]);
 bindEnd('after','afterTime','newEnd',()=>track.times[track.last]);
+// GPX 1.0 has the same values under another namespace. What GPX 1.1 does not know, such as speed, moves to the extensions.
+const POINT_TAGS='ele time magvar geoidheight name cmt desc src link sym type fix sat hdop vdop pdop ageofdgpsdata dgpsid'.split(' ');
+function toGpx11(source,doc){
+  const point=doc.createElementNS(GPX,'trkpt');
+  for(const a of ['lat','lon'])point.setAttribute(a,source.getAttribute(a));
+  const own=[...source.children].filter(c=>c.namespaceURI===source.namespaceURI);
+  const known=c=>own.includes(c)&&POINT_TAGS.includes(c.localName)&&!c.children.length;
+  for(const tag of POINT_TAGS)for(const c of own.filter(c=>c.localName===tag&&known(c))){
+    const copy=doc.createElementNS(GPX,tag);
+    copy.textContent=c.textContent;point.append(copy);
+  }
+  const rest=[...source.children].filter(c=>!known(c));
+  if(rest.length){
+    const extensions=point.appendChild(doc.createElementNS(GPX,'extensions'));
+    for(const c of rest)extensions.append(doc.importNode(c,true));
+  }
+  return point;
+}
 // Recorded points keep their original element with height and sensor values. The rest gets position and time only.
 function buildGpx(times,name){
   const doc=document.implementation.createDocument(GPX,'gpx'),root=doc.documentElement;
@@ -120,8 +138,8 @@ function buildGpx(times,name){
   const segment=add(trk,'trkseg');
   track.points.forEach((p,i)=>{
     const iso=times&&new Date(Math.round(times[i])).toISOString().replace('.000Z','Z'),source=times&&recorded.get(p)?.node;
-    if(source?.namespaceURI===GPX){
-      const copy=segment.appendChild(doc.importNode(source,true));
+    if(source){
+      const copy=segment.appendChild(source.namespaceURI===GPX?doc.importNode(source,true):toGpx11(source,doc));
       if(track.heights&&measuredHeight(p)===null){
         child(copy,'ele')?.remove();
         const ele=doc.createElementNS(GPX,'ele');
@@ -138,7 +156,6 @@ function buildGpx(times,name){
     const point=add(segment,'trkpt');
     point.setAttribute('lat',p[0]);point.setAttribute('lon',p[1]);
     if(track.heights)add(point,'ele',track.heights[i]);
-    else if(child(source,'ele'))add(point,'ele',child(source,'ele').textContent);
     if(iso)add(point,'time',iso);
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(doc);

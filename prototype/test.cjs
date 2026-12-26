@@ -480,6 +480,23 @@ const server=http.createServer((q,r)=>{
   const single=await points((await download()).bytes);
   assert.deepEqual([single[0],single[1],single.at(-1)].map(p=>p.time),['07:41:30','07:42:30','07:44:30'].map(t=>'2026-12-26T'+t+'Z'));
   assert.deepEqual(single.map(p=>p.tags),Array(4).fill('ele,time,extensions'));
+  // GPX 1.0 keeps its values too. Speed has no place in GPX 1.1 and moves to the extensions.
+  await openRecording(recordedXml.replace('version="1.1"','version="1.0"').replace('GPX/1/1','GPX/1/0').replace(/<extensions>.*?<\/extensions>/g,'<speed>2.5</speed><hdop>1.2</hdop><sat>7</sat>'));
+  await page.click('#save');
+  const upgraded=await points((await download()).bytes);
+  assert.deepEqual(upgraded.map(p=>p.tags),Array(4).fill('ele,time,sat,hdop,extensions'));
+  assert.equal(upgraded[1].text,'400.52026-12-26T07:42:30Z71.22.5');
+  assert.equal(upgraded.length,4);
+  // Half a time in a hidden field does not block the course.
+  await page.evaluate(()=>reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.551,11.351]],free:true}]));
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  await value('#startTime','');
+  await page.focus('#startTime');
+  await page.keyboard.press('1');
+  assert(await page.evaluate(()=>document.querySelector('#startTime').validity.badInput));
+  await page.locator('input[value=course]').check();
+  assert.equal((await points((await download()).bytes)).length,2);
   // Times running backwards block only the activity.
   await openRecording(recordedXml.replace('07:43:30','07:40:00'));
   await page.click('#save');
