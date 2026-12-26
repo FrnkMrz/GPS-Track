@@ -1,31 +1,80 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {pathToFileURL}=require('node:url');
+const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==','base64');
 const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+points.map(([a,b])=>'<trkpt lat="'+a+'" lon="'+b+'"/>').join('')+'</trkseg></trk></gpx>')});
+// Smallest valid PMTiles file: a header, an empty directory and empty metadata. Draws an empty map.
+const archive=Buffer.alloc(130);
+archive.write('PMTiles');archive[7]=3;
+[127,1,128,2].forEach((n,i)=>archive.writeBigUInt64LE(BigInt(n),8+8*i));
+archive[97]=archive[98]=archive[99]=1;archive[101]=15;
+[5,45,18,56].forEach((n,i)=>archive.writeInt32LE(n*1e7,102+4*i));
+archive.write('{}',128);
+// The same file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
+const broken=Buffer.concat([archive.subarray(0,127),Buffer.from([1,0,0x80,0xa8,0xd6,0xb9,7,10,1]),Buffer.from('{}')]);
+[127,9,136,2,0,0,138,10].forEach((n,i)=>broken.writeBigUInt64LE(BigInt(n),8+8*i));
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'};
+const server=http.createServer((q,r)=>{
+  const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
+  if(!file.startsWith(__dirname)||!fs.existsSync(file)){r.writeHead(404);return r.end()}
+  r.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
+  r.end(fs.readFileSync(file));
+});
 (async()=>{
+ await new Promise(done=>server.listen(0,'127.0.0.1',done));
+ const home='http://127.0.0.1:'+server.address().port+'/';
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
  try{
- const run=async (width,bavaria)=>{
+ const run=async (width,mode)=>{
+  const bavaria=mode==='Bayern',own=mode==='OpenFireMap';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
+  let allowOsm=false,lost=0;
   if(bavaria)await page.addInitScript(()=>{window.showBavarianMaps=true});
+  if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   page.on('pageerror',e=>errors.push(e.message));
   let accept=true,dialogs=[];
   page.on('dialog',d=>{dialogs.push(d.type()+' '+d.message());return accept?d.accept():d.dismiss()});
   // Only local files and simulated map tiles. Everything else fails the test.
   await page.route('**/*',r=>{
     const url=new URL(r.request().url());
-    if(url.protocol==='file:')return r.continue();
+    if(url.href.startsWith(home)||url.protocol==='blob:')return r.continue();
     hosts.add(url.hostname);
-    if(url.hostname===(bavaria?'wmtsod1.bayernwolke.de':'tile.openstreetmap.org'))return r.fulfill({contentType:'image/png',body:tile});
+    if(url.hostname==='pipeline.openfiremap.org'&&!bavaria){
+      const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'ETag,Content-Range'};
+      const file=mode==='OSM nach Ausfall'?broken:archive;
+      if(!own&&file!==broken)return r.abort();
+      if(url.pathname==='/basemap/de.json')return r.fulfill({headers,json:{file:'basemap/test.pmtiles'}});
+      const [,from,to]=(r.request().headers().range||'bytes=0-129').match(/(\d+)-(\d+)/).map(Number);
+      if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
+      return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,file.length-1)+'/'+file.length},body:file.subarray(from,to+1)});
+    }
+    if(url.hostname===(bavaria?'wmtsod1.bayernwolke.de':'tile.openstreetmap.org')&&(!own||allowOsm))return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
-  await page.goto(pathToFileURL(__dirname+'/index.html').href);
-  await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2);
+  await page.goto(home);
+  await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
+  assert.equal(await page.evaluate(()=>!!openFireMap),own);
+  assert.equal(lost>0,mode==='OSM nach Ausfall');
+  if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:bavaria?/Bayerische/:/^© OpenStreetMap-Mitwirkende$/);
   assert.equal(await page.textContent('#km'),'1,72');
+  // A02: outside the area of OpenFireMap the OSM tiles take over, and back again.
+  if(own){
+    allowOsm=true;
+    await page.evaluate(()=>map.setView([40.4,-3.7],12,{animate:false}));
+    assert(await page.evaluate(()=>base!==openFireMap.layer));
+    await page.evaluate(()=>fit());
+    // At the edge the centre is still covered, the view is not.
+    await page.evaluate(()=>map.setView([50,17.9],8,{animate:false}));
+    assert(await page.evaluate(()=>base!==openFireMap.layer));
+    await page.evaluate(()=>fit());
+    assert(await page.evaluate(()=>base===openFireMap.layer));
+    await page.waitForFunction(()=>base.getMaplibreMap().loaded());
+    allowOsm=false;hosts.delete('tile.openstreetmap.org');
+  }
   // A02: bigger roads are wider at every zoom level.
   assert(await page.evaluate(()=>[14,16,18].every(z=>{
     map.setZoom(z,{animate:false});
@@ -33,9 +82,9 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
     return a<b&&b<c;
   })));
   await page.evaluate(()=>fit());
-  // A02: the background is toned down, the Bavarian running map is not.
+  // A02: OSM tiles and the aerial view are toned down, OpenFireMap and the Bavarian running map are not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
-  assert.notEqual(await filter(),'none');
+  assert.equal(await filter()==='none',own);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const coords=await page.evaluate(()=>parts.map(p=>p.line.at(-1)));
   async function tap(p){
@@ -188,10 +237,10 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
   assert.deepEqual(errors,[]);
-  assert.equal(hosts.size,1);
-  console.log(width,bavaria?'Bayern':'OSM','OK',km);
+  assert.deepEqual([...hosts].sort(),bavaria?['wmtsod1.bayernwolke.de']:own?['pipeline.openfiremap.org']:mode==='OSM ohne WebGL'?['tile.openstreetmap.org']:['pipeline.openfiremap.org','tile.openstreetmap.org']);
+  console.log(width,mode,'OK',km);
   await page.close();
  };
- await Promise.all([[1200,false],[375,false],[320,false],[1200,true]].map(args=>run(...args)));
- }finally{await browser.close()}
+ await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL'],[1200,'Bayern']].map(args=>run(...args)));
+ }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

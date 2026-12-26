@@ -2,7 +2,7 @@
 
 **Zwei Klicks für einen Weg mit fünf Kurven.** GPS Track soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
 
-**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
+**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
 
 | Einstieg | Ergebnis |
 | --- | --- |

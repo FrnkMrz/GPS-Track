@@ -42,14 +42,41 @@ function showWays(){
 map.on('zoomend',showWays);
 const drawing=L.layerGroup().addTo(map);
 let base,parts=[],past=[],future=[],magnetic=true;
+// The background is OpenFireMap. OSM tiles step in outside its area or if it cannot be loaded.
+let openFireMap=null;
+function show(next){
+  if(base)base.remove();
+  base=next.addTo(map);
+}
+function tiles(url,options){
+  return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
+}
+function chooseBackground(){
+  // OpenFireMap is transparent outside its area, so it has to cover the whole view.
+  const own=!!openFireMap&&L.latLngBounds(openFireMap.bounds).contains(map.getBounds());
+  if(base&&own===!(base instanceof L.TileLayer))return;
+  // The tile policy requires a referrer.
+  show(own?openFireMap.layer:tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'}));
+}
+// Stays on OSM tiles until the page is reloaded, so the background does not flicker between both.
+function dropOpenFireMap(reason){
+  if(!openFireMap)return;
+  console.info('OpenFireMap ausgefallen, OSM-Karte aktiv:',reason);
+  openFireMap=null;
+  chooseBackground();
+}
+async function startBackground(){
+  // On a slow connection OSM tiles bridge the wait. OpenFireMap still takes over once it is ready.
+  const bridge=setTimeout(chooseBackground,8000);
+  map.on('moveend',()=>{if(base)chooseBackground()});
+  try{openFireMap=await import('./dist/basemap.js').then(m=>m.createOpenFireMap());openFireMap.layer.on('tileerror',e=>dropOpenFireMap(e.reason))}
+  catch(e){console.info('OpenFireMap nicht verfügbar, OSM-Karte aktiv:',e.message)}
+  clearTimeout(bridge);
+  try{chooseBackground()}
+  catch(e){base=null;dropOpenFireMap(e.message)}
+}
 function layer(aerial){
-  if(base) base.remove();
-  base=(showBavarianMaps
-    ?L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''})
-    // The tile policy requires a referrer.
-    :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'})
-  ).addTo(map);
-  base.on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
+  show(tiles('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''}));
   aerialView=aerial;showWays();
   $('run').ariaPressed=String(!aerial);
   $('sat').ariaPressed=String(aerial);
@@ -238,5 +265,6 @@ $('save').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('maps').hidden=!showBavarianMaps;
-layer(showBavarianMaps);
+if(showBavarianMaps)layer(true);
+else{showWays();startBackground()}
 example();
