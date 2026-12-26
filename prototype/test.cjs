@@ -60,6 +60,13 @@ const server=http.createServer((q,r)=>{
   assert.equal(lost>0,mode==='OSM nach Ausfall');
   if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:bavaria?/Bayerische/:/^© OpenStreetMap-Mitwirkende$/);
+  assert.equal(await page.textContent('#km'),'1,91');
+  // The remaining steps use the winding path at the Rothenberg.
+  const rothenberg=()=>page.evaluate(()=>{
+    const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
+    reset([{line:[a.point]},{line:route(a,b)}]);
+  });
+  await rothenberg();
   assert.equal(await page.textContent('#km'),'1,72');
   // A02: outside the area of OpenFireMap the OSM tiles take over, and back again.
   if(own){
@@ -212,6 +219,8 @@ const server=http.createServer((q,r)=>{
   assert(await page.evaluate(()=>wayLayers.every(l=>!map.hasLayer(l))));
   await page.click('#newTrack');
   await page.click('#example');
+  assert.equal(await page.textContent('#km'),'1,91');
+  await rothenberg();
   await page.click('#undo');
   await tap(coords[1]);
   assert(await page.evaluate(()=>parts[1].line.length>70));
