@@ -585,6 +585,86 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(upgraded.map(p=>p.tags),Array(4).fill('ele,time,sat,hdop,extensions'));
   assert.equal(upgraded[1].text,'400.52026-12-26T07:42:30Z71.22.5');
   assert.equal(upgraded.length,4);
+  {
+    // A06: close gaps inside a recording. Measured points stay, only the gap gets estimated times.
+    const pt=([a,b,t])=>'<trkpt lat="'+a+'" lon="'+b+'"><ele>400</ele><time>2026-12-26T'+t+'Z</time></trkpt>';
+    const withSegments=(...segments)=>'<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Lücke</name>'+segments.map(s=>'<trkseg>'+s.map(pt).join('')+'</trkseg>').join('')+'</trk></gpx>';
+    const openGaps=async(xml,count)=>{
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'luecke.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
+      await page.waitForFunction(n=>parts.length===n,count);
+    };
+    const segmentsOf=bytes=>(bytes.toString().match(/<trkseg[ >]/g)||[]).length;
+    const early=[[49.5530,11.3530,'08:10:00'],[49.5540,11.3540,'08:20:00']],late=[[49.5590,11.3650,'08:32:00'],[49.5600,11.3660,'08:35:00']];
+    await openGaps(withSegments(early,late),4);
+    assert.match(await page.textContent('#hint'),/Eine Lücke gefunden/);
+    assert.equal(await page.locator('.gap').count(),1);
+    const gapBox=await page.locator('.gap').boundingBox();
+    assert(gapBox.height>=44&&gapBox.width>=44);
+    // Untouched, the gap is neither length nor added, and the file keeps its two segments.
+    assert.equal(await page.evaluate(()=>{const own=[parts[1],parts[3]].reduce((n,p)=>n+lineLength(p.line),0);return $('km').textContent===km(own)&&$('added').hidden}),true);
+    await page.click('#save');
+    assert.match(await page.textContent('#saveNote'),/Eine Lücke ist noch offen/);
+    const untouched=(await download()).bytes;
+    assert.equal(segmentsOf(untouched),2);
+    assert.deepEqual((await points(untouched)).map(p=>p.time),['08:10:00','08:20:00','08:32:00','08:35:00'].map(t=>'2026-12-26T'+t+'Z'));
+    // Along the ways, with the keyboard. Undo opens the gap again.
+    await page.locator('.gap').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>parts[2].closes);
+    assert.match(await page.textContent('#hint'),/^Lücke geschlossen, 1,\d\d km/);
+    assert.equal(await page.locator('.gap').count(),0);
+    await page.click('#undo');
+    assert.equal(await page.locator('.gap').count(),1);
+    await page.click('#redo');
+    await page.click('#save');
+    assert.match(await page.textContent('#facts'),/Lücke1,\d\d km · \d:\d\d min\/km/);
+    const pause=page.locator('#gaps input');
+    assert.equal(await pause.count(),1);
+    await pause.fill('12:00');
+    assert(await page.locator('#download').isDisabled());
+    assert.match(await page.textContent('#saveNote'),/länger als die Lücke/);
+    await pause.fill('2');
+    assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+    const closed=(await download()).bytes,all=await points(closed);
+    assert.equal(segmentsOf(closed),1);
+    assert.deepEqual(all.filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,19)),['08:10:00','08:20:00','08:22:00','08:32:00','08:35:00']);
+    assert.deepEqual(all[2].at,all[1].at);
+    const clocks=all.map(p=>Date.parse(p.time));
+    assert(clocks.every((t,i)=>!i||t>=clocks[i-1]));
+    // Equal pace after the pause: half the way is done after half of the ten minutes.
+    assert.equal(await page.evaluate(({at,clocks})=>{
+      const along=[0];for(let i=1;i<at.length;i++)along.push(along[i-1]+map.distance(at[i-1],at[i]));
+      return at.every((_,i)=>Math.abs(clocks[i]-clocks[0]-600000*along[i]/along.at(-1))<=1);
+    },{at:all.slice(2,-1).map(p=>p.at),clocks:clocks.slice(2,-1)}),true);
+    // A single measured point between two gaps can neither be removed nor lose its time.
+    await openGaps(withSegments(early,[[49.5560,11.3600,'08:26:00']],late),5);
+    assert.equal(await page.locator('.gap').count(),2);
+    await page.evaluate(async()=>{magnetic=false;await closeGap(2);await closeGap(3)});
+    assert.equal(await page.evaluate(()=>[2,3].some(removable)),false);
+    await page.evaluate(()=>insertAnchor(2,[49.555,11.358]));
+    await page.click('#save');
+    assert.equal(await page.locator('#gaps input').count(),2);
+    assert.match(await page.textContent('#facts'),/Lücke 1.*Lücke 2/);
+    assert.deepEqual((await points((await download()).bytes)).filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,16)),['08:10','08:20','08:26','08:32','08:35']);
+    // A rest at one place is no gap, but stays a break between two segments.
+    await openGaps(withSegments(early,[[49.55401,11.35401,'08:32:00'],[49.5550,11.3550,'08:40:00']]),4);
+    assert.equal(await page.locator('.gap').count(),0);
+    await page.click('#save');
+    assert(await page.isHidden('#gaps'));
+    assert.equal(segmentsOf((await download()).bytes),2);
+    // A jump inside one segment is offered too. Left alone, the file stays as it was.
+    const dense=(a,b,m)=>Array.from({length:8},(_,i)=>[(a+i*.00003).toFixed(5),b,'08:'+m+':0'+i]);
+    await openGaps(withSegments([...dense(49.554,11.354,20),...dense(49.559,11.365,32)]),4);
+    assert.equal(await page.locator('.gap').count(),1);
+    await page.click('#save');
+    const jumped=(await download()).bytes;
+    assert.deepEqual([segmentsOf(jumped),(await points(jumped)).length],[1,16]);
+    // Several tracks in one file are refused, the drawing stays.
+    await page.setInputFiles('#file',{name:'zwei.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(withSegments(early).replace('</trk>','</trk><trk><trkseg>'+late.map(pt).join('')+'</trkseg></trk>'))});
+    await page.waitForFunction(()=>$('hint').textContent.includes('mehrere Tracks'));
+    assert.equal(await page.evaluate(()=>parts.length),4);
+  }
   // Half a time in a hidden field does not block the course.
   await page.evaluate(()=>reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.551,11.351]],free:true}]));
   await page.click('#save');

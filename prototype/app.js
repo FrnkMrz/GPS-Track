@@ -118,6 +118,7 @@ function fit(){
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 // The parts of a line as drawn: recorded, added along ways, or added freely.
 function strokes(p){
+  if(p.gap)return p.rest?[]:[{line:p.line,kind:'gap',counts:!!p.joined}];
   if(!p.source)return [{line:p.line,kind:p.free?'free':'added'}];
   // A moved end is no longer recorded, nor is the straight line leading to it.
   const last=p.line.length-1,from=same(p.line[0],p.measured[0])?0:1,to=same(p.line[last],p.measured[last])?last:last-1;
@@ -131,6 +132,8 @@ function strokes(p){
 const colors={recorded:'#3a45d6',added:'#d6006e',free:'#d6006e'};
 function draw({line,kind}){
   const stroke=(color,weight,dashArray=null)=>L.polyline(line,{interactive:false,color,weight,smoothFactor:0,dashArray,kind}).addTo(drawing);
+  // An open gap is no way, only a hint where one is missing.
+  if(kind==='gap'){stroke('white',7);return stroke('#5a6170',3,'2 9')}
   stroke('white',11);
   stroke(colors[kind],7,kind==='free'?'10 8':null);
   if(kind==='added')stroke('white',1.5);
@@ -144,12 +147,24 @@ function middle(line){
   const f=steps[i]?rest/steps[i]:0,[a,b]=[line[i],line[i+1]];
   return {i,point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
 }
+// Click, tap, Enter and space do the same. Leaflet itself ignores the keyboard on markers.
+function onPress(marker,action){
+  marker.on('click keydown',({type,originalEvent:e})=>{
+    if(type==='keydown'){
+      if(e.repeat||e.key!=='Enter'&&e.key!==' ')return;
+      e.preventDefault();
+    }
+    L.DomEvent.stopPropagation(e);
+    action();
+  });
+}
 // A handle in the middle of every added part inserts a point there. Recorded parts have none.
 const handles=L.layerGroup().addTo(map);
 function showHandles(){
   handles.clearLayers();
   parts.forEach((p,j)=>{
-    if(!j||p.source)return;
+    if(p.gap&&!p.rest)return showGap(p,j);
+    if(!j||p.source||p.gap)return;
     const box=L.latLngBounds(p.line.map(q=>map.latLngToContainerPoint(q)).map(q=>[q.y,q.x]));
     if(Math.hypot(box.getNorth()-box.getSouth(),box.getEast()-box.getWest())<110)return;
     const marker=L.marker(middle(p.line).point,{
@@ -157,11 +172,35 @@ function showHandles(){
       title:'Punkt zwischen '+j+' und '+(j+1)+' einfügen',
       icon:L.divIcon({className:'handle',iconSize:[40,40]})
     }).addTo(handles);
-    marker.on('click',e=>{L.DomEvent.stopPropagation(e.originalEvent);insertAnchor(j)});
+    onPress(marker,()=>insertAnchor(j));
     marker.on('dragend',()=>{
       const {lat,lng}=marker.getLatLng();
       insertAnchor(j,[lat,lng]);
     });
+  });
+}
+function showGap(p,j){
+  const [a,b]=p.line,text='Lücke '+(map.distance(a,b)<1000?Math.round(map.distance(a,b)/10)*10+' m':km(map.distance(a,b))+' km');
+  // Beside a short gap, so that the points at both ends can still be reached.
+  const short=map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b))<170;
+  const marker=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{
+    bubblingMouseEvents:false,autoPanOnFocus:false,title:text+' schließen',zIndexOffset:500,
+    icon:L.divIcon({className:'gap',html:'<span>'+text+'</span>',iconSize:[120,44],iconAnchor:[60,short?64:22]})
+  }).addTo(handles);
+  onPress(marker,()=>closeGap(j));
+}
+// Fills a gap along the ways, or straight in free mode. The measured points on both sides stay.
+function closeGap(j){
+  const [from,to]=parts[j].line,follow=magnetic;
+  const fill=(line,free,message)=>commitParts([...parts.slice(0,j),{line,free,closes:true},...parts.slice(j+1)],message);
+  return editWithWays(follow?[[from],[to],[from,to]]:[],()=>{
+    if(!follow)return fill([from,to],true,'Lücke gerade verbunden. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
+    if(!tilesAround([from,to]))return render('Die Lücke ist zu groß für „Wegen folgen“. Wähle „Frei“ und tippe noch einmal darauf.');
+    if(snap(from).offset>30||snap(to).offset>30)return render('Neben der Lücke liegt kein Weg in 30 m. Wähle „Frei“ und tippe noch einmal darauf.');
+    const line=connect(from,to);
+    if(!line)return render('Keine Verbindung gefunden. Wähle „Frei“ und tippe noch einmal auf die Lücke.');
+    const length=lineLength(line),detour=length>3*map.distance(from,to)&&length>300;
+    fill(line,false,'Lücke geschlossen, '+km(length)+' km.'+(detour?' Das ist ein großer Umweg. Stimmt der Weg?':' Anderer Weg? Ziehe den Griff in der Mitte.'));
   });
 }
 map.on('zoomend',showHandles);
@@ -189,7 +228,8 @@ function insertNow(j,point){
   commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],'Punkt eingefügt. Zum Ändern verschieben.');
 }
 // The recording itself cannot be removed point by point.
-const removable=i=>!parts[i].source&&!parts[i+1]?.source;
+const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i].line.at(-1)));
+const removable=i=>!measuredAt(i);
 function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
   return editWithWays(i&&after&&!before.free&&!after.free?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
@@ -202,7 +242,7 @@ function removeNow(i){
   if(distance(start,end)<.5)return render('Dieser Punkt hält die Runde offen. Entferne zuerst das Ende.');
   const line=free?[start,end]:connect(start,end);
   if(!line)return render('Ohne diesen Punkt gibt es keine Verbindung.');
-  commitParts([...parts.slice(0,i),{line,free},...parts.slice(i+2)],'Punkt entfernt.');
+  commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],'Punkt entfernt.');
 }
 let selected=null;
 // The end that the next point extends. Tapping the first or last point switches it.
@@ -217,21 +257,24 @@ function render(message,pick=null){
     if(p.line.length<2)continue;
     for(const s of strokes(p)){
       const part=lineLength(s.line);
-      length+=part;
-      if(s.kind!=='recorded')added+=part;
+      if(s.kind!=='gap'||s.counts)length+=part;
+      if(s.kind!=='recorded'&&s.kind!=='gap')added+=part;
       draw(s);
     }
   }
+  let shown=0;
   parts.forEach((p,i)=>{
+    // A rest needs no points to drag.
+    if(p.rest||parts[i+1]?.rest)return;
+    shown++;
     const start=!i&&parts.length>1,end=i===parts.length-1,active=atStart?start:end;
-    const measured=p.source||parts[i+1]?.source;
+    const measured=measuredAt(i);
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben',
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
     }).addTo(drawing);
-    marker.on('click',e=>{
-      L.DomEvent.stopPropagation(e.originalEvent);
+    onPress(marker,()=>{
       if(start||end&&i)atStart=start;
       render(start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur verschieben ist möglich.',i);
       if(removable(i))$('remove').focus({preventScroll:true});
@@ -246,7 +289,7 @@ function render(message,pick=null){
   $('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
   $('added').textContent='davon ergänzt '+km(added)+' km';
-  $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
+  $('points').textContent=shown+(shown===1?' Punkt':' Punkte');
   $('undo').disabled=!past.length;
   $('redo').disabled=!future.length;
   $('save').disabled=!length;
@@ -258,7 +301,7 @@ function render(message,pick=null){
 const ASK_KM=30,MAX_KM=100;
 let longAllowed=false;
 const lineLength=line=>line.reduce((sum,p,i)=>i?sum+map.distance(line[i-1],p):0,0);
-const drawnLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='recorded'?sum:sum+lineLength(s.line),0);
+const drawnLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='recorded'||s.kind==='gap'?sum:sum+lineLength(s.line),0);
 function lengthRefused(next){
   const length=drawnLength(next)/1000;
   if(length<=ASK_KM||length<=drawnLength(parts)/1000)return null;
@@ -287,7 +330,7 @@ function connect(from,to){
 // Time and original element of every recorded point, found by the point itself. The file it came from.
 const recorded=new WeakMap();
 let original=null;
-const routed=p=>p&&!p.free&&!p.source;
+const routed=p=>p&&!p.free&&!p.source&&!p.gap;
 function moveAnchor(i,point){
   const incoming=parts[i],outgoing=parts[i+1],groups=[];
   if(i>0&&routed(incoming))groups.push([incoming.line[0],point]);
@@ -304,7 +347,7 @@ function moveNow(i,point){
     point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
-  if((incoming.source||outgoing?.source)&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
+  if(measuredAt(i)&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
   point=[...point];
   // The time was measured and stays. Height and sensor values belong to the old place.
   const old=recorded.get(incoming.line.at(-1));
@@ -416,19 +459,23 @@ $('file').onchange=async e=>{
     const xml=await file.text();
     if(/<!DOCTYPE/i.test(xml))throw Error();
     const doc=new DOMParser().parseFromString(xml,'application/xml');
-    if(doc.querySelector('parsererror')||doc.querySelectorAll('trkseg').length!==1)throw Error();
-    const line=Array.from(doc.querySelectorAll('trkseg > trkpt'),p=>{
+    if(doc.querySelector('parsererror'))throw Error();
+    const segments=[...doc.querySelectorAll('trkseg')].filter(s=>s.querySelector('trkpt'));
+    if(new Set(segments.map(s=>s.parentNode)).size>1)return render('Diese Datei enthält mehrere Tracks. Öffnen lassen sich Dateien mit genau einem Track.');
+    const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
       const a=p.getAttribute('lat'),b=p.getAttribute('lon');
       if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
       const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
       recorded.set(point,{time:parseTime(time?.textContent),node:p});
       return point;
-    });
-    if(line.length<2||line.length>20000)throw Error();
-    if(!reset([{line:[line[0]],source:true,measured:[line[0]]},{line,source:true,measured:line}],[]))return;
+    }));
+    const count=lines.flat().length;
+    if(count<2||count>20000)throw Error();
+    const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
+    if(!reset(next,[]))return;
     original=doc.documentElement;
-    render('Datei geladen. Tippe auf ein Ende, um dort zu verlängern.');
-  }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}
+    render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende, um dort zu verlängern.'));
+  }catch{render('Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
 };
 render();
 startBackground();

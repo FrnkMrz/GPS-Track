@@ -107,7 +107,13 @@ dialog p.error{color:#b3261e;font-weight:600}
 #heightSource{padding-left:32px;font-size:12px}
 #heightSource a{color:#3a45d6}
 #heightError:empty{display:none}
+#gaps{display:grid;gap:14px}
+#gaps:empty{display:none}
 .actions{display:grid;grid-template-columns:auto 1fr;gap:10px}
 .actions button{height:48px}
 #cancelSave{border:1.5px solid #d4d5d9;padding:0 18px}
 @media(max-width:720px){dialog{width:100%;margin:auto 0 0;padding:18px;border-radius:22px 22px 0 0}}
+/* A break in the recording. The button closes it. */
+.gap{display:grid;place-items:center;border:none;background:none}
+.gap span{white-space:nowrap;background:white;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:5px 11px;font:700 13px/1.2 inherit;font-family:inherit;box-shadow:0 2px 8px #20242f40}
+.gap:hover span{background:var(--active)}

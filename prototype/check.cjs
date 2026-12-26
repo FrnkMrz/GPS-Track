@@ -66,6 +66,23 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 400, 500], [null, 1000, null, 300
 assert.deepEqual(plain(fillTimes([0, 0, 10, 10], [5, null, null, 9])), [5, 5, 9, 9]);
 assert.equal(fillTimes([0, 1, 2], [5, 4, 6]), null);
 assert.equal(fillTimes([0, 1], [null, null]), null);
+// A pause at the start of a gap: 2 km from 08:20 to 08:32 with two minutes of rest, km 1 at 08:27.
+assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new Map([[0, 120000]]))), [0, 420000, 720000]);
+// A06: gaps between segments and jumps inside one. One unit is one metre here.
+{
+  const {findJumps, buildParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts})');
+  const metres = (a, b) => Math.abs(b[0] - a[0]), line = (from, to, step = 3) => Array.from({length: (to - from) / step + 1}, (_, i) => [from + i * step, 0]);
+  const timed = l => l.map((_, i) => i * 1000), jump = [...line(0, 30), ...line(430, 460)];
+  assert.deepEqual(plain(findJumps(jump, timed(jump), metres)), [11]);
+  assert.deepEqual(plain(findJumps(jump, jump.map(() => null), metres)), [], 'Strecke ohne Zeiten');
+  assert.deepEqual(plain(findJumps([...line(0, 30), ...line(90, 120)], timed(line(0, 63)), metres)), [], 'kurzer Aussetzer');
+  assert.deepEqual(plain(findJumps(line(0, 1000, 100), timed(line(0, 1000, 100)), metres)), [], 'grobe Aufzeichnung');
+  const kinds = segments => plain(buildParts(segments, p => p[0] * 1000, metres)).map(p => (p.gap ? p.rest ? 'Pause' : p.joined ? 'Sprung' : 'Lücke' : 'Messung') + p.line.length);
+  assert.deepEqual(kinds([line(0, 30)]), ['Messung1', 'Messung11']);
+  assert.deepEqual(kinds([line(0, 30), line(430, 460), line(470, 500)]), ['Messung1', 'Messung11', 'Lücke2', 'Messung11', 'Pause2', 'Messung11']);
+  assert.deepEqual(kinds([jump]), ['Messung1', 'Messung11', 'Sprung2', 'Messung11']);
+  assert.deepEqual(kinds([line(0, 30), [[200, 0]], line(430, 460)]), ['Messung1', 'Messung11', 'Lücke2', 'Lücke2', 'Messung11'], 'einzelner Messpunkt');
+}
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
 const {terrarium, cells, heightAt, fillHeights, climb} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb})');
 assert.equal(terrarium(129, 144, 128), 400.5);
