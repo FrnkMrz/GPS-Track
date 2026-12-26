@@ -12,8 +12,8 @@ import {rasterizeIcons} from './basemap-icons.js';
 // Almost neutral land, so that ways and track stand out.
 Object.assign(COLORS,{forest:'#e0e3d5',green:'#e9ebe0',farmland:'#f1eee4',cemetery:'#e4e6db',wetland:'#dde5e6',path:'#6b5a40',track:'#70511c'});
 
-// Signs and numbers made for fire crews and drivers. Stations and churches stay, they help to find the way.
-const HIDDEN=/^(housenumbers|oneway-arrows|level-crossings|poi-(?!station$|church$).*)$/;
+// Signs and numbers made for fire crews and drivers. Stations, churches and level crossings stay, they help to find the way.
+const HIDDEN=/^(housenumbers|oneway-arrows|poi-(?!station$|church$).*)$/;
 const EDGED=['paths','tracks'];
 // Runners need paths and tracks more than roads, so these are drawn wider than in OpenFireMap.
 function adaptStyle(style){
