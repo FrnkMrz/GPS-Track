@@ -1,0 +1,20 @@
+# GPS Track
+
+**Zwei Klicks für einen Weg mit fünf Kurven.** GPS Track soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
+
+**Stand · Spezifikation 0.1 zur Entscheidung.** Es gibt noch keine Anwendung und keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
+
+| Einstieg | Ergebnis |
+| --- | --- |
+| Neuer Track | Start und Ziel anklicken, Weg prüfen, bei Bedarf einen Zwischenpunkt setzen und Datei speichern |
+| Track öffnen | Lokale GPX-Datei wählen, Anfang, Lücke oder Ende korrigieren, Änderungen prüfen und eine Kopie speichern |
+
+## Projektunterlagen
+
+1. [Lastenheft und Abnahmekriterien](docs/anforderungen.md) · Was soll funktionieren?
+2. [Bedienkonzept](docs/design.md) · Wie fühlt sich das auf Handy und Desktop an?
+3. [Technischer Entwurf](docs/technik.md) · Welche Teile aus OpenFireMapV2 helfen? Wie funktionieren Routing und Export?
+4. [Projektplan und Entscheidungen](docs/plan.md) · Was muss vor dem Bau geklärt sein?
+5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/GPS-Track/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
+
+Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Erst nach Freigabe folgen Versuche und Umsetzung. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
