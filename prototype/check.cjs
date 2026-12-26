@@ -20,4 +20,7 @@ assert.deepEqual(line.at(-1), end.point);
 const length = line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
 assert.ok(length > 1700 && length < 1740, length);
 assert.ok(snap([49, 11]).offset > 30);
+// A03: main roads are selectable, the motorway is not.
+assert.ok(snap([49.5471301, 11.3435146]).offset < 1, 'St 2236 fehlt');
+assert.ok(snap([49.5672396, 11.3311467]).offset > 30, 'A 9 ist im Wegenetz');
 console.log('Beispielstrecke geprüft', Math.round(length), 'm');

@@ -4,9 +4,9 @@ from pathlib import Path
 ways = []
 for way in json.load(open(sys.argv[1]))['elements']:
     t = way['tags']
-    if t['highway'] not in 'path footway pedestrian track residential living_street service unclassified steps cycleway'.split():
+    if t['highway'] not in 'path footway pedestrian track residential living_street service unclassified steps cycleway tertiary tertiary_link secondary secondary_link primary primary_link trunk trunk_link'.split():
         continue
-    if t.get('foot',t.get('access')) in ['private','no','customers','agricultural','forestry','delivery'] or t.get('area')=='yes':
+    if t.get('foot',t.get('access')) in ['private','no','customers','agricultural','forestry','delivery'] or t.get('area')=='yes' or t.get('motorroad')=='yes':
         continue
     if t['highway']=='cycleway' and t.get('foot') not in ['yes','designated']:
         continue
