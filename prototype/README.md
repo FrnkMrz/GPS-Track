@@ -3,6 +3,7 @@
 Öffne **index.html** aus diesem Ordner in einem Browser. Kein Build oder Konto nötig. Für die Kartenbilder ist Internet erforderlich. Die Kartenanbieter sehen die angefragten Ausschnitte. Koordinaten für die Wegberechnung bleiben im Browser.
 
 1. Die Beispielstrecke führt mit zwei Ankern über 1,72 km am Rothenberg bei Schnaittach. Mit Rückgängig das Ende entfernen und auf eine andere gestrichelte Linie tippen.
+   Ein Klick auf einen vorhandenen Punkt ändert nichts. Ziehe ihn an eine andere Stelle und lasse los. Rückgängig stellt die vorherige Strecke wieder her.
 2. Zwischen **Satellit** und **Laufkarte** wechseln. **OSM-Wege** blendet nur die Linien aus. Der Magnet bleibt aktiv.
 3. **Frei** wählen und mehrere Punkte quer über eine Wiese setzen. **Wegen folgen** wählen und auf den Wiedereinstieg tippen. Der nächste Klick berechnet wieder eine Route. Orange gestrichelt kennzeichnet die freie Verbindung.
 4. **GPX speichern** lädt nur die Geometrie herunter. **Neu** leert die Karte. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
