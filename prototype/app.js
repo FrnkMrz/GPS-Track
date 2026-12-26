@@ -222,6 +222,9 @@ function connect(from,to){
   if(b.offset>0.01)line.push(to);else line[line.length-1]=to;
   return line;
 }
+// Time and original element of every recorded point, found by the point itself. The file it came from.
+const recorded=new WeakMap();
+let original=null;
 function moveAnchor(i,point){
   const next=parts.slice();
   const incoming=parts[i], outgoing=parts[i+1];
@@ -233,6 +236,10 @@ function moveAnchor(i,point){
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
   if((incoming.source||outgoing?.source)&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
+  point=[...point];
+  // The time was measured and stays. Height and sensor values belong to the old place.
+  const old=recorded.get(incoming.line.at(-1));
+  if(old)recorded.set(point,{time:old.time,node:null});
   if(i===0)next[0]={...incoming,line:[point]};
   for(const j of [i,i+1]){
     if(!j||!parts[j])continue;
@@ -276,10 +283,10 @@ function add(point){
   if(prev&&distance(prev,line.at(-1))<.5)return;
   extend(line,!magnetic);
 }
-let dirty=false, imported=false;
+let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  dirty=false;imported=false;atStart=false;
+  dirty=false;original=null;atStart=false;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
@@ -325,22 +332,15 @@ $('file').onchange=async e=>{
     const line=Array.from(doc.querySelectorAll('trkseg > trkpt'),p=>{
       const a=p.getAttribute('lat'),b=p.getAttribute('lon');
       if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
-      return [+a,+b];
+      const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
+      recorded.set(point,{time:parseTime(time?.textContent),node:p});
+      return point;
     });
     if(line.length<2||line.length>20000)throw Error();
     if(!reset([{line:[line[0]],source:true,measured:[line[0]]},{line,source:true,measured:line}],[]))return;
-    imported=true;
-    render('Nur Verlauf geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
+    original=doc.documentElement;
+    render('Datei geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
   }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}
-};
-$('save').onclick=()=>{
-  if(imported&&!confirm('Nur die Strecke speichern? Zeiten, Höhen und Sensorwerte werden weggelassen. Das Original bleibt erhalten.'))return;
-  const points=parts.flatMap((p,i)=>i?p.line.slice(1):p.line).filter((p,i,a)=>!i||distance(p,a[i-1])>0);
-  const xml='<gpx version="1.1" creator="MissingMile" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>MissingMile</name><trkseg>'+points.map(([lat,lon])=>'<trkpt lat="'+lat+'" lon="'+lon+'"/>').join('')+'</trkseg></trk></gpx>';
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));
-  a.download='strecke.gpx';a.click();dirty=false;
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 startBackground();
 example();

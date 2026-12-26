@@ -342,12 +342,102 @@ const server=http.createServer((q,r)=>{
   assert.notEqual(await page.textContent('#km'),km);
   await page.click('#redo');
   assert.equal(await page.textContent('#km'),km);
-  const event=page.waitForEvent('download');
+  const download=async()=>{
+    const event=page.waitForEvent('download');
+    await page.click('#download');
+    const file=await event;
+    return {name:file.suggestedFilename(),bytes:fs.readFileSync(await file.path())};
+  };
+  const value=(id,v)=>page.locator(id).fill(v);
+  const points=bytes=>page.evaluate(xml=>{
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(doc.querySelector('parsererror'))throw Error('XML defekt');
+    return [...doc.getElementsByTagNameNS('http://www.topografix.com/GPX/1/1','trkpt')].map(p=>({at:[+p.getAttribute('lat'),+p.getAttribute('lon')],tags:[...p.children].map(c=>c.localName).join(),time:[...p.children].find(c=>c.localName==='time')?.textContent,text:p.textContent}));
+  },bytes.toString());
+  // A10: a new track is saved as a course, without any time.
   await page.click('#save');
-  const bytes=fs.readFileSync(await (await event).path());
+  assert(await page.evaluate(()=>document.querySelector('#saveDialog').matches(':modal')));
+  assert(await page.evaluate(()=>{const b=document.querySelector('#saveDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight}));
+  assert(await page.isHidden('#newTimes'));
+  await value('#trackName','Zur A/9 & <zurück>');
+  const course=await download(),bytes=course.bytes;
+  assert.equal(course.name,'Zur A9  zurück.gpx');
+  assert.match(bytes.toString(),/<name>Zur A\/9 &amp; &lt;zurück&gt;<\/name>/);
+  assert.doesNotMatch(bytes.toString(),/<time>|<type>/);
+  assert(await page.isHidden('#saveDialog'));
+  // A08: an activity needs date, start and end. Escape and cancel change nothing.
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  assert(await page.isVisible('#newTimes'));
+  assert.match(await page.inputValue('#date'),/^\d{4}-\d\d-\d\d$/);
+  assert(await page.locator('#download').isDisabled());
+  await value('#date','2026-12-26');
+  await value('#startTime','14:30');
+  await value('#endTime','14:30');
+  assert(await page.locator('#download').isDisabled());
+  await value('#endTime','15:00');
+  assert.match(await page.textContent('#facts'),/Dauer30:00 minTempo\d+:\d\d min\/km/);
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  await page.keyboard.press('Escape');
+  assert(await page.isHidden('#saveDialog'));
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  const activity=await points((await download()).bytes),stamps=activity.map(p=>Date.parse(p.time));
+  assert.equal(stamps.at(-1)-stamps[0],1800000);
+  assert.equal(stamps[0],await page.evaluate(()=>new Date(2026,11,26,14,30).getTime()));
+  assert(stamps.every((t,i)=>!i||t>=stamps[i-1]));
+  assert.deepEqual(activity.map(p=>p.at),(await points(bytes)).map(p=>p.at));
+  // Past midnight.
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  await value('#startTime','23:50');await value('#endTime','00:20');
+  assert.match(await page.textContent('#saveNote'),/nächsten Tag/);
+  assert.match(await page.textContent('#facts'),/30:00 min/);
+  await page.click('#cancelSave');
+  // A07, A08: a recording keeps times, height and sensor values. Only the added ends get estimated times.
+  const recordedXml='<?xml version="1.0"?><gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:x="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>Morgenlauf</name><type>running</type><trkseg>'+
+    [[49.5540,11.3540,0],[49.5545,11.3545,30],[49.5545,11.3545,60],[49.5550,11.3550,90]].map(([a,b,s])=>'<trkpt lat="'+a.toFixed(5)+'" lon="'+b.toFixed(5)+'"><ele>400.5</ele><time>'+new Date(Date.UTC(2026,11,26,7,42,s)).toISOString().replace('.000','')+'</time><extensions><x:TrackPointExtension><x:hr>14'+s/30+'</x:hr></x:TrackPointExtension></extensions></trkpt>').join('')+'</trkseg></trk></gpx>';
+  const openRecording=async xml=>{
+    await page.setInputFiles('#file',{name:'lauf.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
+    await page.waitForFunction(()=>parts.length===2&&parts[1].source);
+  };
+  await openRecording(recordedXml);
+  await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555]);atStart=true;add([49.5535,11.3535])});
+  await page.click('#save');
+  assert(await page.locator('input[value=activity]').isChecked());
+  assert.equal(await page.inputValue('#trackName'),'Morgenlauf');
+  assert(await page.isHidden('#newTimes'));
+  // Both ends are half as long as the recording, which took 90 seconds.
+  assert.deepEqual([await page.inputValue('#beforeTime'),await page.inputValue('#afterTime')],['0:45','0:45']);
+  await value('#afterTime','2:00');
+  assert.equal(await page.inputValue('#newEnd'),await page.evaluate(()=>clock(Date.UTC(2026,11,26,7,45,30))));
+  await value('#newStart',await page.evaluate(()=>clock(Date.UTC(2026,11,26,7,41,0))));
+  assert.equal(await page.inputValue('#beforeTime'),'1:00');
+  await value('#afterTime','abc');
+  assert(await page.locator('#download').isDisabled());
+  await value('#afterTime','2:00');
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  const repaired=await points((await download()).bytes);
+  assert.deepEqual(repaired.map(p=>p.time),['07:41:00','07:42:00','07:42:30','07:43:00','07:43:30','07:45:30'].map(t=>'2026-12-26T'+t+'Z'));
+  assert.deepEqual(repaired.map(p=>p.tags),['time',...Array(4).fill('ele,time,extensions'),'time']);
+  assert.deepEqual(repaired.slice(1,5).map(p=>p.text.slice(-3)),['140','141','142','143']);
+  // A moved measurement keeps its time, not its height or pulse.
+  await page.evaluate(()=>moveAnchor(1,[49.5539,11.3541]));
+  await page.click('#save');
+  const shifted=await points((await download()).bytes);
+  assert.deepEqual([shifted[1].time,shifted[1].tags,shifted[1].at],['2026-12-26T07:42:00Z','time',[49.5539,11.3541]]);
+  // Times running backwards block only the activity.
+  await openRecording(recordedXml.replace('07:43:30','07:40:00'));
+  await page.click('#save');
+  assert(await page.locator('input[value=course]').isChecked());
+  assert(await page.locator('#download').isEnabled());
+  await page.locator('input[value=activity]').check();
+  assert(await page.locator('#download').isDisabled());
+  assert.match(await page.textContent('#saveNote'),/rückwärts/);
+  await page.click('#cancelSave');
+  await page.evaluate(()=>{dirty=false});
   await page.setInputFiles('#file',{name:'test.gpx',mimeType:'application/gpx+xml',buffer:bytes});
-  await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('geladen'));
-  assert.equal(await page.textContent('#km'),km);
+  await page.waitForFunction(km=>document.querySelector('#km').textContent===km&&document.querySelector('#hint').textContent.startsWith('Datei geladen'),km);
   await page.click('#newTrack');
   await page.click('#free');
   await page.focus('#map');

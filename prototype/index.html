@@ -37,5 +37,38 @@
 <script src="vendor/leaflet.js"></script>
 <script src="network.js"></script>
 <script src="routing.js"></script>
+<dialog id="saveDialog" aria-labelledby="saveTitle">
+  <form id="saveForm" autocomplete="off">
+    <h2 id="saveTitle">Speichern</h2>
+    <div class="pair" role="radiogroup" aria-labelledby="saveTitle">
+      <label class="pick"><input type="radio" name="kind" value="course"><b>Strecke</b><span>Nur der Weg, zum Nachlaufen</span></label>
+      <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
+    </div>
+    <label class="field">Name<input id="trackName" maxlength="80"></label>
+    <div id="newTimes">
+      <div class="pair">
+        <label class="field">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
+        <label class="field">Datum<input id="date" type="date"></label>
+      </div>
+      <div class="pair">
+        <label class="field">Start<input id="startTime" type="time"></label>
+        <label class="field">Ende<input id="endTime" type="time"></label>
+      </div>
+    </div>
+    <dl id="facts"></dl>
+    <div class="pair" id="before">
+      <label class="field">Dauer vorn ergänzt<input id="beforeTime" placeholder="min:s"></label>
+      <label class="field">Neuer Start<input id="newStart" type="time" step="1"></label>
+    </div>
+    <div class="pair" id="after">
+      <label class="field">Dauer hinten ergänzt<input id="afterTime" placeholder="min:s"></label>
+      <label class="field">Neues Ende<input id="newEnd" type="time" step="1"></label>
+    </div>
+    <p id="saveNote" role="status"></p>
+    <div class="actions"><button type="button" id="cancelSave">Abbrechen</button><button class="primary" id="download">Datei herunterladen</button></div>
+  </form>
+</dialog>
+<script src="times.js"></script>
 <script src="app.js"></script>
+<script src="save.js"></script>
 </html>
