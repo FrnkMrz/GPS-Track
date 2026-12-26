@@ -44,7 +44,14 @@ async function loadWays(groups){
 }
 // Runs an edit once its ways are there, at once if they already are. Edits keep the order of the taps.
 // Undo, a new track or another file cancel what is still waiting.
-let queue=Promise.resolve(),waiting=0,turn=0;
+let queue=Promise.resolve(),waiting=0,turn=0,release,released;
+// Whoever waits for ways goes on at once. The answer is still used for later taps, but changes nothing here.
+function cancelWaiting(){
+  turn++;
+  release?.();
+  released=new Promise(done=>{release=done});
+}
+cancelWaiting();
 // Stands for the track being edited. A new track or another file gets a new one.
 let draft={};
 function withWays(groups,edit){
@@ -55,7 +62,7 @@ function withWays(groups,edit){
     if(mine!==turn)return;
     if(missing(groups()).length){
       $('hint').textContent='Wege werden geladen …';
-      try{await loadWays(groups())}
+      try{await Promise.race([loadWays(groups()),released])}
       catch(e){
         console.info('Wege nicht geladen:',e.message);
         if(mine===turn)render('Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.');
@@ -258,7 +265,7 @@ function removeNow(i){
   const before=parts[i],after=parts[i+1];
   // Beside an open gap the gap grows again.
   const gap=before.gap?before:after?.gap?after:null;
-  if(gap)return commitParts([...parts.slice(0,i),{...gap,line:[before.line[0],after.line.at(-1)]},...parts.slice(i+2)],'Punkt entfernt.');
+  if(gap)return commitParts([...parts.slice(0,i),gapBetween(gap,[before.line[0],after.line.at(-1)]),...parts.slice(i+2)],'Punkt entfernt.');
   if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
   if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
   const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
@@ -389,6 +396,8 @@ function moveAnchor(i,point){
   if(parts.length===1&&!incoming.free)groups.push([point]);
   return editWithWays(groups,()=>moveNow(i,point));
 }
+// Between two recorded points a short break is a rest, a longer one is a missing way.
+const gapBetween=(gap,line)=>({...gap,line,rest:line.every(p=>recorded.has(p))&&map.distance(...line)<REST});
 function moveNow(i,point){
   const next=parts.slice();
   const incoming=parts[i], outgoing=parts[i+1];
@@ -415,7 +424,7 @@ function moveNow(i,point){
     if(!line)return render('Keine Verbindung. Punkt bleibt unverändert.');
     line[0]=start;
     line[line.length-1]=end;
-    next[j]={...part,line};
+    next[j]=part.gap?gapBetween(part,line):{...part,line};
   }
   commitParts(next);
 }
@@ -474,18 +483,25 @@ function addNow(point,follow){
 let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  turn++;draft={};dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
+  cancelWaiting();draft={};dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
-function example(){
+// Loads beside the queue, so nobody has to wait for the example.
+async function example(){
   // Field tracks along the A 9 west of Schnaittach.
-  const ends=[[49.542,11.318],[49.5555,11.3224]];
-  return withWays(()=>[ends],()=>{
-    // Whoever has already tapped wants to draw, not see the example.
-    if(parts.length||waiting>1)return;
-    const [a,b]=ends.map(snap),line=route(a,b);
-    if(line)reset([{line:[a.point]},{line}]);
-  });
+  const ends=[[49.542,11.318],[49.5555,11.3224]],mine=turn;
+  // Whoever has already tapped wants to draw, not see the example.
+  const unused=()=>mine===turn&&!parts.length&&!waiting;
+  $('hint').textContent='Wege werden geladen …';
+  try{await loadWays([ends])}
+  catch(e){
+    console.info('Wege nicht geladen:',e.message);
+    if(unused())render('Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.');
+    return;
+  }
+  if(!unused())return;
+  const [a,b]=ends.map(snap),line=route(a,b);
+  if(line)reset([{line:[a.point]},{line}]);
 }
 $('map').setAttribute('aria-label','Karte. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');
 $('map').addEventListener('keydown',e=>{
@@ -586,8 +602,8 @@ $('strength').oninput=showAerial;
 $('fit').onclick=fit;
 $('plus').onclick=()=>map.zoomIn();
 $('minus').onclick=()=>map.zoomOut();
-$('undo').onclick=()=>{if(past.length){turn++;dirty=true;future.push(parts);parts=past.pop();render()}};
-$('redo').onclick=()=>{if(future.length){turn++;dirty=true;past.push(parts);parts=future.pop();render()}};
+$('undo').onclick=()=>{if(past.length){cancelWaiting();dirty=true;future.push(parts);parts=past.pop();render()}};
+$('redo').onclick=()=>{if(future.length){cancelWaiting();dirty=true;past.push(parts);parts=future.pop();render()}};
 $('magnet').onclick=()=>{magnetic=true;render()};
 $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);

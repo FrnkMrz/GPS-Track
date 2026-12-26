@@ -266,7 +266,9 @@ $('heights').onchange=async()=>{
 };
 $('save').onclick=async()=>{
   // A tap still waiting for its ways belongs into the file.
+  const mine=draft;
   while(waiting)await queue;
+  if(mine!==draft)return;
   if($('save').disabled||$('saveDialog').open)return;
   // Opened again for the same track, the entries stay. A new track starts with an empty form.
   const last=track?.draft===draft?track:null,same=last?.parts===parts;
