@@ -2,7 +2,7 @@
 
 Öffne **index.html** aus diesem Ordner in einem Browser. Kein Build oder Konto nötig. Für die Kartenbilder ist Internet erforderlich. Die Kartenanbieter sehen die angefragten Ausschnitte. Koordinaten für die Wegberechnung bleiben im Browser.
 
-1. Die Beispielstrecke führt mit zwei Ankern über 1,72 km am Rothenberg bei Schnaittach. Mit Rückgängig das Ende entfernen und auf eine andere gestrichelte Linie tippen.
+1. Die Beispielstrecke führt mit zwei Ankern über 1,72 km am Rothenberg bei Schnaittach. Mit Rückgängig das Ende entfernen und auf einen anderen Weg tippen.
    Ein Klick auf einen vorhandenen Punkt ändert nichts. Ziehe ihn an eine andere Stelle und lasse los. Rückgängig stellt die vorherige Strecke wieder her.
 2. Zwischen **Satellit** und **Laufkarte** wechseln. **OSM-Wege** blendet nur die Linien aus. Der Magnet bleibt aktiv.
 3. **Frei** wählen und mehrere Punkte quer über eine Wiese setzen. **Wegen folgen** wählen und auf den Wiedereinstieg tippen. Der nächste Klick berechnet wieder eine Route. Orange gestrichelt kennzeichnet die freie Verbindung.
@@ -11,7 +11,7 @@
 
 ## Grenzen
 
-Nur zum Ausprobieren. Kein Navigationsdienst. Der Graph enthält ausgewählte Wege in einem Ausschnitt um Schnaittach. Die Demo berücksichtigt keine vollständigen Zugangsregeln, Sperren, Einbahnrichtungen oder tatsächliche Begehbarkeit. Gezeigt werden OSM-Wege, keine fremden GPS-Aufzeichnungen. Die Ansicht „Satellit“ verwendet Orthofotos aus Flugzeugen. Die Laufkarte kombiniert die bayerische Webkarte mit farbigen OSM-Wegen.
+Nur zum Ausprobieren. Kein Navigationsdienst. Der Graph enthält Wege und Straßen in einem Ausschnitt um Schnaittach, auch Hauptstraßen. Autobahnen und Kraftfahrstraßen fehlen absichtlich. Berechnet wird der kürzeste Weg, ohne Hauptstraßen zu meiden. Ein Zwischenpunkt erzwingt eine andere Strecke. Die Demo berücksichtigt keine vollständigen Zugangsregeln, Sperren, Einbahnrichtungen oder tatsächliche Begehbarkeit. Gezeigt werden OSM-Wege, keine fremden GPS-Aufzeichnungen. Die Ansicht „Satellit“ verwendet Orthofotos aus Flugzeugen. Die Laufkarte kombiniert die bayerische Webkarte mit farbigen OSM-Wegen.
 
 Der Export verwirft Zeiten, Höhe und Sensorwerte. Keine Garmin-Aktivitätsdatei. Keine automatische Speicherung beim Schließen. Keine Bearbeitung in der Mitte eines Tracks. Nur ein GPX-Segment bis 5 MB und 20.000 Punkte. Bitte synthetische Dateien nutzen.
 

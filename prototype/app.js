@@ -14,14 +14,24 @@ for(const b of document.querySelectorAll('[data-icon]')){
 
 const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.555,11.355],16);
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · <a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>');
-const paths=L.polyline(ways.map(w=>w.map(([,lat,lon])=>[lat,lon])),{interactive:false}).addTo(map);
+// Two lines per way: a contrasting edge below, the way itself on top.
+const wayLines=ways.map(w=>w.map(([,lat,lon])=>[lat,lon]));
+const wayEdge=L.polyline(wayLines,{interactive:false}),paths=L.polyline(wayLines,{interactive:false});
+let aerialView=true;
+function showWays(){
+  if(!$('overlay').checked){wayEdge.remove();paths.remove();return}
+  const weight=Math.max(2,Math.min(5,map.getZoom()-12));
+  paths.addTo(map).setStyle({color:aerialView?'#f4ffc9':'#0f7a69',opacity:1,weight}).bringToBack();
+  wayEdge.addTo(map).setStyle({color:aerialView?'#1d3a30':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5}).bringToBack();
+}
+map.on('zoomend',showWays);
 const drawing=L.layerGroup().addTo(map);
 let base,parts=[],past=[],future=[],magnetic=true;
 function layer(aerial){
   if(base) base.remove();
-  base=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{maxNativeZoom:18}).addTo(map);
+  base=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{maxNativeZoom:18,className:aerial?'aerial':''}).addTo(map);
   base.on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
-  paths.setStyle({color:aerial?'#ecffbf':'#168474',opacity:aerial?.85:.7,weight:aerial?2.5:2,dashArray:aerial?'4 5':null});
+  aerialView=aerial;showWays();
   $('run').ariaPressed=String(!aerial);
   $('sat').ariaPressed=String(aerial);
 }
@@ -36,8 +46,8 @@ function render(message){
   for(const p of parts){
     for(let i=1;i<p.line.length;i++) length+=map.distance(p.line[i-1],p.line[i]);
     if(p.line.length<2)continue;
-    for(const [color,weight] of [['white',9],[p.free?'#eb641f':'#3055ef',5]]) {
-      L.polyline(p.line,{interactive:false,color,weight,smoothFactor:0,dashArray:p.free&&weight===5?'8 6':null}).addTo(drawing);
+    for(const [color,weight] of [['white',11],[p.free?'#eb641f':'#3055ef',7]]) {
+      L.polyline(p.line,{interactive:false,color,weight,smoothFactor:0,dashArray:p.free&&weight===7?'10 8':null}).addTo(drawing);
     }
   }
   parts.forEach((p,i)=>{
@@ -163,7 +173,7 @@ $('map').addEventListener('keydown',e=>{
   }
 });
 map.on('click',({latlng:p})=>add([p.lat,p.lng]));
-$('overlay').onchange=e=>e.target.checked?paths.addTo(map).bringToBack():paths.remove();
+$('overlay').onchange=showWays;
 $('run').onclick=()=>layer(false);
 $('sat').onclick=()=>layer(true);
 $('fit').onclick=fit;

@@ -24,6 +24,9 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.goto(pathToFileURL(__dirname+'/index.html').href);
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2);
   assert.equal(await page.textContent('#km'),'1,72');
+  // A02: the aerial view is toned down, the running map is not.
+  const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
+  assert.notEqual(await filter(),'none');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const coords=await page.evaluate(()=>parts.map(p=>p.line.at(-1)));
   async function tap(p){
@@ -124,7 +127,9 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.click('#undo');
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
   await page.click('#run');
+  assert.equal(await filter(),'none');
   await page.click('#overlay');
+  assert(await page.evaluate(()=>!map.hasLayer(paths)&&!map.hasLayer(wayEdge)));
   await page.click('#newTrack');
   await page.click('#example');
   await page.click('#undo');
