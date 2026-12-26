@@ -693,6 +693,24 @@ const server=http.createServer((q,r)=>{
     const joined=(await download()).bytes;
     assert.equal(segmentsOf(joined),1);
     assert.deepEqual((await points(joined)).filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,16)),['08:10','08:20','08:32','08:35']);
+    // From a meadow far from any way straight to the point on the other side, by its marker or by a tap on its place.
+    for(const byMarker of [true,false]){
+      await openGaps(withSegments(early,late),4);
+      await page.locator('.anchor').nth(1).press('Enter');
+      const {target,offset}=await page.evaluate(async()=>{
+        magnetic=false;await add([49.5556,11.3580]);magnetic=true;render();
+        const other=parts[3].line[1];
+        await loadWays([[other],[[49.5556,11.3580]]]);
+        // The recorded point itself lies on a way here.
+        if(snap(other).offset>0)other.splice(0,2,...snap(other).point);
+        return {target:other,offset:snap([49.5556,11.3580]).offset};
+      });
+      assert(offset>30);
+      if(byMarker)await page.locator('.anchor').nth(3).press('Enter');
+      else await page.evaluate(p=>add(p),target);
+      await page.waitForFunction(()=>!parts.some(p=>p.gap),null,{timeout:5000});
+      assert.deepEqual(await page.evaluate(()=>[parts[3].free,parts[3].line.length,parts[3].line[1]===parts[4].line[0]]),[true,2,true]);
+    }
     // The same backwards from the point behind the gap, freely.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor').nth(2).press('Enter');

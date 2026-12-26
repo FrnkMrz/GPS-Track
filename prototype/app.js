@@ -210,6 +210,8 @@ function closeGap(j){
   const fill=(line,free,message)=>commitParts([...parts.slice(0,j),{line,free,closes:true},...parts.slice(j+1)],message);
   return editWithWays(follow?[[from],[to],[from,to]]:[],()=>{
     if(!follow)return fill([from,to],true,'Lücke gerade verbunden. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
+    // A part drawn freely off the ways returns in a straight line, as at the ends of the track.
+    if([[parts[j-1],from],[parts[j+1],to]].some(([p,end])=>p?.free&&snap(end).offset>.01))return fill([from,to],true,'Lücke gerade geschlossen.');
     if(!tilesAround([from,to]))return render('Die Lücke ist zu groß für „Wegen folgen“. Wähle „Frei“ und tippe noch einmal darauf.');
     if(snap(from).offset>30||snap(to).offset>30)return render('Neben der Lücke liegt kein Weg in 30 m. Wähle „Frei“ und tippe noch einmal darauf.');
     const line=connect(from,to);
@@ -411,7 +413,10 @@ function extend(line,free,message){
   const {gap:j}=activeEnd();
   if(j!==undefined){
     const gap=parts[j],{back,other}=inGap,end=line.at(-1),part={line:back?line.slice().reverse():line,free,closes:true};
-    if(distance(end,other)<.5)return closeGap(j);
+    if(distance(end,other)<.5){
+      part.line[back?0:part.line.length-1]=other;
+      return commitParts([...parts.slice(0,j),part,...parts.slice(j+1)],'Lücke geschlossen.');
+    }
     const rest={...gap,line:back?[other,end]:[end,other]};
     return commitParts([...parts.slice(0,j),...(back?[rest,part]:[part,rest]),...parts.slice(j+1)],message);
   }
