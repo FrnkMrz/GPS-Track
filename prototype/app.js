@@ -110,7 +110,69 @@ function draw({line,kind}){
   if(kind==='added')stroke('white',1.5);
 }
 const km=meters=>(meters/1000).toFixed(2).replace('.',',');
-function render(message){
+// Point halfway along a line, and the index of the node before it.
+function middle(line){
+  const steps=line.slice(1).map((p,i)=>distance(line[i],p));
+  let rest=steps.reduce((a,b)=>a+b,0)/2,i=0;
+  while(i<steps.length-1&&rest>steps[i])rest-=steps[i++];
+  const f=steps[i]?rest/steps[i]:0,[a,b]=[line[i],line[i+1]];
+  return {i,point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+}
+// A handle in the middle of every added part inserts a point there. Recorded parts have none.
+const handles=L.layerGroup().addTo(map);
+function showHandles(){
+  handles.clearLayers();
+  parts.forEach((p,j)=>{
+    if(!j||p.source)return;
+    const box=L.latLngBounds(p.line.map(q=>map.latLngToContainerPoint(q)).map(q=>[q.y,q.x]));
+    if(Math.hypot(box.getNorth()-box.getSouth(),box.getEast()-box.getWest())<110)return;
+    const marker=L.marker(middle(p.line).point,{
+      draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
+      title:'Punkt zwischen '+j+' und '+(j+1)+' einfügen',
+      icon:L.divIcon({className:'handle',iconSize:[40,40]})
+    }).addTo(handles);
+    marker.on('click',e=>{L.DomEvent.stopPropagation(e.originalEvent);insertAnchor(j)});
+    marker.on('dragend',()=>{
+      const {lat,lng}=marker.getLatLng();
+      insertAnchor(j,[lat,lng]);
+    });
+  });
+}
+map.on('zoomend',showHandles);
+// Without a new position the line stays exactly as it is.
+function insertAnchor(j,point){
+  const part=parts[j],start=part.line[0],end=part.line.at(-1);
+  let first,second;
+  if(!point){
+    const m=middle(part.line);
+    first=[...part.line.slice(0,m.i+1),m.point];
+    second=[m.point,...part.line.slice(m.i+1)];
+  }else if(part.free){
+    first=[start,point];second=[point,end];
+  }else{
+    const target=snap(point);
+    if(target.offset>30)return render('Kein Weg in der Nähe. Strecke bleibt unverändert.');
+    first=connect(start,target.point);second=connect(target.point,end);
+    if(!first||!second)return render('Keine Verbindung. Strecke bleibt unverändert.');
+  }
+  if(distance(start,first.at(-1))<.5||distance(second[0],end)<.5)return render('Punkte liegen zu nah zusammen.');
+  commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],'Punkt eingefügt. Zum Ändern verschieben.');
+}
+// The recording itself cannot be removed point by point.
+const removable=i=>!parts[i].source&&!parts[i+1]?.source;
+function removeAnchor(i){
+  const before=parts[i],after=parts[i+1];
+  if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
+  if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
+  const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
+  if(distance(start,end)<.5)return render('Dieser Punkt hält die Runde offen. Entferne zuerst das Ende.');
+  const line=free?[start,end]:connect(start,end);
+  if(!line)return render('Ohne diesen Punkt gibt es keine Verbindung.');
+  commitParts([...parts.slice(0,i),{line,free},...parts.slice(i+2)],'Punkt entfernt.');
+}
+let selected=null;
+function render(message,pick=null){
+  selected=pick;
   drawing.clearLayers();
   let length=0,added=0;
   for(const p of parts){
@@ -128,14 +190,20 @@ function render(message){
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(p.source?'Messpunkt ':'Punkt ')+(i+1)+' verschieben',
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))?' recorded':'')+(end?' last':''),iconSize:[40,40]})
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))?' recorded':'')+(end?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
     }).addTo(drawing);
-    marker.on('click',e=>L.DomEvent.stopPropagation(e.originalEvent));
+    marker.on('click',e=>{
+      L.DomEvent.stopPropagation(e.originalEvent);
+      render(removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur verschieben ist möglich.',i);
+      if(removable(i))$('remove').focus({preventScroll:true});
+    });
     marker.on('dragend',()=>{
       const {lat,lng}=marker.getLatLng();
       moveAnchor(i,[lat,lng]);
     });
   });
+  showHandles();
+  $('remove').hidden=selected===null||!removable(selected);
   $('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
   $('added').textContent='davon ergänzt '+km(added)+' km';
@@ -262,6 +330,7 @@ $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);
 $('example').onclick=example;
 $('loop').onclick=closeLoop;
+$('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 $('openFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
