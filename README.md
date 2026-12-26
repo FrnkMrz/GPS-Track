@@ -18,3 +18,7 @@
 5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/GPS-Track/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
 
 Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE), übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests).

@@ -12,7 +12,7 @@
 - Für jede Änderung einen Arbeitsbranch verwenden. Nie direkt auf main pushen. Pull Requests ausschließlich gegen main öffnen und dem Nutzer immer den direkten PR-Link zur manuellen Entscheidung geben.
 - Der Nutzer führt den Merge selbst aus. Kein Auto-Merge, kein eigenständiges Mergen, keine Freigabe im Namen des Nutzers und kein Umgehen von Prüfungen.
 - Den Check build und den Stand des Codex-Reviews prüfen. Wenn kein automatisches Review startet, einmal per PR-Kommentar `@codex review` anfordern. Fehlende Prüfungen und offene Befunde nennen.
-- Im privaten Repo ist die serverseitige Branch Protection im aktuellen Tarif nicht verfügbar. Bei Verfügbarkeit die Regeln von OpenFireMapV2 vergleichen und die Schutzwirkung verifizieren.
+- Das Repo ist seit dem 26.12.2026 öffentlich. `main` ist wie in OpenFireMapV2 geschützt: Änderungen nur per Pull Request mit grünem Check `build`, kein Force-Push, kein Löschen. Administratoren können den Schutz technisch umgehen. Das ist nicht erlaubt.
 
 ## Review guidelines
 
