@@ -200,6 +200,8 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(ahead.first,[49.5601,11.3661]);
     assert.equal(ahead.kept,recorded);
     assert.deepEqual([ahead.removable,ahead.asked,ahead.same,ahead.count,ahead.recordedAnchors],[false,1,true,4,2]);
+    // A05: start and stop stay at the ends, whichever end is active.
+    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.anchor')].map(e=>['start','stop','last'].filter(c=>e.classList.contains(c)).join())),['start,last','','','stop']);
     await page.click('#undo');await page.click('#undo');
     assert.equal(await state(),opened);
     // Tapping the end switches back.
@@ -287,6 +289,7 @@ const server=http.createServer((q,r)=>{
   }
   await page.click('#newTrack');
   assert.equal(await page.evaluate(()=>parts.length),0);
+  assert.equal(await page.locator('.anchor.start,.anchor.stop').count(),0);
   await page.evaluate(()=>example());
   assert.equal(await page.textContent('#km'),'1,91');
   await rothenberg();
