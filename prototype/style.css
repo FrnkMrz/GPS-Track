@@ -70,3 +70,8 @@ i{margin:0 2px}
 .leaflet-layer.aerial{filter:saturate(.45) brightness(1.12) contrast(.8)}
 #added{margin:4px 0 0;font-size:12px;font-weight:600;color:#d6006e}
 #added[hidden]{display:none}
+.handle{display:grid;place-items:center;cursor:grab}
+.handle:active{cursor:grabbing}
+.handle::before{content:'';width:10px;height:10px;border:3px solid #d6006e;border-radius:50%;background:white;box-shadow:0 0 0 2px white,0 1px 5px #0005}
+.anchor.selected::before{box-shadow:0 0 0 4px #20242f}
+#remove[hidden]{display:none}
