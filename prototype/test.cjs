@@ -788,6 +788,27 @@ const server=http.createServer((q,r)=>{
     await page.click('#save');
     assert.equal(await page.inputValue('#gaps input'),'10:00');
     await page.click('#cancelSave');
+    // Issue 44: a single point beside a rest is moved away and back. From 20 m on the break is a missing way.
+    const alone=[49.5530,11.3530,'08:10:00'],near=[49.553045,11.3530,'08:20:00'],more=[49.5540,11.3530,'08:25:00'];
+    for(const [xml,i,g,sign] of [[withSegments([alone],[near,more]),0,1,-1],[withSegments([[49.5520,11.3530,'08:00:00'],alone],[near]),2,2,1]]){
+      await openGaps(xml,3);
+      const kind=()=>page.evaluate(g=>[parts[g].rest,document.querySelectorAll('.gap').length],g);
+      const others=await page.evaluate(g=>JSON.stringify(parts.filter((p,j)=>j&&j!==g)),g);
+      const fixed=i?alone[0]:near[0],opened=await page.evaluate(()=>JSON.stringify(parts));
+      assert.deepEqual(await kind(),[true,0]);
+      for(const [metres,rest] of [[500,false],[19.9,true],[500,false],[20.1,false],[5,true],[500,false]]){
+        await page.evaluate(([i,lat])=>moveNow(i,[lat,11.3530]),[i,fixed+sign*metres/111194.93]);
+        assert.deepEqual(await kind(),[rest,rest?0:1],i+' '+metres);
+      }
+      assert.equal(await page.evaluate(g=>JSON.stringify(parts.filter((p,j)=>j&&j!==g)),g),others);
+      const moved=await page.evaluate(()=>JSON.stringify(parts));
+      await page.click('#undo');
+      assert.deepEqual(await kind(),[true,0]);
+      await page.click('#redo');
+      assert.deepEqual([await page.evaluate(()=>JSON.stringify(parts)),...await kind()],[moved,false,1]);
+      for(let n=0;n<6;n++)await page.click('#undo');
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),opened);
+    }
     // Across an open gap: the second part of the recording goes, the first stays whole.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor.stop').click();
@@ -796,6 +817,51 @@ const server=http.createServer((q,r)=>{
     await page.click('#cutDone');
     assert.deepEqual(await page.evaluate(()=>[parts.length,parts.some(p=>p.gap)]),[2,false]);
     assert.deepEqual((await saved()).map(p=>p.time.slice(11,16)),['08:10','08:20']);
+  }
+  // Issue 41: ways that do not arrive hold up only the taps that need them.
+  {
+    const hang=()=>page.evaluate(()=>{window.realLoad??=loadWays;loadWays=()=>new Promise((_,fail)=>{window.failLoad=fail});magnetic=true;add([49.7,11.6])});
+    const sketch=()=>page.evaluate(()=>{magnetic=false;add([49.55,11.35]);add([49.551,11.35])});
+    const settled=async()=>{
+      const now=()=>page.evaluate(()=>JSON.stringify([parts,$('hint').textContent,waiting]));
+      const before=await now();
+      await page.evaluate(()=>{failLoad(Error('spät'));return new Promise(done=>setTimeout(done,50))});
+      assert.equal(await now(),before);
+    };
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await hang();
+    assert.equal(await page.evaluate(()=>waiting),1);
+    await page.click('#newTrack');
+    await sketch();
+    await page.waitForFunction(()=>parts.length===2&&!waiting,null,{timeout:2000});
+    await settled();
+    await page.click('#save',{timeout:2000});
+    assert(await page.isVisible('#saveDialog'));
+    await page.click('#cancelSave');
+    // Taps on one track keep their order, undo drops what still waits.
+    await hang();
+    await page.evaluate(()=>{magnetic=false;add([49.552,11.35])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,waiting]),[2,2]);
+    await page.click('#undo');
+    await page.waitForFunction(()=>!waiting,null,{timeout:2000});
+    assert.equal(await page.evaluate(()=>parts.length),1);
+    await settled();
+    // Another file while the ways are missing, also with a click on save that is still waiting.
+    await hang();
+    await page.click('#save',{timeout:2000}).catch(()=>{});
+    await page.evaluate(()=>{dirty=false});
+    await page.setInputFiles('#file',{name:'lauf.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(recordedXml)});
+    await page.waitForFunction(()=>original&&!waiting,null,{timeout:2000});
+    await settled();
+    assert(await page.isHidden('#saveDialog'));
+    await page.click('#save',{timeout:2000});
+    assert.equal((await points((await download()).bytes)).length,4);
+    // The example loads beside the taps and never replaces them.
+    await page.evaluate(()=>{dirty=false;reset([]);example()});
+    await sketch();
+    assert.deepEqual(await page.evaluate(()=>[parts.length,waiting]),[2,0]);
+    await settled();
+    await page.evaluate(()=>{loadWays=realLoad});
   }
   // Issue 45: an added way needs time. As a course without times it can always be saved.
   await page.evaluate(()=>{dirty=false;reset([])});
