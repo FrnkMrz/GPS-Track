@@ -17,7 +17,7 @@ Vorschlag für die Struktur: kleine TypeScript-Module ohne UI-Framework. `domain
 
 ## Klickprototyp
 
-[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der Vektorkarte OpenFireMap als Leaflet-Ebene, ersatzweise der OSM-Standardkarte. Bayerische Luftbilder lassen sich unter die Karte legen. Der Dienst erhält dann die angefragten Kartenausschnitte. Das Häkchen „Höhen ergänzen“ im Speichermenü lädt Geländekacheln von Amazon S3. Der Dienst erhält dabei die Nummern der Kacheln mit rund 6 km Kantenlänge. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
+[Lokale Demo](../prototype/README.md) mit der Vektorkarte OpenFireMap als Leaflet-Ebene und einem Wegenetz aus deren Kacheln, ersatzweise der OSM-Standardkarte. Bayerische Luftbilder lassen sich unter die Karte legen. Der Dienst erhält dann die angefragten Kartenausschnitte. Das Häkchen „Höhen ergänzen“ im Speichermenü lädt Geländekacheln von Amazon S3. Der Dienst erhält dabei die Nummern der Kacheln mit rund 6 km Kantenlänge. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
 
 ## Magnetmodus
 

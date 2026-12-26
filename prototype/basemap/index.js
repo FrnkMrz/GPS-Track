@@ -1,5 +1,7 @@
 // OpenFireMap base map as a Leaflet layer. Bundled by build.cjs, loaded on demand by app.js.
 import {Protocol} from 'pmtiles';
+import {VectorTile} from '@mapbox/vector-tile';
+import {PbfReader} from 'pbf';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@maplibre/maplibre-gl-leaflet';
@@ -27,15 +29,36 @@ function emphasizePaths(style){
 const HOST='https://pipeline.openfiremap.org';
 const here=file=>new URL(file,import.meta.url).href;
 
+// One archive for the drawn map and the ways to follow. After a failure the next call starts afresh.
+let opening=null;
+function openArchive(){
+  return opening??=(async()=>{
+    const response=await fetch(HOST+'/basemap/de.json',{signal:AbortSignal.timeout(30000)});
+    if(!response.ok)throw Error('Manifest '+response.status);
+    const {file}=await response.json();
+    if(!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.pmtiles$/i.test(file))throw Error('Manifest ungültig');
+    const url=HOST+'/'+file,archive=openBasemapArchive(url),header=await archive.getHeader();
+    return {url,archive,bounds:[[header.minLat,header.minLon],[header.maxLat,header.maxLon]]};
+  })().catch(e=>{opening=null;throw e});
+}
+export const wayBounds=async()=>(await openArchive()).bounds;
+// The ways of one tile at zoom 15, in tile units of 4096. Empty where the map has no tile.
+export async function readWays(x,y,signal){
+  const {archive}=await openArchive();
+  let tile;
+  try{tile=await archive.getZxy(15,x,y,signal)}
+  catch(e){opening=null;throw e}
+  const roads=tile&&new VectorTile(new PbfReader(new Uint8Array(tile.data))).layers.roads;
+  return Array.from({length:roads?.length??0},(_,i)=>{
+    const way=roads.feature(i),{kind_detail,access,is_bridge,is_tunnel}=way.properties,unit=4096/way.extent;
+    return {kind_detail,access,is_bridge,is_tunnel,lines:way.type===2?way.loadGeometry().map(line=>line.map(p=>[p.x*unit,p.y*unit])):[]};
+  });
+}
+
 // Resolves to {layer, bounds, setLand}. Rejects if the map cannot be reached, so the caller can use another one.
 export async function createOpenFireMap(){
   if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL fehlt');
-  const response=await fetch(HOST+'/basemap/de.json',{signal:AbortSignal.timeout(30000)});
-  if(!response.ok)throw Error('Manifest '+response.status);
-  const {file}=await response.json();
-  if(!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.pmtiles$/i.test(file))throw Error('Manifest ungültig');
-  const url=HOST+'/'+file,archive=openBasemapArchive(url);
-  const [header,icons]=await Promise.all([archive.getHeader(),rasterizeIcons()]);
+  const [{url,archive,bounds},icons]=await Promise.all([openArchive(),rasterizeIcons()]);
   document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:here('basemap.css')}));
   maplibregl.setWorkerUrl(here('maplibre-worker.mjs'));
   const protocol=new Protocol();
@@ -68,5 +91,5 @@ export async function createOpenFireMap(){
     });
   });
   layer.on('remove',()=>{ready=false});
-  return {layer,setLand(value){if(value===land)return;land=value;if(ready)fade()},bounds:[[header.minLat,header.minLon],[header.maxLat,header.maxLon]]};
+  return {layer,setLand(value){if(value===land)return;land=value;if(ready)fade()},bounds};
 }

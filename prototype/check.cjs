@@ -8,31 +8,49 @@ const html = read('index.html');
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file).length, file);
 }
-const {snap, route, distance, ways, kinds} = vm.runInNewContext(
-  read('network.js') + '\n' + read('routing.js') + '\n({snap, route, distance, ways, kinds})'
-);
-// The example follows field tracks beside the motorway, not the state road.
-const demo = route(snap([49.542, 11.318]), snap([49.5555, 11.3224]));
-const demoLength = demo.slice(1).reduce((sum, p, i) => sum + distance(demo[i], p), 0);
-assert.ok(demoLength > 1890 && demoLength < 1930, demoLength);
-assert.ok(demo.every(([, lon]) => lon < 11.33), 'Beispiel liegt nicht westlich von Schnaittach');
-const start = snap([49.554, 11.354]);
-const end = snap([49.559, 11.365]);
-const line = route(start, end);
-assert.ok(line.length > 70);
-assert.deepEqual(line[0], start.point);
-assert.deepEqual(line.at(-1), end.point);
-const length = line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
-assert.ok(length > 1700 && length < 1740, length);
-assert.ok(snap([49, 11]).offset > 30);
-// A03: main roads are selectable, the motorway is not.
-assert.ok(snap([49.5471301, 11.3435146]).offset < 1, 'St 2236 fehlt');
-assert.ok(snap([49.5672396, 11.3311467]).offset > 30, 'A 9 ist im Wegenetz');
-// A02: every way has a size, and the state road counts as a main road.
-assert.equal(kinds.length, ways.length);
-assert.deepEqual([...new Set(kinds)].sort(), [0, 1, 2]);
-const stateRoad = ways.findIndex(w => w.some(([, lat, lon]) => lat === 49.5471301 && lon === 11.3435146));
-assert.equal(kinds[stateRoad], 2);
+// From, to, metres.
+const REFERENCE = [
+  [[49.5529811,11.3438671],[49.561275,11.3354391],1415],
+  [[49.5506118,11.3627469],[49.5502899,11.343048],2012],
+  [[49.5435155,11.3429012],[49.5598599,11.3459492],1974],
+  [[49.5555734,11.3688849],[49.5487543,11.3160865],4763],
+  [[49.5517251,11.3582996],[49.5511627,11.3660443],920],
+  [[49.5572934,11.3521406],[49.5472927,11.3139286],3855],
+  [[49.5475532,11.3479221],[49.5635406,11.3640862],2990],
+  [[49.5596505,11.3190558],[49.5465369,11.3174817],1891],
+  [[49.5597172,11.3546409],[49.545041,11.324041],3662],
+  [[49.5646999,11.3246399],[49.5600794,11.3263285],1058],
+  [[49.5487682,11.3519456],[49.5647239,11.3317872],2684],
+  [[49.5525899,11.3609837],[49.5596955,11.3450223],1708],
+  [[49.5594265,11.3396395],[49.5472083,11.3488527],2203],
+  [[49.5568074,11.346102],[49.5569003,11.3387269],801],
+  [[49.5548665,11.358177],[49.5533578,11.3606677],482],
+  [[49.5550336,11.3106124],[49.5522095,11.3664607],4780],
+  [[49.5525561,11.3359524],[49.561026,11.3689585],3120],
+  [[49.5647728,11.367483],[49.5640041,11.3424481],2368],
+  [[49.5574611,11.3399023],[49.5592289,11.3718339],2649],
+  [[49.5618029,11.3685624],[49.5585237,11.332002],3317],
+  [[49.5510113,11.3675435],[49.545421,11.3310375],3565],
+  [[49.5587222,11.3484025],[49.5505801,11.3150912],2986],
+  [[49.5579839,11.3698042],[49.5634492,11.3367655],3191],
+  [[49.5563189,11.336478],[49.5572635,11.3400792],322],
+  [[49.5591136,11.3343198],[49.5507454,11.3561204],2018],
+  [[49.5599892,11.3542532],[49.5502173,11.3601994],1597],
+  [[49.5559086,11.3180746],[49.5629161,11.3153029],868],
+  [[49.5626038,11.3326847],[49.5498699,11.3323865],1699],
+  [[49.5589518,11.3558775],[49.554244,11.3137695],4189],
+  [[49.5621824,11.3702276],[49.5604913,11.3402653],2892],
+  [[49.5571537,11.3577729],[49.5514869,11.3200057],3514],
+  [[49.5520616,11.3500698],[49.5576224,11.3305415],1790],
+  [[49.5582559,11.3454383],[49.5628242,11.3427761],615],
+  [[49.5529123,11.3177776],[49.557348,11.333122],1342],
+  [[49.5612904,11.3334025],[49.5471255,11.3556271],2463],
+  [[49.5534624,11.3492441],[49.556637,11.336234],1289],
+  [[49.556175,11.3473694],[49.5578869,11.3354164],1052],
+  [[49.5515533,11.3350704],[49.5605846,11.3335945],1168],
+  [[49.5593483,11.3655054],[49.5571471,11.3712216],654],
+  [[49.5552061,11.3452266],[49.5589438,11.3600591],1563]
+];
 process.env.TZ = 'Europe/Berlin';
 // A08: known times stay, the rest is shared out by distance.
 const {parseTime, parseDuration, formatDuration, timeTo, fillTimes} = vm.runInNewContext(read('times.js') + '\n({parseTime, parseDuration, formatDuration, timeTo, fillTimes})');
@@ -70,4 +88,83 @@ assert.equal(minutes('2026-10-25T02:50:00+02:00', '02:10', 1), 20);
 assert.equal(minutes('2026-12-26T23:50:00+01:00', '00:20', 1), 30);
 assert.equal(minutes('2026-12-26T00:10:00+01:00', '23:50', -1), 20);
 assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
-console.log('Beispielstrecke geprüft', Math.round(demoLength), 'm, Teststrecke', Math.round(length), 'm');
+console.log('Zeiten und Höhen geprüft');
+const network = () => vm.runInNewContext(read('routing.js') + '\n({snap, route, distance, addTile, tilesAround, nodes, loaded})');
+const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
+
+// A03: ways that meet are joined, ways that cross on two levels are not. One unit is about 20 cm.
+// Every case asks for the way from the first to the second point.
+{
+  const X = 17416, Y = 11176;
+  const joined = (tiles, from, to) => {
+    const net = network();
+    for (const [x, features] of tiles) net.addTile(X + x, Y, features.map(([lines, more]) => ({kind_detail: 'path', lines, ...more})));
+    const at = ([x, y]) => { const w = 4096 * 2 ** 15; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * (Y * 4096 + y) / w))) * 180 / Math.PI, (X * 4096 + x) / w * 360 - 180]; };
+    const a = net.snap(at(from)), b = net.snap(at(to));
+    assert.ok(a.offset < 1 && b.offset < 1);
+    return net.route(a, b) !== null;
+  };
+  const across = [[[100, 1000], [2000, 1000]]], down = [[[1000, 100], [1000, 2000]]];
+  const cross = more => joined([[0, [[across], [down, more]]]], [200, 1000], [1000, 200]);
+  assert.equal(cross(), true, 'Kreuzung ohne gemeinsamen Punkt');
+  assert.equal(cross({is_bridge: true}), false, 'Brücke');
+  assert.equal(cross({is_tunnel: true}), false, 'Unterführung');
+  // A corner of the bridge right above a corner of the way below.
+  assert.equal(joined([[0, [[[[[100, 1000], [1000, 1000], [2000, 1000]]]], [[[[1000, 100], [1000, 1000], [1000, 2000]]], {is_bridge: true}]]]], [200, 1000], [1000, 200]), false, 'Brücke mit Punkt über dem Weg');
+  // The bridge is reached from its end.
+  assert.equal(joined([[0, [[down, {is_bridge: true}], [[[[1000, 2000], [1500, 2500]]]]]]], [1000, 200], [1400, 2400]), true, 'Brückenende');
+  // A way ends beside a line without a corner there, or a piece of a metre is missing.
+  for (const [gap, expected] of [[0, true], [2, true], [6, true], [12, false]])
+    assert.equal(joined([[0, [[across], [[[[1000, 1000 + gap], [1000, 2000]]]]]]], [200, 1000], [1000, 1900]), expected, 'Einmündung ' + gap);
+  // Two ways side by side, 2 m apart.
+  assert.equal(joined([[0, [[across], [[[[100, 1010], [2000, 1010]]]]]]], [200, 1000], [200, 1010]), false, 'Parallelweg');
+  // From tile to tile, with the overlap and rounding of real tiles. Loaded in any order.
+  const left = [0, [[[[[3000, 1000], [4160, 1058]]]]]], right = [1, [[[[[-64, 1052], [900, 1100]]]]]];
+  assert.equal(joined([left, right], [3100, 1005], [4900, 1097]), true, 'Kachelgrenze');
+  assert.equal(joined([right, left], [3100, 1005], [4900, 1097]), true, 'Kachelgrenze umgekehrt');
+  assert.equal(joined([left, [1, [[[[[-64, 1052], [900, 1100]]], {is_bridge: true}]]]], [3100, 1005], [4900, 1097]), false, 'Brücke an der Kachelgrenze');
+  assert.equal(joined([[0, [[across, {access: 'private'}], [across, {kind_detail: 'motorway'}], [down]]]], [1000, 200], [1000, 1900]), true);
+  const closed = network();
+  closed.addTile(X, Y, [{kind_detail: 'motorway', lines: across}, {kind_detail: 'trunk', lines: across}, {kind_detail: 'track', access: 'private', lines: across}, {kind_detail: 'rail', lines: across}]);
+  assert.equal(closed.nodes.size, 0, 'gesperrte Wege');
+  // Room for detours around both ends, a limit for long distances.
+  const {tilesAround} = closed;
+  assert.equal(tilesAround([[49.55, 11.35]]).length <= 4, true);
+  assert.equal(tilesAround([[49.55, 11.35], [49.60, 11.42]]).length <= 150, true);
+  assert.equal(tilesAround([[49.55, 11.35], [49.9, 11.35]]), null);
+}
+
+(async () => {
+  // The real ways around Schnaittach.
+  const {PMTiles} = await import('pmtiles'), {VectorTile} = await import('@mapbox/vector-tile'), {PbfReader} = await import('pbf');
+  const file = fs.readFileSync(path.join(__dirname, '../tests/fixtures/schnaittach.pmtiles'));
+  const archive = new PMTiles({getKey: () => 'test', getBytes: async (at, length) => ({data: new Uint8Array(file.subarray(at, at + length)).buffer})});
+  const net = network(), {snap, route, distance} = net;
+  for (let x = 17412; x <= 17420; x++) for (let y = 11173; y <= 11178; y++) {
+    const roads = new VectorTile(new PbfReader(new Uint8Array((await archive.getZxy(15, x, y)).data))).layers.roads;
+    net.addTile(x, y, Array.from({length: roads.length}, (_, i) => {
+      const way = roads.feature(i);
+      return {...way.properties, lines: way.loadGeometry().map(l => l.map(p => [p.x, p.y]))};
+    }));
+  }
+  // The example follows field tracks beside the motorway, not the state road.
+  const demo = route(snap([49.542, 11.318]), snap([49.5555, 11.3224])), demoLength = lengthOf(demo, distance);
+  assert.ok(demoLength > 1890 && demoLength < 1930, demoLength);
+  assert.ok(demo.every(([, lon]) => lon < 11.33), 'Beispiel liegt nicht westlich von Schnaittach');
+  const start = snap([49.554, 11.354]), end = snap([49.559, 11.365]), line = route(start, end), length = lengthOf(line, distance);
+  assert.ok(line.length > 70);
+  assert.deepEqual(line[0], start.point);
+  assert.deepEqual(line.at(-1), end.point);
+  assert.ok(length > 1700 && length < 1740, length);
+  assert.equal(snap([49, 11]).offset > 30, true);
+  // A03: main roads can be followed, the motorway cannot.
+  assert.ok(snap([49.5471301, 11.3435146]).offset < 1, 'St 2236 fehlt');
+  assert.ok(snap([49.5672396, 11.3311467]).offset > 30, 'A 9 ist im Wegenetz');
+  // Lengths taken from the original OSM data with node IDs. They cross tile borders, bridges and tiny gaps.
+  for (const [from, to, expected] of REFERENCE) {
+    const found = route(snap(from), snap(to));
+    assert.ok(found, 'Keine Verbindung ' + from + ' → ' + to);
+    assert.ok(Math.abs(lengthOf(found, distance) - expected) <= Math.max(3, expected * .005), from + ' → ' + to + ': ' + lengthOf(found, distance));
+  }
+  console.log('Wege geprüft: Beispiel', Math.round(demoLength), 'm, Teststrecke', Math.round(length), 'm,', REFERENCE.length, 'Vergleichsrouten');
+})().catch(e => { console.error(e); process.exit(1); });
