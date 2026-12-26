@@ -1,8 +1,10 @@
-# GPS Track
+# MissingMile
 
-**Zwei Klicks für einen Weg mit fünf Kurven.** GPS Track soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
+*Forgot to hit Start/Stop?*
 
-**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
+**Zwei Klicks für einen Weg mit fünf Kurven.** MissingMile soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
+
+**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. Das Projekt hieß bis zum 26.12.2026 GPS Track, das Repository heißt weiterhin so.
 
 | Einstieg | Ergebnis |
 | --- | --- |

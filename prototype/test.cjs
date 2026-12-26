@@ -75,6 +75,14 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     allowOsm=false;hosts.delete('tile.openstreetmap.org');
   }
+  // D5: name and slogan. Below 366 pixels only the logo fits, screen readers still get the name.
+  assert.match(await page.title(),/^MissingMile/);
+  assert.equal(await page.textContent('.brand'),'MissingMileForgot to hit Start/Stop?');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
+  assert(await page.evaluate(()=>{
+    const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
+    return header.scrollHeight<=header.offsetHeight&&boxes.every((b,i)=>b.right<=innerWidth&&(!i||b.left>=boxes[i-1].right));
+  }));
   // A02: bigger roads are wider at every zoom level.
   assert(await page.evaluate(()=>[14,16,18].every(z=>{
     map.setZoom(z,{animate:false});

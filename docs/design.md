@@ -6,12 +6,12 @@ Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vek
 
 Für den späteren Pilot gilt folgender Einstieg.
 
-Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mitte. Titel „GPS Track“, darunter genau zwei gleich verständliche Aktionen **Neuer Track** und **Track öffnen**. Eine Datei kann auch direkt ins Fenster gezogen werden. Der Hinweis „Deine Datei bleibt auf diesem Gerät“ führt zu den Datenflüssen. Kein Tutorial vor dem ersten Klick.
+Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mitte. Titel „MissingMile“ mit der Zeile „Forgot to hit Start/Stop?“, darunter genau zwei gleich verständliche Aktionen **Neuer Track** und **Track öffnen**. Eine Datei kann auch direkt ins Fenster gezogen werden. Der Hinweis „Deine Datei bleibt auf diesem Gerät“ führt zu den Datenflüssen. Kein Tutorial vor dem ersten Klick.
 
 ## Im Editor
 
 ```text
-┌ GPS Track     ↶  ↷                          Speichern ┐
+┌ MissingMile   ↶  ↷                          Speichern ┐
 │                                                       │
 │  Karten                                    +   −      │
 │                                                       │

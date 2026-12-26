@@ -1,4 +1,4 @@
-# Arbeitsregeln für GPS Track
+# Arbeitsregeln für MissingMile
 
 - Freigegeben ist nur der lokale Klickprototyp. Vor der Pilotumsetzung die Freigabe und Entscheidungen in docs/plan.md prüfen. Nutzerentscheidungen gehen dem Entwurf vor.
 - Zuerst Anforderung und Abnahmetest, dann Code. Änderungen mit Issue und Anforderungs-ID verbinden. Dokumentation und Prüfberichte auf Deutsch.

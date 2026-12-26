@@ -8,7 +8,7 @@
 // in Leaflet-Stufen (wie in der Adresse und der Zoom-Anzeige der App) geschrieben und werden mit Z() umgerechnet.
 
 import { POI_ICONS, ONEWAY_ICON, LEVEL_CROSSING_ICON } from "./basemap-icons.js";
-// GPS Track: keine Geländeschummerung, daher keine Höhendaten.
+// MissingMile: keine Geländeschummerung, daher keine Höhendaten.
 const DEFAULT_TERRARIUM_URL = null;
 
 const Z = (leafletZoom) => leafletZoom - 1;

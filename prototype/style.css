@@ -5,6 +5,7 @@ header,.brand,.group,button,label{display:flex;align-items:center}
 header{height:72px;gap:12px;padding:0 24px}
 .brand{font-weight:750;font-size:23px;letter-spacing:-1px;gap:10px}
 .brand svg{width:36px;height:36px}
+.slogan{display:block;font-size:12px;font-weight:500;letter-spacing:0;color:#53716a}
 .badge{background:#edf1ef;border-radius:20px;padding:5px 10px;font-size:12px}
 #newTrack{margin-left:auto}
 button,label{background:white;color:inherit;font-size:14px;font-family:inherit;font-weight:600;gap:8px;cursor:pointer;border:none;justify-content:center;min-height:44px;min-width:44px;border-radius:11px;padding:0 15px;white-space:nowrap}
@@ -39,7 +40,8 @@ i{border-left:1px solid #d5deda;height:24px;margin:0 5px}
 .leaflet-control-attribution{font-size:10px}
 @media(max-width:720px){
 header{height:58px;padding:0 9px;gap:4px}
-.brand{font-size:16px;gap:5px}
+.brand{font-size:14px;letter-spacing:-.5px;gap:5px}
+.slogan{font-size:10px;line-height:11px;width:66px}
 .brand svg{width:27px;height:27px}
 .badge,header button svg,#points{display:none}
 button{padding:0 9px;font-size:12px;gap:5px}
@@ -56,7 +58,7 @@ strong{font-size:23px}
 i{margin:0 2px}
 }
 
-@media(max-width:365px){.brand{font-size:0;gap:0}header button{padding:0 6px}}
+@media(max-width:365px){.brand div{position:absolute;clip-path:inset(50%)}header button{padding:0 6px}}
 .anchor{display:grid;place-items:center;cursor:grab}
 .anchor:active{cursor:grabbing}
 .anchor::before{content:'';width:12px;height:12px;border:3px solid white;border-radius:50%;background:#3055ef;box-shadow:0 1px 5px #0005}
