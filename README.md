@@ -4,7 +4,7 @@
 
 **Zwei Klicks für einen Weg mit fünf Kurven.** MissingMile soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
 
-**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. Das Projekt hieß bis zum 26.12.2026 GPS Track, das Repository heißt weiterhin so.
+**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. Bis zum 26.12.2026 hieß das Projekt GPS Track.
 
 | Einstieg | Ergebnis |
 | --- | --- |
@@ -17,7 +17,7 @@
 2. [Bedienkonzept](docs/design.md) · Wie fühlt sich das auf Handy und Desktop an?
 3. [Technischer Entwurf](docs/technik.md) · Welche Teile aus OpenFireMapV2 helfen? Wie funktionieren Routing und Export?
 4. [Projektplan und Entscheidungen](docs/plan.md) · Was muss vor dem Bau geklärt sein?
-5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/GPS-Track/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
+5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/MissingMile/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
 
 Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
 
