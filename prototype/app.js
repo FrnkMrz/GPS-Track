@@ -17,32 +17,9 @@ map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.ope
 // Hidden until the terms of use are settled (decision of 26 December 2026). Tests may switch it on.
 const showBavarianMaps=window.showBavarianMaps===true;
 const bavaria={maxNativeZoom:18,attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>'};
-// One hue, three sizes: path, side street, main road. Bigger roads are wider and darker.
-const waySizes=[
-  {width:0,map:'#747e8e',aerial:'#ffffff'},
-  {width:1,map:'#636e80',aerial:'#d3d9e3'},
-  {width:2.5,map:'#4a5568',aerial:'#a3aec0'}
-].map((size,kind)=>{
-  const lines=ways.filter((_,i)=>kinds[i]===kind).map(w=>w.map(([,lat,lon])=>[lat,lon]));
-  return {...size,edge:L.polyline(lines,{interactive:false}),line:L.polyline(lines,{interactive:false})};
-});
-// Bottom to top: all edges, then paths, side streets and main roads.
-const wayLayers=[...waySizes.map(s=>s.edge),...waySizes.map(s=>s.line)];
-let aerialView=false;
 // The demo only knows the ways inside this area. The dashed line shows where they end.
 const area=L.latLngBounds([[49.54,11.30],[49.57,11.38]]);
 L.rectangle(area,{interactive:false,fill:false,color:'#5a6170',weight:1.5,opacity:.7,dashArray:'3 7'}).addTo(map);
-function showWays(){
-  if(!$('overlay').checked){wayLayers.forEach(l=>l.remove());return}
-  const zoom=map.getZoom(),scale=zoom<15?.6:zoom<16?.8:1;
-  for(const s of waySizes){
-    const weight=Math.max(2,Math.min(5,zoom-12))+s.width*scale;
-    s.line.setStyle({color:aerialView?s.aerial:s.map,opacity:1,weight});
-    s.edge.setStyle({color:aerialView?'#20242f':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5});
-  }
-  wayLayers.slice().reverse().forEach(l=>l.addTo(map).bringToBack());
-}
-map.on('zoomend',showWays);
 const drawing=L.layerGroup().addTo(map);
 let base,parts=[],past=[],future=[],magnetic=true;
 // The background is OpenFireMap. OSM tiles step in outside its area or if it cannot be loaded.
@@ -80,7 +57,6 @@ async function startBackground(){
 }
 function layer(aerial){
   show(tiles('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''}));
-  aerialView=aerial;showWays();
   $('run').ariaPressed=String(!aerial);
   $('sat').ariaPressed=String(aerial);
 }
@@ -215,12 +191,11 @@ function render(message,pick=null){
   $('added').textContent='davon ergänzt '+km(added)+' km';
   $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
   $('undo').disabled=!past.length;
-  $('loop').hidden=!canClose();
   $('redo').disabled=!future.length;
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':canClose()?'Tippe auf einen Weg zum Verlängern oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg zum Verlängern oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
 // Keep old geometries by reference. Never mutate a saved part.
 function commitParts(next,message){
@@ -237,21 +212,6 @@ function connect(from,to){
   if(a.offset>0.01)line.unshift(from);else line[0]=from;
   if(b.offset>0.01)line.push(to);else line[line.length-1]=to;
   return line;
-}
-function canClose(){
-  return parts.length>1&&distance(parts[0].line[0],parts.at(-1).line.at(-1))>=0.5;
-}
-function closeLoop(){
-  if(!canClose())return;
-  const from=parts.at(-1).line.at(-1),to=parts[0].line[0];
-  let line=[from,to];
-  if(magnetic){
-    if(snap(from).offset>30||snap(to).offset>30)return render('Start oder Ende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu schließen.');
-    line=connect(from,to);
-    if(!line)return render('Keine Verbindung zum Start. Wähle „Frei“, um direkt zu schließen.');
-  }
-  atStart=false;
-  commitParts([...parts,{line,free:!magnetic}],'Runde geschlossen.');
 }
 function moveAnchor(i,point){
   const next=parts.slice();
@@ -330,7 +290,6 @@ $('map').addEventListener('keydown',e=>{
   }
 });
 map.on('click',({latlng:p})=>add([p.lat,p.lng]));
-$('overlay').onchange=showWays;
 $('run').onclick=()=>layer(false);
 $('sat').onclick=()=>layer(true);
 $('fit').onclick=fit;
@@ -341,8 +300,6 @@ $('redo').onclick=()=>{if(future.length){dirty=true;past.push(parts);parts=futur
 $('magnet').onclick=()=>{magnetic=true;render()};
 $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);
-$('example').onclick=example;
-$('loop').onclick=closeLoop;
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 $('openFile').onclick=()=>$('file').click();
@@ -378,5 +335,5 @@ $('save').onclick=()=>{
 };
 $('maps').hidden=!showBavarianMaps;
 if(showBavarianMaps)layer(true);
-else{showWays();startBackground()}
+else startBackground();
 example();
