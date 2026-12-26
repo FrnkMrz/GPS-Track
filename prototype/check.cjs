@@ -70,7 +70,7 @@ assert.equal(fillTimes([0, 1], [null, null]), null);
 assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new Map([[0, 120000]]))), [0, 420000, 720000]);
 // A06: gaps between segments and jumps inside one. One unit is one metre here.
 {
-  const {findJumps, buildParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts})');
+  const {findJumps, buildParts, cutSpots, cutParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts, cutSpots, cutParts})');
   const metres = (a, b) => Math.abs(b[0] - a[0]), line = (from, to, step = 3) => Array.from({length: (to - from) / step + 1}, (_, i) => [from + i * step, 0]);
   const timed = l => l.map((_, i) => i * 1000), jump = [...line(0, 30), ...line(430, 460)];
   assert.deepEqual(plain(findJumps(jump, timed(jump), metres)), [11]);
@@ -82,6 +82,19 @@ assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new M
   assert.deepEqual(kinds([line(0, 30), line(430, 460), line(470, 500)]), ['Messung1', 'Messung11', 'Lücke2', 'Messung11', 'Pause2', 'Messung11']);
   assert.deepEqual(kinds([jump]), ['Messung1', 'Messung11', 'Lücke2', 'Messung11']);
   assert.deepEqual(kinds([line(0, 30), [[200, 0]], line(430, 460)]), ['Messung1', 'Messung11', 'Lücke2', 'Lücke2', 'Messung11'], 'einzelner Messpunkt');
+  // A07: cut at every point of a track with recorded, added and open parts, from both ends. What stays is exactly the rest.
+  const a = line(0, 30), b = line(430, 460), c = line(600, 630), all = buildParts([a, b, c], p => p[0] * 1000, metres);
+  const mixed = [...all.slice(0, 2), {line: [a.at(-1), [200, 0], b[0]], free: false, closes: true}, ...all.slice(3), {line: [c.at(-1), [700, 0], [800, 0]], free: true}];
+  const flat = parts => cutSpots(parts).map(([j, k]) => parts[j].line[k]), points = flat(mixed), before = JSON.stringify(mixed);
+  cutSpots(mixed).forEach((spot, i) => {
+    for (const [start, rest] of [[false, points.slice(0, i + 1)], [true, points.slice(i)]]) {
+      const cut = cutParts(mixed, start, spot);
+      assert.deepEqual(plain(flat(cut)), plain(rest), (start ? 'Start ' : 'Ende ') + i);
+      assert.ok(cut[0].line.length === 1 && cut.slice(1).every((p, j) => p.line.length > 1 && p.line[0] === cut[j].line.at(-1)));
+      assert.ok(cut.every(p => !p.source || p.measured.length === p.line.length && p.measured.every((m, k) => m === p.line[k])));
+    }
+  });
+  assert.equal(JSON.stringify(mixed), before);
 }
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
 const {terrarium, cells, heightAt, fillHeights, climb} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb})');

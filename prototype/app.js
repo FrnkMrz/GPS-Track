@@ -168,13 +168,14 @@ function onPress(marker,action){
 // Markers are drawn anew after every change. The focus then goes to the map instead of getting lost.
 function keepFocus(){
   const focused=document.activeElement;
-  return ()=>{if(focused&&focused!==document.body&&(!focused.isConnected||focused.disabled||focused.hidden))$('map').focus({preventScroll:true})};
+  return ()=>{if(focused&&focused!==document.body&&(!focused.isConnected||focused.disabled||!focused.getClientRects().length))$('map').focus({preventScroll:true})};
 }
 // A handle in the middle of every added part inserts a point there. Recorded parts have none.
 const handles=L.layerGroup().addTo(map);
 function showHandles(){
   const refocus=keepFocus();
   handles.clearLayers();
+  if(cutting)return;
   parts.forEach((p,j)=>{
     if(p.gap&&!p.rest)return showGap(p,j);
     if(!j||p.source||p.gap)return;
@@ -265,6 +266,8 @@ function removeNow(i){
   commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],'Punkt entfernt.');
 }
 let selected=null;
+// Set while the track is being shortened: which end, all its points, and the one chosen as the new end.
+let cutting=null;
 // Set while the next tap puts the selected point somewhere else.
 let moving=false;
 // The end that the next point extends. Tapping the first or last point switches it.
@@ -284,6 +287,9 @@ function render(message,pick=null){
   if(gap<0)inGap=null;
   selected=pick;
   moving=false;
+  cutting=null;
+  $('cutPanel').hidden=true;
+  $('tools').hidden=false;
   drawing.clearLayers();
   let length=0,added=0;
   for(const p of parts){
@@ -313,7 +319,7 @@ function render(message,pick=null){
       inGap=null;
       if(start||end&&i)atStart=start;
       else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
-      render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
+      render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.on('dragend',()=>{
@@ -324,6 +330,7 @@ function render(message,pick=null){
   showHandles();
   $('move').hidden=selected===null;
   $('move').ariaPressed='false';
+  $('cut').hidden=!cuttable(selected);
   $('remove').hidden=selected===null||!removable(selected);
   $('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
@@ -490,6 +497,7 @@ $('map').addEventListener('keydown',e=>{
 map.on('click',({latlng:p})=>place([p.lat,p.lng]));
 // The same as dragging, for everyone who cannot drag.
 function place(point){
+  if(cutting)return pickCut(point);
   return moving?moveAnchor(selected,point):add(point);
 }
 $('move').onclick=e=>{
@@ -501,10 +509,61 @@ $('move').onclick=e=>{
   $('hint').textContent=e.detail?'Tippe auf die neue Stelle.':'Karte mit den Pfeiltasten verschieben, mit Eingabe den Punkt setzen. Escape bricht ab.';
   $('map').focus({preventScroll:true});
 };
+// A07: a recording that began too early or ran on too long is cut at its start or end.
+const cuttable=i=>i!==null&&parts.length>1&&(!i||i===parts.length-1)&&measuredAt(i);
+const trackLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='gap'?sum:sum+lineLength(s.line),0);
+$('cut').onclick=()=>{
+  const spots=cutSpots(parts),start=!selected,range=$('cutAt');
+  cutting={start,spots};
+  selected=null;
+  for(const id of ['move','cut','remove','tools'])$(id).hidden=true;
+  $('cutPanel').hidden=false;
+  range.ariaLabel=start?'Neuer Start':'Neues Ende';
+  range.min=start?0:1;
+  range.max=spots.length-(start?2:1);
+  range.value=start?0:spots.length-1;
+  showCut();
+  $('hint').textContent='Schiebe den Regler oder tippe auf der Strecke auf den '+(start?'ersten':'letzten')+' richtigen Punkt.';
+  range.focus({preventScroll:true});
+};
+// The part to be removed turns grey. Nothing is changed yet.
+function showCut(){
+  const {start,spots}=cutting,at=+$('cutAt').value,[j,k]=spots[at],point=parts[j].line[k];
+  const next=cutParts(parts,start,spots[at]),length=trackLength(next),less=trackLength(parts)-length;
+  Object.assign(cutting,{next,less});
+  drawing.clearLayers();
+  handles.clearLayers();
+  const gone=(start?spots.slice(0,at+1):spots.slice(at)).map(([j,k])=>parts[j].line[k]);
+  for(const [color,weight,dashArray] of [['white',6,null],['#5a6170',3,'5 6']])L.polyline(gone,{interactive:false,color,weight,dashArray,smoothFactor:1,kind:'cut'}).addTo(drawing);
+  for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
+  L.marker(point,{interactive:false,keyboard:false,icon:L.divIcon({className:'anchor last '+(start?'start':'stop'),iconSize:[44,44]})}).addTo(drawing);
+  const time=recorded.get(point)?.time,when=time==null?'':' um '+clock(time);
+  $('km').textContent=km(length);
+  $('added').hidden=true;
+  $('cutAt').ariaValueText=(start?'Neuer Start':'Neues Ende')+when;
+  $('hint').textContent=(start?'Neuer Start':'Neues Ende')+when+'. '+km(less)+' km fallen weg.';
+  // Something must go and something must stay.
+  $('cutDone').disabled=gone.length<2||length<1;
+  $('save').disabled=true;
+  return point;
+}
+const cutPadding={paddingTopLeft:[60,100],paddingBottomRight:[80,190],animate:false};
+$('cutAt').oninput=()=>map.panInside(showCut(),cutPadding);
+// The nearest point of the track. Where it passes twice, the pass closer to the current choice.
+function pickCut(point){
+  const {spots}=cutting,range=$('cutAt'),target=map.latLngToContainerPoint(point);
+  const near=spots.map(([j,k],i)=>({i,d:map.latLngToContainerPoint(parts[j].line[k]).distanceTo(target)})).slice(+range.min,+range.max+1);
+  const best=near.reduce((a,b)=>b.d<a.d?b:a);
+  if(best.d>40){$('hint').textContent='Tippe näher an die Strecke oder schiebe den Regler.';return}
+  range.value=near.filter(n=>n.d<=best.d+8).reduce((a,b)=>Math.abs(b.i-range.value)<Math.abs(a.i-range.value)?b:a).i;
+  showCut();
+}
+$('cutCancel').onclick=()=>render('Nichts abgeschnitten.');
+$('cutDone').onclick=()=>commitParts(cutting.next,km(cutting.less)+' km abgeschnitten. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.');
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||selected===null||$('saveDialog').open)return;
-  inGap=null;
-  render('Auswahl aufgehoben.');
+  if(e.key!=='Escape'||selected===null&&!cutting||$('saveDialog').open)return;
+  if(!cutting)inGap=null;
+  render(cutting?'Nichts abgeschnitten.':'Auswahl aufgehoben.');
   $('map').focus({preventScroll:true});
 });
 $('aerial').onclick=()=>{$('aerial').ariaPressed=String($('aerial').ariaPressed!=='true');showAerial()};
@@ -544,7 +603,7 @@ $('file').onchange=async e=>{
     const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
     if(!reset(next,[]))return;
     original=doc.documentElement;
-    render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende, um dort zu verlängern.'));
+    render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende, um dort zu verlängern oder zu kürzen.'));
   }catch{render('Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
 };
 render();

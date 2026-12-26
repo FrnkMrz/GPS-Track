@@ -26,3 +26,15 @@ function buildParts(segments,timeOf,distance){
     return [gap,...part];
   });
 }
+// Every point of the track once, in walking order: which part it is in, and where.
+const cutSpots=parts=>parts.flatMap((p,j)=>p.line.flatMap((_,k)=>j&&!k?[]:[[j,k]]));
+// The track without everything after a point, or before it. The parts given stay untouched.
+function cutParts(parts,atStart,[j,k]){
+  const part=parts[j],last=part.line.length-1;
+  const piece=(from,to)=>({...part,line:part.line.slice(from,to),...(part.measured&&{measured:part.measured.slice(from,to)})});
+  if(!atStart)return j?[...parts.slice(0,j),piece(0,k+1)]:parts.slice(0,1);
+  if(!j)return parts;
+  const rest=k<last?[piece(k),...parts.slice(j+1)]:parts.slice(j+1),next=rest[0],point=part.line[k];
+  const recorded=part.source||part.gap||next?.source||next?.gap;
+  return [recorded?{line:[point],source:true,measured:[(part.source?part.measured[k]:next?.measured?.[0])??point]}:{line:[point],free:!!next?.free},...rest];
+}
