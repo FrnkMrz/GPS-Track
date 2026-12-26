@@ -19,6 +19,7 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
 | A11 | Mobil und am Desktop mit Touch, Maus und Tastatur bedienbar. | Bei 360 × 740 und 1440 × 900 bleiben Kernaktionen erreichbar. Ohne Ziehen lässt sich ein Punkt korrigieren. Fokus, Status und Fehler sind zugänglich. |
 | A12 | Originaldatei lokal halten und externe Datenflüsse erklären. | Netzwerktest zeigt keine Datei, Sensordaten oder Zeiten beim Routing. Bei Verzicht auf Routing bleibt manuelles Zeichnen möglich. Neustart nach bestätigtem Verwerfen zeigt keinen alten Track. |
 | A13 | Fehlende Höhen auf Wunsch aus Geländedaten ergänzen (Nutzerentscheidung vom 26.12.2026). | Das Häkchen im Speichermenü ist anfangs aus. Ohne Häkchen kein Abruf. Der Dienst erhält nur Kachelnummern, keine Koordinaten oder Datei. Gemessene Höhen bleiben unverändert, berechnete schließen ohne Sprung an. Quelle und Berechnung sind in Menü und Datei genannt. Bei einem Ausfall bleibt Speichern ohne Höhen möglich. |
+| A14 | Gezeichnete Länge begrenzen (Nutzerentscheidung vom 26.12.2026). Bis 30 km ohne Rückfrage, darüber einmal je Strecke bestätigen, über 100 km nicht möglich. Aufgezeichnete Abschnitte zählen nicht mit. Die Werte gelten für Laufen und Wandern. | Eine geöffnete Aufzeichnung von 120 km lässt sich verlängern. Nach Ablehnung oder über 100 km bleibt die Strecke unverändert und der Hinweis nennt den Grund. Kürzen und Rückgängig gehen immer. |
 
 ## Vier Reparaturen als Testfälle
 
