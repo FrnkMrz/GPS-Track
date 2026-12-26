@@ -309,6 +309,8 @@ function render(message,pick=null){
     const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
     const measured=measuredAt(i);
     const marker=L.marker(p.line.at(-1),{
+      // Start and end lie above their neighbours, they are needed most.
+      zIndexOffset:start||end?400:0,
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben',
       icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[44,44]})
