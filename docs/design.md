@@ -2,7 +2,7 @@
 
 ## Einstieg
 
-Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vektorkarte OpenFireMap. Als Ersatz dient die gedämpfte OSM-Standardkarte. Laufkarte und Luftbild aus Bayern sind vorerst ausgeblendet, die Umschaltung fehlt so lange. Blau zeigt den berechneten Weg, orange gestrichelt die freie Querung.
+Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vektorkarte OpenFireMap. Als Ersatz dient die gedämpfte OSM-Standardkarte. Laufkarte und Luftbild aus Bayern sind vorerst ausgeblendet, die Umschaltung fehlt so lange. Blau zeigt die Aufzeichnung, Magenta mit hellem Kern den berechneten Weg, Magenta gestrichelt die freie Querung.
 
 Für den späteren Pilot gilt folgender Einstieg.
 
@@ -30,7 +30,19 @@ Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mi
 
 ## Visuelle und zugängliche Gestaltung
 
-Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, ein kräftiges Blau für Track und Hauptaktion. Weißer Linienrand auf detailreichen Karten. Durchgezogen, gestrichelt und Symbole ergänzen Farben. Keine dauerhaft offene Werkzeugleiste für seltene Optionen. Animationen auf kurze Zustandswechsel beschränken und reduzierte Bewegung respektieren.
+Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, feste Farbrollen laut Tabelle. Weißer Linienrand auf detailreichen Karten. Durchgezogen, gestrichelt und Symbole ergänzen Farben. Keine dauerhaft offene Werkzeugleiste für seltene Optionen. Animationen auf kurze Zustandswechsel beschränken und reduzierte Bewegung respektieren.
+
+| Rolle | Farbe | Weiteres Merkmal |
+| --- | --- | --- |
+| Aufgezeichnet | Blau `#3a45d6` | durchgezogen |
+| Ergänzt am Weg | Magenta `#d6006e` | heller Kern |
+| Ergänzt frei | Magenta `#d6006e` | gestrichelt |
+| Pfad, Nebenstraße, Hauptstraße | Schiefer `#747e8e`, `#566173`, `#2a3341` | zunehmende Breite |
+| Text und Hauptknopf | `#20242f`, Nebentext `#5a6170` | |
+| Aktive Auswahl | `#ffd3e6` mit dunkler Schrift | |
+| Erledigt, Achtung, Fehler | `#1d6b4f`, `#8a5200`, `#b3261e` | immer mit Text oder Symbol, noch nicht eingebaut |
+
+Linien erreichen mindestens 3:1 gegen den Wald der Karte, Texte mindestens 4,5:1. Nutzerentscheidung vom 26.12.2026.
 
 Auf dem Handy liegt die aktuelle Aktion unten in Daumenreichweite, am Desktop schwebt sie über der Karte. Dialoge dürfen den bearbeiteten Abschnitt nicht verdecken. Zwei Finger zoomen, Wischen verschiebt die Karte, erst ein abgeschlossener Tipp setzt einen Punkt. Touchziele mindestens 44 × 44 CSS-Pixel. Tastatursteuerung über Kartenmitte, Pfeiltasten, Eingabe, Escape und eine geordnete Punktliste. Fokus nach Dialogschluss zurück zum Auslöser. Statusänderungen für Screenreader ankündigen.
 

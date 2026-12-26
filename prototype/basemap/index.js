@@ -4,8 +4,11 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@maplibre/maplibre-gl-leaflet';
 import {openBasemapArchive} from './basemap-source.js';
-import {buildFireStyle} from './basemap-style.js';
+import {buildFireStyle,COLORS} from './basemap-style.js';
 import {rasterizeIcons} from './basemap-icons.js';
+
+// Almost neutral land, so that ways and track stand out.
+Object.assign(COLORS,{forest:'#e0e3d5',green:'#e9ebe0',farmland:'#f1eee4',cemetery:'#e4e6db',wetland:'#dde5e6'});
 
 const HOST='https://pipeline.openfiremap.org';
 const here=file=>new URL(file,import.meta.url).href;

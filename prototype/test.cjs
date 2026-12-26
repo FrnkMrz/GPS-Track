@@ -133,6 +133,11 @@ const server=http.createServer((q,r)=>{
     const joined=JSON.parse(await state());
     assert.equal(joined.length,3);
     assert(!joined[2].free&&joined[2].line.length>10,'Anschluss folgt dem Weg');
+    // A02: only the new part counts and is drawn as added.
+    const kinds=()=>page.evaluate(()=>['recorded','added','free'].map(k=>drawing.getLayers().filter(l=>l.options.kind===k).length));
+    assert.deepEqual(await kinds(),[2,3,0]);
+    assert.equal(await page.locator('.anchor.recorded').count(),2);
+    assert.equal(await page.textContent('#added'),'davon ergänzt '+await page.evaluate(()=>km(parts[2].line.reduce((s,p,i,l)=>i?s+map.distance(l[i-1],p):0,0)))+' km');
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
@@ -155,8 +160,14 @@ const server=http.createServer((q,r)=>{
     accept=true;
     await dragLast(0,-45);
     assert.notEqual(await state(),opened);
+    // A02: a moved measurement is no longer recorded, undo brings it back.
+    assert.deepEqual(await kinds(),[2,0,2]);
+    assert.equal(await page.locator('.anchor.recorded').count(),1);
+    assert(await page.isVisible('#added'));
     await page.click('#undo');
     assert.equal(await state(),opened);
+    assert.deepEqual(await kinds(),[2,0,0]);
+    assert(await page.isHidden('#added'));
     // A05: free mode closes with a straight line.
     await page.click('#loop');
     assert(await page.evaluate(()=>parts[2].free&&parts[2].line.length===2));
