@@ -17,6 +17,17 @@ function formatDuration(ms){
   const s=Math.round(ms/1000),two=n=>String(n).padStart(2,'0');
   return s<3600?Math.floor(s/60)+':'+two(s%60):Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
 }
+// Time from a moment to the next (direction 1) or previous (-1) moment with this local clock time.
+// Uses real dates, because a day with a clock change has 23 or 25 hours and one hour can occur twice.
+function timeTo(moment,text,direction){
+  const [h,m,s=0]=text.split(':').map(Number),base=new Date(moment),HOUR=3600000;
+  const found=[-1,0,1,2].flatMap(day=>{
+    const t=new Date(base.getFullYear(),base.getMonth(),base.getDate()+day*direction,h,m,s).getTime();
+    return [t-HOUR,t,t+HOUR];
+  }).filter(t=>{const d=new Date(t);return d.getHours()===h&&d.getMinutes()===m&&d.getSeconds()===s})
+    .map(t=>(t-moment)*direction).filter(d=>d>=0);
+  return Math.min(...found);
+}
 // Known times stay exactly as they are. Points before, between and after them get a share by distance.
 // along: distance from the start for every point. times: known time or null. before, after: time for the added ends.
 function fillTimes(along,times,before=0,after=0){
