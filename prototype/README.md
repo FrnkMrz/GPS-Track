@@ -4,7 +4,7 @@
 
 1. Die Beispielstrecke führt mit zwei Ankern über 1,72 km am Rothenberg bei Schnaittach. Mit Rückgängig das Ende entfernen und auf einen anderen Weg tippen.
    Ein Klick auf einen vorhandenen Punkt ändert nichts. Ziehe ihn an eine andere Stelle und lasse los. Rückgängig stellt die vorherige Strecke wieder her.
-2. Zwischen **Satellit** und **Laufkarte** wechseln. **OSM-Wege** blendet nur die Linien aus. Der Magnet bleibt aktiv.
+2. Zwischen **Satellit** und **Laufkarte** wechseln. Je größer die Straße, desto breiter und dunkler die Linie: Hauptstraße, Nebenstraße, Weg oder Pfad. **OSM-Wege** blendet nur die Linien aus. Der Magnet bleibt aktiv.
 3. **Frei** wählen und mehrere Punkte quer über eine Wiese setzen. **Wegen folgen** wählen und auf den Wiedereinstieg tippen. Der nächste Klick berechnet wieder eine Route. Orange gestrichelt kennzeichnet die freie Verbindung.
 4. **GPX speichern** lädt nur die Geometrie herunter. **Neu** leert die Karte. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Endet er höchstens 30 m neben einem Weg, folgt der nächste Klick dem Wegenetz. Sonst zuerst **Frei** wählen. Gemessene Punkte lassen sich nur nach Bestätigung verschieben. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
 5. **Runde schließen** verbindet das Ende mit dem Start, je nach Modus über Wege oder direkt. Rückgängig nimmt die Verbindung zurück.

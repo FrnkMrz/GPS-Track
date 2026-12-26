@@ -14,15 +14,27 @@ for(const b of document.querySelectorAll('[data-icon]')){
 
 const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.555,11.355],16);
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · <a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>');
-// Two lines per way: a contrasting edge below, the way itself on top.
-const wayLines=ways.map(w=>w.map(([,lat,lon])=>[lat,lon]));
-const wayEdge=L.polyline(wayLines,{interactive:false}),paths=L.polyline(wayLines,{interactive:false});
+// One hue, three sizes: path, side street, main road. Bigger roads are wider and darker.
+const waySizes=[
+  {width:0,map:'#3fa78f',aerial:'#effff4'},
+  {width:1.5,map:'#14786a',aerial:'#a9e8cd'},
+  {width:4,map:'#07443d',aerial:'#4fc4a0'}
+].map((size,kind)=>{
+  const lines=ways.filter((_,i)=>kinds[i]===kind).map(w=>w.map(([,lat,lon])=>[lat,lon]));
+  return {...size,edge:L.polyline(lines,{interactive:false}),line:L.polyline(lines,{interactive:false})};
+});
+// Bottom to top: all edges, then paths, side streets and main roads.
+const wayLayers=[...waySizes.map(s=>s.edge),...waySizes.map(s=>s.line)];
 let aerialView=true;
 function showWays(){
-  if(!$('overlay').checked){wayEdge.remove();paths.remove();return}
-  const weight=Math.max(2,Math.min(5,map.getZoom()-12));
-  paths.addTo(map).setStyle({color:aerialView?'#f4ffc9':'#0f7a69',opacity:1,weight}).bringToBack();
-  wayEdge.addTo(map).setStyle({color:aerialView?'#1d3a30':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5}).bringToBack();
+  if(!$('overlay').checked){wayLayers.forEach(l=>l.remove());return}
+  const zoom=map.getZoom(),scale=zoom<15?.6:zoom<16?.8:1;
+  for(const s of waySizes){
+    const weight=Math.max(2,Math.min(5,zoom-12))+s.width*scale;
+    s.line.setStyle({color:aerialView?s.aerial:s.map,opacity:1,weight});
+    s.edge.setStyle({color:aerialView?'#1d3a30':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5});
+  }
+  wayLayers.slice().reverse().forEach(l=>l.addTo(map).bringToBack());
 }
 map.on('zoomend',showWays);
 const drawing=L.layerGroup().addTo(map);
