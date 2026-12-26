@@ -16,7 +16,7 @@ const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · <a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>');
 const paths=L.polyline(ways.map(w=>w.map(([,lat,lon])=>[lat,lon])),{interactive:false}).addTo(map);
 const drawing=L.layerGroup().addTo(map);
-let base,parts=[],future=[],magnetic=true;
+let base,parts=[],past=[],future=[],magnetic=true;
 function layer(aerial){
   if(base) base.remove();
   base=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{maxNativeZoom:18}).addTo(map);
@@ -44,7 +44,7 @@ function render(message){
     const end=i===parts.length-1;
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:'Punkt '+(i+1)+' verschieben',
+      title:(p.source?'Messpunkt ':'Punkt ')+(i+1)+' verschieben',
       icon:L.divIcon({className:'anchor'+(end?' last':''),iconSize:[40,40]})
     }).addTo(drawing);
     marker.on('click',e=>L.DomEvent.stopPropagation(e.originalEvent));
@@ -55,21 +55,43 @@ function render(message){
   });
   $('km').textContent=(length/1000).toFixed(2).replace('.',',');
   $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
-  $('undo').disabled=!parts.length;
+  $('undo').disabled=!past.length;
+  $('loop').hidden=!canClose();
   $('redo').disabled=!future.length;
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(snap(parts.at(-1).line.at(-1)).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(parts.at(-1).free&&snap(parts.at(-1).line.at(-1)).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
 // Keep old geometries by reference. Never mutate a saved part.
-let past=[];
 function commitParts(next,message){
   past.push(parts);
   future=[];
   parts=next;
   dirty=true;
   render(message);
+}
+// Route between two points and keep both exactly, even if they lie beside the path.
+function connect(from,to){
+  const a=snap(from),b=snap(to),line=route(a,b);
+  if(!line)return null;
+  if(a.offset>0.01)line.unshift(from);else line[0]=from;
+  if(b.offset>0.01)line.push(to);else line[line.length-1]=to;
+  return line;
+}
+function canClose(){
+  return parts.length>1&&distance(parts[0].line[0],parts.at(-1).line.at(-1))>=0.5;
+}
+function closeLoop(){
+  if(!canClose())return;
+  const from=parts.at(-1).line.at(-1),to=parts[0].line[0];
+  let line=[from,to];
+  if(magnetic){
+    if(snap(from).offset>30||snap(to).offset>30)return render('Start oder Ende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu schließen.');
+    line=connect(from,to);
+    if(!line)return render('Keine Verbindung zum Start. Wähle „Frei“, um direkt zu schließen.');
+  }
+  commitParts([...parts,{line,free:!magnetic}],'Runde geschlossen.');
 }
 function moveAnchor(i,point){
   const next=parts.slice();
@@ -81,6 +103,7 @@ function moveAnchor(i,point){
     point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
+  if(incoming.source&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
   if(i===0)next[0]={...incoming,line:[point]};
   for(const j of [i,i+1]){
     if(!j||!parts[j])continue;
@@ -89,7 +112,7 @@ function moveAnchor(i,point){
     const end=j===i?point:part.line.at(-1);
     if(distance(start,end)<0.5&&!part.source)return render('Punkte liegen zu nah zusammen.');
     // Imported geometry keeps every interior measurement.
-    const line=routed(part)?route(snap(start),snap(end)):[start,...part.line.slice(1,-1),end];
+    const line=routed(part)?connect(start,end):[start,...part.line.slice(1,-1),end];
     if(!line)return render('Keine Verbindung. Punkt bleibt unverändert.');
     line[0]=start;
     line[line.length-1]=end;
@@ -105,22 +128,24 @@ function add(point){
     if(target.offset>30)return render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.');
     if(prev){
       const start=snap(prev);
-      if(start.offset>0.01){
+      if(parts.at(-1).free&&start.offset>0.01){
         return commitParts([...parts,{line:[prev,target.point],free:true}],'Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
       }
-      line=route(start,target);
+      if(start.offset>30)return render('Das Trackende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu verbinden.');
+      if(distance(prev,target.point)<.5)return;
+      line=connect(prev,target.point);
       if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
-      line[0]=prev;
+      return commitParts([...parts,{line,free:false}],start.offset<1?undefined:'Track angeschlossen. Das Ende lag '+Math.round(start.offset)+' m neben dem Weg.');
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
   commitParts([...parts,{line,free:!magnetic}]);
 }
 let dirty=false, imported=false;
-function reset(next){
+function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
   dirty=false;imported=false;
-  parts=next;past=next.map((_,i)=>next.slice(0,i));future=[];magnetic=true;render();fit();return true;
+  parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
   const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
@@ -150,6 +175,8 @@ $('magnet').onclick=()=>{magnetic=true;render()};
 $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);
 $('example').onclick=example;
+$('loop').onclick=closeLoop;
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 $('openFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const file=e.target.files[0];
@@ -167,7 +194,7 @@ $('file').onchange=async e=>{
       return [+a,+b];
     });
     if(line.length<2||line.length>20000)throw Error();
-    if(!reset([{line:[line[0]],source:true},{line,source:true}]))return;
+    if(!reset([{line:[line[0]],source:true},{line,source:true}],[]))return;
     imported=true;
     render('Nur Verlauf geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
   }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}

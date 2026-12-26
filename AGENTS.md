@@ -1,6 +1,6 @@
 # Arbeitsregeln für GPS Track
 
-- Derzeit Planung. Vor Implementierung die Freigabe und Entscheidungen in docs/plan.md prüfen. Nutzerentscheidungen gehen dem Entwurf vor.
+- Freigegeben ist nur der lokale Klickprototyp. Vor der Pilotumsetzung die Freigabe und Entscheidungen in docs/plan.md prüfen. Nutzerentscheidungen gehen dem Entwurf vor.
 - Zuerst Anforderung und Abnahmetest, dann Code. Änderungen mit Issue und Anforderungs-ID verbinden. Dokumentation und Prüfberichte auf Deutsch.
 - Vor neuem Kartencode OpenFireMapV2 vergleichen. Übernommene Stellen, Herkunft und Lizenz dokumentieren. Keine Änderungen an Nachbarprojekten.
 - Originaldaten erhalten. Nur synthetische Testtracks einchecken. Keine persönlichen Bewegungsdaten, Secrets oder echten API-Aufrufe in CI.
