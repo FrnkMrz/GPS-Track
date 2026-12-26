@@ -17,7 +17,7 @@ for way in json.load(open(sys.argv[1]))['elements']:
     line = []
     for node,p in zip(way['nodes'],way['geometry']):
         lat,lon = p['lat'],p['lon']
-        if 49.54<=lat<=49.57 and 11.33<=lon<=11.38:
+        if 49.54<=lat<=49.57 and 11.30<=lon<=11.38:
             line.append([node,lat,lon])
         else:
             if len(line)>1: ways.append(line); kinds.append(kind(t['highway']))

@@ -12,7 +12,7 @@ for(const b of document.querySelectorAll('[data-icon]')){
   b.title=b.ariaLabel||b.textContent;
 }
 
-const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.555,11.355],16);
+const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
 // Hidden until the terms of use are settled (decision of 26 December 2026). Tests may switch it on.
 const showBavarianMaps=window.showBavarianMaps===true;
@@ -84,7 +84,7 @@ function layer(aerial){
 function fit(){
   const data=parts.flatMap(p=>p.line);
   if(data.length) map.fitBounds(data,{paddingTopLeft:[55,125],paddingBottomRight:[75,155],maxZoom:17,animate:false});
-  else map.setView([49.555,11.36],16,{animate:false});
+  else map.setView([49.549,11.32],16,{animate:false});
 }
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 // The parts of a line as drawn: recorded, added along ways, or added freely.
@@ -230,7 +230,8 @@ function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
-  const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
+  // Field tracks along the A 9 west of Schnaittach.
+  const a=snap([49.542,11.318]),b=snap([49.5555,11.3224]);
   reset([{line:[a.point]},{line:route(a,b)}]);
 }
 $('map').setAttribute('aria-label','Karte von Schnaittach. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');

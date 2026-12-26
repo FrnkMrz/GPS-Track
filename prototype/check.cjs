@@ -11,6 +11,11 @@ for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
 const {snap, route, distance, ways, kinds} = vm.runInNewContext(
   read('network.js') + '\n' + read('routing.js') + '\n({snap, route, distance, ways, kinds})'
 );
+// The example follows field tracks beside the motorway, not the state road.
+const demo = route(snap([49.542, 11.318]), snap([49.5555, 11.3224]));
+const demoLength = demo.slice(1).reduce((sum, p, i) => sum + distance(demo[i], p), 0);
+assert.ok(demoLength > 1890 && demoLength < 1930, demoLength);
+assert.ok(demo.every(([, lon]) => lon < 11.33), 'Beispiel liegt nicht westlich von Schnaittach');
 const start = snap([49.554, 11.354]);
 const end = snap([49.559, 11.365]);
 const line = route(start, end);
@@ -28,4 +33,4 @@ assert.equal(kinds.length, ways.length);
 assert.deepEqual([...new Set(kinds)].sort(), [0, 1, 2]);
 const stateRoad = ways.findIndex(w => w.some(([, lat, lon]) => lat === 49.5471301 && lon === 11.3435146));
 assert.equal(kinds[stateRoad], 2);
-console.log('Beispielstrecke geprüft', Math.round(length), 'm');
+console.log('Beispielstrecke geprüft', Math.round(demoLength), 'm, Teststrecke', Math.round(length), 'm');
