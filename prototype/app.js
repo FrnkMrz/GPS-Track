@@ -47,25 +47,36 @@ let openFireMap=null;
 function show(next){
   if(base)base.remove();
   base=next.addTo(map);
-  base.on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
+}
+function tiles(url,options){
+  return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
 }
 function chooseBackground(){
-  const own=!!openFireMap&&L.latLngBounds(openFireMap.bounds).contains(map.getCenter());
-  if(base&&own===(base===openFireMap?.layer))return;
+  // OpenFireMap is transparent outside its area, so it has to cover the whole view.
+  const own=!!openFireMap&&L.latLngBounds(openFireMap.bounds).contains(map.getBounds());
+  if(base&&own===!(base instanceof L.TileLayer))return;
   // The tile policy requires a referrer.
-  show(own?openFireMap.layer:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'}));
+  show(own?openFireMap.layer:tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'}));
+}
+// Stays on OSM tiles until the page is reloaded, so the background does not flicker between both.
+function dropOpenFireMap(reason){
+  if(!openFireMap)return;
+  console.info('OpenFireMap ausgefallen, OSM-Karte aktiv:',reason);
+  openFireMap=null;
+  chooseBackground();
 }
 async function startBackground(){
   // On a slow connection OSM tiles bridge the wait. OpenFireMap still takes over once it is ready.
   const bridge=setTimeout(chooseBackground,8000);
   map.on('moveend',()=>{if(base)chooseBackground()});
-  try{openFireMap=await import('./dist/basemap.js').then(m=>m.createOpenFireMap())}
+  try{openFireMap=await import('./dist/basemap.js').then(m=>m.createOpenFireMap());openFireMap.layer.on('tileerror',e=>dropOpenFireMap(e.reason))}
   catch(e){console.info('OpenFireMap nicht verfügbar, OSM-Karte aktiv:',e.message)}
   clearTimeout(bridge);
-  chooseBackground();
+  try{chooseBackground()}
+  catch(e){base=null;dropOpenFireMap(e.message)}
 }
 function layer(aerial){
-  show(L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''}));
+  show(tiles('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''}));
   aerialView=aerial;showWays();
   $('run').ariaPressed=String(!aerial);
   $('sat').ariaPressed=String(aerial);

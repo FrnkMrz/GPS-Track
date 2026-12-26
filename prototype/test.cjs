@@ -11,6 +11,9 @@ archive.write('PMTiles');archive[7]=3;
 archive[97]=archive[98]=archive[99]=1;archive[101]=15;
 [5,45,18,56].forEach((n,i)=>archive.writeInt32LE(n*1e7,102+4*i));
 archive.write('{}',128);
+// The same file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
+const broken=Buffer.concat([archive.subarray(0,127),Buffer.from([1,0,0x80,0xa8,0xd6,0xb9,7,10,1]),Buffer.from('{}')]);
+[127,9,136,2,0,0,138,10].forEach((n,i)=>broken.writeBigUInt64LE(BigInt(n),8+8*i));
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'};
 const server=http.createServer((q,r)=>{
   const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
@@ -27,7 +30,7 @@ const server=http.createServer((q,r)=>{
   const bavaria=mode==='Bayern',own=mode==='OpenFireMap';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
-  let allowOsm=false;
+  let allowOsm=false,lost=0;
   if(bavaria)await page.addInitScript(()=>{window.showBavarianMaps=true});
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   page.on('pageerror',e=>errors.push(e.message));
@@ -40,10 +43,12 @@ const server=http.createServer((q,r)=>{
     hosts.add(url.hostname);
     if(url.hostname==='pipeline.openfiremap.org'&&!bavaria){
       const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'ETag,Content-Range'};
-      if(!own)return r.abort();
+      const file=mode==='OSM nach Ausfall'?broken:archive;
+      if(!own&&file!==broken)return r.abort();
       if(url.pathname==='/basemap/de.json')return r.fulfill({headers,json:{file:'basemap/test.pmtiles'}});
       const [,from,to]=(r.request().headers().range||'bytes=0-129').match(/(\d+)-(\d+)/).map(Number);
-      return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,129)+'/130'},body:archive.subarray(from,to+1)});
+      if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
+      return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,file.length-1)+'/'+file.length},body:file.subarray(from,to+1)});
     }
     if(url.hostname===(bavaria?'wmtsod1.bayernwolke.de':'tile.openstreetmap.org')&&(!own||allowOsm))return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
@@ -52,6 +57,7 @@ const server=http.createServer((q,r)=>{
   await page.goto(home);
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
+  assert.equal(lost>0,mode==='OSM nach Ausfall');
   if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:bavaria?/Bayerische/:/^© OpenStreetMap-Mitwirkende$/);
   assert.equal(await page.textContent('#km'),'1,72');
@@ -59,6 +65,10 @@ const server=http.createServer((q,r)=>{
   if(own){
     allowOsm=true;
     await page.evaluate(()=>map.setView([40.4,-3.7],12,{animate:false}));
+    assert(await page.evaluate(()=>base!==openFireMap.layer));
+    await page.evaluate(()=>fit());
+    // At the edge the centre is still covered, the view is not.
+    await page.evaluate(()=>map.setView([50,17.9],8,{animate:false}));
     assert(await page.evaluate(()=>base!==openFireMap.layer));
     await page.evaluate(()=>fit());
     assert(await page.evaluate(()=>base===openFireMap.layer));
@@ -231,6 +241,6 @@ const server=http.createServer((q,r)=>{
   console.log(width,mode,'OK',km);
   await page.close();
  };
- await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[1200,'OSM ohne WebGL'],[1200,'Bayern']].map(args=>run(...args)));
+ await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL'],[1200,'Bayern']].map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

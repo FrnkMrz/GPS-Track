@@ -31,6 +31,8 @@ export async function createOpenFireMap(){
   });
   layer.on('add',()=>{
     const gl=layer.getMaplibreMap();
+    // Reported once the failed request has settled. The archive has already retried by then.
+    gl.on('error',e=>{if(e.sourceId)setTimeout(()=>layer.fire('tileerror',{reason:e.error?.message}))});
     // Before the first tile is drawn, so that no sign is missing.
     gl.once('style.load',()=>icons.forEach((icon,id)=>gl.addImage(id,icon.data,{pixelRatio:icon.pixelRatio})));
   });
