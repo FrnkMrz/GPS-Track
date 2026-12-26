@@ -1,6 +1,6 @@
 # Garmin-Rückimport testen
 
-Gehört zu [#2](https://github.com/FrnkMrz/GPS-Track/issues/2), Anforderungen A07–A10. **Frage** · Nimmt Garmin Connect eine korrigierte Datei an, wenn das Original schon im Konto liegt?
+Gehört zu [#2](https://github.com/FrnkMrz/MissingMile/issues/2), Anforderungen A07–A10. **Frage** · Nimmt Garmin Connect eine korrigierte Datei an, wenn das Original schon im Konto liegt?
 
 **Nur in einem Testkonto importieren.** Die Läufe sind erfunden und würden im eigenen Konto Statistik und Trainingswerte verfälschen. Nichts löschen und keine Zeiten ändern, um eine Ablehnung zu umgehen.
 
