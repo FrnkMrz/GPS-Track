@@ -207,7 +207,7 @@ function removeNow(i){
 let selected=null;
 // The end that the next point extends. Tapping the first or last point switches it.
 let atStart=false;
-const activeEnd=()=>atStart?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
+const activeEnd=(start=atStart)=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
   if(parts.length<2)atStart=false;
   selected=pick;
@@ -319,11 +319,17 @@ function extend(line,free,message){
   commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
 }
 function add(point){
-  const follow=magnetic;
+  const follow=magnetic,start=atStart;
   return withWays(()=>{
-    const {point:prev}=activeEnd();
+    const {point:prev}=activeEnd(start);
     return !follow?[]:prev?[[point],[prev],[prev,point]]:[[point]];
-  },()=>addNow(point,follow));
+  },()=>{
+    // The tap belongs to the end that was active then. A later choice stays for the next one.
+    const chosen=atStart;
+    atStart=start;
+    addNow(point,follow);
+    if(chosen!==start){atStart=chosen;render($('hint').textContent)}
+  });
 }
 function addNow(point,follow){
   const {point:prev,part:edge}=activeEnd();
@@ -357,7 +363,8 @@ function example(){
   // Field tracks along the A 9 west of Schnaittach.
   const ends=[[49.542,11.318],[49.5555,11.3224]];
   return withWays(()=>[ends],()=>{
-    if(parts.length)return;
+    // Whoever has already tapped wants to draw, not see the example.
+    if(parts.length||waiting>1)return;
     const [a,b]=ends.map(snap),line=route(a,b);
     if(line)reset([{line:[a.point]},{line}]);
   });

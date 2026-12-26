@@ -98,6 +98,23 @@ const server=http.createServer((q,r)=>{
     const c=add([49.554,11.354]);reset([]);await c;counts.push(parts.length);
     return counts;
   }),[2,4,true,false,true,0]);
+  // A tap keeps the end it was made for, even if the other end is chosen while its ways load.
+  // Taps made before the example is ready replace it.
+  assert.deepEqual(await page.evaluate(async()=>{
+    const forget=()=>{nodes.clear();edges.length=0;loaded.clear();borders.clear()};
+    magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;
+    const old=JSON.stringify(parts[1]);
+    forget();
+    const tap=add([49.554,11.354]);atStart=true;render();await tap;
+    const result=[JSON.stringify(parts[1])===old,parts.length,atStart];
+    dirty=false;reset([]);forget();
+    const shown=example();magnetic=false;
+    const taps=[add([49.55,11.35]),add([49.551,11.351])];
+    await shown;await Promise.all(taps);
+    result.push(parts.length,parts[1].free);
+    dirty=false;reset([]);
+    return result;
+  }),[true,3,true,2,true]);
   // The remaining steps use the winding path at the Rothenberg.
   await page.evaluate(()=>loadWays([[[49.54,11.30],[49.57,11.38]]]));
   const rothenberg=()=>page.evaluate(()=>{
