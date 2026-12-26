@@ -72,7 +72,9 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
-  if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
+  if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
+  // Only what helps to find the way: no house numbers, no signs for drivers.
+  if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:/^© OpenStreetMap-Mitwirkende$/);
   if(down){
     // A04: without the ways nothing happens silently. Free drawing works, and the next tap tries again.
@@ -759,6 +761,17 @@ const server=http.createServer((q,r)=>{
   const accessible=async()=>assert.deepEqual(await page.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '))),[]);
   await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   await accessible();
+  // The very first point can be selected too, moved and removed.
+  await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35])});
+  await page.locator('.anchor').press('Enter');
+  assert(await page.locator('#move').isVisible()&&await page.locator('#remove').isVisible());
+  await page.click('#move');
+  await page.evaluate(()=>place([49.5505,11.3505]));
+  assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.line)),[[[49.5505,11.3505]]]);
+  await page.locator('.anchor').press('Enter');
+  await page.click('#remove');
+  assert.equal(await page.evaluate(()=>parts.length),0);
+  await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   // A point is moved without dragging: by tapping the new place, or with the keyboard alone.
   const focused=()=>page.evaluate(()=>document.activeElement.id);
   await page.locator('.anchor').nth(2).click();
