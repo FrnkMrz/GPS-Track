@@ -43,7 +43,7 @@ function addTile(tx,ty,features){
         const [a,b]=[line[i-1],line[i]];
         if(a[0]===b[0]&&a[1]===b[1])continue;
         // An inner corner of a bridge has its own key, so it never meets the way below.
-        const s={a,b,line,level,ka:at(...a)+(i>1?level:''),kb:at(...b)+(i<line.length-1?level:''),cuts:[]};
+        const s={kind:f.kind_detail,a,b,line,level,ka:at(...a)+(i>1?level:''),kb:at(...b)+(i<line.length-1?level:''),cuts:[]};
         segments.push(s);
         for(let x=Math.floor((Math.min(a[0],b[0])-LOOSE)/CELL);x<=Math.floor((Math.max(a[0],b[0])+LOOSE)/CELL);x++)
           for(let y=Math.floor((Math.min(a[1],b[1])-LOOSE)/CELL);y<=Math.floor((Math.max(a[1],b[1])+LOOSE)/CELL);y++){
@@ -77,9 +77,10 @@ function addTile(tx,ty,features){
       for(const o of grid.get(at(Math.floor(p[0]/CELL),Math.floor(p[1]/CELL)))||[]){
         if(o===s)continue;
         if(o.level){
-          // Stairs may reach a bridge halfway. Only a corner of the bridge at that very spot tells them from a way below.
+          // Stairs, or a ramp that is part of the bridge, may reach it halfway, at a corner at that very spot.
+          // Any other way ending there may just as well lie below, the tiles do not tell. The end of a bridge is open to all.
           if(loose&&o.line!==s.line)for(const [c,k] of [[o.a,o.ka],[o.b,o.kb]])
-            if(Math.hypot(p[0]-c[0],p[1]-c[1])<=1){joints.push([key,p,k,c]);met=true}
+            if((s.kind==='steps'||s.level===o.level||k===at(...c))&&Math.hypot(p[0]-c[0],p[1]-c[1])<=1){joints.push([key,p,k,c]);met=true}
           continue;
         }
         if(end||!s.level)met=attach(p,key,o)&&o.line!==s.line||met;
