@@ -2,7 +2,6 @@
 const GPX='http://www.topografix.com/GPX/1/1';
 const two=n=>String(n).padStart(2,'0');
 const clock=(time,seconds=true)=>{const d=new Date(time);return two(d.getHours())+':'+two(d.getMinutes())+(seconds?':'+two(d.getSeconds()):'')};
-const DAY=86400000;
 let track=null;
 // Points in walking order. A stop at one place has several recorded points, all of them stay.
 function collect(){
@@ -28,11 +27,9 @@ const chosen=()=>new FormData($('saveForm')).get('kind');
 function newRange(){
   const date=$('date').value,from=$('startTime').value,to=$('endTime').value;
   if(!date||!from||!to)return null;
-  const [y,m,d]=date.split('-').map(Number),at=(text,day)=>new Date(y,m-1,day,...text.split(':').map(Number)).getTime();
-  const start=at(from,d);
-  let end=at(to,d);
-  if(end<start)end=at(to,d+1);
-  return {start,end,overnight:end>start&&to<from};
+  const [y,m,d]=date.split('-').map(Number),start=new Date(y,m-1,d,...from.split(':').map(Number)).getTime();
+  const end=start+timeTo(start,to,1);
+  return {start,end,overnight:new Date(end).getDate()!==new Date(start).getDate()};
 }
 // The complete list of times, or null while something is missing.
 function allTimes(){
@@ -101,12 +98,8 @@ function bindEnd(key,durationId,clockId,from){
   $(durationId).oninput=()=>{track[key]=parseDuration($(durationId).value);showEnds(durationId);update()};
   $(clockId).oninput=()=>{
     const text=$(clockId).value;
-    if(!text)track[key]=null;
-    else{
-      const base=new Date(from()),[h,m,s=0]=text.split(':').map(Number);
-      const difference=(h*3600+m*60+s-base.getHours()*3600-base.getMinutes()*60-base.getSeconds())*1000;
-      track[key]=((key==='before'?-difference:difference)%DAY+DAY)%DAY;
-    }
+    // The fields show whole seconds.
+    track[key]=text?timeTo(Math.floor(from()/1000)*1000,text,key==='before'?-1:1):null;
     showEnds(clockId);update();
   };
 }
