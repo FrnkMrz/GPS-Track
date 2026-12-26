@@ -42,8 +42,16 @@ function render(message){
   }
   parts.forEach((p,i)=>{
     const end=i===parts.length-1;
-    L.circleMarker(p.line.at(-1),{interactive:false,radius:end?9:6,weight:3,color:'white',fillOpacity:1,fillColor:end?'#152c31':'#3055ef'}).addTo(drawing);
-    if(end)L.circleMarker(p.line.at(-1),{interactive:false,radius:3,stroke:false,fillColor:'#c0f577',fillOpacity:1}).addTo(drawing);
+    const marker=L.marker(p.line.at(-1),{
+      draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
+      title:'Punkt '+(i+1)+' verschieben',
+      icon:L.divIcon({className:'anchor'+(end?' last':''),iconSize:[40,40]})
+    }).addTo(drawing);
+    marker.on('click',e=>L.DomEvent.stopPropagation(e.originalEvent));
+    marker.on('dragend',()=>{
+      const {lat,lng}=marker.getLatLng();
+      moveAnchor(i,[lat,lng]);
+    });
   });
   $('km').textContent=(length/1000).toFixed(2).replace('.',',');
   $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
@@ -54,6 +62,41 @@ function render(message){
   $('free').ariaPressed=String(!magnetic);
   $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(snap(parts.at(-1).line.at(-1)).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
+// Keep old geometries by reference. Never mutate a saved part.
+let past=[];
+function commitParts(next,message){
+  past.push(parts);
+  future=[];
+  parts=next;
+  dirty=true;
+  render(message);
+}
+function moveAnchor(i,point){
+  const next=parts.slice();
+  const incoming=parts[i], outgoing=parts[i+1];
+  const routed=p=>p&&!p.free&&!p.source;
+  if((i>0&&routed(incoming))||routed(outgoing)||(parts.length===1&&!incoming.free)){
+    const target=snap(point);
+    if(target.offset>30)return render('Kein Weg in der Nähe. Punkt bleibt unverändert.');
+    point=target.point;
+  }
+  if(distance(point,incoming.line.at(-1))<0.5)return render();
+  if(i===0)next[0]={...incoming,line:[point]};
+  for(const j of [i,i+1]){
+    if(!j||!parts[j])continue;
+    const part=parts[j];
+    const start=j===i?part.line[0]:point;
+    const end=j===i?point:part.line.at(-1);
+    if(distance(start,end)<0.5&&!part.source)return render('Punkte liegen zu nah zusammen.');
+    // Imported geometry keeps every interior measurement.
+    const line=routed(part)?route(snap(start),snap(end)):[start,...part.line.slice(1,-1),end];
+    if(!line)return render('Keine Verbindung. Punkt bleibt unverändert.');
+    line[0]=start;
+    line[line.length-1]=end;
+    next[j]={...part,line};
+  }
+  commitParts(next);
+}
 function add(point){
   const prev=parts.at(-1)?.line.at(-1);
   let line=prev?[prev,point]:[point];
@@ -63,9 +106,7 @@ function add(point){
     if(prev){
       const start=snap(prev);
       if(start.offset>0.01){
-        dirty=true;parts.push({line:[prev,target.point],free:true});
-        future=[];
-        return render('Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
+        return commitParts([...parts,{line:[prev,target.point],free:true}],'Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
       }
       line=route(start,target);
       if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
@@ -73,15 +114,13 @@ function add(point){
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
-  dirty=true;parts.push({line,free:!magnetic});
-  future=[];
-  render();
+  commitParts([...parts,{line,free:!magnetic}]);
 }
 let dirty=false, imported=false;
 function reset(next){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
   dirty=false;imported=false;
-  parts=next;future=[];magnetic=true;render();fit();return true;
+  parts=next;past=next.map((_,i)=>next.slice(0,i));future=[];magnetic=true;render();fit();return true;
 }
 function example(){
   const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
@@ -94,8 +133,8 @@ $('sat').onclick=()=>layer(true);
 $('fit').onclick=fit;
 $('plus').onclick=()=>map.zoomIn();
 $('minus').onclick=()=>map.zoomOut();
-$('undo').onclick=()=>{dirty=true;if(parts.length)future.push(parts.pop());render()};
-$('redo').onclick=()=>{dirty=true;if(future.length)parts.push(future.pop());render()};
+$('undo').onclick=()=>{if(past.length){dirty=true;future.push(parts);parts=past.pop();render()}};
+$('redo').onclick=()=>{if(future.length){dirty=true;past.push(parts);parts=future.pop();render()}};
 $('magnet').onclick=()=>{magnetic=true;render()};
 $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);
@@ -117,7 +156,7 @@ $('file').onchange=async e=>{
       return [+a,+b];
     });
     if(line.length<2||line.length>20000)throw Error();
-    if(!reset([{line:[line[0]]},{line}]))return;
+    if(!reset([{line:[line[0]],source:true},{line,source:true}]))return;
     imported=true;
     render('Nur Verlauf geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
   }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}

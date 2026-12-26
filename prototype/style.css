@@ -55,3 +55,7 @@ i{margin:0 2px}
 }
 
 @media(max-width:365px){.brand{font-size:0;gap:0}header button{padding:0 6px}}
+.anchor{display:grid;place-items:center;cursor:grab}
+.anchor:active{cursor:grabbing}
+.anchor::before{content:'';width:12px;height:12px;border:3px solid white;border-radius:50%;background:#3055ef;box-shadow:0 1px 5px #0005}
+.anchor.last::before{width:18px;height:18px;background:radial-gradient(circle,#c0f577 25%,#152c31 28%)}
