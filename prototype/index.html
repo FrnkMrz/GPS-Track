@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <header>
-  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div>MissingMile<span class="slogan" lang="en">Forgot to hit Start/Stop?</span></div></div>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Forgot to hit Start/Stop?</span></div></div>
   <span class="badge">Prototyp</span>
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="openFile" data-icon="open">GPX öffnen</button>
@@ -14,18 +14,18 @@
   <button class="primary" id="save" data-icon="save">GPX speichern</button>
 </header>
 <main>
-  <div id="map" aria-label="Karte"></div>
-  <section class="summary card">
-    <small>STRECKE</small>
-    <div><strong id="km"></strong> km <span id="points"></span></div>
+  <div id="map" role="application" aria-label="Karte"></div>
+  <section class="summary card" aria-label="Strecke">
+    <small aria-hidden="true">STRECKE</small>
+    <div role="status"><strong id="km"></strong> km <span id="points"></span></div>
     <p id="added" hidden></p>
   </section>
   <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="50" max="100" step="5" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
-  <div class="zoom card"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
+  <div class="zoom card" role="group" aria-label="Kartenausschnitt"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
   <div class="dock">
-    <button id="remove" class="card" hidden>Punkt entfernen</button>
+    <div class="point"><button id="move" class="card" aria-pressed="false" hidden>Punkt versetzen</button><button id="remove" class="card" hidden>Punkt entfernen</button></div>
     <div id="hint" role="status"></div>
-    <div class="card group">
+    <div class="card group" role="group" aria-label="Zeichnen">
       <button id="magnet" data-icon="route">Wegen folgen</button>
       <button id="free" data-icon="pen">Frei</button>
       <i></i>
@@ -51,17 +51,17 @@
       </div>
       <div class="pair">
         <label class="field">Start<input id="startTime" type="time"></label>
-        <label class="field">Ende<input id="endTime" type="time"></label>
+        <label class="field">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
       </div>
     </div>
     <dl id="facts"></dl>
     <div id="gaps"></div>
     <div class="pair" id="before">
-      <label class="field">Dauer vorn ergänzt<input id="beforeTime" placeholder="min:s"></label>
+      <label class="field">Dauer vorn ergänzt<input id="beforeTime" aria-describedby="saveNote" placeholder="min:s"></label>
       <label class="field">Neuer Start<input id="newStart" type="time" step="1"></label>
     </div>
     <div class="pair" id="after">
-      <label class="field">Dauer hinten ergänzt<input id="afterTime" placeholder="min:s"></label>
+      <label class="field">Dauer hinten ergänzt<input id="afterTime" aria-describedby="saveNote" placeholder="min:s"></label>
       <label class="field">Neues Ende<input id="newEnd" type="time" step="1"></label>
     </div>
     <label class="check"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>

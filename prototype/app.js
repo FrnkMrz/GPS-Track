@@ -11,7 +11,9 @@ for(const b of document.querySelectorAll('[data-icon]')){
   b.title=b.ariaLabel||b.textContent;
 }
 
-const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
+// Whoever asked the system for less motion gets none here.
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
 // Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
 map.createPane('aerial').style.zIndex=150;
@@ -149,6 +151,9 @@ function middle(line){
 }
 // Click, tap, Enter and space do the same. Leaflet itself ignores the keyboard on markers.
 function onPress(marker,action){
+  const icon=marker.getElement();
+  // Reached with the Tab key, a point outside the view or below the controls is brought into it.
+  icon.addEventListener('focus',()=>{if(icon.matches(':focus-visible'))map.panInside(marker.getLatLng(),{paddingTopLeft:[60,100],paddingBottomRight:[80,150],animate:false})});
   marker.on('click keydown',({type,originalEvent:e})=>{
     if(type==='keydown'){
       if(e.repeat||e.key!=='Enter'&&e.key!==' ')return;
@@ -158,9 +163,15 @@ function onPress(marker,action){
     action();
   });
 }
+// Markers are drawn anew after every change. The focus then goes to the map instead of getting lost.
+function keepFocus(){
+  const focused=document.activeElement;
+  return ()=>{if(focused&&focused!==document.body&&(!focused.isConnected||focused.disabled||focused.hidden))$('map').focus({preventScroll:true})};
+}
 // A handle in the middle of every added part inserts a point there. Recorded parts have none.
 const handles=L.layerGroup().addTo(map);
 function showHandles(){
+  const refocus=keepFocus();
   handles.clearLayers();
   parts.forEach((p,j)=>{
     if(p.gap&&!p.rest)return showGap(p,j);
@@ -170,6 +181,7 @@ function showHandles(){
     const marker=L.marker(middle(p.line).point,{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:'Punkt zwischen '+j+' und '+(j+1)+' einfügen',
+      // Not larger: it would catch taps on the ways beside it.
       icon:L.divIcon({className:'handle',iconSize:[40,40]})
     }).addTo(handles);
     onPress(marker,()=>insertAnchor(j));
@@ -178,6 +190,7 @@ function showHandles(){
       insertAnchor(j,[lat,lng]);
     });
   });
+  refocus();
 }
 function showGap(p,j){
   const [a,b]=p.line,text='Lücke '+(map.distance(a,b)<1000?Math.round(map.distance(a,b)/10)*10+' m':km(map.distance(a,b))+' km');
@@ -245,12 +258,16 @@ function removeNow(i){
   commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],'Punkt entfernt.');
 }
 let selected=null;
+// Set while the next tap puts the selected point somewhere else.
+let moving=false;
 // The end that the next point extends. Tapping the first or last point switches it.
 let atStart=false;
 const activeEnd=(start=atStart)=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
+  const refocus=keepFocus();
   if(parts.length<2)atStart=false;
   selected=pick;
+  moving=false;
   drawing.clearLayers();
   let length=0,added=0;
   for(const p of parts){
@@ -272,12 +289,12 @@ function render(message,pick=null){
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben',
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
       if(start||end&&i)atStart=start;
-      render(start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur verschieben ist möglich.',i);
-      if(removable(i))$('remove').focus({preventScroll:true});
+      render(start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
+      $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.on('dragend',()=>{
       const {lat,lng}=marker.getLatLng();
@@ -285,6 +302,8 @@ function render(message,pick=null){
     });
   });
   showHandles();
+  $('move').hidden=selected===null;
+  $('move').ariaPressed='false';
   $('remove').hidden=selected===null||!removable(selected);
   $('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
@@ -296,6 +315,7 @@ function render(message,pick=null){
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
   $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
 const ASK_KM=30,MAX_KM=100;
@@ -431,12 +451,30 @@ $('map').addEventListener('keydown',e=>{
   if(e.key==='Enter'){
     e.preventDefault();
     const center=map.getCenter();
-    add([center.lat,center.lng]);
+    place([center.lat,center.lng]);
   }else if(e.key.startsWith('Arrow')){
-    $('hint').textContent='Mit Eingabe einen Punkt in der Kartenmitte setzen.';
+    $('hint').textContent=moving?'Mit Eingabe den Punkt in die Kartenmitte setzen. Escape bricht ab.':'Mit Eingabe einen Punkt in der Kartenmitte setzen.';
   }
 });
-map.on('click',({latlng:p})=>add([p.lat,p.lng]));
+map.on('click',({latlng:p})=>place([p.lat,p.lng]));
+// The same as dragging, for everyone who cannot drag.
+function place(point){
+  return moving?moveAnchor(selected,point):add(point);
+}
+$('move').onclick=e=>{
+  if(moving)return render('Punkt bleibt, wo er ist.',selected);
+  moving=true;
+  $('move').ariaPressed='true';
+  // A keyboard press has no click count. It sets points in the middle of the map, so the way starts there.
+  if(!e.detail)map.panTo(parts[selected].line.at(-1),{animate:false});
+  $('hint').textContent=e.detail?'Tippe auf die neue Stelle.':'Karte mit den Pfeiltasten verschieben, mit Eingabe den Punkt setzen. Escape bricht ab.';
+  $('map').focus({preventScroll:true});
+};
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||selected===null||$('saveDialog').open)return;
+  render('Auswahl aufgehoben.');
+  $('map').focus({preventScroll:true});
+});
 $('aerial').onclick=()=>{$('aerial').ariaPressed=String($('aerial').ariaPressed!=='true');showAerial()};
 $('strength').oninput=showAerial;
 $('fit').onclick=fit;
