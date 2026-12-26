@@ -64,11 +64,16 @@
       <label class="field">Dauer hinten ergänzt<input id="afterTime" placeholder="min:s"></label>
       <label class="field">Neues Ende<input id="newEnd" type="time" step="1"></label>
     </div>
+    <label class="check"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
+    <p id="heightInfo">Lädt Geländedaten von Amazon. Übertragen wird nur das grobe Gebiet, nicht deine Strecke.</p>
+    <p id="heightSource" hidden>Berechnete Werte aus einem groben Raster. Quelle: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a> (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)</p>
+    <p id="heightError" class="error" role="alert"></p>
     <p id="saveNote" role="status"></p>
     <div class="actions"><button type="button" id="cancelSave">Abbrechen</button><button class="primary" id="download">Datei herunterladen</button></div>
   </form>
 </dialog>
 <script src="times.js"></script>
+<script src="elevation.js"></script>
 <script src="app.js"></script>
 <script src="save.js"></script>
 </html>

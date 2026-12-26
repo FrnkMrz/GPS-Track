@@ -53,4 +53,4 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 2. Hydranten als einzeln zuschaltbares Overlay prüfen. Quellen, Rechte und mobile Lesbarkeit je Ebene bewerten.
 3. Schnittstellen erst nach Prüfung von Partnerzugang, Einwilligung, Tokenverwaltung und Widerruf planen. Der kontofreie Dateiaustausch bleibt unabhängig nutzbar.
 4. Luftbild auch außerhalb Bayerns. Voraussetzung sind geklärte Nutzungsrechte je Anbieter.
-5. Gelände: Trackpunkte mit Höhendaten verknüpfen. Quelle, Rechte und Datenfluss vorher klären. Berechnete Höhen nie als Messwerte ausgeben.
+5. Gelände in 3D anzeigen. Bis dahin bleibt die Karte flach, nach Norden ausgerichtet und nicht drehbar (Nutzerentscheidung vom 26.12.2026). Fehlende Höhen lassen sich schon beim Speichern ergänzen (A13).

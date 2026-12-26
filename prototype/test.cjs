@@ -14,6 +14,12 @@ archive.write('{}',128);
 // The same file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
 const broken=Buffer.concat([archive.subarray(0,127),Buffer.from([1,0,0x80,0xa8,0xd6,0xb9,7,10,1]),Buffer.from('{}')]);
 [127,9,136,2,0,0,138,10].forEach((n,i)=>broken.writeBigUInt64LE(BigInt(n),8+8*i));
+// Terrain tile that rises by one metre per pixel to the east, starting at 300 m.
+const crc=b=>{let c=~0;for(const n of b){c^=n;for(let k=0;k<8;k++)c=c>>>1^(c&1&&0xedb88320)}return ~c>>>0};
+const chunk=(name,data)=>{const body=Buffer.concat([Buffer.from(name),data]),out=Buffer.alloc(body.length+8);out.writeUInt32BE(data.length);body.copy(out,4);out.writeUInt32BE(crc(body),body.length+4);return out};
+const row=Buffer.alloc(769);
+for(let x=0;x<256;x++){row[1+3*x]=(33068+x)>>8;row[2+3*x]=(33068+x)&255}
+const terrain=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.from([0,0,1,0,0,0,1,0,8,2,0,0,0])),chunk('IDAT',require('node:zlib').deflateSync(Buffer.concat(Array(256).fill(row)))),chunk('IEND',Buffer.alloc(0))]);
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'};
 const server=http.createServer((q,r)=>{
   const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
@@ -30,7 +36,8 @@ const server=http.createServer((q,r)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
-  let allowOsm=false,lost=0;
+  let allowOsm=false,lost=0,heightsAllowed=false;
+  const terrainPaths=[];
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   page.on('pageerror',e=>errors.push(e.message));
   let accept=true,dialogs=[];
@@ -48,6 +55,10 @@ const server=http.createServer((q,r)=>{
       const [,from,to]=(r.request().headers().range||'bytes=0-129').match(/(\d+)-(\d+)/).map(Number);
       if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
       return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,file.length-1)+'/'+file.length},body:file.subarray(from,to+1)});
+    }
+    if(url.hostname==='s3.amazonaws.com'&&heightsAllowed){
+      terrainPaths.push(url.pathname+url.search);
+      return heightsAllowed==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:terrain});
     }
     if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
@@ -426,6 +437,50 @@ const server=http.createServer((q,r)=>{
   await page.click('#save');
   const shifted=await points((await download()).bytes);
   assert.deepEqual([shifted[1].time,shifted[1].tags,shifted[1].at],['2026-12-26T07:42:00Z','time',[49.5539,11.3541]]);
+  // A13: heights only on request. Measured ones stay, calculated ones meet them.
+  await openRecording(recordedXml);
+  await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555])});
+  await page.click('#save');
+  assert(!await page.locator('#heights').isChecked());
+  heightsAllowed='defekt';
+  await page.locator('#heights').click();
+  await page.waitForFunction(()=>document.querySelector('#heightError').textContent.includes('nicht geladen'));
+  assert(!await page.locator('#heights').isChecked());
+  assert(await page.locator('#download').isEnabled());
+  // Off and on again: the failure of the first request must not undo the second one.
+  assert.deepEqual(await page.evaluate(async()=>{
+    const answers=[],real=terrainHeights,box=$('heights'),toggle=()=>{box.checked=!box.checked;box.onchange()};
+    terrainHeights=p=>new Promise((ok,fail)=>answers.push({ok:()=>ok(p.map(()=>300)),fail}));
+    toggle();toggle();toggle();
+    answers[0].fail(Error('alt'));await new Promise(r=>setTimeout(r));
+    const kept=[box.checked,track.loading,$('heightError').textContent];
+    answers[1].ok();await new Promise(r=>setTimeout(r));
+    const done=[box.checked,!!track.heights,track.loading];
+    terrainHeights=real;toggle();
+    return [kept,done];
+  }),[[true,true,''],[true,true,false]]);
+  heightsAllowed=true;
+  await page.locator('#heights').check();
+  await page.waitForFunction(()=>track.heights&&!document.querySelector('#download').disabled);
+  assert.equal(await page.textContent('#heightError'),'');
+  assert.match(await page.textContent('#facts'),/Höhenmeter0 m bergauf, 0 m bergab/);
+  assert.match(await page.textContent('#heightSource'),/Copernicus/);
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  const raised=(await download()).bytes,heightsOf=async bytes=>(await points(bytes)).map(p=>p.text.match(/^\d+(\.\d)?/)[0]);
+  assert.match(raised.toString(),/<src>Höhen teilweise berechnet/);
+  assert.deepEqual((await points(raised)).map(p=>p.tags),[...Array(4).fill('ele,time,extensions'),'ele,time']);
+  assert.deepEqual((await page.evaluate(()=>track.heights)),[400.5,400.5,400.5,400.5,402]);
+  await page.click('#save');
+  assert(!await page.locator('#heights').isChecked());
+  await page.locator('input[value=course]').check();
+  await page.locator('#heights').check();
+  await page.waitForFunction(()=>track.heights);
+  const raisedCourse=(await download()).bytes;
+  assert.deepEqual((await points(raisedCourse)).map(p=>p.tags),Array(5).fill('ele'));
+  assert.deepEqual(await heightsOf(raisedCourse),['400.5','400.5','400.5','400.5','402']);
+  // The service sees tile numbers only.
+  assert(terrainPaths.length>0&&terrainPaths.every(p=>/^\/elevation-tiles-prod\/terrarium\/12\/2177\/139\d\.png$/.test(p)));
+  heightsAllowed=false;hosts.delete('s3.amazonaws.com');
   // A single measured time stays fixed too. It gives no pace, so both durations have to be entered.
   await openRecording(recordedXml.replace(/<time>[^<]*07:4(?:2:00|3:00|3:30)[^<]*<\/time>/g,''));
   await page.click('#save');
