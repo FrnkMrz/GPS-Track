@@ -122,7 +122,7 @@ function fit(){
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 // The parts of a line as drawn: recorded, added along ways, or added freely.
 function strokes(p){
-  if(p.gap)return p.rest?[]:[{line:p.line,kind:'gap',counts:!!p.joined}];
+  if(p.gap)return p.rest?[]:[{line:p.line,kind:'gap'}];
   if(!p.source)return [{line:p.line,kind:p.free?'free':'added'}];
   // A moved end is no longer recorded, nor is the straight line leading to it.
   const last=p.line.length-1,from=same(p.line[0],p.measured[0])?0:1,to=same(p.line[last],p.measured[last])?last:last-1;
@@ -247,10 +247,13 @@ const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i
 const removable=i=>!measuredAt(i);
 function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
-  return editWithWays(i&&after&&!before.free&&!after.free?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
+  return editWithWays(i&&after&&!before.free&&!after.free&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
 }
 function removeNow(i){
   const before=parts[i],after=parts[i+1];
+  // Beside an open gap the gap grows again.
+  const gap=before.gap?before:after?.gap?after:null;
+  if(gap)return commitParts([...parts.slice(0,i),{...gap,line:[before.line[0],after.line.at(-1)]},...parts.slice(i+2)],'Punkt entfernt.');
   if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
   if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
   const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
@@ -264,10 +267,19 @@ let selected=null;
 let moving=false;
 // The end that the next point extends. Tapping the first or last point switches it.
 let atStart=false;
-const activeEnd=(start=atStart)=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
+// Or a point beside an open gap, from which the track is drawn into it. The gap is known by its other side.
+let inGap=null;
+const gapAt=spot=>spot?parts.findIndex(p=>p.gap&&!p.rest&&p.line[spot.back?0:1]===spot.other):-1;
+function activeEnd(start=atStart,spot=inGap){
+  const j=gapAt(spot);
+  return j<0?outerEnd(start):{point:parts[j].line[spot.back?1:0],part:parts[spot.back?j+1:j-1]||{},gap:j};
+}
+const outerEnd=start=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
   const refocus=keepFocus();
   if(parts.length<2)atStart=false;
+  const gap=gapAt(inGap);
+  if(gap<0)inGap=null;
   selected=pick;
   moving=false;
   drawing.clearLayers();
@@ -276,7 +288,7 @@ function render(message,pick=null){
     if(p.line.length<2)continue;
     for(const s of strokes(p)){
       const part=lineLength(s.line);
-      if(s.kind!=='gap'||s.counts)length+=part;
+      if(s.kind!=='gap')length+=part;
       if(s.kind!=='recorded'&&s.kind!=='gap')added+=part;
       draw(s);
     }
@@ -286,7 +298,7 @@ function render(message,pick=null){
     // A rest needs no points to drag. Start and end are always there, that is where the track grows.
     if(i&&i<parts.length-1&&(p.rest||parts[i+1].rest))return;
     shown++;
-    const start=!i&&parts.length>1,end=i===parts.length-1,active=atStart?start:end;
+    const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
     const measured=measuredAt(i);
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
@@ -294,8 +306,12 @@ function render(message,pick=null){
       icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
+      // The other side of the gap that is being drawn: this is where it closes.
+      if(inGap&&i===(inGap.back?gap-1:gap))return closeGap(gap);
+      inGap=null;
       if(start||end&&i)atStart=start;
-      render(start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
+      else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j].gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
+      render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.on('dragend',()=>{
@@ -316,7 +332,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
@@ -392,21 +408,29 @@ function moveNow(i,point){
 }
 // Adds a part running from the active end outwards. At the start it is stored in walking direction.
 function extend(line,free,message){
+  const {gap:j}=activeEnd();
+  if(j!==undefined){
+    const gap=parts[j],{back,other}=inGap,end=line.at(-1),part={line:back?line.slice().reverse():line,free,closes:true};
+    if(distance(end,other)<.5)return closeGap(j);
+    const rest={...gap,line:back?[other,end]:[end,other]};
+    return commitParts([...parts.slice(0,j),...(back?[rest,part]:[part,rest]),...parts.slice(j+1)],message);
+  }
   if(!atStart)return commitParts([...parts,{line,free}],message);
   const part={line:line.slice().reverse(),free};
   commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
 }
 function add(point){
-  const follow=magnetic,start=atStart;
+  const follow=magnetic,start=atStart,spot=inGap;
   return withWays(()=>{
-    const {point:prev}=activeEnd(start);
+    const {point:prev}=activeEnd(start,spot);
     return !follow?[]:prev?[[point],[prev],[prev,point]]:[[point]];
   },()=>{
     // The tap belongs to the end that was active then. A later choice stays for the next one.
-    const chosen=atStart;
-    atStart=start;
+    if(spot&&gapAt(spot)<0)return render('Die Lücke ist schon geschlossen. Der Punkt wurde nicht gesetzt.');
+    const chosen=[atStart,inGap];
+    atStart=start;inGap=spot;
     addNow(point,follow);
-    if(chosen!==start){atStart=chosen;render($('hint').textContent)}
+    if(chosen[0]!==start||chosen[1]!==spot){[atStart,inGap]=chosen;render($('hint').textContent)}
   });
 }
 function addNow(point,follow){
@@ -425,7 +449,7 @@ function addNow(point,follow){
       if(!tilesAround([prev,target.point]))return render('Das Stück ist zu lang. Setze einen Punkt dazwischen oder wähle „Frei“.');
       line=connect(prev,target.point);
       if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
-      return extend(line,false,start.offset<1?undefined:'Track angeschlossen. '+(atStart?'Der Start':'Das Ende')+' lag '+Math.round(start.offset)+' m neben dem Weg.');
+      return extend(line,false,start.offset<1?undefined:'Track angeschlossen. '+(inGap?'Der Punkt':atStart?'Der Start':'Das Ende')+' lag '+Math.round(start.offset)+' m neben dem Weg.');
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
@@ -434,7 +458,7 @@ function addNow(point,follow){
 let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  turn++;dirty=false;longAllowed=false;original=null;atStart=false;
+  turn++;dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
@@ -474,6 +498,7 @@ $('move').onclick=e=>{
 };
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||selected===null||$('saveDialog').open)return;
+  inGap=null;
   render('Auswahl aufgehoben.');
   $('map').focus({preventScroll:true});
 });

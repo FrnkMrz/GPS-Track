@@ -77,10 +77,10 @@ assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new M
   assert.deepEqual(plain(findJumps(jump, jump.map(() => null), metres)), [], 'Strecke ohne Zeiten');
   assert.deepEqual(plain(findJumps([...line(0, 30), ...line(90, 120)], timed(line(0, 63)), metres)), [], 'kurzer Aussetzer');
   assert.deepEqual(plain(findJumps(line(0, 1000, 100), timed(line(0, 1000, 100)), metres)), [], 'grobe Aufzeichnung');
-  const kinds = segments => plain(buildParts(segments, p => p[0] * 1000, metres)).map(p => (p.gap ? p.rest ? 'Pause' : p.joined ? 'Sprung' : 'Lücke' : 'Messung') + p.line.length);
+  const kinds = segments => plain(buildParts(segments, p => p[0] * 1000, metres)).map(p => (p.gap ? p.rest ? 'Pause' : 'Lücke' : 'Messung') + p.line.length);
   assert.deepEqual(kinds([line(0, 30)]), ['Messung1', 'Messung11']);
   assert.deepEqual(kinds([line(0, 30), line(430, 460), line(470, 500)]), ['Messung1', 'Messung11', 'Lücke2', 'Messung11', 'Pause2', 'Messung11']);
-  assert.deepEqual(kinds([jump]), ['Messung1', 'Messung11', 'Sprung2', 'Messung11']);
+  assert.deepEqual(kinds([jump]), ['Messung1', 'Messung11', 'Lücke2', 'Messung11']);
   assert.deepEqual(kinds([line(0, 30), [[200, 0]], line(430, 460)]), ['Messung1', 'Messung11', 'Lücke2', 'Lücke2', 'Messung11'], 'einzelner Messpunkt');
 }
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
