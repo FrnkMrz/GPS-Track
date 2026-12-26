@@ -538,7 +538,9 @@ function showCut(){
   const gone=(start?spots.slice(0,at+1):spots.slice(at)).map(([j,k])=>parts[j].line[k]);
   for(const [color,weight,dashArray] of [['white',6,null],['#5a6170',3,'5 6']])L.polyline(gone,{interactive:false,color,weight,dashArray,smoothFactor:1,kind:'cut'}).addTo(drawing);
   for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
-  L.marker(point,{interactive:false,keyboard:false,icon:L.divIcon({className:'anchor last '+(start?'start':'stop'),iconSize:[44,44]})}).addTo(drawing);
+  const symbol=(at,name)=>L.marker(at,{interactive:false,keyboard:false,icon:L.divIcon({className:'anchor '+name,iconSize:[44,44]})}).addTo(drawing);
+  symbol(start?parts.at(-1).line.at(-1):parts[0].line[0],start?'stop':'start');
+  symbol(point,(start?'start':'stop')+' last');
   const time=recorded.get(point)?.time,when=time==null?'':' um '+clock(time);
   $('km').textContent=km(length);
   $('added').hidden=true;
@@ -557,7 +559,16 @@ function pickCut(point){
   const near=spots.map(([j,k],i)=>({i,d:map.latLngToContainerPoint(parts[j].line[k]).distanceTo(target)})).slice(+range.min,+range.max+1);
   const best=near.reduce((a,b)=>b.d<a.d?b:a);
   if(best.d>40){$('hint').textContent='Tippe näher an die Strecke oder schiebe den Regler.';return}
-  range.value=near.filter(n=>n.d<=best.d+8).reduce((a,b)=>Math.abs(b.i-range.value)<Math.abs(a.i-range.value)?b:a).i;
+  // Points in a row that are about as close belong to one pass. In each pass the nearest one counts.
+  const passes=[],now=+range.value;
+  let last=-2;
+  for(const n of near){
+    if(n.d>best.d+8)continue;
+    if(n.i>last+1)passes.push(n);
+    else if(n.d<passes.at(-1).d)passes[passes.length-1]=n;
+    last=n.i;
+  }
+  range.value=passes.reduce((a,b)=>Math.abs(b.i-now)<Math.abs(a.i-now)?b:a).i;
   showCut();
 }
 $('cutCancel').onclick=()=>render('Nichts abgeschnitten.');
