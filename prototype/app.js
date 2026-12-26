@@ -126,6 +126,17 @@ function example(){
   const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
   reset([{line:[a.point]},{line:route(a,b)}]);
 }
+$('map').setAttribute('aria-label','Karte von Schnaittach. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');
+$('map').addEventListener('keydown',e=>{
+  if(e.target!==$('map')||e.repeat)return;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const center=map.getCenter();
+    add([center.lat,center.lng]);
+  }else if(e.key.startsWith('Arrow')){
+    $('hint').textContent='Mit Eingabe einen Punkt in der Kartenmitte setzen.';
+  }
+});
 map.on('click',({latlng:p})=>add([p.lat,p.lng]));
 $('overlay').onchange=e=>e.target.checked?paths.addTo(map).bringToBack():paths.remove();
 $('run').onclick=()=>layer(false);
