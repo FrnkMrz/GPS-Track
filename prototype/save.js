@@ -162,8 +162,10 @@ function buildGpx(times,name){
 }
 const originalText=tag=>[...(original?.getElementsByTagNameNS('*','trkseg')[0]?.parentNode.children||[])].find(c=>c.localName===tag)?.textContent.trim()||'';
 // Loads only after the box is ticked, and only if a height is missing.
+let heightRequest=0;
 $('heights').onchange=async()=>{
-  const current=track,{points,along}=current;
+  const current=track,{points,along}=current,mine=++heightRequest;
+  const outdated=()=>mine!==heightRequest||track!==current;
   $('heightError').textContent='';
   current.heights=null;
   current.loading=$('heights').checked;
@@ -172,10 +174,10 @@ $('heights').onchange=async()=>{
   try{
     const measured=points.map(measuredHeight);
     const heights=measured.includes(null)?fillHeights(along,measured,await terrainHeights(points)):measured;
-    if(track!==current||!$('heights').checked)return;
+    if(outdated())return;
     current.heights=heights;
   }catch{
-    if(track!==current||!$('heights').checked)return;
+    if(outdated())return;
     $('heights').checked=false;
     $('heightError').textContent='Die Höhen konnten nicht geladen werden. Versuche es noch einmal oder speichere ohne sie.';
   }

@@ -478,6 +478,18 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.querySelector('#heightError').textContent.includes('nicht geladen'));
   assert(!await page.locator('#heights').isChecked());
   assert(await page.locator('#download').isEnabled());
+  // Off and on again: the failure of the first request must not undo the second one.
+  assert.deepEqual(await page.evaluate(async()=>{
+    const answers=[],real=terrainHeights,box=$('heights'),toggle=()=>{box.checked=!box.checked;box.onchange()};
+    terrainHeights=p=>new Promise((ok,fail)=>answers.push({ok:()=>ok(p.map(()=>300)),fail}));
+    toggle();toggle();toggle();
+    answers[0].fail(Error('alt'));await new Promise(r=>setTimeout(r));
+    const kept=[box.checked,track.loading,$('heightError').textContent];
+    answers[1].ok();await new Promise(r=>setTimeout(r));
+    const done=[box.checked,!!track.heights,track.loading];
+    terrainHeights=real;toggle();
+    return [kept,done];
+  }),[[true,true,''],[true,true,false]]);
   heightsAllowed=true;
   await page.locator('#heights').check();
   await page.waitForFunction(()=>track.heights&&!document.querySelector('#download').disabled);
