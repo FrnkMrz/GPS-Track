@@ -832,12 +832,13 @@ const server=http.createServer((q,r)=>{
   }
   // Issue 41: ways that do not arrive hold up only the taps that need them.
   {
-    const hang=()=>page.evaluate(()=>{window.realLoad??=loadWays;loadWays=()=>new Promise((_,fail)=>{window.failLoad=fail});magnetic=true;add([49.7,11.6])});
+    const hang=()=>page.evaluate(()=>{window.realLoad??=loadWays;loadWays=()=>new Promise((done,fail)=>{window.failLoad=fail;window.doneLoad=done});magnetic=true;add([49.7,11.6])});
     const sketch=()=>page.evaluate(()=>{magnetic=false;add([49.55,11.35]);add([49.551,11.35])});
-    const settled=async()=>{
+    const settled=async(late=()=>failLoad(Error('spät')))=>{
       const now=()=>page.evaluate(()=>JSON.stringify([parts,$('hint').textContent,waiting]));
       const before=await now();
-      await page.evaluate(()=>{failLoad(Error('spät'));return new Promise(done=>setTimeout(done,50))});
+      await page.evaluate(late);
+      await page.waitForTimeout(50);
       assert.equal(await now(),before);
     };
     await page.evaluate(()=>{dirty=false;reset([])});
@@ -858,6 +859,41 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>!waiting,null,{timeout:2000});
     assert.equal(await page.evaluate(()=>parts.length),1);
     await settled();
+    // Changing to free drawing on the same track drops what waits for ways and says so. A late answer changes nothing.
+    for(const late of [()=>failLoad(Error('spät')),()=>doneLoad()]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await sketch();
+      await hang();
+      await page.evaluate(()=>{add([49.71,11.61])});
+      assert.deepEqual(await page.evaluate(()=>[parts.length,waiting]),[2,2]);
+      await page.click('#free');
+      assert.match(await page.textContent('#hint'),/letzte Schritt entfällt/);
+      await page.evaluate(()=>add([49.552,11.35]));
+      await page.waitForFunction(()=>parts.length===3&&!waiting,null,{timeout:2000});
+      assert.deepEqual(await page.evaluate(()=>[parts[2].free,parts[2].line]),[true,[[49.551,11.35],[49.552,11.35]]]);
+      await settled(late);
+      await page.click('#save',{timeout:2000});
+      assert(await page.isVisible('#saveDialog'));
+      await page.click('#cancelSave');
+      await page.click('#undo');
+      assert.equal(await page.evaluate(()=>parts.length),2);
+      await page.click('#redo');
+      assert.deepEqual(await page.evaluate(()=>parts[2].line[1]),[49.552,11.35]);
+    }
+    // Several taps along ways keep their order.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await page.evaluate(async()=>{
+      const free=[],order=[];
+      loadWays=()=>new Promise(done=>free.push(done));
+      const old=addNow;
+      addNow=point=>order.push(point[0]);
+      for(const lat of [49.7,49.8,49.9])add([lat,11.6]);
+      for(let n=0;n<3;n++){while(!free.length)await new Promise(done=>setTimeout(done,5));free.shift()()}
+      while(waiting)await queue;
+      addNow=old;
+      return order;
+    }),[49.7,49.8,49.9]);
+    await sketch();
     // Another file while the ways are missing, also with a click on save that is still waiting.
     await hang();
     await page.click('#save',{timeout:2000}).catch(()=>{});
@@ -895,6 +931,34 @@ const server=http.createServer((q,r)=>{
     }
   assert.equal(await page.evaluate(()=>track.times.filter(t=>t!==null).length),measured);
   await page.click('#cancelSave');
+  // The same for the shortest way that can be drawn, 0.5 m, at both ends.
+  {
+    const timed='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="49.55" lon="11.35"><time>2026-12-26T08:00:00Z</time></trkpt><trkpt lat="49.555" lon="11.35"><time>2026-12-26T08:10:00Z</time></trkpt></trkseg></trk></gpx>';
+    for(const start of [false,true])for(const metres of [.45,.55,.78,.95,1.05]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await openRecording(timed);
+      const added=await page.evaluate(([start,metres])=>{magnetic=false;atStart=start;add([start?49.55-metres/111319.49:49.555+metres/111319.49,11.35]);return parts.length===3},[start,metres]);
+      assert.equal(added,metres>.5,start+' '+metres);
+      await page.click('#save');
+      const field=start?'#beforeTime':'#afterTime',edge=start?'#newStart':'#newEnd';
+      assert.equal(await page.isVisible(field),added);
+      if(added){
+        const fine=await page.inputValue(field);
+        assert.notEqual(fine,'0:00');
+        for(const [id,zero] of [[field,'0:00'],[edge,await page.evaluate(start=>clock(track.times[start?track.first:track.last]),start)]]){
+          await page.locator(id).fill(zero);
+          assert(await page.isDisabled('#download')&&/Dauer über 0:00/.test(await page.textContent('#saveNote')),id+' '+metres);
+        }
+        await page.locator('input[value=course]').check();
+        assert(await page.isEnabled('#download'));
+        await page.locator('input[value=activity]').check();
+        await page.locator(field).fill(fine);
+      }
+      const times=(await points((await download()).bytes)).map(p=>Date.parse(p.time)),known=[Date.UTC(2026,11,26,8),Date.UTC(2026,11,26,8,10)];
+      assert.equal(times.length,added?3:2);
+      assert(times.every((t,i)=>!i||t>times[i-1])&&known.every(t=>times.includes(t)),JSON.stringify(times));
+    }
+  }
   // Issue 46: entries belong to one track. They stay until another one begins, and also if the change is called off.
   {
     const entries=()=>page.evaluate(()=>['trackName','date','startTime','endTime','sport'].map(id=>$(id).value).concat(chosen()));
