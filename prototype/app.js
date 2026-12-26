@@ -20,8 +20,8 @@ const bavaria={maxNativeZoom:18,attribution:'<a href="https://geodaten.bayern.de
 // One hue, three sizes: path, side street, main road. Bigger roads are wider and darker.
 const waySizes=[
   {width:0,map:'#747e8e',aerial:'#ffffff'},
-  {width:1.5,map:'#566173',aerial:'#d3d9e3'},
-  {width:4,map:'#2a3341',aerial:'#a3aec0'}
+  {width:1,map:'#636e80',aerial:'#d3d9e3'},
+  {width:2.5,map:'#4a5568',aerial:'#a3aec0'}
 ].map((size,kind)=>{
   const lines=ways.filter((_,i)=>kinds[i]===kind).map(w=>w.map(([,lat,lon])=>[lat,lon]));
   return {...size,edge:L.polyline(lines,{interactive:false}),line:L.polyline(lines,{interactive:false})};
@@ -29,6 +29,9 @@ const waySizes=[
 // Bottom to top: all edges, then paths, side streets and main roads.
 const wayLayers=[...waySizes.map(s=>s.edge),...waySizes.map(s=>s.line)];
 let aerialView=false;
+// The demo only knows the ways inside this area. The dashed line shows where they end.
+const area=L.latLngBounds([[49.54,11.30],[49.57,11.38]]);
+L.rectangle(area,{interactive:false,fill:false,color:'#5a6170',weight:1.5,opacity:.7,dashArray:'3 7'}).addTo(map);
 function showWays(){
   if(!$('overlay').checked){wayLayers.forEach(l=>l.remove());return}
   const zoom=map.getZoom(),scale=zoom<15?.6:zoom<16?.8:1;
@@ -275,7 +278,7 @@ function add(point){
   let line=prev?[prev,point]:[point];
   if(magnetic){
     const target=snap(point);
-    if(target.offset>30)return render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.');
+    if(target.offset>30)return render(area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz der Demo. „Frei“ funktioniert überall.');
     if(prev){
       const start=snap(prev);
       if(parts.at(-1).free&&start.offset>0.01){
