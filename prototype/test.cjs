@@ -24,6 +24,13 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.goto(pathToFileURL(__dirname+'/index.html').href);
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2);
   assert.equal(await page.textContent('#km'),'1,72');
+  // A02: bigger roads are wider at every zoom level.
+  assert(await page.evaluate(()=>[14,16,18].every(z=>{
+    map.setZoom(z,{animate:false});
+    const [a,b,c]=waySizes.map(s=>s.line.options.weight);
+    return a<b&&b<c;
+  })));
+  await page.evaluate(()=>fit());
   // A02: the aerial view is toned down, the running map is not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
   assert.notEqual(await filter(),'none');
@@ -129,7 +136,7 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.click('#run');
   assert.equal(await filter(),'none');
   await page.click('#overlay');
-  assert(await page.evaluate(()=>!map.hasLayer(paths)&&!map.hasLayer(wayEdge)));
+  assert(await page.evaluate(()=>wayLayers.every(l=>!map.hasLayer(l))));
   await page.click('#newTrack');
   await page.click('#example');
   await page.click('#undo');

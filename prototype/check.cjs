@@ -8,8 +8,8 @@ const html = read('index.html');
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file).length, file);
 }
-const {snap, route, distance} = vm.runInNewContext(
-  read('network.js') + '\n' + read('routing.js') + '\n({snap, route, distance})'
+const {snap, route, distance, ways, kinds} = vm.runInNewContext(
+  read('network.js') + '\n' + read('routing.js') + '\n({snap, route, distance, ways, kinds})'
 );
 const start = snap([49.554, 11.354]);
 const end = snap([49.559, 11.365]);
@@ -23,4 +23,9 @@ assert.ok(snap([49, 11]).offset > 30);
 // A03: main roads are selectable, the motorway is not.
 assert.ok(snap([49.5471301, 11.3435146]).offset < 1, 'St 2236 fehlt');
 assert.ok(snap([49.5672396, 11.3311467]).offset > 30, 'A 9 ist im Wegenetz');
+// A02: every way has a size, and the state road counts as a main road.
+assert.equal(kinds.length, ways.length);
+assert.deepEqual([...new Set(kinds)].sort(), [0, 1, 2]);
+const stateRoad = ways.findIndex(w => w.some(([, lat, lon]) => lat === 49.5471301 && lon === 11.3435146));
+assert.equal(kinds[stateRoad], 2);
 console.log('Beispielstrecke geprüft', Math.round(length), 'm');
