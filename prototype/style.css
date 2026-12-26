@@ -23,7 +23,9 @@ small{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#53716a}
 .summary div{font-weight:600;margin-top:5px}
 strong{font-size:32px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 #points{border-left:1px solid #d4dfdc;margin-left:10px;padding-left:12px;color:#59716e;font-size:13px}
-#example{color:#176757;padding:0;min-height:28px;margin:6px 0 -5px}
+#example,#loop{color:#176757;padding:0;margin:0}
+#loop[hidden]{display:none}
+.summary{padding-bottom:5px!important}
 .layers{right:22px;top:22px;display:grid;justify-items:end;gap:10px}
 .group{padding:5px;gap:3px}
 label.card{padding:0 14px;border-radius:12px;font-size:13px}

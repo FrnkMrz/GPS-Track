@@ -6,7 +6,8 @@
    Ein Klick auf einen vorhandenen Punkt ändert nichts. Ziehe ihn an eine andere Stelle und lasse los. Rückgängig stellt die vorherige Strecke wieder her.
 2. Zwischen **Satellit** und **Laufkarte** wechseln. **OSM-Wege** blendet nur die Linien aus. Der Magnet bleibt aktiv.
 3. **Frei** wählen und mehrere Punkte quer über eine Wiese setzen. **Wegen folgen** wählen und auf den Wiedereinstieg tippen. Der nächste Klick berechnet wieder eine Route. Orange gestrichelt kennzeichnet die freie Verbindung.
-4. **GPX speichern** lädt nur die Geometrie herunter. **Neu** leert die Karte. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
+4. **GPX speichern** lädt nur die Geometrie herunter. **Neu** leert die Karte. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Endet er höchstens 30 m neben einem Weg, folgt der nächste Klick dem Wegenetz. Sonst zuerst **Frei** wählen. Gemessene Punkte lassen sich nur nach Bestätigung verschieben. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
+5. **Runde schließen** verbindet das Ende mit dem Start, je nach Modus über Wege oder direkt. Rückgängig nimmt die Verbindung zurück.
 
 ## Grenzen
 
@@ -16,7 +17,7 @@ Der Export verwirft Zeiten, Höhe und Sensorwerte. Keine Garmin-Aktivitätsdatei
 
 ## Herkunft und Tests
 
-- Leaflet 1.9.4 aus OpenFireMapV2, Stand 5b2937b, docs/assets/vendor/leaflet. [BSD-Lizenz](vendor/LICENSE). Kartenwechsel nach dem Vorbild von map.js neu implementiert.
+- Leaflet 1.9.4 aus OpenFireMapV2, Stand 5b2937b, src/static/assets/vendor/leaflet. In CSS und Lizenz weicht nur der Leerraum ab. [BSD-Lizenz](vendor/LICENSE). Kartenwechsel nach dem Vorbild von map.js neu implementiert.
 - [Bayerische Vermessungsverwaltung](https://geodatenonline.bayern.de/geodatenonline/seiten/wmts_BA) · WMTS by_dop und by_webkarte, smerc. Abruf zur Laufzeit.
 - network.js enthält bearbeitete Daten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Stand 26.12.2026. Über Overpass mit `[out:json];way[highway](49.54,11.33,49.57,11.38);out geom;` abrufen und mit `python3 prototype/prepare.py datei.json` umwandeln.
-- `node prototype/test.cjs` benötigt Playwright mit Chromium und Zugriff auf die Kartenkacheln. Optional CHROMIUM auf eine vorhandene Browserdatei setzen. Geprüft in Chromium bei 320, 375 und 1200 Pixeln Breite mit simulierten Mausklicks. Echte Touchgeräte und Garmin sind offen.
+- `npm ci`, einmalig `npx playwright install chromium`, dann `npm test`. Der Test ersetzt die Kartenkacheln durch ein Testbild und bricht bei jedem anderen Netzzugriff ab. Optional CHROMIUM auf eine vorhandene Browserdatei setzen. Geprüft in Chromium bei 320, 375 und 1200 Pixeln Breite mit simulierten Mausklicks. Echte Touchgeräte und Garmin sind offen.

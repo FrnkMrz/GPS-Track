@@ -1,0 +1,10 @@
+{
+  "name": "gps-track",
+  "private": true,
+  "scripts": {
+    "test": "node prototype/check.cjs && node prototype/test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
