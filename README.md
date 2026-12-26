@@ -2,7 +2,7 @@
 
 **Zwei Klicks für einen Weg mit fünf Kurven.** GPS Track soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
 
-**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel. Der Code steht unter der [MIT-Lizenz](LICENSE), übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests).
+**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
 
 | Einstieg | Ergebnis |
 | --- | --- |
@@ -18,3 +18,7 @@
 5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/GPS-Track/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
 
 Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE), übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests).
