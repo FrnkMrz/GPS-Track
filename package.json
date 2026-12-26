@@ -2,7 +2,7 @@
   "name": "gps-track",
   "private": true,
   "scripts": {
-    "test": "node prototype/check.cjs && node prototype/test.cjs"
+    "test": "node prototype/check.cjs && node tests/garmin/pruefen.cjs && node prototype/test.cjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"
