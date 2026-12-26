@@ -226,6 +226,19 @@ const server=http.createServer((q,r)=>{
   await page.evaluate(()=>removeAnchor(0));
   assert.deepEqual(await page.evaluate(()=>parts[1].line),cut[2].line);
   await page.click('#undo');await page.click('#undo');
+  // A free start stays free after its predecessor is gone: it moves off the network and reconnects.
+  const free=await page.evaluate(()=>{
+    const before=[parts,past,future,dirty];
+    parts=[{line:[[49.5576,11.3652]]},{line:[[49.5576,11.3652],[49.2,11]],free:true}];past=[];
+    removeAnchor(0);
+    moveAnchor(0,[49.21,11.01]);
+    const moved=parts[0].line[0];
+    add([49.5576,11.36519]);
+    const result={moved,count:parts.length,free:parts.at(-1).free};
+    [parts,past,future,dirty]=before;render();
+    return result;
+  });
+  assert.deepEqual(free,{moved:[49.21,11.01],count:2,free:true});
   await page.evaluate(()=>insertAnchor(1,[49.2,11]));
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
   const anchor=page.locator('.anchor.last');

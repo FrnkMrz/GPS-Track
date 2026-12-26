@@ -160,7 +160,7 @@ const removable=i=>!parts[i].source&&!parts[i+1]?.source;
 function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
   if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
-  if(!i)return commitParts([{line:[after.line.at(-1)]},...parts.slice(2)],'Punkt entfernt.');
+  if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
   const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
   if(distance(start,end)<.5)return render('Dieser Punkt hält die Runde offen. Entferne zuerst das Ende.');
   const line=free?[start,end]:connect(start,end);
