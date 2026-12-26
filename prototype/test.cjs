@@ -90,6 +90,16 @@ const server=http.createServer((q,r)=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
     return header.scrollHeight<=header.offsetHeight&&boxes.every((b,i)=>b.right<=innerWidth&&(!i||b.left>=boxes[i-1].right));
   }));
+  // A02: the map's own roads show first. The network and its edge are optional and visible.
+  const shown=()=>page.evaluate(()=>wayLayers.filter(l=>map.hasLayer(l)).length);
+  assert.equal(await shown(),0);
+  await page.click('#overlay');
+  assert.equal(await shown(),6);
+  if(own)assert.deepEqual(await page.evaluate(()=>['tracks','paths'].map(id=>base.getMaplibreMap().getPaintProperty(id,'line-width').at(-1))),[5.1,3.06]);
+  const beforeEdge=await page.evaluate(()=>JSON.stringify(parts));
+  await page.evaluate(()=>add([49.53,11.32]));
+  assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
+  assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
   // A02: bigger roads are wider at every zoom level.
   assert(await page.evaluate(()=>[14,16,18].every(z=>{
     map.setZoom(z,{animate:false});
@@ -216,7 +226,7 @@ const server=http.createServer((q,r)=>{
     assert.equal(await filter(),'none');
   }
   await page.click('#overlay');
-  assert(await page.evaluate(()=>wayLayers.every(l=>!map.hasLayer(l))));
+  assert.equal(await shown(),0);
   await page.click('#newTrack');
   await page.click('#example');
   assert.equal(await page.textContent('#km'),'1,91');
