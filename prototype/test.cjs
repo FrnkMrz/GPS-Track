@@ -115,6 +115,34 @@ const server=http.createServer((q,r)=>{
     dirty=false;reset([]);
     return result;
   }),[true,3,true,2,true]);
+  // A14: 30 km without asking, up to 100 km after one confirmation. A recording does not count.
+  dialogs=[];accept=false;
+  const drawTo=(...lats)=>page.evaluate(async lats=>{magnetic=false;for(const lat of lats)await add([lat,11.35]);return parts.length},lats);
+  const lengthHint=()=>page.textContent('#hint');
+  assert.equal(await drawTo(49,49.2),2);
+  assert.equal(await drawTo(49.3),2);
+  assert.match(dialogs.join(),/^confirm .*30 km/);
+  assert.match(await lengthHint(),/bleibt unverändert/);
+  accept=true;dialogs=[];
+  assert.equal(await drawTo(49.3,49.5,49.85),5);
+  assert.equal(dialogs.length,1);
+  assert.equal(await drawTo(49.95),5);
+  assert.match(await lengthHint(),/100 km/);
+  assert.equal(dialogs.length,1);
+  // Moving a point can make the track too long as well. Shortening always works.
+  await page.evaluate(()=>moveAnchor(4,[50,11.35]));
+  assert.equal(await page.evaluate(()=>parts[4].line[1][0]),49.85);
+  await page.evaluate(()=>moveAnchor(4,[49.8,11.35]));
+  assert.equal(await page.evaluate(()=>parts[4].line[1][0]),49.8);
+  // 120 km of recording, 1 km added. A new track asks again.
+  dialogs=[];
+  await page.evaluate(()=>{dirty=false;const line=[[49,11.35],[50.08,11.35]];reset([{line:[line[0]],source:true,measured:[line[0]]},{line,source:true,measured:line}],[])});
+  assert.equal(await drawTo(50.09),3);
+  assert.equal(dialogs.length,0);
+  await page.evaluate(()=>{dirty=false;reset([])});
+  assert.equal(await drawTo(49,49.3),2);
+  assert.equal(dialogs.length,1);
+  await page.evaluate(()=>{dirty=false;reset([])});
   // The remaining steps use the winding path at the Rothenberg.
   await page.evaluate(()=>loadWays([[[49.54,11.30],[49.57,11.38]]]));
   const rothenberg=()=>page.evaluate(()=>{

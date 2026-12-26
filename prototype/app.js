@@ -216,8 +216,7 @@ function render(message,pick=null){
   for(const p of parts){
     if(p.line.length<2)continue;
     for(const s of strokes(p)){
-      let part=0;
-      for(let i=1;i<s.line.length;i++) part+=map.distance(s.line[i-1],s.line[i]);
+      const part=lineLength(s.line);
       length+=part;
       if(s.kind!=='recorded')added+=part;
       draw(s);
@@ -255,8 +254,22 @@ function render(message,pick=null){
   $('free').ariaPressed=String(!magnetic);
   $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
+// This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
+const ASK_KM=30,MAX_KM=100;
+let longAllowed=false;
+const lineLength=line=>line.reduce((sum,p,i)=>i?sum+map.distance(line[i-1],p):0,0);
+const drawnLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='recorded'?sum:sum+lineLength(s.line),0);
+function lengthRefused(next){
+  const length=drawnLength(next)/1000;
+  if(length<=ASK_KM||length<=drawnLength(parts)/1000)return null;
+  if(length>MAX_KM)return 'Mehr als '+MAX_KM+' km lassen sich hier nicht zeichnen. Die Strecke bleibt unverändert.';
+  if(longAllowed||(longAllowed=confirm('Damit hast du mehr als '+ASK_KM+' km gezeichnet. Möglich sind bis zu '+MAX_KM+' km. Weiter zeichnen?')))return null;
+  return 'Die Strecke bleibt unverändert.';
+}
 // Keep old geometries by reference. Never mutate a saved part.
 function commitParts(next,message){
+  const refused=lengthRefused(next);
+  if(refused)return render(refused);
   past.push(parts);
   future=[];
   parts=next;
@@ -356,7 +369,7 @@ function addNow(point,follow){
 let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  turn++;dirty=false;original=null;atStart=false;
+  turn++;dirty=false;longAllowed=false;original=null;atStart=false;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
