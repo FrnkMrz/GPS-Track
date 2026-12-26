@@ -7,13 +7,13 @@ Im Projektordner einmalig `npm ci`, danach `npm start` ausführen und http://loc
    Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht. Ein Klick auf das andere Ende wechselt dorthin.
 2. Straßen und Wege zeigt die Karte selbst. Die feine gestrichelte Linie zeigt, wo das Wegenetz endet. **Luftbild** legt ein Bild unter die Karte, der Regler bestimmt die Stärke.
 3. **Frei** wählen und mehrere Punkte quer über eine Wiese setzen. **Wegen folgen** wählen und auf den Wiedereinstieg tippen. Der nächste Klick berechnet wieder eine Route. Magenta gestrichelt kennzeichnet die freie Verbindung.
-4. **GPX speichern** lädt nur die Geometrie herunter. **Neu** leert die Karte. Die Beispielstrecke erscheint nach dem Neuladen der Seite wieder. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Endet er höchstens 30 m neben einem Weg, folgt der nächste Klick dem Wegenetz. Sonst zuerst **Frei** wählen. Gemessene Punkte lassen sich nur nach Bestätigung verschieben. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
+4. **GPX speichern** öffnet das Speichermenü. **Strecke** enthält nur den Weg. **Aktivität** fragt bei einem neuen Track nach Datum, Start und Ende und verteilt die Zeit gleichmäßig. Bei einer geöffneten Aufzeichnung mit Zeiten schlägt es nur für die ergänzten Enden eine Dauer nach dem bisherigen Tempo vor. **Neu** leert die Karte. Die Beispielstrecke erscheint nach dem Neuladen der Seite wieder. **GPX öffnen** lädt einen einzelnen Trackabschnitt zum Verlängern. Endet er höchstens 30 m neben einem Weg, folgt der nächste Klick dem Wegenetz. Sonst zuerst **Frei** wählen. Gemessene Punkte lassen sich nur nach Bestätigung verschieben. Aus dem Beispiel lässt sich eine Testdatei erzeugen.
 
 ## Grenzen
 
 Nur zum Ausprobieren. Kein Navigationsdienst. Der Graph enthält Wege und Straßen in einem Ausschnitt um Schnaittach, auch Hauptstraßen. Autobahnen und Kraftfahrstraßen fehlen absichtlich. Berechnet wird der kürzeste Weg, ohne Hauptstraßen zu meiden. Ein Zwischenpunkt erzwingt eine andere Strecke. Die Demo berücksichtigt keine vollständigen Zugangsregeln, Sperren, Einbahnrichtungen oder tatsächliche Begehbarkeit. Gezeigt werden OSM-Wege, keine fremden GPS-Aufzeichnungen. Das Luftbild gibt es nur für Bayern.
 
-Der Export verwirft Zeiten, Höhe und Sensorwerte. Keine Garmin-Aktivitätsdatei. Keine automatische Speicherung beim Schließen. Keine Bearbeitung in der Mitte einer geöffneten Aufzeichnung. Nur ein GPX-Segment bis 5 MB und 20.000 Punkte. Bitte synthetische Dateien nutzen.
+Als Aktivität bleiben aufgezeichnete Zeiten, Höhen und Sensorwerte erhalten. Verschobene Messpunkte behalten nur ihre Zeit. Ergänzte Punkte bekommen weder Höhe noch Puls. Als Strecke gespeichert entfallen alle diese Werte. Die Datei kennzeichnet geschätzte Zeiten nicht. Der Import bei Garmin ist nicht geprüft. Keine automatische Speicherung beim Schließen. Keine Bearbeitung in der Mitte einer geöffneten Aufzeichnung. Nur ein GPX-Segment bis 5 MB und 20.000 Punkte. Bitte synthetische Dateien nutzen.
 
 ## Herkunft und Tests
 
