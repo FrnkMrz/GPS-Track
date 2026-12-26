@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
+const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==','base64');
 const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+points.map(([a,b])=>'<trkpt lat="'+a+'" lon="'+b+'"/>').join('')+'</trkseg></trk></gpx>')});
 // Smallest valid PMTiles file: a header, an empty directory and empty metadata. Draws an empty map.
@@ -701,6 +702,64 @@ const server=http.createServer((q,r)=>{
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
+  // Accessibility: the automatic check of the page, with a selected point and with the dialog.
+  await page.evaluate(axe);
+  const accessible=async()=>assert.deepEqual(await page.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '))),[]);
+  await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
+  await accessible();
+  // A point is moved without dragging: by tapping the new place, or with the keyboard alone.
+  const focused=()=>page.evaluate(()=>document.activeElement.id);
+  await page.locator('.anchor').nth(2).click();
+  assert(await page.locator('#move').isVisible());
+  await accessible();
+  await page.click('#move');
+  assert.equal(await page.getAttribute('#move','aria-pressed'),'true');
+  await page.evaluate(()=>map.fire('click',{latlng:L.latLng(49.5525,11.3505)}));
+  assert.deepEqual(await page.evaluate(()=>[parts.length,parts[2].line.at(-1),moving]),[3,[49.5525,11.3505],false]);
+  await page.locator('.anchor').nth(1).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(),'remove');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await focused(),'move');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(),'map');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(()=>map.distance(map.getCenter(),parts[1].line.at(-1))>10);
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>parts.length===3&&parts[1].line.at(-1)[1]>11.352&&Math.abs(parts[1].line.at(-1)[0]-49.551)<.0002),true);
+  // The focus is never lost, Escape ends the selection.
+  assert.equal(await focused(),'map');
+  await page.locator('.anchor').nth(2).focus();
+  await page.keyboard.press(' ');
+  await page.locator('#move').press('Enter');
+  await page.keyboard.press('Escape');
+  assert.deepEqual([await focused(),await page.isHidden('#move'),await page.evaluate(()=>moving)],['map',true,false]);
+  await page.locator('.handle').first().focus();
+  await page.keyboard.press('Enter');
+  assert.deepEqual([await focused(),await page.evaluate(()=>parts.length)],['map',4]);
+  // A point outside the view comes into it once it is reached with the Tab key.
+  await page.evaluate(()=>map.setView([49.6,11.4],16,{animate:false}));
+  await page.focus('#map');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('anchor')&&map.getBounds().contains(parts[0].line[0])),true);
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  await accessible();
+  await page.keyboard.press('Escape');
+  assert.equal(await focused(),'save');
+  // Strong magnification and phones in landscape: nothing covers a control.
+  const size=page.viewportSize();
+  for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){
+    await page.setViewportSize({width:w,height:h});
+    await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
+    await page.waitForTimeout(100);
+    assert.deepEqual(await page.evaluate(()=>{
+      const boxes=[...document.querySelectorAll('header button,main button,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<0||p.right>innerWidth?[a+' seitlich abgeschnitten']:[])]);
+    }),[],w+'x'+h);
+  }
+  await page.setViewportSize(size);
   assert.deepEqual(errors,[]);
   assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
   console.log(width,mode,'OK',km);

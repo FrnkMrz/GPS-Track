@@ -17,6 +17,7 @@
 2. [Bedienkonzept](docs/design.md) · Wie fühlt sich das auf Handy und Desktop an?
 3. [Technischer Entwurf](docs/technik.md) · Welche Teile aus OpenFireMapV2 helfen? Wie funktionieren Routing und Export?
 4. [Projektplan und Entscheidungen](docs/plan.md) · Was muss vor dem Bau geklärt sein?
+5. [Barrierefreiheit](docs/barrierefreiheit.md) · Was ist geprüft, was ist offen?
 5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/MissingMile/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
 
 Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.

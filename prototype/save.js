@@ -125,6 +125,9 @@ function update(){
   $('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
   $('download').disabled=!!error||loading;
+  $('beforeTime').ariaInvalid=String(track.before===null);
+  $('afterTime').ariaInvalid=String(track.after===null);
+  [...$('gaps').querySelectorAll('input')].forEach((input,i)=>{input.ariaInvalid=String(!!gapError(gaps[i]))});
 }
 function showEnds(except){
   const {times,first,last,before,after}=track,set=(id,value)=>{if(id!==except)$(id).value=value};
@@ -139,6 +142,7 @@ function showGaps(){
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='field';
     label.textContent='Pause in der Lücke '+clock(track.times[g.a],false)+' bis '+clock(track.times[g.b],false);
+    input.setAttribute('aria-describedby','saveNote');
     input.value='0:00';input.placeholder='min:s';
     input.oninput=()=>{g.pause=parseDuration(input.value);update()};
     label.append(input);

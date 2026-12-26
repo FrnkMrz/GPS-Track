@@ -1,0 +1,43 @@
+# Barrierefreiheit · Prüfbericht vom 26.12.2026
+
+Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tastatur, Vergrößerung und nachgerechneten Kontrasten. Das ist eine eigene Prüfung, keine Zertifizierung.
+
+## Gefunden und behoben
+
+| Befund | Lösung |
+| --- | --- |
+| Punkte ließen sich nur durch Ziehen verschieben. | Punkt auswählen, **Punkt versetzen**, neue Stelle antippen. Mit der Tastatur: Karte mit den Pfeiltasten verschieben, Eingabe setzt den Punkt, Escape bricht ab. |
+| Punkte und Griffe reagierten nicht auf Eingabe und Leertaste (#7). | Beide Tasten wirken wie ein Klick. |
+| Nach jeder Änderung ging der Tastaturfokus verloren. | Er geht zur Karte oder zum Knopf des gewählten Punkts. |
+| Mit Tab erreichte Punkte außerhalb des Ausschnitts blieben unsichtbar. | Die Karte rückt sie ins Bild. |
+| Bei 400 % Vergrößerung lagen die Zoomknöpfe über „GPX speichern“. | Eigene Anordnung für niedrige Bildschirme. Ist es auch noch schmal, lässt sich die Seite rollen. |
+| Den gewählten Modus zeigte nur ein blasser Farbton. | Zusätzlich dunkler Rand. |
+| Der Fokusrahmen war auf der Karte kaum zu erkennen. | Blauer Rahmen mit weißem Rand. |
+| Es gab keine Überschrift und keine benannten Knopfgruppen, die Karte hatte keine Rolle. | Ergänzt. Eine neue Streckenlänge wird angesagt. |
+| Falsche Dauern waren nur im Hinweistext erkennbar. | Das Feld selbst ist als fehlerhaft markiert und mit dem Hinweis verbunden. |
+| Die Karte bewegte sich trotz Systemeinstellung „Bewegung reduzieren“. | Zoomen und Nachlaufen dann ohne Animation. |
+
+## Gemessene Kontraste
+
+Verlangt sind 4,5:1 für Text und 3:1 für Bedienelemente.
+
+| Element | Wert |
+| --- | --- |
+| Nebentext auf Weiß, im Faktenfeld, in der Marke | 6,2 · 5,6 · 5,4 |
+| Magenta und Fehlerrot als Text auf Weiß | 5,1 · 6,5 |
+| Text auf der gewählten Fläche, klein und normal | 7,5 · 11,6 |
+| Rand der Eingabefelder, Fokusrahmen auf Weiß | 3,2 · 7,0 |
+
+Aufgezeichnet, ergänzt, frei und Lücke unterscheiden sich auch durch die Linienart, Start und Ende durch das Symbol.
+
+## Automatisch geprüft
+
+`npm test` lässt axe-core über Karte, Punktauswahl und Speichermenü laufen, bedient die App nur mit der Tastatur und prüft bei sechs weiteren Bildschirmgrößen von 320 × 256 bis 812 × 375, dass sich nichts überdeckt.
+
+## Offen
+
+- Kein Test mit VoiceOver, TalkBack oder NVDA und nicht mit Menschen, die sie nutzen.
+- Nicht in Safari und Firefox und nicht auf echten Handys geprüft. Ebenso offen: hoher Kontrast unter Windows und die Darstellung bei Farbsehschwäche.
+- Der Karteninhalt selbst ist für Screenreader nicht erfassbar. Eine Punktliste neben der Karte fehlt. Bei vielen Punkten braucht es viele Tabulatorschritte.
+- Der Griff zum Einfügen misst 40 statt 44 Pixel. Größer fängt er Tipps auf den Weg daneben ab. WCAG verlangt 24.
+- Wege setzen nur über die Kartenmitte ist mit der Tastatur möglich, aber langsam. Eine Ortssuche gibt es nicht.
