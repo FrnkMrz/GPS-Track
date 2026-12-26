@@ -264,8 +264,8 @@ function render(message,pick=null){
   }
   let shown=0;
   parts.forEach((p,i)=>{
-    // A rest needs no points to drag.
-    if(p.rest||parts[i+1]?.rest)return;
+    // A rest needs no points to drag. Start and end are always there, that is where the track grows.
+    if(i&&i<parts.length-1&&(p.rest||parts[i+1].rest))return;
     shown++;
     const start=!i&&parts.length>1,end=i===parts.length-1,active=atStart?start:end;
     const measured=measuredAt(i);

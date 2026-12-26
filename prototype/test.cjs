@@ -653,6 +653,11 @@ const server=http.createServer((q,r)=>{
     await page.click('#save');
     assert(await page.isHidden('#gaps'));
     assert.equal(segmentsOf((await download()).bytes),2);
+    // Start and end stay reachable, even as single points beside a rest.
+    await openGaps(withSegments([[49.55401,11.35401,'08:05:00']],[[49.5540,11.3540,'08:10:00'],[49.5550,11.3550,'08:15:00'],[49.5540,11.3540,'08:20:00']],[[49.55401,11.35402,'08:30:00']]),4);
+    assert.deepEqual([await page.locator('.anchor.start').count(),await page.locator('.anchor.stop').count()],[1,1]);
+    await page.locator('.anchor.start').press('Enter');
+    assert.equal(await page.evaluate(async()=>{magnetic=false;await add([49.552,11.352]);return JSON.stringify(parts[0].line[0])}),'[49.552,11.352]');
     // A jump inside one segment is offered too. Left alone, the file stays as it was.
     const dense=(a,b,m)=>Array.from({length:8},(_,i)=>[(a+i*.00003).toFixed(5),b,'08:'+m+':0'+i]);
     await openGaps(withSegments([...dense(49.554,11.354,20),...dense(49.559,11.365,32)]),4);
