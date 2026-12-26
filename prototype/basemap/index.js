@@ -12,9 +12,12 @@ import {rasterizeIcons} from './basemap-icons.js';
 // Almost neutral land, so that ways and track stand out.
 Object.assign(COLORS,{forest:'#e0e3d5',green:'#e9ebe0',farmland:'#f1eee4',cemetery:'#e4e6db',wetland:'#dde5e6',path:'#6b5a40',track:'#70511c'});
 
+// Signs and numbers made for fire crews and drivers. Stations and churches stay, they help to find the way.
+const HIDDEN=/^(housenumbers|oneway-arrows|level-crossings|poi-(?!station$|church$).*)$/;
 const EDGED=['paths','tracks'];
 // Runners need paths and tracks more than roads, so these are drawn wider than in OpenFireMap.
-function emphasizePaths(style){
+function adaptStyle(style){
+  style.layers=style.layers.filter(layer=>!HIDDEN.test(layer.id));
   for(const layer of style.layers){
     if(!/^((tunnel|bridge)-)?(paths|tracks)$/.test(layer.id))continue;
     layer.paint['line-width']=layer.paint['line-width'].map((v,i)=>i>3&&i%2===0?v*1.7:v);
@@ -64,7 +67,7 @@ export async function createOpenFireMap(){
   const protocol=new Protocol();
   protocol.add(archive);
   maplibregl.addProtocol('pmtiles',protocol.tile);
-  const style=emphasizePaths(buildFireStyle({pmtilesUrl:url,glyphsUrl:here('../fonts/')+'{fontstack}/{range}.pbf',hillshade:false}));
+  const style=adaptStyle(buildFireStyle({pmtilesUrl:url,glyphsUrl:here('../fonts/')+'{fontstack}/{range}.pbf',hillshade:false}));
   const fills=style.layers.filter(l=>l.type==='fill').map(l=>[l.id,l.paint['fill-opacity']??1]);
   // Fades all areas so that an image below shows through. Lines and names stay.
   let land=1,ready=false;

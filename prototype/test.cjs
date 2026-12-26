@@ -72,7 +72,9 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
-  if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
+  if(own)assert(await page.evaluate(()=>['poi-church','poi-station'].every(id=>base.getMaplibreMap().hasImage(id))));
+  // Only what helps to find the way: no house numbers, no signs for drivers.
+  if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:/^© OpenStreetMap-Mitwirkende$/);
   if(down){
     // A04: without the ways nothing happens silently. Free drawing works, and the next tap tries again.
