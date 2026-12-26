@@ -292,6 +292,9 @@ const server=http.createServer((q,r)=>{
   assert.match(await page.textContent('.leaflet-control-attribution'),/OpenStreetMap.*Bayerische Vermessungsverwaltung.*Sentinel-2.*CC BY 4\.0/);
   if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks','line-opacity')??1),1);
   await page.focus('#strength');
+  // Below half the image is too faint to be useful.
+  await page.keyboard.press('Home');
+  assert.equal(await landOpacity(),.5);
   await page.keyboard.press('End');
   assert.equal(await landOpacity(),own?0:.3);
   if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks-edge','line-opacity')),.8);
