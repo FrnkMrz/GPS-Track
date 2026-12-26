@@ -17,7 +17,7 @@ Vorschlag für die Struktur: kleine TypeScript-Module ohne UI-Framework. `domain
 
 ## Klickprototyp
 
-[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der Vektorkarte OpenFireMap als Leaflet-Ebene, ersatzweise der OSM-Standardkarte. Bayerische Luftbilder und Laufkarte sind im Code vorhanden, aber ausgeblendet. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
+[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der Vektorkarte OpenFireMap als Leaflet-Ebene, ersatzweise der OSM-Standardkarte. Bayerische Luftbilder lassen sich unter die Karte legen. Der Dienst erhält dann die angefragten Kartenausschnitte. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
 
 ## Magnetmodus
 

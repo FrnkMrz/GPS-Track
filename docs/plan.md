@@ -11,7 +11,7 @@ Entschieden am 26.12.2026.
 | D1 | Laufen und Wandern, Deutsch, mobil und Desktop. Kein Radfahren | Deckt den beschriebenen Fall ab. Radprofile brauchen eigene Wege- und Zugangstests. |
 | D2 | Import und Export unterstützen dieselben Formate: GPX, KML/KMZ für Google My Maps, TCX, zuletzt FIT | Weicht vom Vorschlag ab (nur GPX öffnen, GPX und TCX speichern). Jedes Format einzeln prüfen und freigeben. Vor dem Speichern verlorene Daten nennen. |
 | D3 | Aktivität mit bestätigten Schätzungen und Strecke ohne Zeiten getrennt anbieten | Garmin-Rückimport entscheidet über Nutzen. Bei Duplikatproblemen vor dem Bau neu entscheiden. |
-| D4 | Eigene Karte OpenFireMap als Standard, freie Querungen jederzeit, Routing im Browser. Bayerische Karten vorerst ausgeblendet | Keine Koordinaten für die Wegberechnung an Dritte. Außerhalb des Demo-Ausschnitts fehlt noch ein Wegenetz. Dessen Umfang vor dem Pilot klären. |
+| D4 | Eigene Karte OpenFireMap als Standard, freie Querungen jederzeit, Routing im Browser. Luftbild für Bayern zuschaltbar | Keine Koordinaten für die Wegberechnung an Dritte. Außerhalb des Demo-Ausschnitts fehlt noch ein Wegenetz. Dessen Umfang vor dem Pilot klären. |
 | D5 | Öffentliches Repo unter MIT-Lizenz, ohne Gewinnabsicht, GitHub Issues, später Cloudflare | Weicht vom Vorschlag ab (privates Repo). Keine laufenden Kosten voraussetzen. Name: MissingMile, Unterzeile „Forgot to hit Start/Stop?“. Geplante Adresse: missingmile.openfiremap.org, eine eigene Domain vielleicht später. Das Budget bleibt offen. Eine Markenprüfung steht aus. Eine veröffentlichte Webseite braucht eine eigene Freigabe. |
 
 Spätere Änderungen mit Datum, Ergebnis und Begründung ergänzen. Neue Anforderungen bekommen neue IDs. Bestehende IDs nicht umnummerieren.
@@ -52,5 +52,5 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 1. FIT zunächst auf Erhalt von Sensoren und Runden prüfen. Komoot über Dateiimport testen, weitere Formate über D2 hinaus nach Bedarf.
 2. Hydranten als einzeln zuschaltbares Overlay prüfen. Quellen, Rechte und mobile Lesbarkeit je Ebene bewerten.
 3. Schnittstellen erst nach Prüfung von Partnerzugang, Einwilligung, Tokenverwaltung und Widerruf planen. Der kontofreie Dateiaustausch bleibt unabhängig nutzbar.
-4. Luftbild leicht durchschimmernd unter OpenFireMap legen, als Schalter mit Regler für die Transparenz und nicht als Standard. Voraussetzung ist ein Luftbild mit geklärten Nutzungsrechten. Lesbarkeit von Wegen und Track auf dem Handy prüfen.
+4. Luftbild auch außerhalb Bayerns. Voraussetzung sind geklärte Nutzungsrechte je Anbieter.
 5. Gelände: Trackpunkte mit Höhendaten verknüpfen. Quelle, Rechte und Datenfluss vorher klären. Berechnete Höhen nie als Messwerte ausgeben.

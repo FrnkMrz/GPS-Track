@@ -2,7 +2,7 @@
 
 ## Einstieg
 
-Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vektorkarte OpenFireMap. Als Ersatz dient die gedämpfte OSM-Standardkarte. Laufkarte und Luftbild aus Bayern sind vorerst ausgeblendet, die Umschaltung fehlt so lange. Blau zeigt die Aufzeichnung, Magenta mit hellem Kern den berechneten Weg, Magenta gestrichelt die freie Querung.
+Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vektorkarte OpenFireMap. Als Ersatz dient die gedämpfte OSM-Standardkarte. Der Schalter **Luftbild** legt ein Bild unter die Karte, ein Regler bestimmt die Stärke. Blau zeigt die Aufzeichnung, Magenta mit hellem Kern den berechneten Weg, Magenta gestrichelt die freie Querung.
 
 Für den späteren Pilot gilt folgender Einstieg.
 
