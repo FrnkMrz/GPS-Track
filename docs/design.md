@@ -37,7 +37,6 @@ Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, feste Farbrolle
 | Aufgezeichnet | Blau `#3a45d6` | durchgezogen |
 | Ergänzt am Weg | Magenta `#d6006e` | heller Kern |
 | Ergänzt frei | Magenta `#d6006e` | gestrichelt |
-| Pfad, Nebenstraße, Hauptstraße | Schiefer `#747e8e`, `#636e80`, `#4a5568` | zunehmende Breite, nur bei eingeblendetem Wegenetz |
 | Text und Hauptknopf | `#20242f`, Nebentext `#5a6170` | |
 | Aktive Auswahl | `#ffd3e6` mit dunkler Schrift | |
 | Erledigt, Achtung, Fehler | `#1d6b4f`, `#8a5200`, `#b3261e` | immer mit Text oder Symbol, noch nicht eingebaut |

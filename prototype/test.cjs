@@ -90,23 +90,13 @@ const server=http.createServer((q,r)=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
     return header.scrollHeight<=header.offsetHeight&&boxes.every((b,i)=>b.right<=innerWidth&&(!i||b.left>=boxes[i-1].right));
   }));
-  // A02: the map's own roads show first. The network and its edge are optional and visible.
-  const shown=()=>page.evaluate(()=>wayLayers.filter(l=>map.hasLayer(l)).length);
-  assert.equal(await shown(),0);
-  await page.click('#overlay');
-  assert.equal(await shown(),6);
+  // A02: the map shows the roads itself, only the edge of the demo network is marked.
+  assert.equal(await page.locator('#overlay,#loop,#example').count(),0);
   if(own)assert.deepEqual(await page.evaluate(()=>['tracks','paths'].map(id=>base.getMaplibreMap().getPaintProperty(id,'line-width').at(-1))),[5.1,3.06]);
   const beforeEdge=await page.evaluate(()=>JSON.stringify(parts));
   await page.evaluate(()=>add([49.53,11.32]));
   assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
-  // A02: bigger roads are wider at every zoom level.
-  assert(await page.evaluate(()=>[14,16,18].every(z=>{
-    map.setZoom(z,{animate:false});
-    const [a,b,c]=waySizes.map(s=>s.line.options.weight);
-    return a<b&&b<c;
-  })));
-  await page.evaluate(()=>fit());
   // A02: OSM tiles and the aerial view are toned down, OpenFireMap and the Bavarian running map are not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
   assert.equal(await filter()==='none',own);
@@ -158,15 +148,9 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
-    // A05: close the loop exactly at the measured start, then continue on the path.
-    await page.click('#loop');
-    const loop=JSON.parse(await state());
-    assert(!loop[3].free&&loop[3].line.length>10);
-    assert.deepEqual(loop[3].line.at(-1),track[0]);
-    assert(await page.locator('#loop').isHidden());
     await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]));
-    assert.equal(await page.evaluate(()=>parts[4].free),false);
-    for(let i=0;i<3;i++)await page.click('#undo');
+    assert.equal(await page.evaluate(()=>parts[3].free),false);
+    for(let i=0;i<2;i++)await page.click('#undo');
     assert.equal(await state(),opened);
     // A05: a measured point moves only after confirmation.
     await page.click('#free');
@@ -222,8 +206,8 @@ const server=http.createServer((q,r)=>{
     await page.locator('.anchor:not(.last)').last().click();
     assert.match(await hint(),/^Ende ausgewählt/);
     assert.equal(await page.evaluate(()=>atStart),false);
-    // A05: free mode closes with a straight line.
-    await page.click('#loop');
+    // A04: free mode draws a straight line.
+    await page.evaluate(()=>add([49.5561,11.3601]));
     assert(await page.evaluate(()=>parts[2].free&&parts[2].line.length===2));
     // A06: leaving with unsaved changes asks first.
     accept=false;dialogs=[];
@@ -239,8 +223,6 @@ const server=http.createServer((q,r)=>{
     await tap(target);
     assert.equal(await state(),far);
     assert.match(await hint(),/über 30 m/);
-    await page.click('#loop');
-    assert.equal(await state(),far);
   }
   // A05: a handle inserts a point, the button removes it. Neighbouring parts stay as they are.
   const untouched=await page.evaluate(()=>JSON.stringify(parts));
@@ -303,10 +285,9 @@ const server=http.createServer((q,r)=>{
     await page.click('#run');
     assert.equal(await filter(),'none');
   }
-  await page.click('#overlay');
-  assert.equal(await shown(),0);
   await page.click('#newTrack');
-  await page.click('#example');
+  assert.equal(await page.evaluate(()=>parts.length),0);
+  await page.evaluate(()=>example());
   assert.equal(await page.textContent('#km'),'1,91');
   await rothenberg();
   await page.click('#undo');
