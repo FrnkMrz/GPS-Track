@@ -29,7 +29,7 @@ function timeTo(moment,text,direction){
   return Math.min(...found);
 }
 // Known times stay exactly as they are. Points before, between and after them get a share by distance.
-// pauses: rest at a known point (by index) before the way goes on to the next known one.
+// pauses: rest at a point (by index) before the way goes on. The point itself gets the time of arrival.
 // along: distance from the start for every point. times: known time or null. before, after: time for the added ends.
 function fillTimes(along,times,before=0,after=0,pauses=new Map()){
   const known=times.flatMap((t,i)=>t===null?[]:[i]);
@@ -44,7 +44,8 @@ function fillTimes(along,times,before=0,after=0,pauses=new Map()){
     if(i>last)return times[last]+after*share(last,end,i);
     while(known[next]<i)next++;
     const a=known[next-1],b=known[next];
-    const pause=pauses.get(a)||0;
-    return times[a]+pause+(times[b]-times[a]-pause)*share(a,b,i);
+    let rested=0,all=0;
+    for(const [at,pause] of pauses)if(at>=a&&at<b){all+=pause||0;if(at<i)rested+=pause||0}
+    return times[a]+rested+(times[b]-times[a]-all)*share(a,b,i);
   });
 }

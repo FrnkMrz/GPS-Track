@@ -68,6 +68,8 @@ assert.equal(fillTimes([0, 1, 2], [5, 4, 6]), null);
 assert.equal(fillTimes([0, 1], [null, null]), null);
 // A pause at the start of a gap: 2 km from 08:20 to 08:32 with two minutes of rest, km 1 at 08:27.
 assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new Map([[0, 120000]]))), [0, 420000, 720000]);
+// Issue 42: the pause lies where the gap begins, also if that point has no time. Two gaps between the same times keep their own.
+assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 1000], 0, 0, new Map([[1, 200], [3, 400]]))), [0, 100, 400, 500, 1000]);
 // A06: gaps between segments and jumps inside one. One unit is one metre here.
 {
   const {findJumps, buildParts, cutSpots, cutParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts, cutSpots, cutParts})');

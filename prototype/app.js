@@ -45,6 +45,8 @@ async function loadWays(groups){
 // Runs an edit once its ways are there, at once if they already are. Edits keep the order of the taps.
 // Undo, a new track or another file cancel what is still waiting.
 let queue=Promise.resolve(),waiting=0,turn=0;
+// Stands for the track being edited. A new track or another file gets a new one.
+let draft={};
 function withWays(groups,edit){
   if(!waiting&&!missing(groups()).length)return edit();
   const mine=turn;
@@ -472,7 +474,7 @@ function addNow(point,follow){
 let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  turn++;dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
+  turn++;draft={};dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){

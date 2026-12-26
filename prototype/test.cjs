@@ -785,6 +785,21 @@ const server=http.createServer((q,r)=>{
     // Nothing to cut off a drawn end, that one can be removed.
     await page.locator('.anchor.start').click();
     assert(await page.isHidden('#cut')&&await page.isVisible('#remove'));
+    // Issue 42: the last point before the gap has no time. The pause still lies there, not at the point before.
+    const bare=[49.5555,11.3530];
+    await openGaps(withSegments([early[0],bare],late).replace('<time>2026-12-26TundefinedZ</time>',''),4);
+    const filled=()=>page.evaluate(()=>{const j=parts.findIndex(p=>p.gap);parts=[...parts.slice(0,j),{line:parts[j].line,free:true,closes:true},...parts.slice(j+1)]});
+    await filled();
+    await page.click('#save');
+    await page.locator('#gaps input').fill('10:00');
+    const rested=await points((await download()).bytes);
+    const minute=p=>(Date.parse(p.time)-Date.parse(rested[0].time))/60000;
+    assert.deepEqual([rested.length,rested[1].at,rested[2].at,minute(rested[3])],[5,bare,bare,22]);
+    assert(minute(rested[1])<6&&Math.abs(minute(rested[2])-minute(rested[1])-10)<.001,JSON.stringify(rested));
+    // Opened again, the pause is still there.
+    await page.click('#save');
+    assert.equal(await page.inputValue('#gaps input'),'10:00');
+    await page.click('#cancelSave');
     // Across an open gap: the second part of the recording goes, the first stays whole.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor.stop').click();
@@ -794,6 +809,53 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await page.evaluate(()=>[parts.length,parts.some(p=>p.gap)]),[2,false]);
     assert.deepEqual((await saved()).map(p=>p.time.slice(11,16)),['08:10','08:20']);
   }
+  // Issue 45: an added way needs time. As a course without times it can always be saved.
+  await page.evaluate(()=>{dirty=false;reset([])});
+  await openRecording(recordedXml);
+  await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555]);atStart=true;add([49.5535,11.3535])});
+  await page.click('#save');
+  const measured=await page.evaluate(()=>track.times.filter(t=>t!==null).length);
+  for(const [duration,end,edge] of [['#afterTime','#newEnd',()=>clock(track.times[track.last])],['#beforeTime','#newStart',()=>clock(track.times[track.first])]])
+    for(const [field,zero] of [[duration,'0:00'],[end,await page.evaluate(edge)]]){
+      const fine=await page.inputValue(field);
+      await page.locator(field).fill(zero);
+      assert(await page.isDisabled('#download')&&/Dauer über 0:00/.test(await page.textContent('#saveNote')),field);
+      assert.equal(await page.getAttribute(duration,'aria-invalid'),'true');
+      await page.locator('input[value=course]').check();
+      assert(await page.isEnabled('#download'));
+      await page.locator('input[value=activity]').check();
+      await page.locator(field).fill(fine);
+      assert(await page.isEnabled('#download'),field);
+    }
+  assert.equal(await page.evaluate(()=>track.times.filter(t=>t!==null).length),measured);
+  await page.click('#cancelSave');
+  // Issue 46: entries belong to one track. They stay until another one begins, and also if the change is called off.
+  {
+    const entries=()=>page.evaluate(()=>['trackName','date','startTime','endTime','sport'].map(id=>$(id).value).concat(chosen()));
+    const draw=lat=>page.evaluate(lat=>{magnetic=false;add([lat,11.35]);add([lat+.01,11.35])},lat);
+    const mine=['Lauf A','2026-12-01','07:11','07:51','hiking','activity'];
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await draw(49.55);
+    await page.click('#save');
+    const fresh=await entries();
+    await page.locator('input[value=activity]').check();
+    for(const [i,id] of ['trackName','date','startTime','endTime'].entries())await page.locator('#'+id).fill(mine[i]);
+    await page.selectOption('#sport',mine[4]);
+    await page.click('#cancelSave');
+    await page.click('#save');
+    assert.deepEqual(await entries(),mine);
+    await page.click('#cancelSave');
+    await page.evaluate(()=>{const ask=confirm;confirm=()=>false;$('newTrack').click();confirm=ask});
+    await page.click('#save');
+    assert.deepEqual(await entries(),mine);
+    await download();
+    await page.click('#newTrack');
+    await draw(49.56);
+    await page.click('#save');
+    assert.deepEqual(await entries(),fresh);
+    await page.click('#cancelSave');
+  }
+  await openRecording(recordedXml);
   // Half a time in a hidden field does not block the course.
   await page.evaluate(()=>reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.551,11.351]],free:true}]));
   await page.click('#save');
