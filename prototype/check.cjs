@@ -113,6 +113,11 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   assert.equal(joined([[0, [[[[[100, 1000], [1000, 1000], [2000, 1000]]]], [[[[1000, 100], [1000, 1000], [1000, 2000]]], {is_bridge: true}]]]], [200, 1000], [1000, 200]), false, 'Brücke mit Punkt über dem Weg');
   // The bridge is reached from its end.
   assert.equal(joined([[0, [[down, {is_bridge: true}], [[[[1000, 2000], [1500, 2500]]]]]]], [1000, 200], [1400, 2400]), true, 'Brückenende');
+  // A way ending below a bridge is not connected, stairs meeting a corner of it are.
+  const below = [[[1000, 1000], [1000, 2000]]];
+  for (const more of [{is_bridge: true}, {is_tunnel: true}])
+    assert.equal(joined([[0, [[across, more], [below]]]], [200, 1000], [1000, 1900]), false, 'Wegende unter der Brücke');
+  assert.equal(joined([[0, [[[[[100, 1000], [1000, 1000], [2000, 1000]]], {is_bridge: true}], [below]]]], [200, 1000], [1000, 1900]), true, 'Treppe zur Brücke');
   // A way ends beside a line without a corner there, or a piece of a metre is missing.
   for (const [gap, expected] of [[0, true], [2, true], [6, true], [12, false]])
     assert.equal(joined([[0, [[across], [[[[1000, 1000 + gap], [1000, 2000]]]]]]], [200, 1000], [1000, 1900]), expected, 'Einmündung ' + gap);

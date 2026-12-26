@@ -76,8 +76,14 @@ function addTile(tx,ty,features){
       let met=false,close=null,gap=LOOSE;
       for(const o of grid.get(at(Math.floor(p[0]/CELL),Math.floor(p[1]/CELL)))||[]){
         if(o===s)continue;
-        if(o.level?loose:end||!s.level)met=attach(p,key,o)&&o.line!==s.line||met;
-        if(!loose||o.level||o.line===s.line)continue;
+        if(o.level){
+          // Stairs may reach a bridge halfway. Only a corner of the bridge at that very spot tells them from a way below.
+          if(loose&&o.line!==s.line)for(const [c,k] of [[o.a,o.ka],[o.b,o.kb]])
+            if(Math.hypot(p[0]-c[0],p[1]-c[1])<=1){joints.push([key,p,k,c]);met=true}
+          continue;
+        }
+        if(end||!s.level)met=attach(p,key,o)&&o.line!==s.line||met;
+        if(!loose||o.line===s.line)continue;
         const near=nearest(p,o),away=Math.hypot(p[0]-near[0],p[1]-near[1]);
         if(away<gap){gap=away;close=[o,near]}
       }

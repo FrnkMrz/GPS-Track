@@ -429,6 +429,16 @@ const server=http.createServer((q,r)=>{
   assert.equal(stamps[0],await page.evaluate(()=>new Date(2026,11,26,14,30).getTime()));
   assert(stamps.every((t,i)=>!i||t>=stamps[i-1]));
   assert.deepEqual(activity.map(p=>p.at),(await points(bytes)).map(p=>p.at));
+  // A tap still waiting for its ways is part of the file. What comes later stays unsaved.
+  await page.evaluate(()=>{window.kept=[parts,past,future];loaded.clear();nodes.clear();edges.length=0;borders.clear();magnetic=true;add([49.5560,11.3600]);$('save').click()});
+  await page.waitForFunction(()=>$('saveDialog').open);
+  assert.equal(await page.evaluate(()=>track.parts===parts&&!waiting),true);
+  await page.evaluate(()=>{magnetic=false;add([49.5565,11.3605])});
+  await page.locator('input[value=course]').check();
+  await download();
+  assert.equal(await page.evaluate(()=>dirty),true);
+  await page.evaluate(()=>{[parts,past,future]=window.kept;dirty=false;magnetic=true;render()});
+  await page.evaluate(()=>loadWays([[[49.54,11.30],[49.57,11.38]]]));
   // Past midnight.
   await page.click('#save');
   await page.locator('input[value=activity]').check();
