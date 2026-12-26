@@ -149,7 +149,17 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   const below = [[[1000, 1000], [1000, 2000]]];
   for (const more of [{is_bridge: true}, {is_tunnel: true}])
     assert.equal(joined([[0, [[across, more], [below]]]], [200, 1000], [1000, 1900]), false, 'Wegende unter der Brücke');
-  assert.equal(joined([[0, [[[[[100, 1000], [1000, 1000], [2000, 1000]]], {is_bridge: true}], [below]]]], [200, 1000], [1000, 1900]), true, 'Treppe zur Brücke');
+  // Issue 43: a way ending at a corner of a bridge or tunnel is no proof of access. Stairs and a ramp on the same level are.
+  const cornered = [[[100, 1000], [1000, 1000], [2000, 1000]]];
+  for (const level of [{is_bridge: true}, {is_tunnel: true}]) {
+    const meets = more => joined([[0, [[cornered, level], [below, more]]]], [200, 1000], [1000, 1900]);
+    for (const kind_detail of ['path', 'footway', 'track', 'residential']) assert.equal(meets({kind_detail}), false, kind_detail);
+    assert.equal(meets({kind_detail: 'steps'}), true, 'Treppe');
+    // The end of the bridge is open to every way, also if the tile has rounded it by one unit.
+    for (const x of [1000, 1001]) assert.equal(joined([[0, [[[[[100, 1000], [500, 1000], [x, 1000]]], level], [below]]]], [200, 1000], [1000, 1900]), true, 'Ende ' + x);
+    assert.equal(meets(level), true, 'Rampe auf derselben Ebene');
+    assert.equal(meets({is_bridge: !level.is_bridge, is_tunnel: !level.is_tunnel}), false, 'andere Ebene');
+  }
   // A way ends beside a line without a corner there, or a piece of a metre is missing.
   for (const [gap, expected] of [[0, true], [2, true], [6, true], [12, false]])
     assert.equal(joined([[0, [[across], [[[[1000, 1000 + gap], [1000, 2000]]]]]]], [200, 1000], [1000, 1900]), expected, 'Einmündung ' + gap);
