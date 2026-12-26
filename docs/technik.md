@@ -6,7 +6,7 @@ Geprüfte Vorlage [OpenFireMapV2, Stand 5b2937b](https://github.com/FrnkMrz/Open
 
 | Vorlage | Übernahme und Anpassung |
 | --- | --- |
-| `config.js`, `state.js` | Layerdefinitionen mit URL, Quellen und Zoomgrenzen sowie Voyager als Startstil übernehmen, sofern die Nutzung zulässig ist. Positron als ruhige Alternative, Dark optional. Keine pauschale Übernahme von Dienstzugängen. |
+| `config.js`, `state.js` | Layerdefinitionen mit URL, Quellen und Zoomgrenzen sowie Voyager als zusätzlichen Stil übernehmen, sofern die Nutzung zulässig ist. Positron als ruhige Alternative, Dark optional. Keine pauschale Übernahme von Dienstzugängen. |
 | `map.js` | Leaflet lokal bündeln. Aus `setBaseLayer` nur die Grundkarte austauschen. Die bisherige Schleife entfernt alle Kachelebenen, was spätere Overlays stören würde. Track, Anker und Vorschau in getrennten Gruppen halten. |
 | `mobile-ui.js`, `ui.js`, `i18n.js` | Bedienmuster, Meldungen und Sprachfallback prüfen und isoliert übertragen. Deutsch zuerst. Feuerwehrfilter, POI-Auswahl und globale DOM-Abhängigkeiten entfernen. |
 | `export.js` | Download und Dateibenennung prüfen. Der vorhandene GPX-Writer schreibt wpt. Für zusammenhängende Wege eigenen Writer für trk, trkseg und trkpt testen. Kein Kartenbildexport. |
@@ -14,6 +14,10 @@ Geprüfte Vorlage [OpenFireMapV2, Stand 5b2937b](https://github.com/FrnkMrz/Open
 | [AEDjaeger](https://github.com/FrnkMrz/AEDjaeger) | Vite, TypeScript, Playwright, Build und Trennung von statischen Dateien und Worker als Vorlage prüfen. Bindings, Secrets und projektspezifische Endpunkte weglassen. |
 
 Vorschlag für die Struktur: kleine TypeScript-Module ohne UI-Framework. `domain` enthält reine Trackoperationen, `map` die Leaflet-Darstellung, `ui` die Bedienung, `formats` Parser und Writer, `routing` die Anbieteradapter. Ein Cloudflare Worker liefert statische Assets und schützt bei Bedarf einen einzigen Endpunkt für Routing. Keine Nutzerdatenbank. Vor der ersten Übernahme Originaldatei, Revision, Lizenz, Anpassung und Test im PR festhalten.
+
+## Klickprototyp
+
+[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt, bayerischen Luftbildern und Laufkarte. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
 
 ## Magnetmodus
 
@@ -53,6 +57,6 @@ Garmin beschreibt den [manuellen Aktivitätsimport](https://support.garmin.com/e
 ## Datenfluss und Betrieb
 
 - Datei über lokale Dateiauswahl im Browser lesen. Keine Upload-API. Als anfängliche Schutzgrenzen 25 MB und 100.000 Punkte testen. DTDs und externe Entitäten ablehnen, XML-Struktur, Wertebereiche und endliche Zahlen prüfen. Fremdtexte als Text darstellen, XML beim Schreiben maskieren. Große Dateien im Web Worker verarbeiten.
-- Kartenanbieter sehen angefragte Ausschnitte und Verbindungsdaten. Vor erstem Routing erklären, wer ausgewählte Koordinaten erhält. „Direkt“ ohne Routing anbieten. Standort nur nach bewusster Aktion. Auch bei lokaler Datei erfordert die Onlinekarte Netz.
+- Kartenanbieter sehen angefragte Ausschnitte und Verbindungsdaten. Vor erstem Routing erklären, wer ausgewählte Koordinaten erhält. „Frei“ ohne Routing anbieten. Standort nur nach bewusster Aktion. Auch bei lokaler Datei erfordert die Onlinekarte Netz.
 - Nur benötigte Anker und Profil per POST an eigenen Worker. Festes Anbieterziel, serverseitiges Secret, Eingabe- und Antwortlimits, Ratenbegrenzung und Kostenobergrenze. Keine Trackdaten in URLs der eigenen App, Logs, Analytics oder persistenten Caches. Anbieterprotokollierung separat prüfen. Kein automatischer Entwurfsspeicher im Pilot.
 - Nutzungsrechte jedes Kartenstils einschließlich Quellenhinweisen prüfen. Für OSM-Standardkacheln gilt die [Kachelrichtlinie](https://operations.osmfoundation.org/policies/tiles/), für CARTO und Satelliten gelten eigene Bedingungen. Keine Massendownloads. Bei unklarer Lizenz freigegebenen OSM-Stil wählen. Vor Veröffentlichung Datenschutzinformationen und Anbieterkennzeichnung klären.

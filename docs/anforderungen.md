@@ -1,4 +1,4 @@
-# Lastenheft · Version 0.1
+# Lastenheft · Version 0.2
 
 Zielgruppe sind Menschen, die ihren tatsächlich zurückgelegten Weg kennen und eine unvollständige Aufzeichnung reparieren möchten. Eine errechnete Route bleibt ein Vorschlag. Nur die Person selbst kann entscheiden, an welcher Abzweigung sie war.
 
@@ -7,9 +7,9 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
 | ID | Regel | Abnahme |
 | --- | --- | --- |
 | A01 | Zwei Einstiege, keine Registrierung, Werbung, Tracking oder Pflicht zur Standortfreigabe. | In einem leeren Browser mit abgelehntem Standort sind beide Abläufe bis zum Download möglich. |
-| A02 | Karte im Stil von OpenFireMapV2 mit mindestens zwei Grundkarten. | Layerwechsel erhält Ausschnitt, Zoom, Track, Modus und Bearbeitung. Quellen bleiben auch mobil lesbar. |
+| A02 | Laufkarte und Satellitenansicht mit unabhängig schaltbarem OSM-Wegenetz ab dem ersten Prototyp. Die Wegbindung funktioniert auch bei ausgeblendeten Wegen. | Layerwechsel erhält Ausschnitt, Zoom, Track, Modus und Bearbeitung. Quellen bleiben auch mobil lesbar. |
 | A03 | „Wegen folgen“ ist beim Zeichnen vorausgewählt. Zwischen zwei Ankern wird eine für Fußgänger geeignete OSM-Route berechnet. | Auf dem eindeutigen Referenzweg mit fünf Kurven reichen zwei Klicks. Alle fünf Kurven erscheinen in richtiger Reihenfolge auch in der exportierten Datei. |
-| A04 | Ein Zwischenpunkt erzwingt die gewünschte Variante. „Direkt“ gilt gezielt für ein Teilstück. | Beim Parallelweg wechselt nur der betroffene Abschnitt. Ohne Verbindung erscheint eine Wahl zwischen erneut versuchen, Punkt versetzen und direkt verbinden. Keine heimliche Gerade. |
+| A04 | Ein Zwischenpunkt erzwingt die gewünschte Variante. „Frei“ verbindet beliebige Punkte ohne Einrasten. Bei Rückkehr zu „Wegen folgen“ markiert der nächste Klick auf einen Weg das Ende der freien Querung. Vorherige Punkte bleiben fest. | Auf beiden Karten Weg → Wiese → Weg zeichnen, exportieren und identische freie Punkte prüfen. Beim Parallelweg wechselt nur der betroffene Abschnitt. Ohne Verbindung erscheint eine Wahl zwischen erneut versuchen, Punkt versetzen und direkt verbinden. Keine heimliche Gerade. |
 | A05 | Anker einfügen, verschieben und entfernen. Änderungen rückgängig machen und wiederholen. | Nach Verschieben ändern sich nur benachbarte Verbindungen. Rückgängig stellt Geometrie, Zeiten und Messwerte ohne Netz wieder her. Eine verspätete Antwort ändert nichts. |
 | A06 | GPX lokal öffnen, einpassen und als unabhängige Kopie bearbeiten. | Mehrere Segmente bleiben getrennt. Bei mehreren Tracks Auswahl anbieten und Exportumfang nennen. Defekte oder leere Datei erklärt den Fehler, ein offener Entwurf bleibt erhalten. |
 | A07 | Voranstellen, anhängen, Bereich ersetzen, an beiden Enden kürzen. | Die vier Fälle unten funktionieren ohne Neuzeichnen der übrigen Strecke. Außerhalb der Auswahl bleiben Koordinaten, Reihenfolge, Messzeiten und unterstützte Messwerte erhalten. |

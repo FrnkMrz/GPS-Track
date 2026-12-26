@@ -2,6 +2,10 @@
 
 ## Einstieg
 
+Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke im Luftbild. Die Laufkarte betont das OSM-Wegenetz. Die Umschaltung ändert nur den Hintergrund. Blau zeigt den berechneten Weg, orange gestrichelt die freie Querung.
+
+Für den späteren Pilot gilt folgender Einstieg.
+
 Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mitte. Titel „GPS Track“, darunter genau zwei gleich verständliche Aktionen **Neuer Track** und **Track öffnen**. Eine Datei kann auch direkt ins Fenster gezogen werden. Der Hinweis „Deine Datei bleibt auf diesem Gerät“ führt zu den Datenflüssen. Kein Tutorial vor dem ersten Klick.
 
 ## Im Editor
@@ -14,7 +18,7 @@ Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mi
 │                   ●━━━━━━━╮                           │
 │                           ╰┄┄┄┄◎                      │
 │                                                       │
-│       [ Wegen folgen ✓ | Direkt ]     4,8 km           │
+│       [ Wegen folgen ✓ | Frei ]     4,8 km           │
 │       Nächsten Punkt auf der Karte setzen              │
 └                                   Kartenquellen       ┘
 ```
