@@ -752,6 +752,18 @@ const server=http.createServer((q,r)=>{
     await page.click('#cut');
     await page.evaluate(()=>place([49.552,11.35]));
     assert.match(await page.textContent('#hint'),/um \d\d:05:10\./);
+    // Zoomed out, many points lie close together. The one tapped counts, not a later one beside it.
+    assert.deepEqual(await page.evaluate(()=>{
+      const old=[map.getCenter(),map.getZoom()];
+      map.setView([49.552,11.36],12,{animate:false});
+      $('cutAt').value=41;
+      place([49.552,11.36]);
+      const at=$('cutAt').value,symbols=document.querySelectorAll('.anchor.start,.anchor.stop').length;
+      map.setView(...old,{animate:false});
+      $('cutAt').value=41;
+      place([49.552,11.35]);
+      return [at,symbols];
+    }),['36',2]);
     await page.evaluate(()=>place([49.6,11.35]));
     assert.match(await page.textContent('#hint'),/näher an die Strecke/);
     assert.equal(await page.evaluate(()=>parts[1].line.length),42);
