@@ -17,7 +17,7 @@ Vorschlag für die Struktur: kleine TypeScript-Module ohne UI-Framework. `domain
 
 ## Klickprototyp
 
-[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt, bayerischen Luftbildern und Laufkarte. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
+[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der OSM-Standardkarte. Bayerische Luftbilder und Laufkarte sind im Code vorhanden, aber ausgeblendet. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
 
 ## Magnetmodus
 

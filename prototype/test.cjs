@@ -7,9 +7,10 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
  try{
- const run=async width=>{
+ const run=async (width,bavaria)=>{
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
-  const errors=[];
+  const errors=[],hosts=new Set();
+  if(bavaria)await page.addInitScript(()=>{window.showBavarianMaps=true});
   page.on('pageerror',e=>errors.push(e.message));
   let accept=true,dialogs=[];
   page.on('dialog',d=>{dialogs.push(d.type()+' '+d.message());return accept?d.accept():d.dismiss()});
@@ -17,7 +18,8 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.route('**/*',r=>{
     const url=new URL(r.request().url());
     if(url.protocol==='file:')return r.continue();
-    if(url.hostname==='wmtsod1.bayernwolke.de')return r.fulfill({contentType:'image/png',body:tile});
+    hosts.add(url.hostname);
+    if(url.hostname===(bavaria?'wmtsod1.bayernwolke.de':'tile.openstreetmap.org'))return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
@@ -31,7 +33,7 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
     return a<b&&b<c;
   })));
   await page.evaluate(()=>fit());
-  // A02: the aerial view is toned down, the running map is not.
+  // A02: the background is toned down, the Bavarian running map is not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
   assert.notEqual(await filter(),'none');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -133,8 +135,11 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   assert.equal(await page.locator('.anchor').count(),2);
   await page.click('#undo');
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
-  await page.click('#run');
-  assert.equal(await filter(),'none');
+  assert.equal(await page.locator('#maps').isVisible(),bavaria);
+  if(bavaria){
+    await page.click('#run');
+    assert.equal(await filter(),'none');
+  }
   await page.click('#overlay');
   assert(await page.evaluate(()=>wayLayers.every(l=>!map.hasLayer(l))));
   await page.click('#newTrack');
@@ -142,7 +147,7 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   await page.click('#undo');
   await tap(coords[1]);
   assert(await page.evaluate(()=>parts[1].line.length>70));
-  await page.click('#sat');
+  if(bavaria)await page.click('#sat');
   await page.click('#free');
   await tap([49.556,11.362]);
   assert(await page.evaluate(()=>parts.at(-1).free&&parts.at(-1).line.length===2));
@@ -183,9 +188,10 @@ const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
   assert.deepEqual(errors,[]);
-  console.log(width,'OK',km);
+  assert.equal(hosts.size,1);
+  console.log(width,bavaria?'Bayern':'OSM','OK',km);
   await page.close();
  };
- await Promise.all([1200,375,320].map(run));
+ await Promise.all([[1200,false],[375,false],[320,false],[1200,true]].map(args=>run(...args)));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
