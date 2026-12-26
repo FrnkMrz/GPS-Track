@@ -426,6 +426,17 @@ const server=http.createServer((q,r)=>{
   await page.click('#save');
   const shifted=await points((await download()).bytes);
   assert.deepEqual([shifted[1].time,shifted[1].tags,shifted[1].at],['2026-12-26T07:42:00Z','time',[49.5539,11.3541]]);
+  // A single measured time stays fixed too. It gives no pace, so both durations have to be entered.
+  await openRecording(recordedXml.replace(/<time>[^<]*07:4(?:2:00|3:00|3:30)[^<]*<\/time>/g,''));
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  assert(await page.isHidden('#newTimes'));
+  assert(await page.locator('#download').isDisabled());
+  assert.match(await page.textContent('#facts'),/Gemessene Zeit\d\d:42:30.*Vorn ohne Zeit.*Hinten ohne Zeit/);
+  await value('#beforeTime','1:00');await value('#afterTime','2:00');
+  const single=await points((await download()).bytes);
+  assert.deepEqual([single[0],single[1],single.at(-1)].map(p=>p.time),['07:41:30','07:42:30','07:44:30'].map(t=>'2026-12-26T'+t+'Z'));
+  assert.deepEqual(single.map(p=>p.tags),Array(4).fill('ele,time,extensions'));
   // Times running backwards block only the activity.
   await openRecording(recordedXml.replace('07:43:30','07:40:00'));
   await page.click('#save');

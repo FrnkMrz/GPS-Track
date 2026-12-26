@@ -11,7 +11,8 @@ function collect(){
   for(let i=1;i<points.length;i++)along.push(along[i-1]+map.distance(points[i-1],points[i]));
   const times=points.map(p=>recorded.get(p)?.time??null);
   const first=times.findIndex(t=>t!==null),last=times.findLastIndex(t=>t!==null);
-  const timed=first>=0&&last>first;
+  // Even one measured time is fixed. It only says nothing about the pace.
+  const timed=first>=0;
   return {points,along,times,first,last,timed,
     conflict:timed&&!fillTimes(along,times),
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
@@ -36,7 +37,7 @@ function allTimes(){
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
 }
 function update(){
-  const {along,times,first,last,timed,conflict,front,back}=track,activity=chosen()==='activity';
+  const {points,along,times,first,last,timed,conflict,front,back}=track,activity=chosen()==='activity';
   const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
@@ -47,12 +48,13 @@ function update(){
     note=original?'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte. Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
   }else if(timed){
     const span=times[last]-times[first],length=along[last]-along[first];
-    facts.push(['Aufgezeichnet',km(length)+' km · '+clock(times[first],false)+' bis '+clock(times[last],false),'recorded']);
-    if(front>=1)facts.push(['Vorn ergänzt',km(front)+' km','added']);
-    if(back>=1)facts.push(['Hinten ergänzt',km(back)+' km','added']);
+    const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
+    facts.push(first===last?['Gemessene Zeit',clock(times[first]),'recorded']:['Aufgezeichnet',km(length)+' km · '+clock(times[first],false)+' bis '+clock(times[last],false),'recorded']);
+    if(front>=1)end('Vorn',points[0],front);
+    if(back>=1)end('Hinten',points.at(-1),back);
     if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
     else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
-    else if(front>=1||back>=1)note=(span>0&&length>0?'Vorschlag nach deinem Tempo ('+pace(span,length)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Im ergänzten Teil gibt es weder Höhe noch Puls.';
+    else if(front>=1||back>=1)note=(span>0&&length>0?'Vorschlag nach deinem Tempo ('+pace(span,length)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen weder Höhe noch Puls.';
     else note='Die aufgezeichneten Zeiten bleiben unverändert.';
   }else{
     const range=newRange();
