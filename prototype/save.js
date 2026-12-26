@@ -29,7 +29,8 @@ function collect(){
   const known=times.flatMap((t,i)=>t===null?[]:[i]),gaps=[];
   for(const {from,to} of filled){
     const a=known.findLast(k=>k<=from),b=known.find(k=>k>=to);
-    if(a!==undefined&&b!==undefined&&gaps.at(-1)?.a!==a)gaps.push({a,b,length:along[b]-along[a],time:times[b]-times[a],pause:0});
+    // a, b: the measured times around the gap. from: where it begins, that is where the pause was.
+    if(a!==undefined&&b!==undefined)gaps.push({a,b,from,length:along[to]-along[from],span:along[b]-along[a],time:times[b]-times[a],pause:0});
   }
   // The pace of the recording itself, without gaps and rests between segments.
   let ownLength=0,ownTime=0;
@@ -40,7 +41,7 @@ function collect(){
     ownLength+=along[b]-along[a];ownTime+=times[b]-times[a];
   });
   const open=parts.filter(p=>p.gap&&!p.rest).length;
-  return {parts,points,along,times,first,last,timed,breaks,gaps,open,ownLength,ownTime,
+  return {draft,parts,points,along,times,first,last,timed,breaks,gaps,open,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
     heights:null,loading:false,
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
@@ -59,12 +60,22 @@ function newRange(){
   const end=start+timeTo(start,to,1);
   return {start,end,overnight:new Date(end).getDate()!==new Date(start).getDate()};
 }
-const pauses=()=>new Map(track.gaps.map(g=>[g.a,g.pause]));
-const gapError=g=>g.pause===null?'Trage die Pause als Minuten und Sekunden ein, zum Beispiel 2:00.':g.pause&&g.pause>=g.time?'Die Pause dauert länger als die Lücke ('+formatDuration(g.time)+').':'';
+const pauses=()=>new Map(track.gaps.map(g=>[g.from,g.pause]));
+// Several gaps can lie between the same two measured times. They share the time.
+const sharing=g=>track.gaps.filter(o=>o.a===g.a);
+const rested=g=>sharing(g).reduce((sum,o)=>sum+(o.pause||0),0);
+function gapError(g){
+  if(g.pause===null)return 'Trage die Pause als Minuten und Sekunden ein, zum Beispiel 2:00.';
+  if(g.length>=1&&g.time<=0)return 'In einer Lücke ist keine Zeit vergangen. Speichern ist nur als Strecke möglich.';
+  if(!g.pause||rested(g)<g.time)return '';
+  return sharing(g).length>1?'Die Pausen dauern zusammen länger als die Zeit dazwischen ('+formatDuration(g.time)+').':'Die Pause dauert länger als die Lücke ('+formatDuration(g.time)+').';
+}
+// Nobody covers a way in no time.
+const noTime=()=>track.front>=1&&track.before===0||track.back>=1&&track.after===0;
 // The complete list of times, or null while something is missing.
 function allTimes(){
   const {along,times,timed,conflict,before,after,gaps}=track;
-  if(timed)return conflict||before===null||after===null||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
+  if(timed)return conflict||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
   const range=newRange();
   if(!range||range.end<=range.start)return null;
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
@@ -87,14 +98,15 @@ function update(){
     if(front>=1)end('Vorn',points[0],front);
     let fast=false;
     gaps.forEach((g,i)=>{
-      const time=g.time-(g.pause||0);
+      const time=g.time-rested(g);
       if(g.length<1)return;
-      fast||=time/g.length<150;
-      facts.push([gaps.length>1?'Lücke '+(i+1):'Lücke',km(g.length)+' km'+(time>0?' · '+pace(time,g.length):''),'added']);
+      fast||=time/g.span<150;
+      facts.push([gaps.length>1?'Lücke '+(i+1):'Lücke',km(g.length)+' km'+(time>0?' · '+pace(time,g.span):''),'added']);
     });
     if(back>=1)end('Hinten',points.at(-1),back);
     if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
     else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
+    else if(noTime())error='Die ergänzte Strecke braucht eine Dauer über 0:00.';
     else if(gaps.some(gapError))error=gaps.map(gapError).find(Boolean);
     else if(front>=1||back>=1||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>=1||back>=1)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
     else note='Die aufgezeichneten Zeiten bleiben unverändert.';
@@ -125,8 +137,8 @@ function update(){
   $('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
   $('download').disabled=!!error||loading;
-  $('beforeTime').ariaInvalid=String(track.before===null);
-  $('afterTime').ariaInvalid=String(track.after===null);
+  $('beforeTime').ariaInvalid=String(track.before===null||front>=1&&track.before===0);
+  $('afterTime').ariaInvalid=String(track.after===null||back>=1&&track.after===0);
   [...$('gaps').querySelectorAll('input')].forEach((input,i)=>{input.ariaInvalid=String(!!gapError(gaps[i]))});
 }
 function showEnds(except){
@@ -141,9 +153,9 @@ function showGaps(){
   $('gaps').replaceChildren(...track.gaps.map(g=>{
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='field';
-    label.textContent='Pause in der Lücke '+clock(track.times[g.a],false)+' bis '+clock(track.times[g.b],false);
+    label.textContent='Pause in der '+(sharing(g).length>1?sharing(g).indexOf(g)+1+'. ':'')+'Lücke '+clock(track.times[g.a],false)+' bis '+clock(track.times[g.b],false);
     input.setAttribute('aria-describedby','saveNote');
-    input.value='0:00';input.placeholder='min:s';
+    input.value=formatDuration(g.pause);input.placeholder='min:s';
     input.oninput=()=>{g.pause=parseDuration(input.value);update()};
     label.append(input);
     return label;
@@ -256,22 +268,26 @@ $('save').onclick=async()=>{
   // A tap still waiting for its ways belongs into the file.
   while(waiting)await queue;
   if($('save').disabled||$('saveDialog').open)return;
+  // Opened again for the same track, the entries stay. A new track starts with an empty form.
+  const last=track?.draft===draft?track:null,same=last?.parts===parts;
+  if(!last)$('saveForm').reset();
   track=collect();
   $('heights').checked=false;$('heightError').textContent='';
   const {timed,conflict,front,back,ownLength,ownTime}=track;
   const speed=ownLength>0?ownTime/ownLength:0;
-  track.before=front<1?0:speed>0?Math.round(front*speed/1000)*1000:null;
-  track.after=back<1?0:speed>0?Math.round(back*speed/1000)*1000:null;
+  const guess=m=>m<1?0:speed>0?Math.max(1000,Math.round(m*speed/1000)*1000):null;
+  track.before=same&&last.before||guess(front);
+  track.after=same&&last.after||guess(back);
+  if(same)track.gaps.forEach((g,i)=>{g.pause=last.gaps[i].pause||0});
   if(timed)showEnds();
   showGaps();
   const today=new Date();
   $('date').value||=today.getFullYear()+'-'+two(today.getMonth()+1)+'-'+two(today.getDate());
-  $('trackName').value=savedName?.root===original&&savedName.name||originalText('name').slice(0,80)||'Strecke';
-  $('saveForm').elements.kind.value=timed&&!conflict?'activity':'course';
+  $('trackName').value=last&&$('trackName').value.trim()||originalText('name').slice(0,80)||'Strecke';
+  if(conflict||!last||last.timed!==timed)$('saveForm').elements.kind.value=timed&&!conflict?'activity':'course';
   update();
   $('saveDialog').showModal();
 };
-let savedName=null;
 $('saveForm').oninput=update;
 $('cancelSave').onclick=()=>$('saveDialog').close();
 $('saveForm').onsubmit=e=>{
@@ -281,7 +297,6 @@ $('saveForm').onsubmit=e=>{
   if(activity&&!times)return update();
   // Control characters are not allowed in XML, slashes and the like not in file names.
   const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||'Strecke';
-  savedName={root:original,name};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buildGpx(times,name)],{type:'application/gpx+xml'}));
   a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'strecke')+'.gpx';
