@@ -190,6 +190,38 @@ const server=http.createServer((q,r)=>{
     await page.locator('.anchor.last').click();
     assert(await page.locator('#remove').isHidden());
     assert.equal(await state(),opened);
+    // A05, A07: tapping the start extends there. The recording stays as it is.
+    const recorded=await page.evaluate(()=>JSON.stringify(parts[1]));
+    await page.locator('.anchor').first().click();
+    assert.match(await hint(),/^Start ausgewählt/);
+    assert.equal(await state(),opened);
+    assert.equal(await page.locator('.anchor').first().evaluate(e=>e.classList.contains('last')),true);
+    assert.equal(await page.locator('.anchor.last').count(),1);
+    const ahead=await page.evaluate(()=>{
+      const old=parts[1].line[0];
+      add(snap([49.559,11.365]).point);
+      const routed=parts.map(p=>p.line);
+      magnetic=false;add([49.5601,11.3661]);
+      const xml=parts.flatMap((p,i)=>i?p.line.slice(1):p.line);
+      const recordedAnchors=document.querySelectorAll('.anchor.recorded').length;
+      // The recorded start is still protected inside the longer track.
+      const before=JSON.stringify(parts),ask=window.confirm;let asked=0;
+      window.confirm=()=>{asked++;return false};
+      moveAnchor(2,[49.5561,11.3601]);
+      window.confirm=ask;
+      return {old,routed,first:xml[0],kept:JSON.stringify(parts[3]),removable:removable(2),asked,same:before===JSON.stringify(parts),count:parts.length,recordedAnchors};
+    });
+    assert.deepEqual(ahead.routed[1].at(-1),ahead.old);
+    assert.deepEqual(ahead.routed[1][0],ahead.routed[0][0]);
+    assert.deepEqual(ahead.first,[49.5601,11.3661]);
+    assert.equal(ahead.kept,recorded);
+    assert.deepEqual([ahead.removable,ahead.asked,ahead.same,ahead.count,ahead.recordedAnchors],[false,1,true,4,2]);
+    await page.click('#undo');await page.click('#undo');
+    assert.equal(await state(),opened);
+    // Tapping the end switches back.
+    await page.locator('.anchor:not(.last)').last().click();
+    assert.match(await hint(),/^Ende ausgewählt/);
+    assert.equal(await page.evaluate(()=>atStart),false);
     // A05: free mode closes with a straight line.
     await page.click('#loop');
     assert(await page.evaluate(()=>parts[2].free&&parts[2].line.length===2));

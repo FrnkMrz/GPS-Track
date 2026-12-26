@@ -171,7 +171,11 @@ function removeAnchor(i){
   commitParts([...parts.slice(0,i),{line,free},...parts.slice(i+2)],'Punkt entfernt.');
 }
 let selected=null;
+// The end that the next point extends. Tapping the first or last point switches it.
+let atStart=false;
+const activeEnd=()=>atStart?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
+  if(parts.length<2)atStart=false;
   selected=pick;
   drawing.clearLayers();
   let length=0,added=0;
@@ -186,15 +190,17 @@ function render(message,pick=null){
     }
   }
   parts.forEach((p,i)=>{
-    const end=i===parts.length-1;
+    const start=!i&&parts.length>1,end=i===parts.length-1,active=atStart?start:end;
+    const measured=p.source||parts[i+1]?.source;
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:(p.source?'Messpunkt ':'Punkt ')+(i+1)+' verschieben',
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))?' recorded':'')+(end?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
+      title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben',
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])?' recorded':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[40,40]})
     }).addTo(drawing);
     marker.on('click',e=>{
       L.DomEvent.stopPropagation(e.originalEvent);
-      render(removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur verschieben ist möglich.',i);
+      if(start||end&&i)atStart=start;
+      render(start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur verschieben ist möglich.',i);
       if(removable(i))$('remove').focus({preventScroll:true});
     });
     marker.on('dragend',()=>{
@@ -214,7 +220,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(parts.at(-1).free&&snap(parts.at(-1).line.at(-1)).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':canClose()?'Tippe auf einen Weg zum Verlängern oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
 // Keep old geometries by reference. Never mutate a saved part.
 function commitParts(next,message){
@@ -244,6 +250,7 @@ function closeLoop(){
     line=connect(from,to);
     if(!line)return render('Keine Verbindung zum Start. Wähle „Frei“, um direkt zu schließen.');
   }
+  atStart=false;
   commitParts([...parts,{line,free:!magnetic}],'Runde geschlossen.');
 }
 function moveAnchor(i,point){
@@ -256,7 +263,7 @@ function moveAnchor(i,point){
     point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
-  if(incoming.source&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
+  if((incoming.source||outgoing?.source)&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
   if(i===0)next[0]={...incoming,line:[point]};
   for(const j of [i,i+1]){
     if(!j||!parts[j])continue;
@@ -273,31 +280,37 @@ function moveAnchor(i,point){
   }
   commitParts(next);
 }
+// Adds a part running from the active end outwards. At the start it is stored in walking direction.
+function extend(line,free,message){
+  if(!atStart)return commitParts([...parts,{line,free}],message);
+  const part={line:line.slice().reverse(),free};
+  commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
+}
 function add(point){
-  const prev=parts.at(-1)?.line.at(-1);
+  const {point:prev,part:edge}=activeEnd();
   let line=prev?[prev,point]:[point];
   if(magnetic){
     const target=snap(point);
     if(target.offset>30)return render(area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz der Demo. „Frei“ funktioniert überall.');
     if(prev){
       const start=snap(prev);
-      if(parts.at(-1).free&&start.offset>0.01){
-        return commitParts([...parts,{line:[prev,target.point],free:true}],'Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
+      if(edge.free&&start.offset>0.01){
+        return extend([prev,target.point],true,'Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
       }
       if(start.offset>30)return render('Das Trackende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu verbinden.');
       if(distance(prev,target.point)<.5)return;
       line=connect(prev,target.point);
       if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
-      return commitParts([...parts,{line,free:false}],start.offset<1?undefined:'Track angeschlossen. Das Ende lag '+Math.round(start.offset)+' m neben dem Weg.');
+      return extend(line,false,start.offset<1?undefined:'Track angeschlossen. '+(atStart?'Der Start':'Das Ende')+' lag '+Math.round(start.offset)+' m neben dem Weg.');
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
-  commitParts([...parts,{line,free:!magnetic}]);
+  extend(line,!magnetic);
 }
 let dirty=false, imported=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  dirty=false;imported=false;
+  dirty=false;imported=false;atStart=false;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
