@@ -2,6 +2,7 @@
   "name": "gps-track",
   "private": true,
   "scripts": {
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1 --directory prototype",
     "test": "node prototype/check.cjs && node tests/garmin/pruefen.cjs && node prototype/test.cjs"
   },
   "devDependencies": {

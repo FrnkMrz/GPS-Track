@@ -13,7 +13,10 @@ for(const b of document.querySelectorAll('[data-icon]')){
 }
 
 const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.555,11.355],16);
-map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · <a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>');
+map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
+// Hidden until the terms of use are settled (decision of 26 December 2026). Tests may switch it on.
+const showBavarianMaps=window.showBavarianMaps===true;
+const bavaria={maxNativeZoom:18,attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>'};
 // One hue, three sizes: path, side street, main road. Bigger roads are wider and darker.
 const waySizes=[
   {width:0,map:'#3fa78f',aerial:'#effff4'},
@@ -25,7 +28,7 @@ const waySizes=[
 });
 // Bottom to top: all edges, then paths, side streets and main roads.
 const wayLayers=[...waySizes.map(s=>s.edge),...waySizes.map(s=>s.line)];
-let aerialView=true;
+let aerialView=false;
 function showWays(){
   if(!$('overlay').checked){wayLayers.forEach(l=>l.remove());return}
   const zoom=map.getZoom(),scale=zoom<15?.6:zoom<16?.8:1;
@@ -41,7 +44,11 @@ const drawing=L.layerGroup().addTo(map);
 let base,parts=[],past=[],future=[],magnetic=true;
 function layer(aerial){
   if(base) base.remove();
-  base=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{maxNativeZoom:18,className:aerial?'aerial':''}).addTo(map);
+  base=(showBavarianMaps
+    ?L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''})
+    // The tile policy requires a referrer.
+    :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'})
+  ).addTo(map);
   base.on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
   aerialView=aerial;showWays();
   $('run').ariaPressed=String(!aerial);
@@ -230,5 +237,6 @@ $('save').onclick=()=>{
   a.download='strecke.gpx';a.click();dirty=false;
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
-layer(true);
+$('maps').hidden=!showBavarianMaps;
+layer(showBavarianMaps);
 example();
