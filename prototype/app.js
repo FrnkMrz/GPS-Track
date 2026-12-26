@@ -19,9 +19,9 @@ const showBavarianMaps=window.showBavarianMaps===true;
 const bavaria={maxNativeZoom:18,attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>'};
 // One hue, three sizes: path, side street, main road. Bigger roads are wider and darker.
 const waySizes=[
-  {width:0,map:'#3fa78f',aerial:'#effff4'},
-  {width:1.5,map:'#14786a',aerial:'#a9e8cd'},
-  {width:4,map:'#07443d',aerial:'#4fc4a0'}
+  {width:0,map:'#747e8e',aerial:'#ffffff'},
+  {width:1.5,map:'#566173',aerial:'#d3d9e3'},
+  {width:4,map:'#2a3341',aerial:'#a3aec0'}
 ].map((size,kind)=>{
   const lines=ways.filter((_,i)=>kinds[i]===kind).map(w=>w.map(([,lat,lon])=>[lat,lon]));
   return {...size,edge:L.polyline(lines,{interactive:false}),line:L.polyline(lines,{interactive:false})};
@@ -35,7 +35,7 @@ function showWays(){
   for(const s of waySizes){
     const weight=Math.max(2,Math.min(5,zoom-12))+s.width*scale;
     s.line.setStyle({color:aerialView?s.aerial:s.map,opacity:1,weight});
-    s.edge.setStyle({color:aerialView?'#1d3a30':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5});
+    s.edge.setStyle({color:aerialView?'#20242f':'#ffffff',opacity:aerialView?.75:.9,weight:weight+2.5});
   }
   wayLayers.slice().reverse().forEach(l=>l.addTo(map).bringToBack());
 }
@@ -86,14 +86,38 @@ function fit(){
   if(data.length) map.fitBounds(data,{paddingTopLeft:[55,125],paddingBottomRight:[75,155],maxZoom:17,animate:false});
   else map.setView([49.555,11.36],16,{animate:false});
 }
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+// The parts of a line as drawn: recorded, added along ways, or added freely.
+function strokes(p){
+  if(!p.source)return [{line:p.line,kind:p.free?'free':'added'}];
+  // A moved end is no longer recorded, nor is the straight line leading to it.
+  const last=p.line.length-1,from=same(p.line[0],p.measured[0])?0:1,to=same(p.line[last],p.measured[last])?last:last-1;
+  return [
+    from>0&&{line:p.line.slice(0,2),kind:'free'},
+    to>from&&{line:p.line.slice(from,to+1),kind:'recorded'},
+    to<last&&last>from&&{line:p.line.slice(-2),kind:'free'}
+  ].filter(Boolean);
+}
+// Shape as well as colour: recorded is solid, added has a light core, free is dashed.
+const colors={recorded:'#3a45d6',added:'#d6006e',free:'#d6006e'};
+function draw({line,kind}){
+  const stroke=(color,weight,dashArray=null)=>L.polyline(line,{interactive:false,color,weight,smoothFactor:0,dashArray,kind}).addTo(drawing);
+  stroke('white',11);
+  stroke(colors[kind],7,kind==='free'?'10 8':null);
+  if(kind==='added')stroke('white',1.5);
+}
+const km=meters=>(meters/1000).toFixed(2).replace('.',',');
 function render(message){
   drawing.clearLayers();
-  let length=0;
+  let length=0,added=0;
   for(const p of parts){
-    for(let i=1;i<p.line.length;i++) length+=map.distance(p.line[i-1],p.line[i]);
     if(p.line.length<2)continue;
-    for(const [color,weight] of [['white',11],[p.free?'#eb641f':'#3055ef',7]]) {
-      L.polyline(p.line,{interactive:false,color,weight,smoothFactor:0,dashArray:p.free&&weight===7?'10 8':null}).addTo(drawing);
+    for(const s of strokes(p)){
+      let part=0;
+      for(let i=1;i<s.line.length;i++) part+=map.distance(s.line[i-1],s.line[i]);
+      length+=part;
+      if(s.kind!=='recorded')added+=part;
+      draw(s);
     }
   }
   parts.forEach((p,i)=>{
@@ -101,7 +125,7 @@ function render(message){
     const marker=L.marker(p.line.at(-1),{
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(p.source?'Messpunkt ':'Punkt ')+(i+1)+' verschieben',
-      icon:L.divIcon({className:'anchor'+(end?' last':''),iconSize:[40,40]})
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))?' recorded':'')+(end?' last':''),iconSize:[40,40]})
     }).addTo(drawing);
     marker.on('click',e=>L.DomEvent.stopPropagation(e.originalEvent));
     marker.on('dragend',()=>{
@@ -109,7 +133,9 @@ function render(message){
       moveAnchor(i,[lat,lng]);
     });
   });
-  $('km').textContent=(length/1000).toFixed(2).replace('.',',');
+  $('km').textContent=km(length);
+  $('added').hidden=!added||!parts.some(p=>p.source);
+  $('added').textContent='davon ergänzt '+km(added)+' km';
   $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
   $('undo').disabled=!past.length;
   $('loop').hidden=!canClose();
@@ -250,7 +276,7 @@ $('file').onchange=async e=>{
       return [+a,+b];
     });
     if(line.length<2||line.length>20000)throw Error();
-    if(!reset([{line:[line[0]],source:true},{line,source:true}],[]))return;
+    if(!reset([{line:[line[0]],source:true,measured:[line[0]]},{line,source:true,measured:line}],[]))return;
     imported=true;
     render('Nur Verlauf geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
   }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}
