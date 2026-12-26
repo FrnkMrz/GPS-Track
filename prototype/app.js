@@ -1,0 +1,135 @@
+const $=id=>document.getElementById(id);
+const icons={
+  plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  open:'M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15',
+  pen:'M3 21l5-1L21 7l-4-4L4 16ZM14 6l4 4',route:'M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 8v1a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v1m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
+  undo:'M9 5l-6 6 6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6m6-6H10q-7 0-7 8'
+};
+for(const b of document.querySelectorAll('[data-icon]')){
+  b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[b.dataset.icon]+'"/></svg>');
+  b.title=b.ariaLabel||b.textContent;
+}
+
+const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.555,11.355],16);
+map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · <a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>');
+const paths=L.polyline(ways.map(w=>w.map(([,lat,lon])=>[lat,lon])),{interactive:false}).addTo(map);
+const drawing=L.layerGroup().addTo(map);
+let base,parts=[],future=[],magnetic=true;
+function layer(aerial){
+  if(base) base.remove();
+  base=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{maxNativeZoom:18}).addTo(map);
+  base.on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
+  paths.setStyle({color:aerial?'#ecffbf':'#168474',opacity:aerial?.85:.7,weight:aerial?2.5:2,dashArray:aerial?'4 5':null});
+  $('run').ariaPressed=String(!aerial);
+  $('sat').ariaPressed=String(aerial);
+}
+function fit(){
+  const data=parts.flatMap(p=>p.line);
+  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,125],paddingBottomRight:[75,155],maxZoom:17,animate:false});
+  else map.setView([49.555,11.36],16,{animate:false});
+}
+function render(message){
+  drawing.clearLayers();
+  let length=0;
+  for(const p of parts){
+    for(let i=1;i<p.line.length;i++) length+=map.distance(p.line[i-1],p.line[i]);
+    if(p.line.length<2)continue;
+    for(const [color,weight] of [['white',9],[p.free?'#eb641f':'#3055ef',5]]) {
+      L.polyline(p.line,{interactive:false,color,weight,smoothFactor:0,dashArray:p.free&&weight===5?'8 6':null}).addTo(drawing);
+    }
+  }
+  parts.forEach((p,i)=>{
+    const end=i===parts.length-1;
+    L.circleMarker(p.line.at(-1),{interactive:false,radius:end?9:6,weight:3,color:'white',fillOpacity:1,fillColor:end?'#152c31':'#3055ef'}).addTo(drawing);
+    if(end)L.circleMarker(p.line.at(-1),{interactive:false,radius:3,stroke:false,fillColor:'#c0f577',fillOpacity:1}).addTo(drawing);
+  });
+  $('km').textContent=(length/1000).toFixed(2).replace('.',',');
+  $('points').textContent=parts.length+(parts.length===1?' Punkt':' Punkte');
+  $('undo').disabled=!parts.length;
+  $('redo').disabled=!future.length;
+  $('save').disabled=!length;
+  $('magnet').ariaPressed=String(magnetic);
+  $('free').ariaPressed=String(!magnetic);
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(snap(parts.at(-1).line.at(-1)).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+}
+function add(point){
+  const prev=parts.at(-1)?.line.at(-1);
+  let line=prev?[prev,point]:[point];
+  if(magnetic){
+    const target=snap(point);
+    if(target.offset>30)return render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.');
+    if(prev){
+      const start=snap(prev);
+      if(start.offset>0.01){
+        dirty=true;parts.push({line:[prev,target.point],free:true});
+        future=[];
+        return render('Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
+      }
+      line=route(start,target);
+      if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
+      line[0]=prev;
+    }else line=[target.point];
+  }
+  if(prev&&distance(prev,line.at(-1))<.5)return;
+  dirty=true;parts.push({line,free:!magnetic});
+  future=[];
+  render();
+}
+let dirty=false, imported=false;
+function reset(next){
+  if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
+  dirty=false;imported=false;
+  parts=next;future=[];magnetic=true;render();fit();return true;
+}
+function example(){
+  const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
+  reset([{line:[a.point]},{line:route(a,b)}]);
+}
+map.on('click',({latlng:p})=>add([p.lat,p.lng]));
+$('overlay').onchange=e=>e.target.checked?paths.addTo(map).bringToBack():paths.remove();
+$('run').onclick=()=>layer(false);
+$('sat').onclick=()=>layer(true);
+$('fit').onclick=fit;
+$('plus').onclick=()=>map.zoomIn();
+$('minus').onclick=()=>map.zoomOut();
+$('undo').onclick=()=>{dirty=true;if(parts.length)future.push(parts.pop());render()};
+$('redo').onclick=()=>{dirty=true;if(future.length)parts.push(future.pop());render()};
+$('magnet').onclick=()=>{magnetic=true;render()};
+$('free').onclick=()=>{magnetic=false;render()};
+$('newTrack').onclick=()=>reset([]);
+$('example').onclick=example;
+$('openFile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>5000000)throw Error();
+    const xml=await file.text();
+    if(/<!DOCTYPE/i.test(xml))throw Error();
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(doc.querySelector('parsererror')||doc.querySelectorAll('trkseg').length!==1)throw Error();
+    const line=Array.from(doc.querySelectorAll('trkseg > trkpt'),p=>{
+      const a=p.getAttribute('lat'),b=p.getAttribute('lon');
+      if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
+      return [+a,+b];
+    });
+    if(line.length<2||line.length>20000)throw Error();
+    if(!reset([{line:[line[0]]},{line}]))return;
+    imported=true;
+    render('Nur Verlauf geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
+  }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}
+};
+$('save').onclick=()=>{
+  if(imported&&!confirm('Nur die Strecke speichern? Zeiten, Höhen und Sensorwerte werden weggelassen. Das Original bleibt erhalten.'))return;
+  const points=parts.flatMap((p,i)=>i?p.line.slice(1):p.line).filter((p,i,a)=>!i||distance(p,a[i-1])>0);
+  const xml='<gpx version="1.1" creator="GPS Track" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>GPS Track</name><trkseg>'+points.map(([lat,lon])=>'<trkpt lat="'+lat+'" lon="'+lon+'"/>').join('')+'</trkseg></trk></gpx>';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));
+  a.download='strecke.gpx';a.click();dirty=false;
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+layer(true);
+example();

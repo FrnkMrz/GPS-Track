@@ -2,7 +2,7 @@
 
 **Zwei Klicks für einen Weg mit fünf Kurven.** GPS Track soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
 
-**Stand · Spezifikation 0.1 zur Entscheidung.** Es gibt noch keine Anwendung und keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
+**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · Öffne `prototype/index.html` lokal im Browser. Es gibt keinen öffentlichen Dienst. GPS Track ist der Arbeitstitel.
 
 | Einstieg | Ergebnis |
 | --- | --- |
@@ -17,4 +17,4 @@
 4. [Projektplan und Entscheidungen](docs/plan.md) · Was muss vor dem Bau geklärt sein?
 5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/GPS-Track/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
 
-Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Erst nach Freigabe folgen Versuche und Umsetzung. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
+Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.

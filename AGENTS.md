@@ -6,3 +6,15 @@
 - Originaldaten erhalten. Nur synthetische Testtracks einchecken. Keine persönlichen Bewegungsdaten, Secrets oder echten API-Aufrufe in CI.
 - Nach dem initialen Planungsstand auf Arbeitsbranches arbeiten. Pull Requests enthalten Zweck, betroffene Anforderungen, Tests und offene Risiken. Bei UI-Änderungen mobile und breite Ansicht zeigen.
 - Ohne Freigabe keine Veröffentlichung, kostenpflichtigen Dienste oder Änderungen an Garmin-Konten. Keine ungeprüfte Kompatibilität versprechen.
+
+## GitHub und Freigabe
+
+- Für jede Änderung einen Arbeitsbranch verwenden. Nie direkt auf main pushen. Pull Requests ausschließlich gegen main öffnen und dem Nutzer immer den direkten PR-Link zur manuellen Entscheidung geben.
+- Der Nutzer führt den Merge selbst aus. Kein Auto-Merge, kein eigenständiges Mergen, keine Freigabe im Namen des Nutzers und kein Umgehen von Prüfungen.
+- Den Check build und den Stand des Codex-Reviews prüfen. Wenn kein automatisches Review startet, einmal per PR-Kommentar `@codex review` anfordern. Fehlende Prüfungen und offene Befunde nennen.
+- Im privaten Repo ist die serverseitige Branch Protection im aktuellen Tarif nicht verfügbar. Bei Verfügbarkeit die Regeln von OpenFireMapV2 vergleichen und die Schutzwirkung verifizieren.
+
+## Review guidelines
+
+- Datenverlust in GPX, ungewollte Änderungen freier Teilstücke und Weitergabe von Standortdaten besonders prüfen.
+- Bei UI-Änderungen auch Kontrast, Touchziele, kleine Bildschirme, Tastaturbedienung und verständliche Fehlermeldungen prüfen. Befunde auf Deutsch formulieren.
