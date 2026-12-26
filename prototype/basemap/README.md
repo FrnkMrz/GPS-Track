@@ -1,0 +1,12 @@
+# Grundkarte OpenFireMap
+
+Übernommen aus [OpenFireMapV2](https://github.com/FrnkMrz/OpenFireMapV2), Stand 5f2a3ec, [MIT-Lizenz](LICENSE).
+
+| Datei | Herkunft | Änderung |
+| --- | --- | --- |
+| basemap-style.js | src/js | Höhendaten entfernt, keine Geländeschummerung |
+| basemap-icons.js, basemap-source.js, range-source.js | src/js | keine |
+| ../fonts | public/ortsplan-fonts | keine, [Noto Sans mit eigener Lizenz](../fonts/README.txt) |
+| index.js, leaflet.cjs | neu | Anbindung an Leaflet |
+
+Die Kartendaten kommen zur Laufzeit von pipeline.openfiremap.org. Die Freigabe (CORS) dort muss die Adresse der Seite enthalten, sonst erscheint die OSM-Standardkarte. Beim Aktualisieren den Stand oben anpassen.

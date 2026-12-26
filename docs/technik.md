@@ -2,7 +2,7 @@
 
 ## Wiederverwendung vor Neubau
 
-Geprüfte Vorlage [OpenFireMapV2, Stand 5b2937b](https://github.com/FrnkMrz/OpenFireMapV2/tree/5b2937b/src/js). Vor Übernahme aktuellen Stand vergleichen. MIT-Hinweise einschließlich Copyright von Frank März beibehalten, Drittanbieter separat prüfen. Keine Änderungen am Quellprojekt.
+Geprüfte Vorlage [OpenFireMapV2, Stand 5b2937b](https://github.com/FrnkMrz/OpenFireMapV2/tree/5b2937b/src/js). Dieser Stand ist veraltet: Seither nutzt OpenFireMapV2 MapLibre GL JS und eine eigene PMTiles-Vektorkarte. Deren Stil und Dateizugriff sind aus Stand 5f2a3ec [übernommen](../prototype/basemap/README.md). Vor weiterer Übernahme aktuellen Stand vergleichen. MIT-Hinweise einschließlich Copyright von Frank März beibehalten, Drittanbieter separat prüfen. Keine Änderungen am Quellprojekt.
 
 | Vorlage | Übernahme und Anpassung |
 | --- | --- |
@@ -17,7 +17,7 @@ Vorschlag für die Struktur: kleine TypeScript-Module ohne UI-Framework. `domain
 
 ## Klickprototyp
 
-[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der OSM-Standardkarte. Bayerische Luftbilder und Laufkarte sind im Code vorhanden, aber ausgeblendet. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
+[Lokale Demo](../prototype/README.md) mit einem eingefrorenen OSM-Ausschnitt und der Vektorkarte OpenFireMap als Leaflet-Ebene, ersatzweise der OSM-Standardkarte. Bayerische Luftbilder und Laufkarte sind im Code vorhanden, aber ausgeblendet. Die Wegberechnung bleibt vollständig lokal. Der folgende Anbieterentwurf betrifft erst die Erweiterung über die Demo hinaus.
 
 ## Magnetmodus
 
