@@ -761,6 +761,17 @@ const server=http.createServer((q,r)=>{
   const accessible=async()=>assert.deepEqual(await page.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '))),[]);
   await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   await accessible();
+  // The very first point can be selected too, moved and removed.
+  await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35])});
+  await page.locator('.anchor').press('Enter');
+  assert(await page.locator('#move').isVisible()&&await page.locator('#remove').isVisible());
+  await page.click('#move');
+  await page.evaluate(()=>place([49.5505,11.3505]));
+  assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.line)),[[[49.5505,11.3505]]]);
+  await page.locator('.anchor').press('Enter');
+  await page.click('#remove');
+  assert.equal(await page.evaluate(()=>parts.length),0);
+  await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   // A point is moved without dragging: by tapping the new place, or with the keyboard alone.
   const focused=()=>page.evaluate(()=>document.activeElement.id);
   await page.locator('.anchor').nth(2).click();

@@ -312,7 +312,7 @@ function render(message,pick=null){
       if(inGap&&i===(inGap.back?gap-1:gap))return closeGap(gap);
       inGap=null;
       if(start||end&&i)atStart=start;
-      else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j].gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
+      else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
       render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.':removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
