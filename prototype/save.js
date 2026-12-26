@@ -66,12 +66,12 @@ const sharing=g=>track.gaps.filter(o=>o.a===g.a);
 const rested=g=>sharing(g).reduce((sum,o)=>sum+(o.pause||0),0);
 function gapError(g){
   if(g.pause===null)return 'Trage die Pause als Minuten und Sekunden ein, zum Beispiel 2:00.';
-  if(g.length>=1&&g.time<=0)return 'In einer Lücke ist keine Zeit vergangen. Speichern ist nur als Strecke möglich.';
+  if(g.length>0&&g.time<=0)return 'In einer Lücke ist keine Zeit vergangen. Speichern ist nur als Strecke möglich.';
   if(!g.pause||rested(g)<g.time)return '';
   return sharing(g).length>1?'Die Pausen dauern zusammen länger als die Zeit dazwischen ('+formatDuration(g.time)+').':'Die Pause dauert länger als die Lücke ('+formatDuration(g.time)+').';
 }
 // Nobody covers a way in no time.
-const noTime=()=>track.front>=1&&track.before===0||track.back>=1&&track.after===0;
+const noTime=()=>track.front>0&&track.before===0||track.back>0&&track.after===0;
 // The complete list of times, or null while something is missing.
 function allTimes(){
   const {along,times,timed,conflict,before,after,gaps}=track;
@@ -86,8 +86,8 @@ function update(){
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
   $('gaps').hidden=!activity||conflict;
-  $('before').hidden=!activity||conflict||front<1;
-  $('after').hidden=!activity||conflict||back<1;
+  $('before').hidden=!activity||conflict||!front;
+  $('after').hidden=!activity||conflict||!back;
   if(!activity){
     facts.push(['Länge',km(along.at(-1))+' km']);
     note=original?(heights?'Gespeichert werden Weg und Höhen, ohne Zeiten und Sensorwerte.':'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
@@ -95,7 +95,7 @@ function update(){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]);
     const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
     facts.push(first===last?['Gemessene Zeit',clock(times[first]),'recorded']:['Aufgezeichnet',km(length)+' km · '+clock(times[first],false)+' bis '+clock(times[last],false),'recorded']);
-    if(front>=1)end('Vorn',points[0],front);
+    if(front>0)end('Vorn',points[0],front);
     let fast=false;
     gaps.forEach((g,i)=>{
       const time=g.time-rested(g);
@@ -103,12 +103,12 @@ function update(){
       fast||=time/g.span<150;
       facts.push([gaps.length>1?'Lücke '+(i+1):'Lücke',km(g.length)+' km'+(time>0?' · '+pace(time,g.span):''),'added']);
     });
-    if(back>=1)end('Hinten',points.at(-1),back);
+    if(back>0)end('Hinten',points.at(-1),back);
     if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
     else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
     else if(noTime())error='Die ergänzte Strecke braucht eine Dauer über 0:00.';
     else if(gaps.some(gapError))error=gaps.map(gapError).find(Boolean);
-    else if(front>=1||back>=1||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>=1||back>=1)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
+    else if(front>0||back>0||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>0||back>0)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
     else note='Die aufgezeichneten Zeiten bleiben unverändert.';
   }else{
     const range=newRange();
@@ -137,8 +137,8 @@ function update(){
   $('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
   $('download').disabled=!!error||loading;
-  $('beforeTime').ariaInvalid=String(track.before===null||front>=1&&track.before===0);
-  $('afterTime').ariaInvalid=String(track.after===null||back>=1&&track.after===0);
+  $('beforeTime').ariaInvalid=String(track.before===null||front>0&&track.before===0);
+  $('afterTime').ariaInvalid=String(track.after===null||back>0&&track.after===0);
   [...$('gaps').querySelectorAll('input')].forEach((input,i)=>{input.ariaInvalid=String(!!gapError(gaps[i]))});
 }
 function showEnds(except){
@@ -277,7 +277,7 @@ $('save').onclick=async()=>{
   $('heights').checked=false;$('heightError').textContent='';
   const {timed,conflict,front,back,ownLength,ownTime}=track;
   const speed=ownLength>0?ownTime/ownLength:0;
-  const guess=m=>m<1?0:speed>0?Math.max(1000,Math.round(m*speed/1000)*1000):null;
+  const guess=m=>!m?0:speed>0?Math.max(1000,Math.round(m*speed/1000)*1000):null;
   track.before=same&&last.before||guess(front);
   track.after=same&&last.after||guess(back);
   if(same)track.gaps.forEach((g,i)=>{g.pause=last.gaps[i].pause||0});

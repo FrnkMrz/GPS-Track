@@ -605,7 +605,13 @@ $('minus').onclick=()=>map.zoomOut();
 $('undo').onclick=()=>{if(past.length){cancelWaiting();dirty=true;future.push(parts);parts=past.pop();render()}};
 $('redo').onclick=()=>{if(future.length){cancelWaiting();dirty=true;past.push(parts);parts=future.pop();render()}};
 $('magnet').onclick=()=>{magnetic=true;render()};
-$('free').onclick=()=>{magnetic=false;render()};
+// Whoever changes to free drawing does not want to wait for ways. What still waits for them is dropped, and said so.
+$('free').onclick=()=>{
+  const dropped=waiting&&magnetic;
+  if(dropped)cancelWaiting();
+  magnetic=false;
+  render(dropped?'Die Wege waren noch nicht geladen. Der letzte Schritt entfällt, du zeichnest jetzt frei.':undefined);
+};
 $('newTrack').onclick=()=>reset([]);
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
