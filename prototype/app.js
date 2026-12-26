@@ -3,7 +3,6 @@ const icons={
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   open:'M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
-  map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15',
   pen:'M3 21l5-1L21 7l-4-4L4 16ZM14 6l4 4',route:'M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 8v1a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v1m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
   undo:'M9 5l-6 6 6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6m6-6H10q-7 0-7 8'
 };
@@ -14,9 +13,15 @@ for(const b of document.querySelectorAll('[data-icon]')){
 
 const map=L.map('map',{zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
-// Hidden until the terms of use are settled (decision of 26 December 2026). Tests may switch it on.
-const showBavarianMaps=window.showBavarianMaps===true;
-const bavaria={maxNativeZoom:18,attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Bayerische Vermessungsverwaltung</a>'};
+// Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
+map.createPane('aerial').style.zIndex=150;
+const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
+  pane:'aerial',className:'aerial',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
+  attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Datenquellen: Bayerische Vermessungsverwaltung</a>, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert'
+}).on('tileerror',()=>{$('hint').textContent='Luftbild nicht vollständig verfügbar. Die Karte bleibt nutzbar.'});
+// The controls stay above the credit, however many lines it takes.
+const credit=map.attributionControl.getContainer();
+new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit);
 // The demo only knows the ways inside this area. The dashed line shows where they end.
 const area=L.latLngBounds([[49.54,11.30],[49.57,11.38]]);
 L.rectangle(area,{interactive:false,fill:false,color:'#5a6170',weight:1.5,opacity:.7,dashArray:'3 7'}).addTo(map);
@@ -27,6 +32,15 @@ let openFireMap=null;
 function show(next){
   if(base)base.remove();
   base=next.addTo(map);
+  showAerial();
+}
+// The land turns transparent, ways and names of OpenFireMap stay. OSM tiles are images and fade as a whole.
+function showAerial(){
+  const on=$('aerial').ariaPressed==='true',land=on?1-$('strength').value/100:1;
+  if(on)aerial.addTo(map);else aerial.remove();
+  $('strength').hidden=!on;
+  openFireMap?.setLand(land);
+  if(base instanceof L.TileLayer)base.setOpacity(Math.max(.3,land));
 }
 function tiles(url,options){
   return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
@@ -54,11 +68,6 @@ async function startBackground(){
   clearTimeout(bridge);
   try{chooseBackground()}
   catch(e){base=null;dropOpenFireMap(e.message)}
-}
-function layer(aerial){
-  show(tiles('https://wmtsod1.bayernwolke.de/wmts/'+(aerial?'by_dop':'by_webkarte')+'/smerc/{z}/{x}/{y}',{...bavaria,className:aerial?'aerial':''}));
-  $('run').ariaPressed=String(!aerial);
-  $('sat').ariaPressed=String(aerial);
 }
 function fit(){
   const data=parts.flatMap(p=>p.line);
@@ -195,7 +204,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg zum Verlängern oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
 }
 // Keep old geometries by reference. Never mutate a saved part.
 function commitParts(next,message){
@@ -290,8 +299,8 @@ $('map').addEventListener('keydown',e=>{
   }
 });
 map.on('click',({latlng:p})=>add([p.lat,p.lng]));
-$('run').onclick=()=>layer(false);
-$('sat').onclick=()=>layer(true);
+$('aerial').onclick=()=>{$('aerial').ariaPressed=String($('aerial').ariaPressed!=='true');showAerial()};
+$('strength').oninput=showAerial;
 $('fit').onclick=fit;
 $('plus').onclick=()=>map.zoomIn();
 $('minus').onclick=()=>map.zoomOut();
@@ -333,7 +342,5 @@ $('save').onclick=()=>{
   a.download='strecke.gpx';a.click();dirty=false;
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
-$('maps').hidden=!showBavarianMaps;
-if(showBavarianMaps)layer(true);
-else startBackground();
+startBackground();
 example();

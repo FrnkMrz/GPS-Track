@@ -20,7 +20,7 @@
     <div><strong id="km"></strong> km <span id="points"></span></div>
     <p id="added" hidden></p>
   </section>
-  <div class="layers card group" id="maps" hidden><button id="run" data-icon="map">Laufkarte</button><button id="sat" data-icon="layers">Satellit</button></div>
+  <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="10" max="100" step="10" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
   <div class="zoom card"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
   <div class="dock">
     <button id="remove" class="card" hidden>Punkt entfernen</button>

@@ -27,11 +27,10 @@ const server=http.createServer((q,r)=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
  try{
  const run=async (width,mode)=>{
-  const bavaria=mode==='Bayern',own=mode==='OpenFireMap';
+  const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
   let allowOsm=false,lost=0;
-  if(bavaria)await page.addInitScript(()=>{window.showBavarianMaps=true});
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   page.on('pageerror',e=>errors.push(e.message));
   let accept=true,dialogs=[];
@@ -41,7 +40,7 @@ const server=http.createServer((q,r)=>{
     const url=new URL(r.request().url());
     if(url.href.startsWith(home)||url.protocol==='blob:')return r.continue();
     hosts.add(url.hostname);
-    if(url.hostname==='pipeline.openfiremap.org'&&!bavaria){
+    if(url.hostname==='pipeline.openfiremap.org'){
       const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'ETag,Content-Range'};
       const file=mode==='OSM nach Ausfall'?broken:archive;
       if(!own&&file!==broken)return r.abort();
@@ -50,7 +49,7 @@ const server=http.createServer((q,r)=>{
       if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
       return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,file.length-1)+'/'+file.length},body:file.subarray(from,to+1)});
     }
-    if(url.hostname===(bavaria?'wmtsod1.bayernwolke.de':'tile.openstreetmap.org')&&(!own||allowOsm))return r.fulfill({contentType:'image/png',body:tile});
+    if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
@@ -59,7 +58,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
   if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:bavaria?/Bayerische/:/^© OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:/^© OpenStreetMap-Mitwirkende$/);
   assert.equal(await page.textContent('#km'),'1,91');
   // The remaining steps use the winding path at the Rothenberg.
   const rothenberg=()=>page.evaluate(()=>{
@@ -97,7 +96,7 @@ const server=http.createServer((q,r)=>{
   await page.evaluate(()=>add([49.53,11.32]));
   assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
-  // A02: OSM tiles and the aerial view are toned down, OpenFireMap and the Bavarian running map are not.
+  // A02: OSM tiles are toned down, OpenFireMap is not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
   assert.equal(await filter()==='none',own);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -282,11 +281,30 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.locator('.anchor').count(),2);
   await page.click('#undo');
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
-  assert.equal(await page.locator('#maps').isVisible(),bavaria);
-  if(bavaria){
-    await page.click('#run');
-    assert.equal(await filter(),'none');
-  }
+  // A02: the aerial view is optional, requested only when switched on, and never touches the track.
+  const landOpacity=()=>page.evaluate(()=>base instanceof L.TileLayer?base.options.opacity:base.getMaplibreMap().getPaintProperty('earth','fill-opacity')??1);
+  assert(!hosts.has(imagery));
+  assert(await page.locator('#strength').isHidden());
+  await page.click('#aerial');
+  await page.waitForFunction(()=>document.querySelector('.aerial .leaflet-tile-loaded'));
+  assert(hosts.has(imagery));
+  assert.equal(await landOpacity(),.5);
+  assert.match(await page.textContent('.leaflet-control-attribution'),/OpenStreetMap.*Bayerische Vermessungsverwaltung.*Sentinel-2.*CC BY 4\.0/);
+  if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks','line-opacity')??1),1);
+  await page.focus('#strength');
+  await page.keyboard.press('End');
+  assert.equal(await landOpacity(),own?0:.3);
+  if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks-edge','line-opacity')),.8);
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  assert(await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect(),apart=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
+    const credit=box('.leaflet-control-attribution');
+    return ['.dock','.zoom'].every(s=>apart(box(s),credit))&&apart(box('.layers'),box('.summary'))&&apart(box('.zoom'),box('.dock'))&&apart(box('.zoom'),box('.layers'))&&document.documentElement.scrollWidth<=innerWidth;
+  }),'Quellenangabe verdeckt nichts');
+  await page.click('#aerial');
+  assert.equal(await landOpacity(),1);
+  assert.equal(await page.locator('.aerial').count(),0);
+  assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
   await page.click('#newTrack');
   assert.equal(await page.evaluate(()=>parts.length),0);
   assert.equal(await page.locator('.anchor.start,.anchor.stop').count(),0);
@@ -296,7 +314,7 @@ const server=http.createServer((q,r)=>{
   await page.click('#undo');
   await tap(coords[1]);
   assert(await page.evaluate(()=>parts[1].line.length>70));
-  if(bavaria)await page.click('#sat');
+  if(width===1200)await page.click('#aerial');
   await page.click('#free');
   await tap([49.556,11.362]);
   assert(await page.evaluate(()=>parts.at(-1).free&&parts.at(-1).line.length===2));
@@ -337,10 +355,10 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
   assert.deepEqual(errors,[]);
-  assert.deepEqual([...hosts].sort(),bavaria?['wmtsod1.bayernwolke.de']:own?['pipeline.openfiremap.org']:mode==='OSM ohne WebGL'?['tile.openstreetmap.org']:['pipeline.openfiremap.org','tile.openstreetmap.org']);
+  assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:mode==='OSM ohne WebGL'?['tile.openstreetmap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
   console.log(width,mode,'OK',km);
   await page.close();
  };
- await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL'],[1200,'Bayern']].map(args=>run(...args)));
+ await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']].map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
