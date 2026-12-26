@@ -19,7 +19,7 @@ Nach Entscheidung pro Zeile Datum, Ergebnis und gegebenenfalls abweichende Begr�
 **Klickprototyp in wenigen Stunden** · Zielrahmen 2–4 Stunden für den ersten Bedienversuch inklusive Rauchtests. Kein gemessener Zeitaufwand. Die frühere Schätzung von 15–26 Personentagen umfasste auch Pilotbetrieb und Freigabe. Für die weiteren Schritte erst nach den Versuchen neu schätzen.
 
 1. **Jetzt** · [#4 Bedienentwurf](https://github.com/FrnkMrz/GPS-Track/issues/4) lokal ausprobieren. In beiden Ansichten Weg, freie Wiese und Rückkehr testen. [Anleitung und Teststand](../prototype/README.md).
-2. **Nach Feedback** · [#1 Umfang](https://github.com/FrnkMrz/GPS-Track/issues/1) entscheiden. [#2 Garmin](https://github.com/FrnkMrz/GPS-Track/issues/2) und [#3 Routing](https://github.com/FrnkMrz/GPS-Track/issues/3) mit den unten genannten Abbruchkriterien prüfen.
+2. **Nach Feedback** · [#1 Umfang](https://github.com/FrnkMrz/GPS-Track/issues/1) entscheiden. [#2 Garmin](https://github.com/FrnkMrz/GPS-Track/issues/2) und [#3 Routing](https://github.com/FrnkMrz/GPS-Track/issues/3) mit den unten genannten Abbruchkriterien prüfen. [Testdateien und Ablauf für Garmin](garmin-test.md).
 3. **Pilot nur nach Freigabe** · [#5 Modell und Import](https://github.com/FrnkMrz/GPS-Track/issues/5) vor [#6 Wegbindung](https://github.com/FrnkMrz/GPS-Track/issues/6), dann [#7 Reparatur und Zeiten](https://github.com/FrnkMrz/GPS-Track/issues/7) und [#8 Export](https://github.com/FrnkMrz/GPS-Track/issues/8). Pro Änderung automatisierte Prüfungen und Bedienprobe.
 4. **Vor Veröffentlichung** · [#9 Qualität und Betrieb](https://github.com/FrnkMrz/GPS-Track/issues/9) abschließen. Erst danach [#10 Erweiterungen](https://github.com/FrnkMrz/GPS-Track/issues/10) priorisieren.
 
