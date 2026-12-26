@@ -724,6 +724,63 @@ const server=http.createServer((q,r)=>{
     await page.setInputFiles('#file',{name:'zwei.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(withSegments(early).replace('</trk>','</trk><trk><trkseg>'+late.map(pt).join('')+'</trkseg></trk>'))});
     await page.waitForFunction(()=>$('hint').textContent.includes('mehrere Tracks'));
     assert.equal(await page.evaluate(()=>parts.length),5);
+    // A07: the stop was forgotten and the ride home recorded. Out along a street and back over it, then far away.
+    const at=s=>new Date(Date.UTC(2026,11,26,8,0,s)).toISOString().slice(0,19)+'Z';
+    const way=[...Array.from({length:21},(_,i)=>[49.55+i*.0002,11.35]),...Array.from({length:11},(_,i)=>[49.554-i*.0002,11.35]),...Array.from({length:10},(_,i)=>[49.552,11.352+i*.002])];
+    const run='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+way.map(([a,b],i)=>'<trkpt lat="'+a.toFixed(6)+'" lon="'+b.toFixed(6)+'"><time>'+at(i*10)+'</time></trkpt>').join('')+'</trkseg></trk></gpx>';
+    const openRun=async()=>{
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'lauf.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(run)});
+      await page.waitForFunction(()=>parts.length===2&&parts[1].line.length===42);
+    };
+    const saved=async()=>{await page.click('#save');return points((await download()).bytes)};
+    await openRun();
+    const whole=await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent]);
+    await page.locator('.anchor.stop').press('Enter');
+    await page.locator('#cut').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
+    assert(await page.isHidden('#tools')&&await page.locator('#save').isDisabled()&&await page.locator('#cutDone').isDisabled());
+    // With the arrow keys, one recorded point after the other. Nothing changes before it is confirmed.
+    await page.keyboard.press('ArrowLeft');
+    assert.match(await page.textContent('#hint'),/^Neues Ende um \d\d:06:40\. 0,14 km fallen weg/);
+    assert.match(await page.getAttribute('#cutAt','aria-valuetext'),/06:40/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,document.activeElement.id]),[...whole,null,'map']);
+    // A tap on the street, where the track passes twice, takes the way back: it is closer to the end.
+    await page.locator('.anchor.stop').click();
+    await page.click('#cut');
+    await page.evaluate(()=>place([49.552,11.35]));
+    assert.match(await page.textContent('#hint'),/um \d\d:05:10\./);
+    await page.evaluate(()=>place([49.6,11.35]));
+    assert.match(await page.textContent('#hint'),/näher an die Strecke/);
+    assert.equal(await page.evaluate(()=>parts[1].line.length),42);
+    await page.click('#cutDone');
+    assert.match(await page.textContent('#hint'),/km abgeschnitten\. Rückgängig/);
+    const kept=await saved();
+    assert.deepEqual([kept.length,kept.at(-1).time,kept[0].time],[32,at(310),at(0)]);
+    await page.click('#undo');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent]),whole);
+    // The start works the same way. Afterwards the track goes on from there as usual.
+    await page.locator('.anchor.start').click();
+    await page.click('#cut');
+    await page.locator('#cutAt').fill('5');
+    await page.click('#cutDone');
+    assert.deepEqual(await page.evaluate(()=>[parts[0].line[0],parts[1].line.length,atStart]),[[49.551,11.35],37,true]);
+    await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
+    const later=await saved();
+    assert.deepEqual([later.length,later[1].time],[38,at(50)]);
+    // Nothing to cut off a drawn end, that one can be removed.
+    await page.locator('.anchor.start').click();
+    assert(await page.isHidden('#cut')&&await page.isVisible('#remove'));
+    // Across an open gap: the second part of the recording goes, the first stays whole.
+    await openGaps(withSegments(early,late),4);
+    await page.locator('.anchor.stop').click();
+    await page.click('#cut');
+    await page.locator('#cutAt').fill('1');
+    await page.click('#cutDone');
+    assert.deepEqual(await page.evaluate(()=>[parts.length,parts.some(p=>p.gap)]),[2,false]);
+    assert.deepEqual((await saved()).map(p=>p.time.slice(11,16)),['08:10','08:20']);
   }
   // Half a time in a hidden field does not block the course.
   await page.evaluate(()=>reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.551,11.351]],free:true}]));
@@ -808,6 +865,11 @@ const server=http.createServer((q,r)=>{
   await page.focus('#map');
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('anchor')&&map.getBounds().contains(parts[0].line[0])),true);
+  await openRecording(recordedXml);
+  await page.locator('.anchor.stop').click();
+  await page.click('#cut');
+  await accessible();
+  await page.keyboard.press('Escape');
   await page.click('#save');
   await page.locator('input[value=activity]').check();
   await accessible();
@@ -819,10 +881,13 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
+    for(const cut of [false,true]){
+    if(cut)await page.evaluate(()=>{render('',parts.length-1);$('cut').onclick()});
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<0||p.right>innerWidth?[a+' seitlich abgeschnitten']:[])]);
-    }),[],w+'x'+h);
+    }),[],w+'x'+h+(cut?' Kürzen':''));
+    }
   }
   await page.setViewportSize(size);
   assert.deepEqual(errors,[]);
