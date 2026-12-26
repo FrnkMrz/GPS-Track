@@ -12,7 +12,7 @@ Entschieden am 26.12.2026.
 | D2 | Import und Export unterstützen dieselben Formate: GPX, KML/KMZ für Google My Maps, TCX, zuletzt FIT | Weicht vom Vorschlag ab (nur GPX öffnen, GPX und TCX speichern). Jedes Format einzeln prüfen und freigeben. Vor dem Speichern verlorene Daten nennen. |
 | D3 | Aktivität mit bestätigten Schätzungen und Strecke ohne Zeiten getrennt anbieten | Garmin-Rückimport entscheidet über Nutzen. Bei Duplikatproblemen vor dem Bau neu entscheiden. |
 | D4 | Eigene Karte OpenFireMap als Standard, freie Querungen jederzeit, Routing im Browser. Bayerische Karten vorerst ausgeblendet | Keine Koordinaten für die Wegberechnung an Dritte. Außerhalb des Demo-Ausschnitts fehlt noch ein Wegenetz. Dessen Umfang vor dem Pilot klären. |
-| D5 | Öffentliches Repo unter MIT-Lizenz, ohne Gewinnabsicht, GitHub Issues, später Cloudflare | Weicht vom Vorschlag ab (privates Repo). Keine laufenden Kosten voraussetzen. Webadresse, Budget und endgültiger Name bleiben offen. Eine veröffentlichte Webseite braucht eine eigene Freigabe. |
+| D5 | Öffentliches Repo unter MIT-Lizenz, ohne Gewinnabsicht, GitHub Issues, später Cloudflare | Weicht vom Vorschlag ab (privates Repo). Keine laufenden Kosten voraussetzen. Name: MissingMile, Unterzeile „Forgot to hit Start/Stop?“. Geplante Adresse: missingmile.openfiremap.org, eine eigene Domain vielleicht später. Das Budget bleibt offen. Eine Markenprüfung steht aus. Eine veröffentlichte Webseite braucht eine eigene Freigabe. |
 
 Spätere Änderungen mit Datum, Ergebnis und Begründung ergänzen. Neue Anforderungen bekommen neue IDs. Bestehende IDs nicht umnummerieren.
 

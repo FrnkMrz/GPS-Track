@@ -1,4 +1,4 @@
-# GPS Track ausprobieren
+# MissingMile ausprobieren
 
 Im Projektordner einmalig `npm ci`, danach `npm start` ausführen und http://localhost:8000 öffnen. Der Start bündelt die Karte nach prototype/dist. Kein Konto nötig. Beim direkten Öffnen von index.html fehlt der Kartenhintergrund. Für die Kartenbilder ist Internet erforderlich. Die Kartenanbieter sehen die angefragten Ausschnitte. Koordinaten für die Wegberechnung bleiben im Browser.
 

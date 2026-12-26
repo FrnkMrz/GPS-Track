@@ -258,7 +258,7 @@ $('file').onchange=async e=>{
 $('save').onclick=()=>{
   if(imported&&!confirm('Nur die Strecke speichern? Zeiten, Höhen und Sensorwerte werden weggelassen. Das Original bleibt erhalten.'))return;
   const points=parts.flatMap((p,i)=>i?p.line.slice(1):p.line).filter((p,i,a)=>!i||distance(p,a[i-1])>0);
-  const xml='<gpx version="1.1" creator="GPS Track" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>GPS Track</name><trkseg>'+points.map(([lat,lon])=>'<trkpt lat="'+lat+'" lon="'+lon+'"/>').join('')+'</trkseg></trk></gpx>';
+  const xml='<gpx version="1.1" creator="MissingMile" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>MissingMile</name><trkseg>'+points.map(([lat,lon])=>'<trkpt lat="'+lat+'" lon="'+lon+'"/>').join('')+'</trkseg></trk></gpx>';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));
   a.download='strecke.gpx';a.click();dirty=false;
