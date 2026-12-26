@@ -175,6 +175,11 @@ const server=http.createServer((q,r)=>{
     assert.equal(await state(),opened);
     assert.deepEqual(await kinds(),[2,0,0]);
     assert(await page.isHidden('#added'));
+    // A05: the recording has no handles and cannot be removed.
+    assert.equal(await page.locator('.handle').count(),0);
+    await page.locator('.anchor.last').click();
+    assert(await page.locator('#remove').isHidden());
+    assert.equal(await state(),opened);
     // A05: free mode closes with a straight line.
     await page.click('#loop');
     assert(await page.evaluate(()=>parts[2].free&&parts[2].line.length===2));
@@ -195,6 +200,47 @@ const server=http.createServer((q,r)=>{
     await page.click('#loop');
     assert.equal(await state(),far);
   }
+  // A05: a handle inserts a point, the button removes it. Neighbouring parts stay as they are.
+  const untouched=await page.evaluate(()=>JSON.stringify(parts));
+  assert.equal(await page.locator('.handle').count(),1);
+  await page.locator('.handle').click();
+  let cut=await page.evaluate(()=>parts);
+  assert.equal(cut.length,3);
+  assert.deepEqual(cut[1].line.at(-1),cut[2].line[0]);
+  const old=JSON.parse(untouched)[1].line;
+  assert.deepEqual([...cut[1].line.slice(0,-1),...cut[2].line.slice(1)],old,'Verlauf bleibt gleich');
+  await page.locator('.anchor').nth(1).click();
+  assert.equal(await page.evaluate(()=>parts.length),3);
+  assert(await page.locator('#remove').isVisible());
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>parts.length),2);
+  assert.deepEqual(await page.evaluate(()=>[parts[1].line[0],parts[1].line.at(-1)]),[old[0],old.at(-1)]);
+  assert(await page.locator('#remove').isHidden());
+  await page.click('#undo');await page.click('#undo');
+  assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
+  // Dragging the handle routes through the new point. Far from any way nothing changes.
+  await page.evaluate(()=>insertAnchor(1,[49.5576,11.36519]));
+  cut=await page.evaluate(()=>parts);
+  assert.equal(cut.length,3);
+  assert.deepEqual([cut[1].line[0],cut[2].line.at(-1)],[old[0],old.at(-1)]);
+  await page.evaluate(()=>removeAnchor(0));
+  assert.deepEqual(await page.evaluate(()=>parts[1].line),cut[2].line);
+  await page.click('#undo');await page.click('#undo');
+  // A free start stays free after its predecessor is gone: it moves off the network and reconnects.
+  const free=await page.evaluate(()=>{
+    const before=[parts,past,future,dirty];
+    parts=[{line:[[49.5576,11.3652]]},{line:[[49.5576,11.3652],[49.2,11]],free:true}];past=[];
+    removeAnchor(0);
+    moveAnchor(0,[49.21,11.01]);
+    const moved=parts[0].line[0];
+    add([49.5576,11.36519]);
+    const result={moved,count:parts.length,free:parts.at(-1).free};
+    [parts,past,future,dirty]=before;render();
+    return result;
+  });
+  assert.deepEqual(free,{moved:[49.21,11.01],count:2,free:true});
+  await page.evaluate(()=>insertAnchor(1,[49.2,11]));
+  assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
   const anchor=page.locator('.anchor.last');
   const before=await page.evaluate(()=>JSON.stringify(parts));
   await anchor.click();
