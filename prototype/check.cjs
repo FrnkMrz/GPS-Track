@@ -47,4 +47,17 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 400, 500], [null, 1000, null, 300
 assert.deepEqual(plain(fillTimes([0, 0, 10, 10], [5, null, null, 9])), [5, 5, 9, 9]);
 assert.equal(fillTimes([0, 1, 2], [5, 4, 6]), null);
 assert.equal(fillTimes([0, 1], [null, null]), null);
+// Heights: decoding, interpolation, meeting the measured values, climb without noise.
+const {terrarium, cells, heightAt, fillHeights, climb} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb})');
+assert.equal(terrarium(129, 144, 128), 400.5);
+const around = cells([49.55, 11.35]);
+assert.ok(Math.abs(around.reduce((sum, c) => sum + c.weight, 0) - 1) < 1e-9);
+assert.ok(around.every(c => /^2177\/139\d$/.test(c.key) && c.offset >= 0 && c.offset < 262144));
+// Next to a tile edge the neighbour is needed too.
+assert.equal(new Set(cells([49.55, 2177 / 4096 * 360 - 180]).map(c => c.key)).size, 2);
+const flat = new Uint8ClampedArray(262144).map((_, i) => [129, 144, 128, 255][i % 4]);
+assert.equal(heightAt({get: () => flat}, [49.55, 11.35]), 400.5);
+assert.deepEqual(plain(fillHeights([0, 1, 2, 3, 4], [null, 110, null, 130, null], [90, 100, 105, 110, 115])), [100, 110, 120, 130, 135]);
+assert.deepEqual(plain(fillHeights([0, 1], [null, null], [90.04, 100])), [90, 100]);
+assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, down: 6});
 console.log('Beispielstrecke geprüft', Math.round(demoLength), 'm, Teststrecke', Math.round(length), 'm');

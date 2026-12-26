@@ -15,7 +15,13 @@ function collect(){
   const timed=first>=0;
   return {points,along,times,first,last,timed,
     conflict:timed&&!fillTimes(along,times),
+    heights:null,loading:false,
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
+}
+const child=(node,tag)=>[...node?.children||[]].find(c=>c.localName===tag);
+function measuredHeight(point){
+  const text=child(recorded.get(point)?.node,'ele')?.textContent.trim();
+  return text&&Number.isFinite(+text)?+text:null;
 }
 const chosen=()=>new FormData($('saveForm')).get('kind');
 // Start and end of a new activity in local time. An end before the start is on the next day.
@@ -37,7 +43,7 @@ function allTimes(){
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
 }
 function update(){
-  const {points,along,times,first,last,timed,conflict,front,back}=track,activity=chosen()==='activity';
+  const {points,along,times,first,last,timed,conflict,front,back,heights,loading}=track,activity=chosen()==='activity';
   const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
@@ -45,7 +51,7 @@ function update(){
   $('after').hidden=!activity||conflict||back<1;
   if(!activity){
     facts.push(['Länge',km(along.at(-1))+' km']);
-    note=original?'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte. Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
+    note=original?(heights?'Gespeichert werden Weg und Höhen, ohne Zeiten und Sensorwerte.':'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
   }else if(timed){
     const span=times[last]-times[first],length=along[last]-along[first];
     const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
@@ -54,7 +60,7 @@ function update(){
     if(back>=1)end('Hinten',points.at(-1),back);
     if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
     else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
-    else if(front>=1||back>=1)note=(span>0&&length>0?'Vorschlag nach deinem Tempo ('+pace(span,length)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen weder Höhe noch Puls.';
+    else if(front>=1||back>=1)note=(span>0&&length>0?'Vorschlag nach deinem Tempo ('+pace(span,length)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
     else note='Die aufgezeichneten Zeiten bleiben unverändert.';
   }else{
     const range=newRange();
@@ -67,6 +73,12 @@ function update(){
       note=(range.overnight?'Das Ende liegt am nächsten Tag. ':'')+(time/along.at(-1)<150?'Das wäre sehr schnell. Stimmen die Zeiten? ':'')+'Die Zeiten werden gleichmäßig auf die Strecke verteilt.';
     }
   }
+  if(heights){
+    const {up,down}=climb(heights);
+    facts.push(['Höhenmeter',up+' m bergauf, '+down+' m bergab']);
+  }
+  if(loading)note='Höhen werden geladen …';
+  $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
     const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
     dt.textContent=label;dd.textContent=value;if(kind)dt.className=kind;
@@ -75,7 +87,7 @@ function update(){
   // Untouched fields are not an error yet, only something still to do.
   $('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
-  $('download').disabled=!!error;
+  $('download').disabled=!!error||loading;
 }
 function showEnds(except){
   const {times,first,last,before,after}=track,set=(id,value)=>{if(id!==except)$(id).value=value};
@@ -108,32 +120,61 @@ function buildGpx(times,name){
   if(times&&original)for(const a of original.attributes)if(a.prefix==='xmlns')root.setAttributeNS('http://www.w3.org/2000/xmlns/',a.name,a.value);
   const trk=add(root,'trk');
   add(trk,'name',name);
+  // The file says where calculated heights come from. GPX has no mark for single points.
+  if(track.heights&&track.points.some(p=>measuredHeight(p)===null))add(trk,'src','Höhen teilweise berechnet: Mapzen Terrain Tiles');
   const type=!times?null:track.timed?originalText('type'):$('sport').value;
   if(type)add(trk,'type',type);
   const segment=add(trk,'trkseg');
   track.points.forEach((p,i)=>{
     const iso=times&&new Date(Math.round(times[i])).toISOString().replace('.000Z','Z'),source=times&&recorded.get(p)?.node;
-    const child=tag=>[...source.children].find(c=>c.localName===tag);
     if(source?.namespaceURI===GPX){
       const copy=segment.appendChild(doc.importNode(source,true));
+      if(track.heights&&measuredHeight(p)===null){
+        child(copy,'ele')?.remove();
+        const ele=doc.createElementNS(GPX,'ele');
+        ele.textContent=track.heights[i];
+        copy.prepend(ele);
+      }
       if(track.timed&&track.times[i]!==null)return;
-      const own=tag=>[...copy.children].find(c=>c.localName===tag);
-      own('time')?.remove();
-      const time=doc.createElementNS(GPX,'time'),ele=own('ele');
+      child(copy,'time')?.remove();
+      const time=doc.createElementNS(GPX,'time'),ele=child(copy,'ele');
       time.textContent=iso;
       copy.insertBefore(time,ele?ele.nextSibling:copy.firstChild);
       return;
     }
     const point=add(segment,'trkpt');
     point.setAttribute('lat',p[0]);point.setAttribute('lon',p[1]);
-    if(source&&child('ele'))add(point,'ele',child('ele').textContent);
+    if(track.heights)add(point,'ele',track.heights[i]);
+    else if(child(source,'ele'))add(point,'ele',child(source,'ele').textContent);
     if(iso)add(point,'time',iso);
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(doc);
 }
 const originalText=tag=>[...(original?.getElementsByTagNameNS('*','trkseg')[0]?.parentNode.children||[])].find(c=>c.localName===tag)?.textContent.trim()||'';
+// Loads only after the box is ticked, and only if a height is missing.
+$('heights').onchange=async()=>{
+  const current=track,{points,along}=current;
+  $('heightError').textContent='';
+  current.heights=null;
+  current.loading=$('heights').checked;
+  update();
+  if(!current.loading)return;
+  try{
+    const measured=points.map(measuredHeight);
+    const heights=measured.includes(null)?fillHeights(along,measured,await terrainHeights(points)):measured;
+    if(track!==current||!$('heights').checked)return;
+    current.heights=heights;
+  }catch{
+    if(track!==current||!$('heights').checked)return;
+    $('heights').checked=false;
+    $('heightError').textContent='Die Höhen konnten nicht geladen werden. Versuche es noch einmal oder speichere ohne sie.';
+  }
+  current.loading=false;
+  update();
+};
 $('save').onclick=()=>{
   track=collect();
+  $('heights').checked=false;$('heightError').textContent='';
   const {times,along,first,last,timed,conflict,front,back}=track,length=along[last]-along[first];
   const speed=timed&&length>0?(times[last]-times[first])/length:0;
   track.before=front<1?0:speed>0?Math.round(front*speed/1000)*1000:null;
@@ -151,6 +192,7 @@ $('saveForm').oninput=update;
 $('cancelSave').onclick=()=>$('saveDialog').close();
 $('saveForm').onsubmit=e=>{
   e.preventDefault();
+  if(track.loading)return;
   const activity=chosen()==='activity',times=activity?allTimes():null;
   if(activity&&!times)return update();
   // Control characters are not allowed in XML, slashes and the like not in file names.

@@ -18,6 +18,7 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
 | A10 | GPX für Strecken, GPX und TCX für Aktivitäten als lokale Downloads. Nach und nach kommen KML/KMZ und FIT hinzu. Jedes freigegebene Format lässt sich öffnen und speichern (D2). | Dateien lassen sich unabhängig einlesen. Geometrie, Zeitfolge, Segmentgrenzen und Summen bestehen die Formatprüfung. Nur praktisch geprüfte Kombinationen als Garmin-kompatibel ausweisen. |
 | A11 | Mobil und am Desktop mit Touch, Maus und Tastatur bedienbar. | Bei 360 × 740 und 1440 × 900 bleiben Kernaktionen erreichbar. Ohne Ziehen lässt sich ein Punkt korrigieren. Fokus, Status und Fehler sind zugänglich. |
 | A12 | Originaldatei lokal halten und externe Datenflüsse erklären. | Netzwerktest zeigt keine Datei, Sensordaten oder Zeiten beim Routing. Bei Verzicht auf Routing bleibt manuelles Zeichnen möglich. Neustart nach bestätigtem Verwerfen zeigt keinen alten Track. |
+| A13 | Fehlende Höhen auf Wunsch aus Geländedaten ergänzen (Nutzerentscheidung vom 26.12.2026). | Das Häkchen im Speichermenü ist anfangs aus. Ohne Häkchen kein Abruf. Der Dienst erhält nur Kachelnummern, keine Koordinaten oder Datei. Gemessene Höhen bleiben unverändert, berechnete schließen ohne Sprung an. Quelle und Berechnung sind in Menü und Datei genannt. Bei einem Ausfall bleibt Speichern ohne Höhen möglich. |
 
 ## Vier Reparaturen als Testfälle
 
