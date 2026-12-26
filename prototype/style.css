@@ -58,7 +58,14 @@ i{margin:0 2px}
 .anchor:active{cursor:grabbing}
 .anchor::before{content:'';width:12px;height:12px;border:3px solid white;border-radius:50%;background:#d6006e;box-shadow:0 1px 5px #0005}
 .anchor.recorded::before{background:#3a45d6}
-.anchor.last::before{width:18px;height:18px;background:radial-gradient(circle,#ffd3e6 25%,#20242f 28%)}
+.anchor::before,.anchor::after{grid-area:1/1}
+/* Start and stop differ by colour and shape. The dark ring marks the end that grows. */
+.anchor.start::before,.anchor.stop::before{width:22px;height:22px}
+.anchor.start::before{background:#1d6b4f}
+.anchor.stop::before{background:#b3261e}
+.anchor.start::after,.anchor.stop::after{content:'';width:10px;height:10px;background:white;z-index:1}
+.anchor.start::after{clip-path:polygon(12% 0,100% 50%,12% 100%)}
+.anchor.last::before{box-shadow:0 0 0 4px #20242f}
 #map:focus-visible::after{content:"";position:absolute;z-index:600;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:2px solid #20242f;box-shadow:0 0 0 2px white,inset 0 0 0 2px white;border-radius:50%;pointer-events:none}
 #maps[hidden]{display:none}
 .leaflet-layer.standard{filter:saturate(.55) brightness(1.06) contrast(.85)}

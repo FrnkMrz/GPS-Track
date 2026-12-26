@@ -23,7 +23,7 @@ Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mi
 └                                   Kartenquellen       ┘
 ```
 
-- **Neu** öffnet die Karte sofort. Ein Startpunkt, ein Ziel, eine sichtbare Linie. Beim Rechnen bleibt die letzte gültige Fassung sichtbar. Ein kurzer Hinweis erklärt den nächsten Schritt. Ein Griff in der Mitte jedes Abschnitts fügt beim Antippen oder Ziehen einen Anker ein. Ein Klick auf die Linie selbst verlängert die Strecke, damit auch derselbe Rückweg möglich bleibt. Der dunkle Punkt zeigt das Ende, an dem es weitergeht. Ein Tipp auf das andere Ende wechselt dorthin.
+- **Neu** öffnet die Karte sofort. Ein Startpunkt, ein Ziel, eine sichtbare Linie. Beim Rechnen bleibt die letzte gültige Fassung sichtbar. Ein kurzer Hinweis erklärt den nächsten Schritt. Ein Griff in der Mitte jedes Abschnitts fügt beim Antippen oder Ziehen einen Anker ein. Ein Klick auf die Linie selbst verlängert die Strecke, damit auch derselbe Rückweg möglich bleibt. Der dunkle Ring zeigt das Ende, an dem es weitergeht. Ein Tipp auf das andere Ende wechselt dorthin.
 - **Öffnen** passt die Karte an den Track an. Anfang und Ende tragen eindeutige Symbole. Antippen bietet „Ergänzen“ oder „Hier kürzen“. Ein Klick in die Mitte bietet „Ab hier ersetzen“, der zweite begrenzt die Auswahl. Eine Segmentgrenze bietet direkt „Lücke schließen“. Bei Schleifen helfen Uhrzeit und Laufrichtung, die richtige Passage zu wählen.
 - **Prüfen** zeigt die alte Linie dünn grau und den Vorschlag gestrichelt mit weißer Kontur. „Übernehmen“ ersetzt nur die Auswahl. „Abbrechen“ lässt alles unverändert. Zwischenpunkte bleiben vor dem Übernehmen verschiebbar.
 - **Speichern** öffnet ein schmales Blatt mit „Strecke für die Navigation“ und „Aktivität mit Zeit“. Bei vorhandenen Zeiten Aktivität vorschlagen, sonst Strecke. Standard GPX, weitere Formate unter „Format“. Nur fehlende Angaben abfragen. Beispiel „2,0 km ergänzt · 12 min geschätzt · kein Puls im ergänzten Abschnitt“. Abschluss „Datei herunterladen“. Danach bleibt der Editor offen.
@@ -37,6 +37,8 @@ Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, feste Farbrolle
 | Aufgezeichnet | Blau `#3a45d6` | durchgezogen |
 | Ergänzt am Weg | Magenta `#d6006e` | heller Kern |
 | Ergänzt frei | Magenta `#d6006e` | gestrichelt |
+| Start | Grün `#1d6b4f` | weißes Dreieck |
+| Stopp | Rot `#b3261e` | weißes Quadrat |
 | Text und Hauptknopf | `#20242f`, Nebentext `#5a6170` | |
 | Aktive Auswahl | `#ffd3e6` mit dunkler Schrift | |
 | Erledigt, Achtung, Fehler | `#1d6b4f`, `#8a5200`, `#b3261e` | immer mit Text oder Symbol, noch nicht eingebaut |
