@@ -11,7 +11,9 @@ archive.write('PMTiles');archive[7]=3;
 archive[97]=archive[98]=archive[99]=1;archive[101]=15;
 [5,45,18,56].forEach((n,i)=>archive.writeInt32LE(n*1e7,102+4*i));
 archive.write('{}',128);
-// The same file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
+// The real ways around Schnaittach, see tests/wege/erzeugen.cjs.
+const ways=fs.readFileSync(path.join(__dirname,'../tests/fixtures/schnaittach.pmtiles'));
+// The empty file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
 const broken=Buffer.concat([archive.subarray(0,127),Buffer.from([1,0,0x80,0xa8,0xd6,0xb9,7,10,1]),Buffer.from('{}')]);
 [127,9,136,2,0,0,138,10].forEach((n,i)=>broken.writeBigUInt64LE(BigInt(n),8+8*i));
 // Terrain tile that rises by one metre per pixel to the east, starting at 300 m.
@@ -36,6 +38,7 @@ const server=http.createServer((q,r)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
+  let down=!own&&mode!=='OSM ohne WebGL';
   let allowOsm=false,lost=0,heightsAllowed=false;
   const terrainPaths=[];
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
@@ -49,8 +52,8 @@ const server=http.createServer((q,r)=>{
     hosts.add(url.hostname);
     if(url.hostname==='pipeline.openfiremap.org'){
       const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'ETag,Content-Range'};
-      const file=mode==='OSM nach Ausfall'?broken:archive;
-      if(!own&&file!==broken)return r.abort();
+      const file=down?broken:ways;
+      if(down&&mode==='OSM als Ersatz')return r.abort();
       if(url.pathname==='/basemap/de.json')return r.fulfill({headers,json:{file:'basemap/test.pmtiles'}});
       const [,from,to]=(r.request().headers().range||'bytes=0-129').match(/(\d+)-(\d+)/).map(Number);
       if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
@@ -70,8 +73,50 @@ const server=http.createServer((q,r)=>{
   assert.equal(lost>0,mode==='OSM nach Ausfall');
   if(own)assert(await page.evaluate(()=>['poi-church','oneway-arrow'].every(id=>base.getMaplibreMap().hasImage(id))));
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:/^© OpenStreetMap-Mitwirkende$/);
-  assert.equal(await page.textContent('#km'),'1,91');
+  if(down){
+    // A04: without the ways nothing happens silently. Free drawing works, and the next tap tries again.
+    await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('konnten nicht geladen werden'));
+    assert.equal(await page.evaluate(()=>parts.length),0);
+    await page.evaluate(async()=>{magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;await add([49.554,11.354])});
+    assert.match(await page.textContent('#hint'),/Wege konnten nicht geladen werden.*„Frei“/);
+    assert.equal(await page.evaluate(()=>parts.length),2);
+    down=false;
+    await page.evaluate(async()=>{await add([49.554,11.354])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,parts[2].free]),[3,true]);
+    await page.evaluate(async()=>{reset([]);await example()});
+  }
+  await page.waitForFunction(()=>document.querySelector('#km').textContent==='1,91');
+  // Edits wait for their ways and keep the order of the taps. Undo and a new track cancel them.
+  assert.deepEqual(await page.evaluate(async()=>{
+    const before=parts,forget=()=>{nodes.clear();edges.length=0;loaded.clear();borders.clear()},counts=[];
+    forget();
+    const a=add([49.554,11.354]);magnetic=false;const b=add([49.5541,11.3545]);magnetic=true;
+    counts.push(parts.length);await a;await b;
+    counts.push(parts.length,parts.at(-1).free,parts.at(-2).free);
+    $('undo').click();$('undo').click();counts.push(parts===before);
+    forget();
+    const c=add([49.554,11.354]);reset([]);await c;counts.push(parts.length);
+    return counts;
+  }),[2,4,true,false,true,0]);
+  // A tap keeps the end it was made for, even if the other end is chosen while its ways load.
+  // Taps made before the example is ready replace it.
+  assert.deepEqual(await page.evaluate(async()=>{
+    const forget=()=>{nodes.clear();edges.length=0;loaded.clear();borders.clear()};
+    magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;
+    const old=JSON.stringify(parts[1]);
+    forget();
+    const tap=add([49.554,11.354]);atStart=true;render();await tap;
+    const result=[JSON.stringify(parts[1])===old,parts.length,atStart];
+    dirty=false;reset([]);forget();
+    const shown=example();magnetic=false;
+    const taps=[add([49.55,11.35]),add([49.551,11.351])];
+    await shown;await Promise.all(taps);
+    result.push(parts.length,parts[1].free);
+    dirty=false;reset([]);
+    return result;
+  }),[true,3,true,2,true]);
   // The remaining steps use the winding path at the Rothenberg.
+  await page.evaluate(()=>loadWays([[[49.54,11.30],[49.57,11.38]]]));
   const rothenberg=()=>page.evaluate(()=>{
     const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
     reset([{line:[a.point]},{line:route(a,b)}]);
@@ -104,7 +149,9 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.locator('#overlay,#loop,#example').count(),0);
   if(own)assert.deepEqual(await page.evaluate(()=>['tracks','paths'].map(id=>base.getMaplibreMap().getPaintProperty(id,'line-width').at(-1))),[5.1,3.06]);
   const beforeEdge=await page.evaluate(()=>JSON.stringify(parts));
-  await page.evaluate(()=>add([49.53,11.32]));
+  await page.evaluate(async()=>{await add([49.53,11.32])});
+  assert.match(await page.textContent('#hint'),/Kein Weg in 30 m/);
+  await page.evaluate(async()=>{await add([40.4,-3.7])});
   assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
   // A02: OSM tiles are toned down, OpenFireMap is not.
@@ -233,6 +280,7 @@ const server=http.createServer((q,r)=>{
     const far=await state();
     await page.evaluate(()=>map.setView([49.5545,11.3575],15,{animate:false}));
     await tap(target);
+    await page.waitForFunction(()=>!waiting);
     assert.equal(await state(),far);
     assert.match(await hint(),/über 30 m/);
   }
@@ -263,19 +311,19 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await page.evaluate(()=>parts[1].line),cut[2].line);
   await page.click('#undo');await page.click('#undo');
   // A free start stays free after its predecessor is gone: it moves off the network and reconnects.
-  const free=await page.evaluate(()=>{
+  const free=await page.evaluate(async()=>{
     const before=[parts,past,future,dirty];
     parts=[{line:[[49.5576,11.3652]]},{line:[[49.5576,11.3652],[49.2,11]],free:true}];past=[];
     removeAnchor(0);
     moveAnchor(0,[49.21,11.01]);
     const moved=parts[0].line[0];
-    add([49.5576,11.36519]);
+    await add([49.5576,11.36519]);
     const result={moved,count:parts.length,free:parts.at(-1).free};
     [parts,past,future,dirty]=before;render();
     return result;
   });
   assert.deepEqual(free,{moved:[49.21,11.01],count:2,free:true});
-  await page.evaluate(()=>insertAnchor(1,[49.2,11]));
+  await page.evaluate(async()=>{await insertAnchor(1,[49.2,11])});
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
   const anchor=page.locator('.anchor.last');
   const before=await page.evaluate(()=>JSON.stringify(parts));
@@ -322,7 +370,7 @@ const server=http.createServer((q,r)=>{
   await page.click('#newTrack');
   assert.equal(await page.evaluate(()=>parts.length),0);
   assert.equal(await page.locator('.anchor.start,.anchor.stop').count(),0);
-  await page.evaluate(()=>example());
+  await page.evaluate(async()=>{await example()});
   assert.equal(await page.textContent('#km'),'1,91');
   await rothenberg();
   await page.click('#undo');
@@ -398,6 +446,16 @@ const server=http.createServer((q,r)=>{
   assert.equal(stamps[0],await page.evaluate(()=>new Date(2026,11,26,14,30).getTime()));
   assert(stamps.every((t,i)=>!i||t>=stamps[i-1]));
   assert.deepEqual(activity.map(p=>p.at),(await points(bytes)).map(p=>p.at));
+  // A tap still waiting for its ways is part of the file. What comes later stays unsaved.
+  await page.evaluate(()=>{window.kept=[parts,past,future];loaded.clear();nodes.clear();edges.length=0;borders.clear();magnetic=true;add([49.5560,11.3600]);$('save').click()});
+  await page.waitForFunction(()=>$('saveDialog').open);
+  assert.equal(await page.evaluate(()=>track.parts===parts&&!waiting),true);
+  await page.evaluate(()=>{magnetic=false;add([49.5565,11.3605])});
+  await page.locator('input[value=course]').check();
+  await download();
+  assert.equal(await page.evaluate(()=>dirty),true);
+  await page.evaluate(()=>{[parts,past,future]=window.kept;dirty=false;magnetic=true;render()});
+  await page.evaluate(()=>loadWays([[[49.54,11.30],[49.57,11.38]]]));
   // Past midnight.
   await page.click('#save');
   await page.locator('input[value=activity]').check();
@@ -531,7 +589,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
   assert.deepEqual(errors,[]);
-  assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:mode==='OSM ohne WebGL'?['tile.openstreetmap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
+  assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
   console.log(width,mode,'OK',km);
   await page.close();
  };

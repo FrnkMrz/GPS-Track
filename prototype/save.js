@@ -12,7 +12,7 @@ function collect(){
   const first=times.findIndex(t=>t!==null),last=times.findLastIndex(t=>t!==null);
   // Even one measured time is fixed. It only says nothing about the pace.
   const timed=first>=0;
-  return {points,along,times,first,last,timed,
+  return {parts,points,along,times,first,last,timed,
     conflict:timed&&!fillTimes(along,times),
     heights:null,loading:false,
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
@@ -184,7 +184,10 @@ $('heights').onchange=async()=>{
   current.loading=false;
   update();
 };
-$('save').onclick=()=>{
+$('save').onclick=async()=>{
+  // A tap still waiting for its ways belongs into the file.
+  while(waiting)await queue;
+  if($('save').disabled||$('saveDialog').open)return;
   track=collect();
   $('heights').checked=false;$('heightError').textContent='';
   const {times,along,first,last,timed,conflict,front,back}=track,length=along[last]-along[first];
@@ -213,7 +216,9 @@ $('saveForm').onsubmit=e=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buildGpx(times,name)],{type:'application/gpx+xml'}));
   a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'strecke')+'.gpx';
-  a.click();dirty=false;
+  a.click();
+  // Something may have been added after this copy was taken.
+  if(parts===track.parts)dirty=false;
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('saveDialog').close();
   $('hint').textContent=(activity?'Aktivität':'Strecke')+' heruntergeladen. Du kannst weiter bearbeiten.';

@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MissingMile · Schnaittach</title>
+<title>MissingMile</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <header>
@@ -14,9 +14,9 @@
   <button class="primary" id="save" data-icon="save">GPX speichern</button>
 </header>
 <main>
-  <div id="map" aria-label="Karte von Schnaittach"></div>
+  <div id="map" aria-label="Karte"></div>
   <section class="summary card">
-    <small>SCHNAITTACH · DEMO</small>
+    <small>STRECKE</small>
     <div><strong id="km"></strong> km <span id="points"></span></div>
     <p id="added" hidden></p>
   </section>
@@ -35,7 +35,6 @@
   </div>
 </main>
 <script src="vendor/leaflet.js"></script>
-<script src="network.js"></script>
 <script src="routing.js"></script>
 <dialog id="saveDialog" aria-labelledby="saveTitle">
   <form id="saveForm" autocomplete="off" novalidate>

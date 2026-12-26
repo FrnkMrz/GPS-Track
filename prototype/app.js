@@ -22,9 +22,50 @@ const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{
 // The controls stay above the credit, however many lines it takes.
 const credit=map.attributionControl.getContainer();
 new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit);
-// The demo only knows the ways inside this area. The dashed line shows where they end.
-const area=L.latLngBounds([[49.54,11.30],[49.57,11.38]]);
-L.rectangle(area,{interactive:false,fill:false,color:'#5a6170',weight:1.5,opacity:.7,dashArray:'3 7'}).addTo(map);
+// The ways to follow come from the tiles of OpenFireMap, also while another background is shown.
+// Only the tiles around the points in question are loaded. The dashed line shows where they end.
+let area=null;
+const module=()=>import('./dist/basemap.js'),tileKey=t=>t.join('/'),loading=new Map();
+const groupsTiles=groups=>groups.flatMap(points=>tilesAround(points)||[]);
+const missing=groups=>groupsTiles(groups).filter(t=>!loaded.has(tileKey(t)));
+async function loadWays(groups){
+  const {readWays,wayBounds}=await module();
+  if(!area){
+    area=L.latLngBounds(await wayBounds());
+    L.rectangle(area,{interactive:false,fill:false,color:'#5a6170',weight:1.5,opacity:.7,dashArray:'3 7'}).addTo(map);
+  }
+  await Promise.all(missing(groups).map(t=>{
+    const key=tileKey(t);
+    if(!loading.has(key))loading.set(key,readWays(...t,AbortSignal.timeout(20000)).then(ways=>addTile(...t,ways)).finally(()=>loading.delete(key)));
+    return loading.get(key);
+  }));
+}
+// Runs an edit once its ways are there, at once if they already are. Edits keep the order of the taps.
+// Undo, a new track or another file cancel what is still waiting.
+let queue=Promise.resolve(),waiting=0,turn=0;
+function withWays(groups,edit){
+  if(!waiting&&!missing(groups()).length)return edit();
+  const mine=turn;
+  waiting++;
+  return queue=queue.then(async()=>{
+    if(mine!==turn)return;
+    if(missing(groups()).length){
+      $('hint').textContent='Wege werden geladen …';
+      try{await loadWays(groups())}
+      catch(e){
+        console.info('Wege nicht geladen:',e.message);
+        if(mine===turn)render('Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.');
+        return;
+      }
+    }
+    if(mine===turn)edit();
+  }).finally(()=>{waiting--});
+}
+// Between tap and answer the track must not have changed.
+function editWithWays(groups,edit){
+  const before=parts;
+  return withWays(()=>groups,()=>parts===before?edit():render('Die Strecke hat sich inzwischen geändert. Bitte noch einmal.'));
+}
 const drawing=L.layerGroup().addTo(map);
 let base,parts=[],past=[],future=[],magnetic=true;
 // The background is OpenFireMap. OSM tiles step in outside its area or if it cannot be loaded.
@@ -43,7 +84,7 @@ function showAerial(){
   if(base instanceof L.TileLayer)base.setOpacity(Math.max(.3,land));
 }
 function tiles(url,options){
-  return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Das lokale Wegenetz bleibt nutzbar.'});
+  return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent='Hintergrundkarte nicht verfügbar. Du kannst weiter zeichnen.'});
 }
 function chooseBackground(){
   // OpenFireMap is transparent outside its area, so it has to cover the whole view.
@@ -126,6 +167,10 @@ function showHandles(){
 map.on('zoomend',showHandles);
 // Without a new position the line stays exactly as it is.
 function insertAnchor(j,point){
+  const {line,free}=parts[j];
+  return editWithWays(point&&!free?[[line[0],point],[point,line.at(-1)]]:[],()=>insertNow(j,point));
+}
+function insertNow(j,point){
   const part=parts[j],start=part.line[0],end=part.line.at(-1);
   let first,second;
   if(!point){
@@ -147,6 +192,10 @@ function insertAnchor(j,point){
 const removable=i=>!parts[i].source&&!parts[i+1]?.source;
 function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
+  return editWithWays(i&&after&&!before.free&&!after.free?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
+}
+function removeNow(i){
+  const before=parts[i],after=parts[i+1];
   if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
   if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
   const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
@@ -158,7 +207,7 @@ function removeAnchor(i){
 let selected=null;
 // The end that the next point extends. Tapping the first or last point switches it.
 let atStart=false;
-const activeEnd=()=>atStart?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
+const activeEnd=(start=atStart)=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
   if(parts.length<2)atStart=false;
   selected=pick;
@@ -225,10 +274,17 @@ function connect(from,to){
 // Time and original element of every recorded point, found by the point itself. The file it came from.
 const recorded=new WeakMap();
 let original=null;
+const routed=p=>p&&!p.free&&!p.source;
 function moveAnchor(i,point){
+  const incoming=parts[i],outgoing=parts[i+1],groups=[];
+  if(i>0&&routed(incoming))groups.push([incoming.line[0],point]);
+  if(routed(outgoing))groups.push([point,outgoing.line.at(-1)]);
+  if(parts.length===1&&!incoming.free)groups.push([point]);
+  return editWithWays(groups,()=>moveNow(i,point));
+}
+function moveNow(i,point){
   const next=parts.slice();
   const incoming=parts[i], outgoing=parts[i+1];
-  const routed=p=>p&&!p.free&&!p.source;
   if((i>0&&routed(incoming))||routed(outgoing)||(parts.length===1&&!incoming.free)){
     const target=snap(point);
     if(target.offset>30)return render('Kein Weg in der Nähe. Punkt bleibt unverändert.');
@@ -263,11 +319,24 @@ function extend(line,free,message){
   commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
 }
 function add(point){
+  const follow=magnetic,start=atStart;
+  return withWays(()=>{
+    const {point:prev}=activeEnd(start);
+    return !follow?[]:prev?[[point],[prev],[prev,point]]:[[point]];
+  },()=>{
+    // The tap belongs to the end that was active then. A later choice stays for the next one.
+    const chosen=atStart;
+    atStart=start;
+    addNow(point,follow);
+    if(chosen!==start){atStart=chosen;render($('hint').textContent)}
+  });
+}
+function addNow(point,follow){
   const {point:prev,part:edge}=activeEnd();
   let line=prev?[prev,point]:[point];
-  if(magnetic){
+  if(follow){
     const target=snap(point);
-    if(target.offset>30)return render(area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz der Demo. „Frei“ funktioniert überall.');
+    if(target.offset>30)return render(!area||area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz. „Frei“ funktioniert überall.');
     if(prev){
       const start=snap(prev);
       if(edge.free&&start.offset>0.01){
@@ -275,26 +344,32 @@ function add(point){
       }
       if(start.offset>30)return render('Das Trackende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu verbinden.');
       if(distance(prev,target.point)<.5)return;
+      if(!tilesAround([prev,target.point]))return render('Das Stück ist zu lang. Setze einen Punkt dazwischen oder wähle „Frei“.');
       line=connect(prev,target.point);
       if(!line)return render('Keine Verbindung. Wähle einen anderen Weg oder „Frei“.');
       return extend(line,false,start.offset<1?undefined:'Track angeschlossen. '+(atStart?'Der Start':'Das Ende')+' lag '+Math.round(start.offset)+' m neben dem Weg.');
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
-  extend(line,!magnetic);
+  extend(line,!follow);
 }
 let dirty=false;
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  dirty=false;original=null;atStart=false;
+  turn++;dirty=false;original=null;atStart=false;
   parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
 }
 function example(){
   // Field tracks along the A 9 west of Schnaittach.
-  const a=snap([49.542,11.318]),b=snap([49.5555,11.3224]);
-  reset([{line:[a.point]},{line:route(a,b)}]);
+  const ends=[[49.542,11.318],[49.5555,11.3224]];
+  return withWays(()=>[ends],()=>{
+    // Whoever has already tapped wants to draw, not see the example.
+    if(parts.length||waiting>1)return;
+    const [a,b]=ends.map(snap),line=route(a,b);
+    if(line)reset([{line:[a.point]},{line}]);
+  });
 }
-$('map').setAttribute('aria-label','Karte von Schnaittach. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');
+$('map').setAttribute('aria-label','Karte. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');
 $('map').addEventListener('keydown',e=>{
   if(e.target!==$('map')||e.repeat)return;
   if(e.key==='Enter'){
@@ -311,8 +386,8 @@ $('strength').oninput=showAerial;
 $('fit').onclick=fit;
 $('plus').onclick=()=>map.zoomIn();
 $('minus').onclick=()=>map.zoomOut();
-$('undo').onclick=()=>{if(past.length){dirty=true;future.push(parts);parts=past.pop();render()}};
-$('redo').onclick=()=>{if(future.length){dirty=true;past.push(parts);parts=future.pop();render()}};
+$('undo').onclick=()=>{if(past.length){turn++;dirty=true;future.push(parts);parts=past.pop();render()}};
+$('redo').onclick=()=>{if(future.length){turn++;dirty=true;past.push(parts);parts=future.pop();render()}};
 $('magnet').onclick=()=>{magnetic=true;render()};
 $('free').onclick=()=>{magnetic=false;render()};
 $('newTrack').onclick=()=>reset([]);
@@ -339,8 +414,9 @@ $('file').onchange=async e=>{
     if(line.length<2||line.length>20000)throw Error();
     if(!reset([{line:[line[0]],source:true,measured:[line[0]]},{line,source:true,measured:line}],[]))return;
     original=doc.documentElement;
-    render('Datei geladen. Das Wegenetz ist auf Schnaittach begrenzt.');
+    render('Datei geladen. Tippe auf ein Ende, um dort zu verlängern.');
   }catch{render('Demo benötigt GPX mit einem Segment, 2–20.000 Punkten und höchstens 5 MB.')}
 };
+render();
 startBackground();
 example();

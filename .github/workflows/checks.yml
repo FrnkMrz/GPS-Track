@@ -19,13 +19,13 @@ jobs:
           persist-credentials: false
       - name: JavaScript und lokale Wegberechnung prüfen
         run: |
+          npm ci
           for file in prototype/*.js prototype/*.cjs prototype/vendor/*.js; do
             node --check "$file"
           done
           node prototype/check.cjs
       - name: Browser für den Bedientest installieren
         run: |
-          npm ci
           npx playwright install --with-deps --only-shell chromium
       - name: Bedienung mit simulierten Kartenkacheln prüfen
         run: npm test

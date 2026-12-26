@@ -1,63 +1,224 @@
-// Local footpath graph. Preserve node IDs so crossings at different levels stay separate.
-const graph = new Map(), edges = [];
-const xy = ([lat,lon]) => [(lon-11.35)*72200,(lat-49.55)*111200];
-function distance(a,b) {
-  const [x,y]=xy(a), [u,v]=xy(b);
-  return Math.hypot(x-u,y-v);
+// Footpath graph built from the ways in the map tiles. It grows with every loaded tile.
+const ZOOM=15,EXTENT=4096,WORLD=EXTENT*2**ZOOM;
+const nodes=new Map(),edges=[],loaded=new Set(),borders=new Map();
+// Global grid of the tiles. One unit is about 20 cm.
+const toGrid=([lat,lon])=>{const r=lat*Math.PI/180;return [(lon+180)/360*WORLD,(1-Math.asinh(Math.tan(r))/Math.PI)/2*WORLD]};
+const toPoint=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*y/WORLD)))*180/Math.PI,x/WORLD*360-180];
+const METER=111319.49;
+const scale=lat=>METER*Math.cos(lat*Math.PI/180);
+function distance(a,b){return Math.hypot((a[1]-b[1])*scale((a[0]+b[0])/2),(a[0]-b[0])*METER)}
+
+// Ways open to walkers as far as the tiles tell. Motorways and trunk roads are missing on purpose.
+const WALKABLE=new Set('path footway pedestrian track residential living_street service unclassified road steps cycleway bridleway sidewalk crossing corridor pier tertiary tertiary_link secondary secondary_link primary primary_link'.split(' '));
+const CLOSED=new Set(['private','no','customers','agricultural','forestry','delivery','military']);
+const walkable=p=>WALKABLE.has(p.kind_detail)&&!CLOSED.has(p.access);
+
+function node(key,x,y){
+  let n=nodes.get(key);
+  if(!n)nodes.set(key,n={point:toPoint(x,y),links:new Map()});
+  return n;
 }
-for (const way of ways) {
-  let prev;
-  for (const [id,lat,lon] of way) {
-    if (!graph.has(id)) graph.set(id,{point:[lat,lon],links:new Map()});
-    const node=graph.get(id);
-    if(prev && prev!==node) {
-      const d=distance(prev.point,node.point);
-      prev.links.set(node,d);
-      node.links.set(prev,d);
-      edges.push([prev,node]);
+function link(a,b){
+  if(a===b||a.links.has(b))return;
+  const d=distance(a.point,b.point);
+  a.links.set(b,d);b.links.set(a,d);
+  if(d)edges.push([a,b]);
+}
+// The tiles hold drawn lines without node IDs. Where ways meet, a corner may be missing in one of them.
+// Lines on the ground are joined wherever they touch. Bridges and tunnels are joined at their ends only.
+// The tiles also drop pieces shorter than about a metre. A loose end therefore reaches a little further.
+const NEAR=2.5,LOOSE=8;
+function addTile(tx,ty,features){
+  const id=tx+'/'+ty;
+  if(loaded.has(id))return;
+  loaded.add(id);
+  const segments=[],grid=new Map(),ends=new Map(),CELL=128;
+  const at=(x,y)=>x+','+y;
+  for(const f of features){
+    if(!walkable(f))continue;
+    const level=f.is_bridge?'b':f.is_tunnel?'t':'';
+    for(const line of f.lines){
+      line.forEach((p,i)=>{if(!i||i===line.length-1)ends.set(at(...p),(ends.get(at(...p))||0)+1)});
+      for(let i=1;i<line.length;i++){
+        const [a,b]=[line[i-1],line[i]];
+        if(a[0]===b[0]&&a[1]===b[1])continue;
+        // An inner corner of a bridge has its own key, so it never meets the way below.
+        const s={a,b,line,level,ka:at(...a)+(i>1?level:''),kb:at(...b)+(i<line.length-1?level:''),cuts:[]};
+        segments.push(s);
+        for(let x=Math.floor((Math.min(a[0],b[0])-LOOSE)/CELL);x<=Math.floor((Math.max(a[0],b[0])+LOOSE)/CELL);x++)
+          for(let y=Math.floor((Math.min(a[1],b[1])-LOOSE)/CELL);y<=Math.floor((Math.max(a[1],b[1])+LOOSE)/CELL);y++){
+            const k=at(x,y);
+            if(!grid.has(k))grid.set(k,[]);
+            grid.get(k).push(s);
+          }
+      }
     }
-    prev=node;
+  }
+  const joints=[];
+  const nearest=(p,s)=>{
+    const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dy)/(dx*dx+dy*dy)));
+    return [s.a[0]+t*dx,s.a[1]+t*dy];
+  };
+  const cut=(s,t,p,key)=>s.cuts.push({t,p,key});
+  // A corner close to another segment becomes a corner of that segment.
+  const attach=(p,key,s)=>{
+    if(key===s.ka||key===s.kb)return true;
+    const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],t=((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dy)/(dx*dx+dy*dy);
+    const u=Math.max(0,Math.min(1,t));
+    if(Math.hypot(p[0]-s.a[0]-u*dx,p[1]-s.a[1]-u*dy)>NEAR)return;
+    if(t<=0||t>=1)joints.push([key,p,t<=0?s.ka:s.kb,t<=0?s.a:s.b]);
+    else cut(s,t,p,key);
+    return true;
+  };
+  for(const s of segments){
+    for(const [p,key] of [[s.a,s.ka],[s.b,s.kb]]){
+      const end=key===at(...p),loose=end&&ends.get(key)===1;
+      let met=false,close=null,gap=LOOSE;
+      for(const o of grid.get(at(Math.floor(p[0]/CELL),Math.floor(p[1]/CELL)))||[]){
+        if(o===s)continue;
+        if(o.level){
+          // Stairs may reach a bridge halfway. Only a corner of the bridge at that very spot tells them from a way below.
+          if(loose&&o.line!==s.line)for(const [c,k] of [[o.a,o.ka],[o.b,o.kb]])
+            if(Math.hypot(p[0]-c[0],p[1]-c[1])<=1){joints.push([key,p,k,c]);met=true}
+          continue;
+        }
+        if(end||!s.level)met=attach(p,key,o)&&o.line!==s.line||met;
+        if(!loose||o.line===s.line)continue;
+        const near=nearest(p,o),away=Math.hypot(p[0]-near[0],p[1]-near[1]);
+        if(away<gap){gap=away;close=[o,near]}
+      }
+      if(met||!close)continue;
+      const [o,near]=close,spot=near.map(Math.round),t=Math.hypot(near[0]-o.a[0],near[1]-o.a[1])/Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1]);
+      if(t<=0||t>=1)joints.push([key,p,t<=0?o.ka:o.kb,t<=0?o.a:o.b]);
+      else{cut(o,t,spot,at(...spot));joints.push([key,p,at(...spot),spot])}
+    }
+  }
+  // Two ways on the ground that cross always meet there.
+  const seen=new Set();
+  for(const cell of grid.values())for(let i=0;i<cell.length;i++)for(let j=i+1;j<cell.length;j++){
+    const s=cell[i],o=cell[j];
+    if(s.level||o.level||s.ka===o.ka||s.ka===o.kb||s.kb===o.ka||s.kb===o.kb)continue;
+    const [px,py]=s.a,[qx,qy]=o.a,rx=s.b[0]-px,ry=s.b[1]-py,ox=o.b[0]-qx,oy=o.b[1]-qy,det=rx*oy-ry*ox;
+    if(!det)continue;
+    const t=((qx-px)*oy-(qy-py)*ox)/det,u=((qx-px)*ry-(qy-py)*rx)/det;
+    if(t<=0||t>=1||u<=0||u>=1)continue;
+    const p=[Math.round(px+t*rx),Math.round(py+t*ry)],key=at(...p);
+    cut(s,t,p,key);cut(o,u,p,key);
+  }
+  // Keys are local to the tile until here. Points inside or on the border get global ones.
+  const X=tx*EXTENT,Y=ty*EXTENT;
+  const inside=([x,y])=>x>=0&&y>=0&&x<=EXTENT&&y<=EXTENT;
+  const make=(p,key)=>node(at(X+p[0],Y+p[1])+key.replace(/^[^a-z]*/,''),X+p[0],Y+p[1]);
+  for(const s of segments){
+    const chain=[{p:s.a,key:s.ka,t:0},...s.cuts.sort((a,b)=>a.t-b.t),{p:s.b,key:s.kb,t:1}];
+    for(let i=1;i<chain.length;i++)piece(chain[i-1],chain[i],s.level);
+  }
+  for(const [ka,a,kb,b] of joints)if(inside(a)&&inside(b))link(make(a,ka),make(b,kb));
+  // The part of a segment inside this tile. Tiles overlap a little, the rest belongs to the neighbour.
+  function piece(a,b,level){
+    const [x,y]=a.p,dx=b.p[0]-x,dy=b.p[1]-y;
+    let from=0,to=1;
+    for(const [d,low,high] of [[dx,-x,EXTENT-x],[dy,-y,EXTENT-y]]){
+      if(!d){if(low>0||high<0)return;continue}
+      const [n,f]=d>0?[low/d,high/d]:[high/d,low/d];
+      from=Math.max(from,n);to=Math.min(to,f);
+    }
+    if(from>to||from===to&&a.p!==b.p&&!(inside(a.p)&&inside(b.p)))return;
+    const border=t=>{
+      const p=[x+t*dx,y+t*dy],n=node(at(X+p[0],Y+p[1])+level+'@'+id,X+p[0],Y+p[1]);
+      stitch(p,n,level);
+      return n;
+    };
+    const first=from>0?border(from):make(a.p,a.key),last=to<1?border(to):make(b.p,b.key);
+    // A corner exactly on the border also has to find the neighbour's line.
+    if(!from&&onBorder(a.p))stitch(a.p,first,level);
+    if(to===1&&onBorder(b.p))stitch(b.p,last,level);
+    link(first,last);
+  }
+  function onBorder([x,y]){return x===0||y===0||x===EXTENT||y===EXTENT}
+  function stitch([x,y],n,level){
+    const vertical=Math.min(Math.abs(x),Math.abs(x-EXTENT))<=Math.min(Math.abs(y),Math.abs(y-EXTENT));
+    const place=vertical?'x'+Math.round((X+x)/EXTENT)+'/'+ty:'y'+Math.round((Y+y)/EXTENT)+'/'+tx;
+    if(!borders.has(place))borders.set(place,[]);
+    const list=borders.get(place),along=vertical?y:x;
+    for(const other of list)if(other.id!==id&&other.level===level&&Math.abs(other.along-along)<=4)link(n,other.n);
+    list.push({along,n,level,id});
   }
 }
-function snap(point) {
-  const [x,y]=xy(point);
+
+function snap(point){
+  const k=scale(point[0]);
   let nearest={offset:Infinity};
-  for(const edge of edges) {
-    const [a,b]=edge.map(n=>n.point);
-    const [u,v]=xy(a), [i,j]=xy(b), dx=i-u,dy=j-v;
-    const t=Math.max(0,Math.min(1,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
-    const offset=Math.hypot(x-u-t*dx,y-v-t*dy);
-    if(offset<nearest.offset) nearest={edge,offset,point:a.map((n,k)=>n+t*(b[k]-n))};
+  for(const edge of edges){
+    const a=edge[0].point,b=edge[1].point;
+    const u=(a[1]-point[1])*k,v=(a[0]-point[0])*METER,dx=(b[1]-a[1])*k,dy=(b[0]-a[0])*METER;
+    const t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1)));
+    const offset=Math.hypot(u+t*dx,v+t*dy);
+    if(offset<nearest.offset)nearest={edge,offset,point:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
   }
   return nearest;
 }
-// Dijkstra from both ends of the starting edge to a virtual destination.
-function route(start,end) {
-  if(start.edge===end.edge) return [start.point,end.point];
-  const cost=new Map(), parent=new Map(), queue=new Set();
-  for(const n of start.edge) {
-    cost.set(n,distance(start.point,n.point));
-    queue.add(n);
-  }
-  while(queue.size) {
-    let n;
-    for(const entry of queue) if(!n || cost.get(entry)<cost.get(n)) n=entry;
-    queue.delete(n);
-    if(n===end) {
-      const path=[];
-      for(let p=n;p;p=parent.get(p)) path.push(p.point);
-      return [start.point,...path.reverse()];
-    }
-    function visit(next,len) {
-      const c=cost.get(n)+len;
-      if(c<(cost.get(next)??Infinity)) {
-        cost.set(next,c);
-        parent.set(next,n);
-        queue.add(next);
+// Shortest way from both ends of the starting edge to a virtual destination (A*).
+function route(start,end){
+  if(!start.edge||!end.edge)return null;
+  if(start.edge===end.edge)return [start.point,end.point];
+  const cost=new Map(),parent=new Map(),done=new Set(),heap=[];
+  const push=entry=>{
+    let i=heap.push(entry)-1;
+    for(let p;i&&heap[p=(i-1)>>1][0]>entry[0];i=p)heap[i]=heap[p];
+    heap[i]=entry;
+  };
+  const pop=()=>{
+    const top=heap[0],entry=heap.pop();
+    if(heap.length){
+      let i=0;
+      for(let c;(c=2*i+1)<heap.length;i=c){
+        if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;
+        if(heap[c][0]>=entry[0])break;
+        heap[i]=heap[c];
       }
+      heap[i]=entry;
     }
-    if(end.edge.includes(n)) visit(end,distance(n.point,end.point));
-    n.links.forEach((len,next)=>visit(next,len));
+    return top[1];
+  };
+  const visit=(next,c,from)=>{
+    if(c>=(cost.get(next)??Infinity))return;
+    cost.set(next,c);parent.set(next,from);
+    // Slightly less than the straight line, so rounding never hides the shortest way.
+    push([c+distance(next.point,end.point)*.999,next]);
+  };
+  for(const n of start.edge)visit(n,distance(start.point,n.point));
+  while(heap.length){
+    const n=pop();
+    if(n===end){
+      const path=[];
+      for(let p=n;p;p=parent.get(p))path.push(p.point);
+      path.push(start.point);
+      // Joints between tiles have no length and would repeat a point.
+      const line=path.reverse().filter((p,i,all)=>!i||distance(p,all[i-1])>.05);
+      if(line.length<2)return [start.point,end.point];
+      line[line.length-1]=end.point;
+      return line;
+    }
+    if(done.has(n))continue;
+    done.add(n);
+    const c=cost.get(n);
+    if(end.edge.includes(n))visit(end,c+distance(n.point,end.point),n);
+    n.links.forEach((d,next)=>{if(!done.has(next))visit(next,c+d,n)});
   }
   return null;
+}
+// Tiles around the given points, with room for detours. Null if they lie too far apart.
+const MAX_TILES_ROUTE=150,MAX_SPAN=16;
+function tilesAround(points,room=.6){
+  const grid=points.map(p=>toGrid(p).map(v=>v/EXTENT));
+  const range=k=>{
+    const v=grid.map(g=>g[k]),low=Math.min(...v),high=Math.max(...v),extra=points.length>1?Math.max(room,(high-low)*.25):.06;
+    return [Math.floor(low-extra),Math.floor(high+extra)];
+  };
+  const [x0,x1]=range(0),[y0,y1]=range(1);
+  if(x1-x0>=MAX_SPAN||y1-y0>=MAX_SPAN||(x1-x0+1)*(y1-y0+1)>MAX_TILES_ROUTE)return null;
+  const tiles=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)tiles.push([x,y]);
+  return tiles;
 }
