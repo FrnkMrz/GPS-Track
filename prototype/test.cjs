@@ -659,17 +659,69 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual([await page.locator('.anchor.start').count(),await page.locator('.anchor.stop').count()],[1,1]);
     await page.locator('.anchor.start').press('Enter');
     assert.equal(await page.evaluate(async()=>{magnetic=false;await add([49.552,11.352]);return JSON.stringify(parts[0].line[0])}),'[49.552,11.352]');
-    // A jump inside one segment is offered too. Left alone, the file stays as it was.
+    // A jump inside one segment is offered too. Left alone it is no distance, such as a ride by train. All points stay.
     const dense=(a,b,m)=>Array.from({length:8},(_,i)=>[(a+i*.00003).toFixed(5),b,'08:'+m+':0'+i]);
     await openGaps(withSegments([...dense(49.554,11.354,20),...dense(49.559,11.365,32)]),4);
     assert.equal(await page.locator('.gap').count(),1);
     await page.click('#save');
     const jumped=(await download()).bytes;
-    assert.deepEqual([segmentsOf(jumped),(await points(jumped)).length],[1,16]);
+    assert.deepEqual([segmentsOf(jumped),(await points(jumped)).length],[2,16]);
+    assert.equal(await page.evaluate(()=>track.along.at(-1)<50&&$('km').textContent===km(track.along.at(-1))),true);
+    // A07: draw into a gap from the point before it, then tap the point on the other side.
+    await openGaps(withSegments(early,late),4);
+    await page.locator('.anchor').nth(1).press('Enter');
+    assert.match(await page.textContent('#hint'),/Hier geht es weiter/);
+    assert.equal(await page.locator('.anchor.last').count(),1);
+    // Two quick taps follow each other. The recording behind the gap stays the end.
+    await page.evaluate(()=>Promise.all([add([49.55598,11.3577]),add([49.5562,11.3600])]));
+    assert.equal(await page.evaluate(()=>parts.length===6&&parts[2].closes&&parts[3].closes&&parts[4].gap&&parts[2].line[0]===parts[1].line.at(-1)&&parts.at(-1).line.at(-1)[0]===49.56),true);
+    assert.equal(await page.locator('.gap').count(),1);
+    await page.click('#undo');
+    assert.equal(await page.evaluate(()=>[parts.length,activeEnd().gap].join()),'5,3');
+    await page.click('#redo');
+    const drawn=await page.evaluate(()=>JSON.stringify(parts));
+    // Removing a drawn point beside the gap makes the gap larger again.
+    await page.evaluate(()=>removeAnchor(3));
+    assert.equal(await page.evaluate(()=>parts.length===5&&parts[3].gap&&parts[3].line[0]===parts[2].line.at(-1)),true);
+    await page.click('#undo');
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),drawn);
+    await page.locator('.anchor').nth(4).press('Enter');
+    await page.waitForFunction(()=>!parts.some(p=>p.gap));
+    assert.equal(await page.evaluate(()=>inGap),null);
+    await page.click('#save');
+    assert.equal(await page.locator('#gaps input').count(),1);
+    const joined=(await download()).bytes;
+    assert.equal(segmentsOf(joined),1);
+    assert.deepEqual((await points(joined)).filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,16)),['08:10','08:20','08:32','08:35']);
+    // From a meadow far from any way straight to the point on the other side, by its marker or by a tap on its place.
+    for(const byMarker of [true,false]){
+      await openGaps(withSegments(early,late),4);
+      await page.locator('.anchor').nth(1).press('Enter');
+      const {target,offset}=await page.evaluate(async()=>{
+        magnetic=false;await add([49.5556,11.3580]);magnetic=true;render();
+        const other=parts[3].line[1];
+        await loadWays([[other],[[49.5556,11.3580]]]);
+        // The recorded point itself lies on a way here.
+        if(snap(other).offset>0)other.splice(0,2,...snap(other).point);
+        return {target:other,offset:snap([49.5556,11.3580]).offset};
+      });
+      assert(offset>30);
+      if(byMarker)await page.locator('.anchor').nth(3).press('Enter');
+      else await page.evaluate(p=>add(p),target);
+      await page.waitForFunction(()=>!parts.some(p=>p.gap),null,{timeout:5000});
+      assert.deepEqual(await page.evaluate(()=>[parts[3].free,parts[3].line.length,parts[3].line[1]===parts[4].line[0]]),[true,2,true]);
+    }
+    // The same backwards from the point behind the gap, freely.
+    await openGaps(withSegments(early,late),4);
+    await page.locator('.anchor').nth(2).press('Enter');
+    await page.evaluate(async()=>{magnetic=false;await add([49.558,11.363])});
+    assert.deepEqual(await page.evaluate(()=>[parts[2].gap,parts[3].line,parts[3].line[1]===parts[4].line[0]]),[true,[[49.558,11.363],[49.559,11.365]],true]);
+    await page.locator('.anchor').nth(1).press('Enter');
+    assert.equal(await page.evaluate(()=>parts.length===5&&!parts.some(p=>p.gap)),true);
     // Several tracks in one file are refused, the drawing stays.
     await page.setInputFiles('#file',{name:'zwei.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(withSegments(early).replace('</trk>','</trk><trk><trkseg>'+late.map(pt).join('')+'</trkseg></trk>'))});
     await page.waitForFunction(()=>$('hint').textContent.includes('mehrere Tracks'));
-    assert.equal(await page.evaluate(()=>parts.length),4);
+    assert.equal(await page.evaluate(()=>parts.length),5);
   }
   // Half a time in a hidden field does not block the course.
   await page.evaluate(()=>reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.551,11.351]],free:true}]));

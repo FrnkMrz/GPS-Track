@@ -5,14 +5,14 @@ const clock=(time,seconds=true)=>{const d=new Date(time);return two(d.getHours()
 let track=null;
 // Points in walking order. A stop at one place has several recorded points, all of them stay.
 function collect(){
-  // breaks: points that begin a new segment. jumps: straight lines of the file across a gap. filled: closed gaps.
-  const points=[],breaks=new Set(),jumps=new Set(),filled=[];
+  // breaks: points that begin a new segment, also where the file had a straight line across a gap. filled: closed gaps.
+  const points=[],breaks=new Set(),filled=[];
   parts.forEach((p,i)=>{
     const from=points.length-1;
     for(const q of i?p.line.slice(1):p.line){
       const before=points.at(-1);
       if(before&&(q===before||!recorded.has(q)&&distance(q,before)===0))continue;
-      if(p.gap)(p.joined?jumps:breaks).add(points.length);
+      if(p.gap)breaks.add(points.length);
       points.push(q);
     }
     if(!p.closes)return;
@@ -36,7 +36,7 @@ function collect(){
   known.slice(1).forEach((b,i)=>{
     const a=known[i];
     if(gaps.some(g=>g.a===a))return;
-    for(let k=a+1;k<=b;k++)if(breaks.has(k)||jumps.has(k))return;
+    for(let k=a+1;k<=b;k++)if(breaks.has(k))return;
     ownLength+=along[b]-along[a];ownTime+=times[b]-times[a];
   });
   const open=parts.filter(p=>p.gap&&!p.rest).length;
