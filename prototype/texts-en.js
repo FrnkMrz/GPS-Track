@@ -241,6 +241,8 @@ const ENGLISH={
   'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause.':'In gaps the time is spread evenly, after the rest.',
   'Vorschlag nach deinem Tempo ({}), du kannst ihn ändern.':'Suggested from your pace ({}), you can change it.',
   'Die aufgezeichneten Zeiten bleiben unverändert.':'The recorded times stay unchanged.',
+  'Die Zeit eines versetzten Punkts wird neu geschätzt, alle anderen bleiben unverändert.':'The time of one moved point is estimated again, all others stay unchanged.',
+  'Die Zeiten von {} versetzten Punkten werden neu geschätzt, alle anderen bleiben unverändert.':'The times of {} moved points are estimated again, all others stay unchanged.',
   'Ergänzte Punkte bekommen keinen Puls.':'Added points get no heart rate.',
   'Ergänzte Punkte bekommen weder Höhe noch Puls.':'Added points get neither elevation nor heart rate.',
   'Auf Wege legen':'Lay on paths',

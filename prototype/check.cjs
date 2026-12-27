@@ -292,6 +292,22 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
     const near = Math.min(...laid.slice(1).map((p, i) => net.besideLine(corner, [laid[i], p])));
     assert.ok(near < .35, 'Ecke um ' + near.toFixed(1) + ' m abgeschnitten, Versatz ' + shift + '/' + side);
   }
+  // Waiting behind a corner that was cut: the many points at one place must not pull the others along.
+  {
+    const net = network(), at = (x, y) => net.toPoint(X * 4096 + x, Y * 4096 + y), step = 10;
+    net.addTile(X, Y, [{kind_detail: 'path', lines: [[[500, 1000], [1500, 1000], [1500, 2000]]]}]);
+    const walk = [];
+    for (let x = 500; x <= 1420; x += step) walk.push(at(x, 1000));
+    for (let n = 1; n < 12; n++) walk.push(at(1420 + n * 80 / 12, 1000 + n * 80 / 12));
+    for (let y = 1080; y <= 2000; y += step) walk.push(at(1500, y));
+    const biggest = rest => {
+      const line = walk.flatMap((p, i) => i === 116 ? Array(1 + rest).fill(0).map(() => [...p]) : [p]), places = new Map();
+      net.layLine(line, (p, old) => places.set(old, p), () => {});
+      return Math.max(...line.slice(1).map((p, i) => net.distance(places.get(line[i]) || line[i], places.get(p) || p)));
+    };
+    const calm = biggest(0), waited = biggest(100);
+    assert.ok(waited < calm * 1.3, 'Sprung ' + waited.toFixed(2) + ' m statt ' + calm.toFixed(2) + ' m');
+  }
   // A16: a real turn stays, also when it lies less than 10 m behind the last point that was looked at.
   {
     const net = network(), at = m => net.toPoint(X * 4096 + 500 + m / .1985, Y * 4096 + 1000);

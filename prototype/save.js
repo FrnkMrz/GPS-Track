@@ -49,6 +49,7 @@ function collect(){
   const along=[0];
   for(let i=1;i<points.length;i++)along.push(along[i-1]+(breaks.has(i)?0:map.distance(points[i-1],points[i])));
   const times=plausibleTimes(points,along,breaks);
+  const guessed=points.filter((p,i)=>times[i]===null&&recorded.get(p)?.displaced&&recorded.get(p).time!=null).length;
   const first=times.findIndex(t=>t!==null),last=times.findLastIndex(t=>t!==null);
   // Even one measured time is fixed. It only says nothing about the pace.
   const timed=first>=0;
@@ -70,7 +71,7 @@ function collect(){
     ownLength+=along[b]-along[a];ownTime+=times[b]-times[a];
   });
   const open=parts.filter(p=>p.gap&&!p.rest&&!jump(p)).length,jumps=parts.filter(jump).length;
-  return {draft,parts,points,along,times,first,last,timed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
+  return {draft,parts,points,along,times,first,last,timed,guessed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
     heights:null,loading:false,late:{},kept:original?besides(original):'',lost:original?losses(original):[],
     // Milliseconds between the date in the file and the one chosen, null while none is chosen.
@@ -156,7 +157,9 @@ function update(){
     if(half)facts.push([say`In offener Lücke`,far(half),'added']);
     if(back>0)end(recorded.has(points.at(-1)),say`Hinten ohne Zeit`,say`Hinten ergänzt`,back);
     const slow=[[front,track.before],[back,track.after]].some(([m,time])=>m>0&&time>60000&&time/m>SLOW);
-    const unchanged=track.shift?say`Das Datum wird geändert, die Uhrzeiten bleiben. Deine geöffnete Datei behält ihr Datum.`:say`Die aufgezeichneten Zeiten bleiben unverändert.`;
+    const dated=track.shift&&say`Das Datum wird geändert, die Uhrzeiten bleiben. Deine geöffnete Datei behält ihr Datum.`;
+    const replaced=track.guessed&&(track.guessed===1?say`Die Zeit eines versetzten Punkts wird neu geschätzt, alle anderen bleiben unverändert.`:say`Die Zeiten von ${track.guessed} versetzten Punkten werden neu geschätzt, alle anderen bleiben unverändert.`);
+    const unchanged=[dated,replaced].filter(Boolean).join(' ')||say`Die aufgezeichneten Zeiten bleiben unverändert.`;
     if(conflict)error=say`Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.`;
     else if(half)error=say`Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.`;
     else if(front>0&&late.before)error=say`Der neue Start liegt nach dem Beginn der Aufzeichnung (${clock(times[first])}). Prüfe die Uhrzeit.`;

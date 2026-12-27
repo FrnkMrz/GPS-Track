@@ -2011,6 +2011,26 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
     assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
   }
+  // A08, A09: a time that is estimated again after a point was moved is named before the file is saved.
+  {
+    const note=async(far,shift)=>{
+      await openRecording(recordedXml);
+      await page.evaluate(([far,shift])=>{
+        const line=parts.findLast(p=>p.source&&p.line.length>2).line,old=line[1],point=[old[0]+far,old[1]];
+        recorded.set(point,{time:recorded.get(old).time,node:null,displaced:true});
+        line[1]=point;render();$('save').click();
+        if(shift){track.shift=86400000;update()}
+      },[far,shift]);
+      const text=await page.textContent('#saveNote');
+      await page.evaluate(()=>{$('saveDialog').close();dirty=false});
+      return text;
+    };
+    assert.match(await note(.02),/Die Zeit eines versetzten Punkts wird neu geschätzt, alle anderen bleiben unverändert\./);
+    assert.doesNotMatch(await note(.02),/aufgezeichneten Zeiten bleiben unverändert/);
+    assert.match(await note(.02,true),/Das Datum wird geändert.*neu geschätzt/);
+    assert.match(await note(.000001),/Die aufgezeichneten Zeiten bleiben unverändert\./);
+    await openRecording(recordedXml);
+  }
   // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
   const size=page.viewportSize();
   const german=async()=>page.evaluate(()=>[...[...document.querySelectorAll('header,main,dialog[open]')].map(e=>e.innerText),...[...document.querySelectorAll('[aria-label],[title]')].filter(e=>!e.closest('.leaflet-control-attribution')).map(e=>e.ariaLabel+' '+e.title)].join('\n').split('\n').filter(l=>/[äöüß„]|\\b(Punkt|Strecke|Weg|Start und)\\b/.test(l)&&!/Bayerische|© Daten/.test(l)));
