@@ -563,7 +563,9 @@ const server=http.createServer((q,r)=>{
     const event=page.waitForEvent('download');
     await page.click('#download');
     const file=await event;
-    return {name:file.suggestedFilename().normalize(),bytes:fs.readFileSync(await file.path())};
+    // WebKit writes umlauts in two parts on a Mac, and spaces as underscores on Linux.
+    const name=file.suggestedFilename().normalize();
+    return {name:engine==='webkit'?name.replaceAll('_',' '):name,bytes:fs.readFileSync(await file.path())};
   };
   const value=(id,v)=>page.locator(id).fill(v);
   const points=bytes=>page.evaluate(xml=>{
