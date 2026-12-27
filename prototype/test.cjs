@@ -1474,7 +1474,7 @@ const server=http.createServer((q,r)=>{
     if(cut)await page.evaluate(()=>{render('',parts.length-1);$('cut').onclick()});
     assert.deepEqual(await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
-      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<0||p.right>innerWidth?[a+' seitlich abgeschnitten']:[])]);
+      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+(cut?' Kürzen':''));
     }
   }
