@@ -246,6 +246,7 @@ function closeGap(j){
   const fill=(line,free,message)=>commitParts([...parts.slice(0,j),{line,free,closes:true},...parts.slice(j+1)],message);
   return editWithWays(follow?[[from],[to],[from,to]]:[],()=>{
     if(!follow)return fill([from,to],true,'Lücke gerade verbunden. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
+    if(abroad(from)||abroad(to))return fill([from,to],true,'Lücke gerade verbunden, hier gibt es noch keine Wege zum Folgen. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
     // A part drawn freely off the ways returns in a straight line, as at the ends of the track.
     if([[parts[j-1],from],[parts[j+1],to]].some(([p,end])=>p?.free&&offWay(end)))return fill([from,to],true,'Lücke gerade geschlossen.');
     if(!tilesAround([from,to]))return render('Die Lücke ist zu groß für „Wegen folgen“. Wähle „Frei“ und tippe noch einmal darauf.');
@@ -390,7 +391,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze weitere Punkte. Zum Anschließen den rosa umrandeten Punkt antippen.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze weitere Punkte. Zum Anschließen den rosa umrandeten Punkt antippen.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?NO_WAYS:'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
@@ -502,12 +503,19 @@ function add(point){
     return done;
   });
 }
+// Where the tiles end there are no ways to follow. Known once the first tile was asked for.
+const abroad=point=>!!area&&!area.contains(point);
+const NO_WAYS='Hier gibt es noch keine Wege zum Folgen. Die Punkte werden gerade verbunden.';
 function addNow(point,follow){
   const {point:prev,part:edge}=activeEnd();
   let line=prev?[prev,point]:[point];
+  if(follow&&abroad(point)){
+    if(prev&&distance(prev,point)<.5)return;
+    return extend(line,true,NO_WAYS);
+  }
   if(follow){
     const target=snap(point);
-    if(target.offset>30)return render(!area||area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz. „Frei“ funktioniert überall.');
+    if(target.offset>30)return render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.');
     if(prev){
       const start=snap(prev);
       if(edge.free&&offWay(prev)){

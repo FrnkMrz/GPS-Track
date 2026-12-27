@@ -38,6 +38,8 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 
 **Neu zeichnen** wählen, später **Neu**. Zuerst auf deine Gegend tippen, bis die Wege zu sehen sind. Dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
 
+Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Zürich, Wien und Prag. Weiter weg, zum Beispiel in Malmö, werden die Punkte gerade verbunden.
+
 ## Werkzeuge
 
 | Schaltfläche | Wirkung |
