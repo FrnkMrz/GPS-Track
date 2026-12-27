@@ -24,6 +24,7 @@ Als Aktivität bleiben aufgezeichnete Zeiten, Höhen und Sensorwerte erhalten. W
 
 - Leaflet 1.9.4 aus OpenFireMapV2, Stand 5b2937b, src/static/assets/vendor/leaflet. In CSS und Lizenz weicht nur der Leerraum ab. [BSD-Lizenz](vendor/LICENSE). Kartenwechsel nach dem Vorbild von map.js neu implementiert.
 - Hintergrund OpenFireMap: [Herkunft und Anpassungen](basemap/README.md). Der Kartenserver muss die Adresse der Seite freigeben (CORS), für die Demo `http://localhost:8000`. MapLibre GL JS, PMTiles und maplibre-gl-leaflet kommen über npm, ihre vollständigen Lizenztexte stehen nach dem Build in dist/LICENSES.txt. Der Text für PMTiles fehlt im npm-Paket und liegt deshalb in [basemap/LICENSE-pmtiles.txt](basemap/LICENSE-pmtiles.txt).
+- Ortssuche und Standort nach dem Vorbild von api.js und ui.js in OpenFireMapV2 (MIT) neu geschrieben. Dienst: [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) der OpenStreetMap Foundation, Treffer © OpenStreetMap-Mitwirkende, ODbL. Erlaubt ist höchstens eine Anfrage je Sekunde für die ganze Webseite und keine Suche beim Tippen. Nur für geringe Nutzung, geprüft am 27.12.2026.
 - Schrift Noto Sans: [SIL Open Font License 1.1](fonts/OFL.txt).
 - Impressum, Datenschutzerklärung und legal.css nach OpenFireMapV2, Stand cb9899f, MIT. Texte auf MissingMile gekürzt und angepasst.
 - Ersatzhintergrund © OpenStreetMap-Mitwirkende, Abruf zur Laufzeit von tile.openstreetmap.org nach der [Kachelrichtlinie](https://operations.osmfoundation.org/policies/tiles/). Nur für geringe Nutzung.

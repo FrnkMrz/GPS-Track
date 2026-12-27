@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://wmtsod1.bayernwolke.de; connect-src 'self' https://pipeline.openfiremap.org https://s3.amazonaws.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://wmtsod1.bayernwolke.de; connect-src 'self' https://pipeline.openfiremap.org https://s3.amazonaws.com https://nominatim.openstreetmap.org; base-uri 'none'; form-action 'none'">
 <title>MissingMile · Aufzeichnung reparieren, Strecke planen</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -43,7 +43,7 @@
   <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="50" max="100" step="5" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
   <div class="zoom card" role="group" aria-label="Kartenausschnitt"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
   <div class="dock">
-    <div class="point"><button id="unpick" class="card" data-icon="close" aria-label="Auswahl aufheben" title="Auswahl aufheben" hidden></button><button id="join" class="card primary" hidden>Verbinden</button><button id="move" class="card" aria-pressed="false" hidden>Punkt versetzen</button><button id="cut" class="card" hidden>Kürzen</button><button id="replace" class="card" hidden>Stück ersetzen</button><button id="lay" class="card" hidden>Auf Wege legen</button><button id="remove" class="card" hidden>Punkt entfernen</button></div>
+    <div class="point"><button id="here" class="card primary" hidden>Hier starten</button><button id="locate" class="card" data-icon="locate" hidden>Mein Standort</button><button id="find" class="card" data-icon="find" hidden>Ort suchen</button><button id="unpick" class="card" data-icon="close" aria-label="Auswahl aufheben" title="Auswahl aufheben" hidden></button><button id="join" class="card primary" hidden>Verbinden</button><button id="move" class="card" aria-pressed="false" hidden>Punkt versetzen</button><button id="cut" class="card" hidden>Kürzen</button><button id="replace" class="card" hidden>Stück ersetzen</button><button id="lay" class="card" hidden>Auf Wege legen</button><button id="remove" class="card" hidden>Punkt entfernen</button></div>
     <div id="hint" role="status"></div>
     <div id="cutPanel" class="card" role="group" aria-label="Kürzen" hidden>
       <input type="range" id="cutAt" step="1">
@@ -94,6 +94,16 @@
     <div class="actions"><button class="primary">Fertig</button></div>
   </form>
 </dialog>
+<dialog id="findDialog" aria-labelledby="findTitle">
+  <form id="findForm" autocomplete="off" novalidate>
+    <h2 id="findTitle">Ort suchen</h2>
+    <label class="field" for="findText">Ort, Straße oder Ziel<input id="findText" type="text" inputmode="search" enterkeyhint="search" maxlength="100" aria-describedby="findInfo"></label>
+    <p id="findNote" role="status"></p>
+    <ul id="hits"></ul>
+    <p id="findInfo">Dein Suchbegriff geht an den Suchdienst Nominatim von OpenStreetMap. Treffer © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a>.</p>
+    <div class="actions"><button type="button" id="findCancel">Abbrechen</button><button class="primary">Suchen</button></div>
+  </form>
+</dialog>
 <dialog id="saveDialog" aria-labelledby="saveTitle">
   <form id="saveForm" autocomplete="off" novalidate>
     <h2 id="saveTitle">Speichern</h2>
@@ -141,4 +151,5 @@
 <script src="app.js"></script>
 <script src="save.js"></script>
 <script src="profile.js"></script>
+<script src="find.js"></script>
 </html>

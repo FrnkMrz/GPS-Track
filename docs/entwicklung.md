@@ -19,6 +19,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `times.js` | Zeiten lesen und verteilen |
 | `elevation.js` | Höhen aus Geländekacheln |
 | `profile.js` | Höhenprofil unter der Karte, Marken je Kilometer oder Meile |
+| `find.js` | Eigener Standort und Ortssuche auf der leeren Karte |
 | `lay.js` | Aufzeichnung auf die Wege legen |
 | `save.js` | Speichermenü und GPX-Ausgabe |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
@@ -38,6 +39,7 @@ Alle werden zur Laufzeit im Browser geladen. Kein Schlüssel und kein Konto nöt
 | --- | --- | --- |
 | OpenFireMap | Karte und Wege | OSM-Standardkarte, nur freies Zeichnen |
 | tile.openstreetmap.org | Ersatzkarte | Kein Hintergrund |
+| nominatim.openstreetmap.org | Ortssuche, erst nach „Suchen“ | Hinweis, Karte von Hand verschieben |
 | Bayerische Vermessungsverwaltung | Luftbild | Kein Luftbild |
 | Terrain Tiles bei Amazon | Höhen, nur mit Häkchen | Speichern ohne Höhen |
 
@@ -78,10 +80,9 @@ Nur nach ausdrücklicher Freigabe des Nutzers, immer von einem sauberen, geprüf
 3. `npx wrangler@4.177.0 deploy` veröffentlicht. Die Anmeldung bei Cloudflare macht der Nutzer selbst, Schlüssel gehören nicht ins Repo.
 4. Danach Karte, Datei öffnen und Speichern auf der Seite mit Testdaten ausprobieren. Zurück geht es mit `npx wrangler@4.177.0 rollback`.
 
-Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Solange der Kartenserver die Adresse nicht freigibt (CORS), zeigt die Webseite die OSM-Ersatzkarte und **Wegen folgen** geht dort nicht.
+Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Der Kartenserver hat die Adresse am 27.12.2026 freigegeben (CORS). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
 
 ## Noch offen vor einer angekündigten Webseite
 
 - [Garmin-Import testen](garmin-test.md)
 - Echte Handys und Screenreader prüfen
-- Die Adresse der Webseite beim Kartenserver freigeben

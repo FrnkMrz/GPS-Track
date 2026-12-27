@@ -27,6 +27,6 @@ fs.writeFileSync(path.join(site,'_headers'),`/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'none'
-  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Permissions-Policy: camera=(), geolocation=(self), microphone=()
 `);
 console.log('site/ mit '+(all.length+1)+' Dateien bereit');
