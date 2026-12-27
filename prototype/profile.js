@@ -127,8 +127,9 @@ if(typeof document!=='undefined')(()=>{
     $('profileLine').setAttribute('d',line);
     $('profileEnd').textContent=far(shown.along.at(-1));
     // Every full kilometre has its line, as on the map. A number stands where there is room for it.
+    // Only closer than 3 px the lines would become one grey area. That takes about 100 km on the smallest phone.
     const total=shown.along.at(-1),width=box.width||innerWidth,numbered=new Set(milestones(total,perUnit(),width/44));
-    $('profileMarks').replaceChildren(...milestones(total,perUnit(),width/9).map(n=>{
+    $('profileMarks').replaceChildren(...milestones(total,perUnit(),width/3).map(n=>{
       const at=n*perUnit(),tick=document.createElement('span');
       tick.textContent=n;
       tick.style.left=at/total*100+'%';

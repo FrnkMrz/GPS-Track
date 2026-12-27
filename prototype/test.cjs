@@ -831,6 +831,14 @@ const server=http.createServer((q,r)=>{
     assert(terrainPaths.length>0&&terrainPaths.every(p=>/^\/elevation-tiles-prod\/terrarium\/12\/\d+\/\d+\.png$/.test(p)));
     assert(await page.isVisible('#profileSource')||await page.isHidden('#profileChart'));
     if(await page.isVisible('#profileChart'))assert.deepEqual(await page.evaluate(()=>[[...document.querySelectorAll('#profileMarks span')].map(e=>e.textContent),[...document.querySelectorAll('.milestone')].map(e=>e.textContent)]),[['1','2'],['1','2']]);
+    // A long route on a narrow screen: a line for every kilometre, but numbers only where there is room.
+    if(await page.isVisible('#profileChart')){
+      await page.evaluate(()=>{window.kept17=parts;parts=[{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.35+40.5*1000/distance([49.55,11.35],[49.55,12.35])]],free:true}];render()});
+      await page.waitForFunction(()=>$('profileMarks').childElementCount===40);
+      assert(await page.evaluate(()=>{const b=[...document.querySelectorAll('#profileMarks span:not(.bare)')].map(e=>e.getBoundingClientRect());return b.length>2&&b.every((x,i)=>!i||x.left>=b[i-1].right)}));
+      await page.evaluate(()=>{parts=kept17;delete window.kept17;render()});
+      await page.waitForFunction(()=>$('profileMarks').childElementCount===2);
+    }
     // Drawing goes on beside it where the tools are visible. On a phone a stray tap changes nothing.
     const count=await page.evaluate(()=>parts.length),room=await page.isVisible('#tools');
     await page.evaluate(()=>place([49.552,11.36]));
