@@ -230,7 +230,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
   assert.deepEqual(plain(view('en', 'mi')), ['6.21', '1.00 mi', '100 ft', '13 ft', '500 ft', '328 ft', '482803.2 min/mi', 'From 1 to 2, {}.', 'New']);
 }
 console.log('Zeiten und Höhen geprüft');
-const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
+const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, besideLine, toPoint, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
 const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
 
 // A03: ways that meet are joined, ways that cross on two levels are not. One unit is about 20 cm.
@@ -283,6 +283,18 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   const closed = network();
   closed.addTile(X, Y, [{kind_detail: 'motorway', lines: across}, {kind_detail: 'trunk', lines: across}, {kind_detail: 'track', access: 'private', lines: across}, {kind_detail: 'rail', lines: across}]);
   assert.equal(closed.nodes.size, 0, 'gesperrte Wege');
+  // A05: a recording beside an L-shaped way. The corner stays in the line, wherever a measured point was placed on it.
+  for (const shift of [0, 3, 7, 10, 14, 20, 25, 30, 35]) for (const side of [-12, 0, 12]) {
+    const net = network(), at = (x, y) => net.toPoint(X * 4096 + x, Y * 4096 + y);
+    net.addTile(X, Y, [{kind_detail: 'path', lines: [[[500, 1000], [1500, 1000], [1500, 2000]]]}]);
+    const walk = []; for (let m = shift; m < 2000; m += 40) walk.push(m < 1000 ? at(500 + m, 1000 + side) : at(1500 + side, m));
+    const laid = net.layLine(walk, () => {}, () => {}), corner = at(1500, 1000);
+    const near = Math.min(...laid.slice(1).map((p, i) => net.besideLine(corner, [laid[i], p])));
+    assert.ok(near < .35, 'Ecke um ' + near.toFixed(1) + ' m abgeschnitten, Versatz ' + shift + '/' + side);
+  }
+  // Farm, forest and delivery traffic only: that is about vehicles.
+  for(const access of ['agricultural','forestry','delivery'])assert.equal(joined([[0, [[across, {access}], [down]]]], [200, 1000], [1000, 200]), true, access);
+  for(const access of ['private','no','customers','military'])assert.equal(((n) => (n.addTile(X, Y, [{kind_detail: 'path', access, lines: across}]), n.nodes.size))(network()), 0, access);
   // Room for detours around both ends, a limit for long distances.
   const {tilesAround} = closed;
   assert.equal(tilesAround([[49.55, 11.35]]).length <= 4, true);
@@ -329,6 +341,27 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   assert.ok(laid.every(p => snap(p).offset < .1), 'Punkt neben dem Weg');
   assert.ok(Math.abs(lengthOf(laid, distance) / lengthOf(steps, distance) - 1) < .03, 'Länge ' + lengthOf(laid, distance));
   assert.ok(bends.every(([p, a, b, share]) => share > 0 && share < 1 && measured.indexOf(b) === measured.indexOf(a) + 1));
+  // What was drawn beside it decides where the recording begins, but is not laid itself.
+  {
+    const own=measured.slice(20,60),got=[],alone=[],beside=layLine(own,(p,old)=>got.push(own.indexOf(old)),p=>alone.push(p),measured.slice(12,20),measured.slice(60,68));
+    assert.deepEqual(plain(got),own.map((_,i)=>i));
+    assert.equal(beside.length,own.length+alone.length);
+  }
+  // No sprints: round a corner that was cut, and where the line leaves the way for open country and comes back.
+  {
+    const paces=(from,to)=>from.map((p,i)=>i?distance(to.get(from[i-1])||from[i-1],to.get(p)||p):0),places=new Map();
+    const away=measured.map((p,i)=>{const far=Math.max(0,Math.min(1,(i-60)/12,(110-i)/12))*90;return [p[0]+far/111319.49,p[1]]});
+    layLine(away,(p,old)=>places.set(old,p),()=>{});
+    assert.ok(places.size>40&&places.size<away.length,'Teils Weg, teils frei: '+places.size);
+    const own=paces(away,new Map()),now=paces(away,places);
+    assert.ok(now.every((d,i)=>d<Math.max(...own)*1.5),'Sprung '+Math.max(...now)+' statt '+Math.max(...own));
+  }
+  // Hours at one place must not block the page.
+  {
+    const long=[...measured.slice(0,30),...Array(32000).fill(measured[30]),...measured.slice(31,60)],began=Date.now();
+    assert.ok(layLine(long,()=>{},()=>{}).length>=long.length);
+    assert.ok(Date.now()-began<3000,'Stillstand braucht '+(Date.now()-began)+' ms');
+  }
   // Standing still, and a line where there are no ways.
   assert.equal(layLine([measured[0], measured[0], measured[0], ...measured.slice(1, 30)], () => {}, () => {}).length >= 32, true);
   const wild = [[49, 11], [49.001, 11], [49.002, 11]];

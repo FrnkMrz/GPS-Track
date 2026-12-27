@@ -12,7 +12,7 @@ Zuerst die Aktivität als GPX, FIT oder TCX exportieren und mit **Datei öffnen*
 
 **Zu früh gestoppt**
 1. Den roten Endpunkt antippen, falls er nicht schon ausgewählt ist.
-2. Den fehlenden Weg bis zum tatsächlichen Ziel antippen.
+2. Den fehlenden Weg bis zum tatsächlichen Ziel antippen. Oder den Endpunkt gleich dorthin ziehen: Der Messpunkt bleibt, wo er ist, und die Strecke geht von dort auf dem Weg weiter.
 
 **Zu spät gestoppt**
 1. Den roten Endpunkt antippen und **Kürzen** wählen.

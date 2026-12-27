@@ -11,7 +11,8 @@ function distance(a,b){return Math.hypot((a[1]-b[1])*scale((a[0]+b[0])/2),(a[0]-
 
 // Ways open to walkers as far as the tiles tell. Motorways and trunk roads are missing on purpose.
 const WALKABLE=new Set('path footway pedestrian track residential living_street service unclassified road steps cycleway bridleway sidewalk crossing corridor pier tertiary tertiary_link secondary secondary_link primary primary_link'.split(' '));
-const CLOSED=new Set(['private','no','customers','agricultural','forestry','delivery','military']);
+// Limits for farm, forest and delivery traffic are about vehicles. People on foot may pass.
+const CLOSED=new Set(['private','no','customers','military']);
 const walkable=p=>WALKABLE.has(p.kind_detail)&&!CLOSED.has(p.access);
 
 function node(key,x,y){
