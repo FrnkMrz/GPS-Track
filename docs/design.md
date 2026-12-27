@@ -52,6 +52,7 @@ Auf dem Handy liegt die aktuelle Aktion unten in Daumenreichweite, am Desktop sc
 - „Kein Fußweg gefunden. Verschiebe den Punkt oder verbinde direkt.“
 - „Das Ende liegt vor dem Start. Prüfe Datum und Uhrzeit.“
 - „Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.“
+- „FIT-Dateien kann die App noch nicht öffnen. Exportiere die Aufzeichnung als GPX.“
 - „Diese Datei enthält nur Wegpunkte. Öffne eine GPX-Datei mit einer Trackaufzeichnung.“
 - „Die Berechnung dauert länger. Dein bisheriger Track ist erhalten.“
 

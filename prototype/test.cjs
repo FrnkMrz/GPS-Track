@@ -589,6 +589,116 @@ const server=http.createServer((q,r)=>{
   assert.equal(upgraded[1].text,'400.52026-12-26T07:42:30Z71.22.5');
   assert.equal(upgraded.length,4);
   {
+    // A06, A09: everything else in the file goes along, in the order of the schema. What cannot is named.
+    const NS='http://www.topografix.com/GPX/1/1';
+    const rich=recordedXml.replace('<trk><name>Morgenlauf</name><type>running</type>',
+      '<metadata><name>Morgenlauf</name><desc>Runde</desc><author><name>Ä. Test</name></author><link href="https://example.org/a"><text>Seite</text></link><time>2026-12-26T07:42:00Z</time><bounds minlat="1" minlon="1" maxlat="2" maxlon="2"/></metadata>'+
+      '<wpt lat="49.551" lon="11.351"><ele>401</ele><time>2026-12-26T07:42:10Z</time><name>Brunnen</name><sym>Water</sym></wpt><wpt lat="49.552" lon="11.352"/>'+
+      '<rte><name>Plan</name><rtept lat="49.5" lon="11.3"><name>A</name></rtept></rte>'+
+      '<trk><name>Morgenlauf</name><cmt>Notiz</cmt><desc>Schön</desc><src>Uhr</src><link href="javascript:alert(1)"><text>L</text></link><number>7</number><type>running</type><extensions><x:TrackStatsExtension><x:Distance>99</x:Distance></x:TrackStatsExtension><x:Farbe>Rot</x:Farbe></extensions>')
+      .replace('</trk></gpx>','</trk><extensions><x:Geraet>G</x:Geraet></extensions></gpx>');
+    const tree=bytes=>page.evaluate(xml=>{
+      const doc=new DOMParser().parseFromString(xml,'application/xml'),show=e=>e.localName+([...e.children].length?'('+[...e.children].map(show).join(' ')+')':'');
+      if(doc.querySelector('parsererror'))throw Error('XML defekt');
+      doc.querySelectorAll('trkseg').forEach(s=>s.replaceChildren());
+      return [...doc.documentElement.children].map(show);
+    },bytes.toString());
+    const file=(xml,name='x.gpx')=>page.setInputFiles('#file',{name,mimeType:'application/gpx+xml',buffer:Buffer.isBuffer(xml)?xml:Buffer.from(xml)});
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(rich);
+    await page.click('#save');
+    assert.match(await page.textContent('#facts'),/Bleibt erhalten2 Wegpunkte, 1 Route/);
+    assert.match(await page.textContent('#saveNote'),/Summen und Zusatzdaten ganzer Abschnitte fallen weg/);
+    await value('#trackName','Neu');
+    const kept=(await download()).bytes;
+    assert.deepEqual(await tree(kept),['metadata(name desc author(name) link(text) time)','wpt(ele time name sym)','wpt','rte(name rtept(name))','trk(name cmt desc src link(text) number type extensions(Farbe) trkseg)','extensions(Geraet)']);
+    assert.match(kept.toString(),/<metadata><name>Neu<\/name>/);
+    assert.doesNotMatch(kept.toString(),/javascript|TrackStats/);
+    // A course names no time anywhere.
+    await page.click('#save');
+    await page.locator('input[value=course]').check();
+    const plain=(await download()).bytes;
+    assert.deepEqual(await tree(plain),['metadata(name desc author(name) link(text))','wpt(ele name sym)','wpt','rte(name rtept(name))','trk(name cmt desc src link(text) number trkseg)']);
+    assert.doesNotMatch(plain.toString(),/<time>/);
+    // An earlier start is the start of the whole file.
+    await page.evaluate(()=>{magnetic=false;atStart=true;add([49.5535,11.3535])});
+    await page.click('#save');
+    await page.locator('input[value=activity]').check();
+    const earlier=(await download()).bytes.toString();
+    assert.equal(/<metadata>.*?<time>([^<]*)/.exec(earlier)[1],/<trkseg>.*?<time>([^<]*)/.exec(earlier)[1]);
+    assert.doesNotMatch(earlier,/<metadata>.*07:42:00Z.*<\/metadata>/);
+    // Program code in foreign namespaces, under any prefix, does not reach the new file.
+    const evil='<extensions xmlns:h="http://www.w3.org/1999/xhtml" xmlns:s="http://www.w3.org/2000/svg"><h:script>alert(1)</h:script><s:svg onload="alert(2)"/><x:a onclick="alert(3)"><h:img src="x"/><x:hr>150</x:hr></x:a><script xmlns="">alert(4)</script></extensions>';
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(rich.replace(/<extensions><x:TrackPoint.*?<\/extensions>/g,evil).replace('<sym>Water</sym>','<sym>Water</sym>'+evil).replace('<x:Farbe>Rot</x:Farbe>','<h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(5)</h:script>'));
+    await page.click('#save');
+    assert.match(await page.textContent('#saveNote'),/Programmcode fällt weg/);
+    const safe=(await download()).bytes.toString();
+    assert.doesNotMatch(safe,/alert|onload|onclick|<\w*:?script|<s:svg|<h:/);
+    assert.equal((safe.match(/<x:hr>150<\/x:hr>/g)||[]).length,5);
+    // Harmless data under other addresses of the W3C stays, also its attributes.
+    const passive='<extensions xmlns:g="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:r="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:l="http://www.w3.org/1999/xlink"><g:alt>400</g:alt><r:Description r:about="urn:a" l:href="https://example.org" xml:lang="de">T</r:Description></extensions>';
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(recordedXml.replace(/<extensions>.*?<\/extensions>/g,passive));
+    await page.click('#save');
+    assert.doesNotMatch(await page.textContent('#saveNote'),/Programmcode/);
+    const calm=(await download()).bytes.toString();
+    assert.equal((calm.match(/<g:alt>400<\/g:alt><r:Description r:about="urn:a" l:href="https:\/\/example\.org" xml:lang="de">T</g)||[]).length,4);
+    // No namespace at all: one level of extensions, nothing lost.
+    const bare=recordedXml.replace(/ xmlns(:x)?="[^"]*"/g,'').replaceAll('x:','').replace('<type>','<link href="https://example.org"><text>T</text></link><type>');
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(bare);
+    await page.click('#save');
+    const named=(await download()).bytes;
+    assert.deepEqual((await points(named)).map(p=>p.tags),Array(4).fill('ele,time,extensions'));
+    assert.deepEqual(await tree(named),['trk(name link(text) type trkseg)']);
+    assert.doesNotMatch(named.toString(),/xmlns=""|<extensions[^>]*><extensions/);
+    assert.match(named.toString(),/hr[^>]*>140</);
+    // GPX 1.0 has its head directly below the root.
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(recordedXml.replace('version="1.1"','version="1.0"').replace('GPX/1/1','GPX/1/0').replace('<trk>','<name>Morgenlauf</name><author>Test</author><url>https://example.org</url><urlname>Seite</urlname><time>2026-12-26T07:42:00Z</time><wpt lat="49.5" lon="11.3"><name>W</name></wpt><trk>').replace(/<extensions>.*?<\/extensions>/g,''));
+    await page.click('#save');
+    assert.deepEqual(await tree((await download()).bytes),['metadata(name author(name) link(text) time)','wpt(name)','trk(name type trkseg)']);
+    // Encodings: named, wrongly named, with a byte order mark.
+    const umlaut=recordedXml.replace('Morgenlauf','Größe Übung');
+    for(const [name,bytes] of [['latin1',Buffer.from(umlaut.replace('?>',' encoding="ISO-8859-1"?>'),'latin1')],['falsch benannt',Buffer.from(umlaut.replace('?>',' encoding="UTF-8"?>'),'latin1')],['utf-16',Buffer.from('\ufeff'+umlaut,'utf16le')],['utf-8 mit BOM',Buffer.from('\ufeff'+umlaut)]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await file(bytes);
+      await page.waitForFunction(()=>parts.length===2);
+      assert.equal(await page.evaluate(()=>originalText('name')),'Größe Übung',name);
+    }
+    // Every reason has its own text, and the drawing stays.
+    const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
+    for(const [xml,text] of [
+      [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
+      ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/TCX-Dateien/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Dateien/],
+      [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Dateien/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/KMZ-Dateien/],
+      [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
+      [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
+    ]){
+      await page.evaluate(()=>{$('hint').textContent=''});
+      await file(xml);
+      await page.waitForFunction(()=>$('hint').textContent);
+      assert.match(await page.textContent('#hint'),text);
+      assert.equal(await page.evaluate(()=>parts.length),2);
+    }
+    // Dropped on the page. The browser must not leave the app.
+    const drop=(...names)=>page.evaluate(([xml,names])=>{
+      const data=new DataTransfer();names.forEach(n=>data.items.add(new File([xml],n)));
+      const fire=type=>{const e=new DragEvent(type,{dataTransfer:data,bubbles:true,cancelable:true});document.querySelector('#map').dispatchEvent(e);return e.defaultPrevented};
+      return [fire('dragover'),document.body.className,fire('drop'),document.body.className];
+    },[recordedXml,names]);
+    await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await drop('a.gpx'),[true,'dropping',true,'']);
+    await page.waitForFunction(()=>parts.length===2);
+    assert.equal(await page.evaluate(()=>originalText('name')),'Morgenlauf');
+    await drop('a.gpx','b.gpx');
+    assert.match(await page.textContent('#hint'),/nur eine Datei/);
+    await page.click('#save');
+    assert.deepEqual(await drop('a.gpx'),[true,'',true,'']);
+    await page.click('#cancelSave');
+  }
+  {
     // A06: close gaps inside a recording. Measured points stay, only the gap gets estimated times.
     const pt=([a,b,t])=>'<trkpt lat="'+a+'" lon="'+b+'"><ele>400</ele><time>2026-12-26T'+t+'Z</time></trkpt>';
     const withSegments=(...segments)=>'<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Lücke</name>'+segments.map(s=>'<trkseg>'+s.map(pt).join('')+'</trkseg>').join('')+'</trk></gpx>';

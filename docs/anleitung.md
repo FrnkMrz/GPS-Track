@@ -4,7 +4,7 @@ Für die Basisversion von MissingMile. Gestartet wird sie wie in der [README](..
 
 ## Aufzeichnung reparieren
 
-Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden. Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht.
+Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden oder auf die Seite ziehen. Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht.
 
 **Zu spät gestartet**
 1. Den grünen Startpunkt antippen.
@@ -45,8 +45,9 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 
 **GPX speichern** öffnet das Speichermenü.
 
-- **Strecke** enthält nur den Weg, zum Beispiel zum Nachlaufen.
+- **Strecke** enthält den Weg ohne Zeiten, zum Beispiel zum Nachlaufen.
 - **Aktivität** enthält auch Datum und Zeiten. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert.
+- Wegpunkte, Routen und Beschreibungen aus deiner Datei bleiben in beiden Fällen erhalten. Was wegfällt, steht vor dem Speichern im Menü.
 - **Höhen ergänzen** berechnet fehlende Höhen aus Geländedaten. Gemessene Höhen bleiben.
 
 Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts automatisch, also vor dem Schließen die Datei herunterladen.
