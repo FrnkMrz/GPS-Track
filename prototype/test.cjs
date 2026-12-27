@@ -112,6 +112,10 @@ const server=http.createServer((q,r)=>{
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
   for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
   assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight+.01}));
+  // D5: repairing and planning stand side by side with the same weight.
+  assert.deepEqual(await page.locator('#start h3').allTextContents(),['Forgot to hit Start/Stop?','Neue Strecke planen']);
+  assert(await page.evaluate(()=>{const [a,b]=['startOpen','startNew'].map(id=>$(id)),s=e=>getComputedStyle(e).backgroundColor;return s(a)===s(b)&&Math.abs(a.offsetWidth-b.offsetWidth)<2&&a.offsetHeight===b.offsetHeight}));
+  assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
     await page.setViewportSize({width:w,height:h});
@@ -240,7 +244,7 @@ const server=http.createServer((q,r)=>{
   }
   // D5: name and slogan. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
-  assert.equal(await page.textContent('.brand'),'MissingMileForgot to hit Start/Stop?');
+  assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());

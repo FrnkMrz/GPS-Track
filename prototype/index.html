@@ -3,12 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://wmtsod1.bayernwolke.de; connect-src 'self' https://pipeline.openfiremap.org https://s3.amazonaws.com; base-uri 'none'; form-action 'none'">
-<title>MissingMile</title>
+<title>MissingMile · Aufzeichnung reparieren, Strecke planen</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <header>
-  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Forgot to hit Start/Stop?</span></div></div>
-  <span class="badge">Prototyp</span>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your run. Plan the next one.</span></div></div>
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="openFile" data-icon="open">GPX öffnen</button>
   <input type="file" id="file" hidden accept=".gpx">
@@ -16,10 +15,17 @@
 </header>
 <main>
   <section id="start" class="card" aria-labelledby="startTitle">
-    <h2 id="startTitle">Was möchtest du tun?</h2>
-    <p>Öffne deine Aufzeichnung, um sie zu ergänzen oder zu kürzen. Oder zeichne eine neue Strecke.</p>
-    <button id="startOpen" class="primary" data-icon="open">GPX öffnen</button>
-    <button id="startNew" data-icon="pen">Neu zeichnen</button>
+    <h2 id="startTitle" class="unseen">Was möchtest du tun?</h2>
+    <div>
+      <h3 lang="en">Forgot to hit Start/Stop?</h3>
+      <p>Öffne deine Aufzeichnung. Ergänze, was fehlt, und kürze, was zu viel ist.</p>
+      <button id="startOpen" class="primary" data-icon="open">GPX öffnen</button>
+    </div>
+    <div>
+      <h3>Neue Strecke planen</h3>
+      <p>Tippe Start und Ziel an. Die Linie folgt den Wegen auf der Karte.</p>
+      <button id="startNew" class="primary" data-icon="route">Strecke planen</button>
+    </div>
     <p>Deine Datei bleibt auf diesem Gerät. <a href="datenschutz/" target="_blank">Mehr zum Datenschutz</a></p>
   </section>
   <div id="map" role="application" aria-label="Karte" aria-describedby="mapHelp"></div>
