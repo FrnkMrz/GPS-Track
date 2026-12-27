@@ -47,6 +47,7 @@ Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berech
 
 - [Anleitung](docs/anleitung.md) · Bedienung und Hilfe bei Problemen
 - [Doku für die Weiterarbeit](docs/entwicklung.md) · Aufbau, Tests und Ablauf bei Änderungen
+- [Styleguide](docs/styleguide.md) · Marke, Logo, Farben, Layout und verbindliche UI-Regeln für Agents
 - [Ideen für die erweiterte Version](docs/plan.md#erweiterte-version)
 - [Lastenheft](docs/anforderungen.md), [Bedienkonzept](docs/design.md), [technischer Entwurf](docs/technik.md) und [Projektplan](docs/plan.md)
 - [Barrierefreiheit](docs/barrierefreiheit.md) und [Garmin-Test](docs/garmin-test.md) · Was ist geprüft, was ist offen?

@@ -4,10 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://wmtsod1.bayernwolke.de; connect-src 'self' https://pipeline.openfiremap.org https://s3.amazonaws.com; base-uri 'none'; form-action 'none'">
 <title>MissingMile · Aufzeichnung reparieren, Strecke planen</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <header>
-  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your run. Plan the next one.</span></div></div>
+  <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 77 29 30 Q32 22 35 30 L48.5 68 Q51 75 55 68 L65.5 50 M86 47 90 77" stroke="#20242f" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path fill="#d6006e" fill-rule="evenodd" d="M66.5 23a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0 -23 0"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your run. Plan the next one.</span></div></div>
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="openFile" data-icon="open">GPX öffnen</button>
   <input type="file" id="file" hidden accept=".gpx">
