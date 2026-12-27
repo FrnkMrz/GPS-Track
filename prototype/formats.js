@@ -43,6 +43,8 @@ function openFit(buffer){
   let fit;
   try{fit=readFit(new Uint8Array(buffer))}
   catch{throw new FileProblem('Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.')}
+  // Joined files are separate tracks. A line from one to the next was never recorded.
+  if(fit.tracks>1)throw several();
   const lines=[];
   fit.points.forEach((p,i)=>{
     if(!i||p.resumed&&elsewhere(fit.points[i-1],p))lines.push([]);
@@ -106,6 +108,14 @@ function openGeoJson(text){
   return toGpx({lines:withoutZeros(shapes.map((l,j)=>l.map((c,i)=>({lat:c?.[1],lon:c?.[0],height:c?.[2],time:parseTime(typeof times?.[j]?.[i]==='string'?times[j][i]:'')})))),
     name:typeof about.name==='string'?about.name.trim():'',lost:'Aus der GeoJSON-Datei kommen Weg, Höhen und Zeiten mit. Weitere Angaben fallen weg.'});
 }
+function zipCrc(bytes){
+  let crc=-1;
+  for(const b of bytes){
+    crc^=b;
+    for(let i=0;i<8;i++)crc=crc>>>1^(crc&1?0xedb88320:0);
+  }
+  return ~crc>>>0;
+}
 // Garmin Connect hands out the original as a ZIP archive with one FIT file inside.
 async function unzip(buffer){
   const view=new DataView(buffer),bytes=new Uint8Array(buffer),files=[],broken=()=>new FileProblem('Das ZIP-Archiv lässt sich nicht lesen. Entpacke es und öffne die Datei darin.');
@@ -117,7 +127,7 @@ async function unzip(buffer){
     for(let n=view.getUint16(last+10,true);n>0;n--){
       if(view.getUint32(at,true)!==0x02014b50)throw Error();
       const [name,extra,comment]=[28,30,32].map(o=>view.getUint16(at+o,true)),title=new TextDecoder().decode(bytes.subarray(at+46,at+46+name));
-      if(/\.(fit|gpx|tcx|kml)$/i.test(title)&&!/(^|\/)(__MACOSX\/|\._)/.test(title))files.push({title,locked:view.getUint16(at+8,true)&1,method:view.getUint16(at+10,true),size:view.getUint32(at+20,true),at:view.getUint32(at+42,true)});
+      if(/\.(fit|gpx|tcx|kml|geojson|json)$/i.test(title)&&!/(^|\/)(__MACOSX\/|\._)/.test(title))files.push({title,locked:view.getUint16(at+8,true)&1,method:view.getUint16(at+10,true),crc:view.getUint32(at+16,true),size:view.getUint32(at+20,true),at:view.getUint32(at+42,true)});
       at+=46+name+extra+comment;
     }
     // In a KMZ file the map is called doc.kml.
@@ -131,7 +141,9 @@ async function unzip(buffer){
   if(!files.length)throw new FileProblem('Im ZIP-Archiv ist keine Datei, die sich öffnen lässt.');
   if(!found)throw new FileProblem('Das ZIP-Archiv enthält mehrere Dateien. Entpacke es und öffne eine davon.');
   if(found.locked||![0,8].includes(found.method)||found.method&&!('DecompressionStream' in window))throw broken();
-  if(!found.method)return packed.slice().buffer;
+  // A damaged archive could still hold a readable track, at another place.
+  const whole=data=>{if(zipCrc(new Uint8Array(data))!==found.crc)throw broken();return data};
+  if(!found.method)return whole(packed.slice().buffer);
   // A small archive can hold a huge file. Reading stops at the limit.
   const parts=[],reader=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
   let size=0;
@@ -142,7 +154,7 @@ async function unzip(buffer){
     }
   }catch{throw broken()}
   if(size>MAX_BYTES){reader.cancel().catch(()=>{});throw new FileProblem('Die Datei im ZIP-Archiv ist zu groß. Möglich sind höchstens 5 MB.')}
-  return new Blob(parts).arrayBuffer();
+  return whole(await new Blob(parts).arrayBuffer());
 }
 // The name of a file can be wrong, so its content counts.
 async function readTrack(buffer){

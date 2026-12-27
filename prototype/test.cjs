@@ -825,6 +825,8 @@ const server=http.createServer((q,r)=>{
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
       [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Datei ist beschädigt/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/ZIP-Archiv lässt sich nicht lesen/],
       [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine Datei, die sich öffnen lässt/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
+      ...[true,false].map(store=>[zip([['lauf.gpx',Buffer.from(recordedXml)]],{store,damaged:true}),/ZIP-Archiv lässt sich nicht lesen/]),
+      [Buffer.concat([1,2].map(n=>fit([[0,{0:['enum',6]}],point([49+n,11],Date.UTC(2026,11,26)),point([49+n,11.001],Date.UTC(2026,11,26))]))),/mehrere Strecken/],
       [zip([['gross.gpx',Buffer.alloc(6000000,32)]]),/zu groß/],[fit([[20,{253:['uint32',stamp(Date.UTC(2026,11,26))],3:['uint8',120]}]]),/keine Strecke/],
       ['{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[1,2]}}]}',/keine Linie/],['{"kaputt',/unbekanntes Format/],['[1,2]',/keine Linie/],['{"type":"LineString","coordinates":[[1,null],[1,2]]}',/lässt sich nicht öffnen/],
       ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
@@ -1628,7 +1630,7 @@ const server=http.createServer((q,r)=>{
     const line=kml('<MultiGeometry>'+[at.slice(0,3),at.slice(3)].map(l=>'<LineString><coordinates>\n '+l.map(p=>lonLat(p,0).join(',')).join('\n ')+' </coordinates></LineString>').join('')+'</MultiGeometry>');
     const timed=kml('<gx:MultiTrack>'+[[0,3],[3,5]].map(([a,b])=>'<gx:Track>'+at.slice(a,b).map((_,i)=>'<when>'+time(a+i)+'</when>').join('')+at.slice(a,b).map((p,i)=>'<gx:coord>'+lonLat(p,400+a+i).join(' ')+'</gx:coord>').join('')+'</gx:Track>').join('')+'</gx:MultiTrack>');
     const parts2=[at.slice(0,3),at.slice(3)],geo=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[11,49]},properties:{}},{type:'Feature',properties:{name:'Größe & Runde',coordTimes:[[0,1,2].map(time),[3,4].map(time)]},geometry:{type:'MultiLineString',coordinates:parts2.map((l,j)=>l.map((p,i)=>lonLat(p,400+j*3+i)))}}]});
-    for(const [name,data,times,extra] of [['lauf.tcx',tcx,true,true],['karte.kml',line,false],['karte.kmz',zip([['bilder/a.kml',Buffer.from('x')],['doc.kml',Buffer.from(line)]]),false],['spur.kml',timed,true],['weg.geojson',geo,true],['bom.geojson','\ufeff '+geo,true]]){
+    for(const [name,data,times,extra] of [['lauf.tcx',tcx,true,true],['karte.kml',line,false],['karte.kmz',zip([['bilder/a.kml',Buffer.from('x')],['doc.kml',Buffer.from(line)]]),false],['spur.kml',timed,true],['weg.geojson',geo,true],['weg.zip',zip([['weg.geojson',Buffer.from(geo)]]),true],['weg2.zip',zip([['weg.json',Buffer.from(geo)]],{store:true}),true],['bom.geojson','\ufeff '+geo,true]]){
       await page.evaluate(()=>{dirty=false;reset([])});
       await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
       await page.waitForFunction(()=>parts.length>1);

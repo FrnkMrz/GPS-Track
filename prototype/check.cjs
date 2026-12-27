@@ -139,7 +139,8 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
     [[0, false, 400.4, 140, 84, -3, 250], [1000, false, null, null, null, null, null], [61000, true, 500, null, null, null, null]]);
   got.points.forEach((p, i) => [[49.55, 11.35], [49.5501, 11.3501], [-33.9, -70.6]][i].forEach((v, k) => assert.ok(Math.abs(v - [p.lat, p.lon][k]) < 1e-7)));
   // Two files joined to one, a planned course, and time counted from switching on the watch.
-  assert.equal(readFit(new Uint8Array(Buffer.concat([file, file]))).points.length, 6);
+  const joined = readFit(new Uint8Array(Buffer.concat([file, file])));
+  assert.deepEqual([joined.points.length, joined.tracks, got.tracks], [6, 2, 1]);
   const course = readFit(new Uint8Array(fit([[0, {0: ['enum', 6]}], [31, {5: ['string', 'Runde']}], [20, {253: ['uint32', 77], 0: ['sint32', 1], 1: ['sint32', 1]}]])));
   assert.deepEqual([course.course, course.name, course.points[0].time], [true, 'Runde', null]);
   // Every cut and every changed byte is noticed, and nothing runs for ever.

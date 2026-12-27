@@ -10,13 +10,15 @@ function fitCrc(bytes){
 const FIT_TYPES={0:[1,'getUint8',0xff],1:[1,'getInt8',0x7f],2:[1,'getUint8',0xff],0x83:[2,'getInt16',0x7fff],0x84:[2,'getUint16',0xffff],0x85:[4,'getInt32',0x7fffffff],0x86:[4,'getUint32',0xffffffff],0x0a:[1,'getUint8',0],0x8b:[2,'getUint16',0],0x8c:[4,'getUint32',0]};
 // Plain function without page access, checked by check.cjs. Throws if the file is damaged.
 function readFit(bytes){
-  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),result={course:false,sport:null,name:'',points:[]};
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),result={course:false,sport:null,name:'',tracks:0,points:[]};
   // Several files may be joined to one.
   for(let start=0;start<bytes.length;){
     const head=bytes[start],end=start+head+view.getUint32(start+4,true);
     if(head<12||String.fromCharCode(...bytes.subarray(start+8,start+12))!=='.FIT'||end+2>bytes.length)throw Error('FIT unvollständig');
     if(fitCrc(bytes.subarray(start,end))!==view.getUint16(end,true))throw Error('FIT beschädigt');
+    const before=result.points.length;
     readMessages(view,start+head,end,result);
+    if(result.points.length>before)result.tracks++;
     start=end+2;
   }
   return result;

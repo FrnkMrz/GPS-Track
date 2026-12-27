@@ -27,15 +27,17 @@ function fit(messages,{head=14}={}){
   const end=Buffer.alloc(2);end.writeUInt16LE(crc(Buffer.concat([header,data])));
   return Buffer.concat([header,data,end]);
 }
+const zipCrc=bytes=>{let c=-1;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xedb88320:0)}return ~c>>>0};
 const semi=degrees=>Math.round(degrees*2**31/180),stamp=ms=>ms/1000-EPOCH;
 const point=([lat,lon],ms,{height=400.4,pulse=140,steps=84,temperature=-3,power=250}={},options)=>[20,{253:['uint32',stamp(ms)],0:['sint32',semi(lat)],1:['sint32',semi(lon)],78:['uint32',height===null?null:Math.round((height+500)*5)],3:['uint8',pulse],4:['uint8',steps],13:['sint8',temperature],7:['uint16',power]},options];
 const timer=(ms,what)=>[21,{253:['uint32',stamp(ms)],0:['enum',0],1:['enum',what]}];
-function zip(files,{store=false,locked=false}={}){
+function zip(files,{store=false,locked=false,damaged=false}={}){
   const parts=[],list=[];let at=0;
   for(const [name,data] of files){
     const title=Buffer.from(name),packed=store?data:zlib.deflateRawSync(data),local=Buffer.alloc(30),entry=Buffer.alloc(46);
     local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(20,4);local.writeUInt16LE(store?0:8,8);local.writeUInt32LE(packed.length,18);local.writeUInt32LE(data.length,22);local.writeUInt16LE(title.length,26);
     entry.writeUInt32LE(0x02014b50,0);entry.writeUInt16LE(locked?1:0,8);entry.writeUInt16LE(store?0:8,10);entry.writeUInt32LE(packed.length,20);entry.writeUInt32LE(data.length,24);entry.writeUInt16LE(title.length,28);entry.writeUInt32LE(at,42);
+    const sum=(zipCrc(data)^(damaged?1:0))>>>0;local.writeUInt32LE(sum,14);entry.writeUInt32LE(sum,16);
     parts.push(local,title,packed);list.push(entry,title);at+=30+title.length+packed.length;
   }
   const directory=Buffer.concat(list),end=Buffer.alloc(22);
