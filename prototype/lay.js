@@ -25,6 +25,13 @@ function layLine(own,moved,corner,before=[],after=[]){
   const picked=[0];
   for(let i=1;i<line.length-1;i++)if(distance(line[picked.at(-1)],line[i])>=10)picked.push(i);
   if(line.length>1)picked.push(line.length-1);
+  // What lies between two of them can still be a turn. The point farthest off the straight line is looked at as well.
+  for(let n=1;n<picked.length;n++){
+    const a=picked[n-1],b=picked[n],chord=[line[a],line[b]];
+    let far=0,at=0;
+    for(let i=a+1;i<b;i++){const d=besideLine(line[i],chord);if(d>far){far=d;at=i}}
+    if(far>=5)picked.splice(n--,0,at);
+  }
   const places=match(picked.map(i=>line[i])).map((place,n)=>({...place,at:picked[n]}));
   // A short trip into a side street and back, while the measured points went straight on: the receiver, not the runner.
   for(let n=1;n<places.length-1;){
@@ -33,7 +40,9 @@ function layLine(own,moved,corner,before=[],after=[]){
       const direct=wayBetween(a,c),extra=covered(wayBetween(a,b)).at(-1)+covered(wayBetween(b,c)).at(-1)-covered(direct).at(-1);
       const beside=besideLine(line[b.at],direct);
       // At a crossing the measured line cuts the corner. A few metres into the next way and back are no turn either.
-      if(extra>3&&(beside<8||extra<25&&beside<15)){places.splice(n,1);n=Math.max(1,n-1);continue}
+      // Whoever really went there and back has measured that length too.
+      const walked=distance(line[a.at],line[b.at])+distance(line[b.at],line[c.at]),short=walked<covered(direct).at(-1)+extra/2;
+      if(extra>3&&short&&(beside<8||extra<25&&beside<15)){places.splice(n,1);n=Math.max(1,n-1);continue}
     }
     n++;
   }
@@ -68,15 +77,20 @@ function layRun(line,along,places,leaves,returns,set,corner){
   const far=covered(path),total=far.at(-1);
   // The way round a corner is longer than the measured shortcut. The points around share that, or it would look like a sprint.
   // Both ends of the window only move forward, so standing still for hours costs no more than walking.
-  const sums=[0];
-  reached.forEach((r,i)=>sums.push(sums[i]+r-along[start+i]));
+  // Weighed by distance, not by the number of points: many points at one place count as one.
+  const ahead=reached.map((r,i)=>r-along[start+i]),sums=[0];
+  for(let i=1;i<ahead.length;i++)sums.push(sums[i-1]+(ahead[i-1]+ahead[i])/2*(along[start+i]-along[start+i-1]));
+  const upTo=(i,at)=>{
+    const from=along[start+i],length=along[start+i+1]-from,t=at-from;
+    return i+1<ahead.length&&length>0?sums[i]+t*(ahead[i]+(ahead[i+1]-ahead[i])*t/length/2):sums[i];
+  };
   let done=0,a=0,b=0;
   const even=reached.map((_,i)=>{
     const here=along[start+i],reach=Math.min(EVEN,here-along[start],along[end]-here);
-    while(a<i&&along[start+a]<here-reach)a++;
+    while(a+1<i&&along[start+a+1]<=here-reach)a++;
     b=Math.max(b,i);
     while(b+1<reached.length&&along[start+b+1]<=here+reach)b++;
-    return done=Math.max(done,Math.min(total,here+(sums[b+1]-sums[a])/(b+1-a)));
+    return done=Math.max(done,Math.min(total,reach>0?here+(upTo(b,here+reach)-upTo(a,here-reach))/2/reach:reached[i]));
   });
   even[0]=0;even[even.length-1]=total;
   // Towards open country the line leaves the way little by little, not with a jump to the side.

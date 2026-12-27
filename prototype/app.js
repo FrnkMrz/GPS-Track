@@ -444,7 +444,7 @@ function commitParts(next,message){
 }
 // Where the recording left the ways at one of its ends. The stretch before tells which of several ways it was.
 function leave(point){
-  const nearest=snap(point),part=recorded.has(point)&&parts.find(p=>p.source&&(p.line[0]===point||p.line.at(-1)===point));
+  const nearest=snap(point),part=recorded.has(point)&&parts.filter(p=>p.source&&(p.line[0]===point||p.line.at(-1)===point)).sort((a,b)=>b.line.length-a.line.length)[0];
   if(!part||part.line.length<3)return nearest;
   const line=part.line[0]===point?part.line:part.line.toReversed(),last=[point];
   for(let i=1,gone=0;i<line.length&&gone<150;i++){
@@ -707,7 +707,8 @@ $('lay').onclick=()=>{
     next.forEach((p,j)=>{
       const line=p.line.map((q,k)=>k&&k<p.line.length-1?q:places.get(q)||q);
       if(line[0]===p.line[0]&&line.at(-1)===p.line.at(-1))return;
-      if(p.gap)next[j]=gapBetween(p,line);
+      // A rest stays a rest and a gap a gap, how far the ends moved does not matter.
+      if(p.gap)next[j]={...p,line};
       else next[j]={...p,line:routed(p)&&connect(line[0],line.at(-1))||line,...(p.source&&{measured:line})};
     });
     const measured=lines.flat(),share=Math.round(100*new Set(measured.filter(p=>places.has(p))).size/new Set(measured).size);

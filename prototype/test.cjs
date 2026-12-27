@@ -1395,6 +1395,15 @@ const server=http.createServer((q,r)=>{
       // A tap with a trembling hand only selects.
       await pull('stop',await page.evaluate(()=>{const p=parts.at(-1).line.at(-1);return [p[0],p[1]+.00006]}));
       assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
+      // A07: at the start of a file the walk after it tells the way as well, not only at the end.
+      await open();
+      assert.deepEqual(await page.evaluate(()=>{const real=match,seen=[];match=p=>{seen.push(p.length);return real(p)};try{for(const p of [parts[0].line[0],parts.at(-1).line.at(-1)])leave(p)}finally{match=real}return seen.map(n=>n>5)}),[true,true]);
+      // A16: a piece taken out on purpose stays a gap, however close its ends are.
+      await page.evaluate(()=>commitParts(takeOut(parts,[1,40],[1,41])));
+      assert.deepEqual(await page.evaluate(()=>parts.filter(p=>p.gap).map(p=>p.rest)),[false]);
+      await preview();
+      await page.click('#cutDone');
+      assert.deepEqual(await page.evaluate(()=>parts.filter(p=>p.gap).map(p=>p.rest)),[false]);
       // A gap stays open, its ends move along. Nothing near a way: nothing happens.
       await openGaps(withSegments([[49.5530,11.3530,'08:10:00'],[49.5540,11.3540,'08:20:00']],[[49.5590,11.3650,'08:32:00'],[49.5600,11.3660,'08:35:00']]),4);
       await page.evaluate(()=>{render('',parts.length-1);$('lay').click()});
@@ -2001,6 +2010,26 @@ const server=http.createServer((q,r)=>{
     await page.keyboard.press('Delete');
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
     assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
+  }
+  // A08, A09: a time that is estimated again after a point was moved is named before the file is saved.
+  {
+    const note=async(far,shift)=>{
+      await openRecording(recordedXml);
+      await page.evaluate(([far,shift])=>{
+        const line=parts.findLast(p=>p.source&&p.line.length>2).line,old=line[1],point=[old[0]+far,old[1]];
+        recorded.set(point,{time:recorded.get(old).time,node:null,displaced:true});
+        line[1]=point;render();$('save').click();
+        if(shift){track.shift=86400000;update()}
+      },[far,shift]);
+      const text=await page.textContent('#saveNote');
+      await page.evaluate(()=>{$('saveDialog').close();dirty=false});
+      return text;
+    };
+    assert.match(await note(.02),/Die Zeit eines versetzten Punkts wird neu geschätzt, alle anderen bleiben unverändert\./);
+    assert.doesNotMatch(await note(.02),/aufgezeichneten Zeiten bleiben unverändert/);
+    assert.match(await note(.02,true),/Das Datum wird geändert.*neu geschätzt/);
+    assert.match(await note(.000001),/Die aufgezeichneten Zeiten bleiben unverändert\./);
+    await openRecording(recordedXml);
   }
   // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
   const size=page.viewportSize();
