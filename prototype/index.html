@@ -10,7 +10,7 @@
   <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20242f"/><path d="M7 25 15 10l5 13 9-13" fill="none" stroke="#ff7fb8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="10" r="3" fill="white"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your run. Plan the next one.</span></div></div>
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="openFile" data-icon="open">Datei öffnen</button>
-  <input type="file" id="file" hidden accept=".gpx,.fit,.zip,application/gpx+xml,application/octet-stream">
+  <input type="file" id="file" hidden accept=".gpx,.fit,.tcx,.kml,.kmz,.geojson,.json,.zip,application/gpx+xml,application/octet-stream">
   <button class="primary" id="save" data-icon="save">GPX speichern</button>
 </header>
 <main>
@@ -99,6 +99,7 @@
 <script src="times.js"></script>
 <script src="gpx.js"></script>
 <script src="fit.js"></script>
+<script src="formats.js"></script>
 <script src="elevation.js"></script>
 <script src="gaps.js"></script>
 <script src="app.js"></script>

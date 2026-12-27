@@ -4,7 +4,7 @@ Für die Basisversion von MissingMile. Gestartet wird sie wie in der [README](..
 
 ## Aufzeichnung reparieren
 
-Zuerst die Aktivität als GPX oder FIT exportieren und mit **Datei öffnen** laden oder auf die Seite ziehen. Das ZIP-Archiv, das Garmin Connect als Original ausgibt, geht auch direkt. Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht.
+Zuerst die Aktivität als GPX, FIT oder TCX exportieren und mit **Datei öffnen** laden oder auf die Seite ziehen. Das ZIP-Archiv, das Garmin Connect als Original ausgibt, geht auch direkt. Aus Google My Maps lässt sich KML oder KMZ öffnen, dazu GeoJSON. Darin stehen oft keine Zeiten. Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht.
 
 **Zu spät gestartet**
 1. Den grünen Startpunkt antippen.
@@ -70,7 +70,7 @@ Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts a
 | Es wird kein Weg gefunden | Punkte enger setzen. Ein Abschnitt darf etwa 6 bis 9 km lang sein. Autobahnen, Schnellstraßen und private Wege sind ausgeschlossen |
 | Die Aufzeichnung endet weit neben einem Weg | Ab etwa 30 m Abstand zuerst **Frei** bis zum Weg zeichnen, dann **Wegen folgen** |
 | Eine Lücke wird nicht angezeigt | Kleine Sprünge gelten nicht als Lücke. Die genauen Regeln stehen unter [Grenzen](../prototype/README.md#grenzen) |
-| Die Datei lässt sich nicht öffnen | Möglich sind GPX und FIT mit einem Track, bis 5 MB und 20.000 Punkte |
+| Die Datei lässt sich nicht öffnen | Möglich sind GPX, FIT, TCX, KML, KMZ und GeoJSON mit einem Track, bis 5 MB und 20.000 Punkte |
 | Falsches Stück mitten in der Aufzeichnung | Das kann die Basisversion nicht ersetzen |
 
 Bedienung mit der Tastatur: siehe [Barrierefreiheit](barrierefreiheit.md) und die [Hinweise zur Demo](../prototype/README.md).

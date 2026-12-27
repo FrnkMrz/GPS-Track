@@ -814,7 +814,7 @@ async function openTrack(file){
     if(!await reset(next,[]))return;
     original=root;
     render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende zum Verlängern oder Kürzen, oder auf die Strecke, um ein Stück zu ersetzen.'));
-  }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind GPX- und FIT-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
+  }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
 for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{

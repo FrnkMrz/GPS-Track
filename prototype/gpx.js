@@ -57,14 +57,12 @@ function decode(buffer){
 // A reason to show the user. Every other error gets the general message.
 class FileProblem extends Error{}
 const MAX_BYTES=5000000,MAX_POINTS=20000;
-function readGpx(buffer){
-  const foreign=kind=>new FileProblem(kind+'-Dateien kann die App noch nicht öffnen. Exportiere die Aufzeichnung als GPX oder FIT.');
-  const xml=decode(buffer);
+function readXml(xml){
   if(/<!DOCTYPE/i.test(xml))throw Error();
   const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
-  if(doc.querySelector('parsererror'))throw new FileProblem('Die Datei ist beschädigt oder weder GPX noch FIT. Deine Strecke bleibt unverändert.');
-  if(root.localName==='TrainingCenterDatabase')throw foreign('TCX');
-  if(root.localName==='kml')throw foreign('KML');
+  if(doc.querySelector('parsererror'))throw new FileProblem('Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.');
+  if(root.localName==='TrainingCenterDatabase')return openTcx(doc);
+  if(root.localName==='kml')return openKml(doc);
   const segments=[...doc.querySelectorAll('trkseg')].filter(s=>s.querySelector('trkpt'));
   if(new Set(segments.map(s=>s.parentNode)).size>1)throw new FileProblem('Diese Datei enthält mehrere Tracks. Öffnen lassen sich Dateien mit genau einem Track.');
   if(!segments.length){

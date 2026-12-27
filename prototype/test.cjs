@@ -129,7 +129,7 @@ const server=http.createServer((q,r)=>{
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
-  await page.waitForFunction(()=>/weder GPX noch FIT/.test($('hint').textContent));
+  await page.waitForFunction(()=>/unbekanntes Format/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
   await page.focus('#startNew');
   await page.keyboard.press('Enter');
@@ -822,10 +822,13 @@ const server=http.createServer((q,r)=>{
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
-      ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/TCX-Dateien/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Dateien/],
+      ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
       [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Datei ist beschädigt/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/ZIP-Archiv lässt sich nicht lesen/],
-      [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine FIT- oder GPX-Datei/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
+      [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine Datei, die sich öffnen lässt/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
       [zip([['gross.gpx',Buffer.alloc(6000000,32)]]),/zu groß/],[fit([[20,{253:['uint32',stamp(Date.UTC(2026,11,26))],3:['uint8',120]}]]),/keine Strecke/],
+      ['{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[1,2]}}]}',/keine Linie/],['{"kaputt',/unbekanntes Format/],['[1,2]',/keine Linie/],['{"type":"LineString","coordinates":[[1,null],[1,2]]}',/lässt sich nicht öffnen/],
+      ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
+      ['<!DOCTYPE kml [<!ENTITY a "b">]><kml/>',/lässt sich nicht öffnen/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
       [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
     ]){
@@ -1614,6 +1617,32 @@ const server=http.createServer((q,r)=>{
     await page.click('#save');
     assert.deepEqual([await page.locator('input[value=course]').isChecked(),await page.inputValue('#trackName')],[true,'Feierabendrunde']);
     await page.click('#cancelSave');
+    await page.evaluate(()=>{dirty=false});
+  }
+  // A06: the other formats lead to the same track, with what each of them can hold.
+  {
+    const at=[[49.554,11.354],[49.5541,11.3541],[49.5542,11.3542],[49.5550,11.3560],[49.5551,11.3561]],time=i=>'2026-12-26T08:0'+i+':00Z',lonLat=([a,b],h)=>[b,a,h];
+    const tp=(p,i)=>'<Trackpoint><Time>'+time(i)+'</Time>'+(p?'<Position><LatitudeDegrees>'+p[0]+'</LatitudeDegrees><LongitudeDegrees>'+p[1]+'</LongitudeDegrees></Position><AltitudeMeters>'+(400+i)+'</AltitudeMeters>':'')+'<HeartRateBpm><Value>'+(140+i)+'</Value></HeartRateBpm><Extensions><x:TPX xmlns:x="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><x:RunCadence>84</x:RunCadence><x:Watts>250</x:Watts></x:TPX></Extensions></Trackpoint>';
+    const tcx='<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>1</Id><Lap><Track>'+tp(at[0],0)+tp(null,1)+'</Track></Lap><Lap><Track>'+tp(at[1],1)+tp(at[2],2)+'</Track><Track>'+tp(at[3],3)+tp(at[4],4)+'</Track></Lap></Activity></Activities></TrainingCenterDatabase>';
+    const kml=inside=>'<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><Placemark><name>Ort</name><Point><coordinates>11,49</coordinates></Point></Placemark><Placemark><name>Größe &amp; Runde</name>'+inside+'</Placemark></Document></kml>';
+    const line=kml('<MultiGeometry>'+[at.slice(0,3),at.slice(3)].map(l=>'<LineString><coordinates>\n '+l.map(p=>lonLat(p,0).join(',')).join('\n ')+' </coordinates></LineString>').join('')+'</MultiGeometry>');
+    const timed=kml('<gx:MultiTrack>'+[[0,3],[3,5]].map(([a,b])=>'<gx:Track>'+at.slice(a,b).map((_,i)=>'<when>'+time(a+i)+'</when>').join('')+at.slice(a,b).map((p,i)=>'<gx:coord>'+lonLat(p,400+a+i).join(' ')+'</gx:coord>').join('')+'</gx:Track>').join('')+'</gx:MultiTrack>');
+    const parts2=[at.slice(0,3),at.slice(3)],geo=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[11,49]},properties:{}},{type:'Feature',properties:{name:'Größe & Runde',coordTimes:[[0,1,2].map(time),[3,4].map(time)]},geometry:{type:'MultiLineString',coordinates:parts2.map((l,j)=>l.map((p,i)=>lonLat(p,400+j*3+i)))}}]});
+    for(const [name,data,times,extra] of [['lauf.tcx',tcx,true,true],['karte.kml',line,false],['karte.kmz',zip([['bilder/a.kml',Buffer.from('x')],['doc.kml',Buffer.from(line)]]),false],['spur.kml',timed,true],['weg.geojson',geo,true],['bom.geojson','\ufeff '+geo,true]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.gap?'Lücke':p.line.length)),[1,3,'Lücke',2],name);
+      await page.click('#save');
+      assert.equal(await page.locator('input[value=activity]').isChecked(),times,name);
+      assert.equal(await page.inputValue('#trackName'),extra?'Strecke':'Größe & Runde',name);
+      if(times)assert.match(await page.textContent('#facts')+await page.textContent('#saveNote'),/fallen weg/,name);
+      const bytes=(await download()).bytes,list=await points(bytes),xml=bytes.toString();
+      assert.deepEqual(list.map(p=>p.at),at,name);
+      if(times)assert.deepEqual(list.map(p=>p.time),at.map((_,i)=>time(i)),name);
+      assert.equal((xml.match(/<ele>40\d<\/ele>/g)||[]).length,times?5:0,name);
+      if(extra)assert.match(xml,/<type>running<\/type>.*<gpxtpx:hr>140<\/gpxtpx:hr><gpxtpx:cad>84<.*PowerInWatts[^>]*>250</s);
+    }
     await page.evaluate(()=>{dirty=false});
   }
   // A04: outside the area of the tiles there are no ways. A tap still sets the point, connected straight, and says why.

@@ -1,5 +1,5 @@
-// Reads FIT, the format of Garmin and other watches, and ZIP archives holding one track. Written for this app from the public description of the format.
-// Only what a repaired track can keep is taken over. The result is the same as from a GPX file.
+// Reads FIT, the format of Garmin and other watches. Written for this app from the public description of the format.
+// Only what a repaired track can keep is taken over. See formats.js for the way from here to the app.
 const FIT_EPOCH=631065600000,CRC=[0,0xcc01,0xd801,0x1400,0xf001,0x3c00,0x2800,0xe401,0xa001,0x6c00,0x7800,0xb401,0x5000,0x9c01,0x8801,0x4400];
 function fitCrc(bytes){
   let crc=0;
@@ -75,84 +75,4 @@ function readMessages(view,at,end,result){
       resumed=false;
     }
   }
-}
-// What was changed into GPX when it was opened, and what it had besides.
-const converted=new WeakMap();
-const FIT_SPORTS={1:'running',2:'cycling',11:'walking',17:'hiking'};
-function openFit(buffer){
-  let fit;
-  try{fit=readFit(new Uint8Array(buffer))}
-  catch{throw new FileProblem('Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.')}
-  if(fit.points.length<2)throw new FileProblem('Diese FIT-Datei enthält keine Strecke, nur Werte ohne Ort.');
-  const POINT='http://www.garmin.com/xmlschemas/TrackPointExtension/v1',POWER='http://www.garmin.com/xmlschemas/PowerExtension/v1';
-  const doc=document.implementation.createDocument(GPX,'gpx'),root=doc.documentElement;
-  const add=(parent,tag,text,ns=GPX)=>{const e=parent.appendChild(doc.createElementNS(ns,tag));if(text!==undefined)e.textContent=text;return e};
-  root.setAttributeNS('http://www.w3.org/2000/xmlns/','xmlns:gpxtpx',POINT);
-  const trk=add(root,'trk'),segments=[];
-  if(fit.name)add(trk,'name',fit.name);
-  if(FIT_SPORTS[fit.sport])add(trk,'type',FIT_SPORTS[fit.sport]);
-  fit.points.forEach((p,i)=>{
-    const before=fit.points[i-1];
-    // Carried on somewhere else after a stop: a missing way. Every short rest would only cut the file into pieces.
-    if(!before||p.resumed&&map.distance([before.lat,before.lon],[p.lat,p.lon])>=REST)segments.push(add(trk,'trkseg'));
-    const point=add(segments.at(-1),'trkpt');
-    point.setAttribute('lat',p.lat.toFixed(7));point.setAttribute('lon',p.lon.toFixed(7));
-    if(p.height!==null)add(point,'ele',+p.height.toFixed(1));
-    // The times of a planned course are only a suggestion of the program that made it.
-    if(fit.course)return;
-    if(p.time!==null)add(point,'time',new Date(p.time).toISOString().replace('.000Z','Z'));
-    const values=[['atemp',p.temperature],['hr',p.pulse],['cad',p.steps]].filter(([,v])=>v!==null);
-    if(!values.length&&p.power===null)return;
-    const extensions=add(point,'extensions');
-    if(values.length){
-      const e=add(extensions,'gpxtpx:TrackPointExtension',undefined,POINT);
-      for(const [tag,v] of values)add(e,'gpxtpx:'+tag,v,POINT);
-    }
-    if(p.power!==null)add(extensions,'pwr:PowerInWatts',p.power,POWER);
-  });
-  if(!fit.course)converted.set(root,'Aus der FIT-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz, Temperatur und Leistung mit. Runden und weitere Werte fallen weg.');
-  return {root,segments};
-}
-// Garmin Connect hands out the original as a ZIP archive with one FIT file inside.
-async function unzip(buffer){
-  const view=new DataView(buffer),bytes=new Uint8Array(buffer),files=[],broken=()=>new FileProblem('Das ZIP-Archiv lässt sich nicht lesen. Entpacke es und öffne die Datei darin.');
-  let packed,found;
-  try{
-    let last=bytes.length-22;
-    while(view.getUint32(last,true)!==0x06054b50)last--;
-    let at=view.getUint32(last+16,true);
-    for(let n=view.getUint16(last+10,true);n>0;n--){
-      if(view.getUint32(at,true)!==0x02014b50)throw Error();
-      const [name,extra,comment]=[28,30,32].map(o=>view.getUint16(at+o,true)),title=new TextDecoder().decode(bytes.subarray(at+46,at+46+name));
-      if(/\.(fit|gpx)$/i.test(title)&&!/(^|\/)(__MACOSX\/|\._)/.test(title))files.push({locked:view.getUint16(at+8,true)&1,method:view.getUint16(at+10,true),size:view.getUint32(at+20,true),at:view.getUint32(at+42,true)});
-      at+=46+name+extra+comment;
-    }
-    if(files.length===1){
-      found=files[0];
-      const from=found.at+30+view.getUint16(found.at+26,true)+view.getUint16(found.at+28,true);
-      if(from+found.size>bytes.length)throw Error();
-      packed=bytes.subarray(from,from+found.size);
-    }
-  }catch{throw broken()}
-  if(!files.length)throw new FileProblem('Im ZIP-Archiv ist keine FIT- oder GPX-Datei.');
-  if(files.length>1)throw new FileProblem('Das ZIP-Archiv enthält mehrere Dateien. Entpacke es und öffne eine davon.');
-  if(found.locked||![0,8].includes(found.method)||found.method&&!('DecompressionStream' in window))throw broken();
-  if(!found.method)return packed.slice().buffer;
-  // A small archive can hold a huge file. Reading stops at the limit.
-  const parts=[],reader=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  let size=0;
-  try{
-    for(let part;!(part=await reader.read()).done;){
-      parts.push(part.value);
-      if((size+=part.value.length)>MAX_BYTES)break;
-    }
-  }catch{throw broken()}
-  if(size>MAX_BYTES){reader.cancel().catch(()=>{});throw new FileProblem('Die Datei im ZIP-Archiv ist zu groß. Möglich sind höchstens 5 MB.')}
-  return new Blob(parts).arrayBuffer();
-}
-// The name of a file can be wrong, so its content counts.
-async function readTrack(buffer){
-  const begin=b=>new TextDecoder('latin1').decode(new Uint8Array(b,0,Math.min(12,b.byteLength)));
-  if(begin(buffer).startsWith('PK'))buffer=await unzip(buffer);
-  return begin(buffer).slice(8)==='.FIT'?openFit(buffer):readGpx(buffer);
 }
