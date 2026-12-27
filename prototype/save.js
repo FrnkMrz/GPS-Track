@@ -53,9 +53,10 @@ function collect(){
     shift:0,front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
 }
 const child=(node,tag)=>[...node?.children||[]].find(c=>c.localName===tag);
-function measuredHeight(point){
-  const text=child(recorded.get(point)?.node,'ele')?.textContent.trim();
-  return text&&Number.isFinite(+text)?+text:null;
+const measuredHeight=point=>heightOf(recorded.get(point));
+function heightOf(entry){
+  const text=child(entry?.node,'ele')?.textContent.trim();
+  return text&&Number.isFinite(+text)?+text:entry?.height??null;
 }
 const chosen=()=>new FormData($('saveForm')).get('kind');
 // Start and end of a new activity in local time. An end before the start is on the next day.
@@ -250,6 +251,7 @@ function buildGpx(times,name){
     const at=times&&iso(times[i]),source=times&&recorded.get(p)?.node;
     if(source){
       const copy=segment.appendChild(adopt(source,doc,POINT_TAGS));
+      if(recorded.get(p).moved){copy.setAttribute('lat',p[0]);copy.setAttribute('lon',p[1])}
       if(track.heights&&measuredHeight(p)===null){
         child(copy,'ele')?.remove();
         const ele=doc.createElementNS(GPX,'ele');
@@ -265,7 +267,8 @@ function buildGpx(times,name){
     }
     const point=add(segment,'trkpt');
     point.setAttribute('lat',p[0]);point.setAttribute('lon',p[1]);
-    if(track.heights)add(point,'ele',track.heights[i]);
+    const height=track.heights?track.heights[i]:times?measuredHeight(p):null;
+    if(height!==null)add(point,'ele',+height.toFixed(1));
     if(at)add(point,'time',at);
   }
   if(times)writeExtensions(root,original);

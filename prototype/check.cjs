@@ -205,7 +205,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));
@@ -230,7 +230,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
   assert.deepEqual(plain(view('en', 'mi')), ['6.21', '1.00 mi', '100 ft', '13 ft', '500 ft', '328 ft', '482803.2 min/mi', 'From 1 to 2, {}.', 'New']);
 }
 console.log('Zeiten und Höhen geprüft');
-const network = () => vm.runInNewContext(read('routing.js') + '\n({snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
+const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
 const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
 
 // A03: ways that meet are joined, ways that cross on two levels are not. One unit is about 20 cm.
@@ -295,7 +295,7 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   const {PMTiles} = await import('pmtiles'), {VectorTile} = await import('@mapbox/vector-tile'), {PbfReader} = await import('pbf');
   const file = fs.readFileSync(path.join(__dirname, '../tests/fixtures/schnaittach.pmtiles'));
   const archive = new PMTiles({getKey: () => 'test', getBytes: async (at, length) => ({data: new Uint8Array(file.subarray(at, at + length)).buffer})});
-  const net = network(), {snap, route, match, ease, distance} = net;
+  const net = network(), {layLine, snap, route, match, ease, distance} = net;
   for (let x = 17412; x <= 17420; x++) for (let y = 11173; y <= 11178; y++) {
     const roads = new VectorTile(new PbfReader(new Uint8Array((await archive.getZxy(15, x, y)).data))).layers.roads;
     net.addTile(x, y, Array.from({length: roads.length}, (_, i) => {
@@ -322,6 +322,17 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   assert.equal(places.length, steps.length);
   assert.ok(places.filter((p, i) => !p.free && distance(p.point, steps[i]) < 12).length > steps.length * .97, 'Track nicht auf seinen Wegen');
   assert.ok(match([[49, 11], [49.001, 11]]).every(p => p.free), 'Ohne Wege bleibt der Punkt, wo er ist');
+  // A05: the whole track on its ways. Every measured point keeps its order, bends come in between, nothing runs back.
+  const moved = [], bends = [], laid = layLine(measured, (p, old) => moved.push([p, old]), (p, a, b, share) => bends.push([p, a, b, share]));
+  assert.equal(laid.length, measured.length + bends.length);
+  assert.deepEqual(plain(moved.map(([, old]) => measured.indexOf(old))), measured.map((_, i) => i));
+  assert.ok(laid.every(p => snap(p).offset < .1), 'Punkt neben dem Weg');
+  assert.ok(Math.abs(lengthOf(laid, distance) / lengthOf(steps, distance) - 1) < .03, 'Länge ' + lengthOf(laid, distance));
+  assert.ok(bends.every(([p, a, b, share]) => share > 0 && share < 1 && measured.indexOf(b) === measured.indexOf(a) + 1));
+  // Standing still, and a line where there are no ways.
+  assert.equal(layLine([measured[0], measured[0], measured[0], ...measured.slice(1, 30)], () => {}, () => {}).length >= 32, true);
+  const wild = [[49, 11], [49.001, 11], [49.002, 11]];
+  assert.deepEqual(plain(layLine(wild, () => assert.fail('verschoben'), () => assert.fail('ergänzt'))), wild);
   // Joining the way: forward, never back past the point, and never far from it.
   const east = m => [50, 11 + m / 71555], side = [50 + 6 / 111319.49, 11];
   const eased = ease([side, east(0), east(100)], 6);

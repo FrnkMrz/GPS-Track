@@ -393,6 +393,7 @@ function render(message,pick=null){
   $('join').hidden=joinable()<0;
   $('cut').hidden=!cuttable(selected);
   $('replace').hidden=selected===null||!measuredAt(selected)||!replaceable();
+  $('lay').hidden=selected===null||!measuredAt(selected)||!parts.some(p=>p.source&&p.line.length>1);
   $('remove').hidden=selected===null||!removable(selected);
   if($('km').textContent!==km(length))$('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
@@ -619,11 +620,12 @@ function cuttable(i){
 const trackLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='gap'?sum:sum+lineLength(s.line),0);
 function openCutPanel(name,done){
   selected=null;
-  for(const id of ['join','move','cut','replace','remove','tools'])$(id).hidden=true;
+  for(const id of ['join','move','cut','replace','lay','remove','tools'])$(id).hidden=true;
   $('cutPanel').hidden=false;
   $('cutPanel').ariaLabel=name;
   $('cutDone').textContent=done;
   $('cutTo').hidden=!cutting.range;
+  $('cutAt').hidden=!!cutting.lay;
 }
 $('cut').onclick=()=>{
   const start=!selected,spots=cutEnds(parts,start),range=$('cutAt');
@@ -672,6 +674,53 @@ $('replace').onclick=()=>{
   $('hint').textContent=say`Tippe auf die Strecke, wo das falsche Stück beginnt, oder schiebe die Regler.`;
   $('cutAt').focus({preventScroll:true});
 };
+// The whole recording on the ways it was walked on, as far as there are any. Shown first, changed only when it is confirmed.
+$('lay').onclick=()=>{
+  const lines=parts.filter(p=>p.source&&p.line.length>1).map(p=>p.line),spots=[];
+  for(const line of lines)for(const p of line)if(!spots.length||distance(spots.at(-1),p)>=150||p===line.at(-1))spots.push(p);
+  if(new Set(groupsTiles(spots.map(p=>[p])).map(tileKey)).size>MAX_TILES_ROUTE)return render(say`Die Aufzeichnung ist zu lang, um sie auf Wege zu legen.`);
+  return editWithWays(spots.map(p=>[p]),()=>{
+    const places=new Map(),before=trackLength(parts);
+    const next=parts.map(p=>{
+      if(!p.source||p.line.length<2)return {...p};
+      const line=layLine(p.line,(point,old)=>{
+        // Time and sensor values were measured there and go along.
+        recorded.set(point,{...recorded.get(old),moved:true});
+        places.set(old,point);
+      },(point,a,b,share)=>recorded.set(point,between(recorded.get(a),recorded.get(b),share)));
+      return {...p,line,measured:line};
+    });
+    if(!places.size)return render(say`Neben der Aufzeichnung liegen keine passenden Wege. Sie bleibt, wie sie ist.`);
+    // Whatever is attached to a moved point follows it.
+    next.forEach((p,j)=>{
+      const line=p.line.map((q,k)=>k&&k<p.line.length-1?q:places.get(q)||q);
+      if(line[0]===p.line[0]&&line.at(-1)===p.line.at(-1))return;
+      if(p.gap)next[j]=gapBetween(p,line);
+      else next[j]={...p,line:routed(p)&&connect(line[0],line.at(-1))||line,...(p.source&&{measured:line})};
+    });
+    const measured=lines.flat(),share=Math.round(100*new Set(measured.filter(p=>places.has(p))).size/new Set(measured).size);
+    cutting={lay:true,next};
+    openCutPanel(say`Auf Wege legen`,say`Übernehmen`);
+    $('cutDone').disabled=false;
+    $('save').disabled=true;
+    drawing.clearLayers();
+    handles.clearLayers();
+    // The old line lies below and shows where the two differ.
+    for(const line of lines)drawGone(line);
+    for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
+    symbol(next[0].line[0],'start');
+    symbol(next.at(-1).line.at(-1),'stop');
+    $('km').textContent=km(trackLength(next));
+    $('added').hidden=true;
+    $('hint').textContent=say`${share} % liegen jetzt auf Wegen, ${far(trackLength(next))} statt ${far(before)}. Grau ist deine Aufzeichnung.`;
+    $('cutDone').focus({preventScroll:true});
+  });
+};
+// A bend of the way between two measured points gets the time and height in between, but no pulse.
+function between(a,b,share){
+  const mix=(x,y)=>x==null||y==null?null:x+(y-x)*share;
+  return {time:mix(a?.time,b?.time),height:mix(heightOf(a),heightOf(b)),node:null,moved:true};
+}
 const timeAt=point=>{const time=recorded.get(point)?.time;return time==null?'':clock(time)};
 function showRange(){
   const {spots,set}=cutting,[a,b]=[spots[+$('cutAt').value],spots[+$('cutTo').value]];
@@ -740,6 +789,7 @@ $('cutAt').oninput=$('cutTo').oninput=e=>{
 };
 // The nearest point of the track. Where it passes twice, the pass closer to the current choice.
 function pickCut(point){
+  if(cutting.lay)return;
   const {spots}=cutting,range=$('cutAt'),target=map.latLngToContainerPoint(point);
   const near=spots.map(([j,k],i)=>({i,d:map.latLngToContainerPoint(parts[j].line[k]).distanceTo(target)})).slice(+range.min,cutting.range?undefined:+range.max+1);
   const best=near.reduce((a,b)=>b.d<a.d?b:a);
@@ -777,9 +827,10 @@ function pickRange(passes){
   setRange(...ends);
   showCut();
 }
-const nothingCut=()=>cutting.range?say`Nichts geändert.`:say`Nichts abgeschnitten.`;
+const nothingCut=()=>cutting.range||cutting.lay?say`Nichts geändert.`:say`Nichts abgeschnitten.`;
 $('cutCancel').onclick=()=>render(nothingCut());
 $('cutDone').onclick=()=>{
+  if(cutting.lay)return commitParts(cutting.next,say`Aufzeichnung auf Wege gelegt. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.`);
   if(!cutting.range)return commitCut();
   const {next,less,isNew}=cutting,gap=next.find(isNew);
   // The next taps draw into the gap, from its beginning.

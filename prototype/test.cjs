@@ -1304,6 +1304,58 @@ const server=http.createServer((q,r)=>{
         assert.equal(await page.evaluate(()=>JSON.stringify(parts.filter(p=>p.source&&p.line.length>1).map(p=>p.line))),measured);
       }
     }
+    // A16: the whole recording on its ways. First a preview, then the change. Times, pulse and heights stay with their points.
+    {
+      const way=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365])),out=[];for(let i=1;i<l.length;i++){const n=Math.max(1,Math.round(distance(l[i-1],l[i])/9));for(let k=0;k<n;k++)out.push([0,1].map(c=>l[i-1][c]+(l[i][c]-l[i-1][c])*k/n))}return out});
+      const xml='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:t="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><trkseg>'+way.map(([a,b],i)=>'<trkpt lat="'+(a+Math.sin(i/3)*5/111320)+'" lon="'+(b+Math.cos(i/4)*4/72200)+'"><ele>'+(400+i)+'</ele><time>'+new Date(Date.UTC(2026,11,26,8,0,i*3)).toISOString()+'</time><extensions><t:TrackPointExtension><t:hr>'+(120+i%40)+'</t:hr></t:TrackPointExtension></extensions></trkpt>').join('')+'</trkseg></trk></gpx>';
+      const open=async()=>{
+        await page.evaluate(()=>{dirty=false;reset([]);magnetic=true});
+        await page.setInputFiles('#file',{name:'weg.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
+        await page.waitForFunction(()=>parts.length===2);
+      };
+      await open();
+      const before=await page.evaluate(()=>JSON.stringify(parts)),whole=await saved();
+      assert(await page.isHidden('#lay'));
+      const preview=async()=>{
+        await page.locator('.anchor.stop').press('Enter');
+        await page.locator('#lay').press('Enter');
+        await page.waitForFunction(()=>cutting?.lay);
+      };
+      await preview();
+      assert.match(await page.textContent('#hint'),/^100 % liegen jetzt auf Wegen, [\d,]+ (m|km) statt [\d,]+ (m|km)\./);
+      assert.deepEqual(await page.evaluate(()=>[$('cutAt').offsetWidth,$('cutTo').offsetWidth,$('save').disabled,$('cutDone').textContent,document.activeElement.id]),[0,0,true,'Übernehmen','cutDone']);
+      assert.deepEqual(await checked(),[]);
+      // A tap on the map changes nothing now. Both ways out leave everything as it was.
+      await page.evaluate(()=>place([49.5555,11.356]));
+      await page.keyboard.press('Escape');
+      assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),cutting,$('hint').textContent]),[before,null,'Nichts geändert.']);
+      await preview();
+      await page.click('#cutCancel');
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
+      await preview();
+      await page.click('#cutDone');
+      assert(await page.evaluate(()=>parts.flatMap(p=>p.line).every(p=>snap(p).offset<.1)));
+      const laid=await saved(),own=laid.filter(p=>whole.some(q=>q.time===p.time));
+      assert.deepEqual(own.map(p=>[p.time,p.tags]),whole.map(p=>[p.time,p.tags]));
+      assert(own.every((p,i)=>Math.hypot((p.at[0]-whole[i].at[0])*111320,(p.at[1]-whole[i].at[1])*72200)<12));
+      assert(laid.every((p,i)=>!i||p.time>laid[i-1].time));
+      // Bends in between: a height, but no pulse. The save dialog finds no gap there.
+      assert(laid.length>whole.length&&laid.every(p=>p.tags.includes('ele')));
+      await page.click('#save');
+      assert.doesNotMatch(await page.textContent('#facts'),/Lücke/);
+      await page.click('#cancelSave');
+      // It goes on from the new end, and one step back brings the measured line.
+      await page.click('#undo');
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
+      // A gap stays open, its ends move along. Nothing near a way: nothing happens.
+      await openGaps(withSegments([[49.5530,11.3530,'08:10:00'],[49.5540,11.3540,'08:20:00']],[[49.5590,11.3650,'08:32:00'],[49.5600,11.3660,'08:35:00']]),4);
+      await page.evaluate(()=>{render('',parts.length-1);$('lay').click()});
+      await page.waitForFunction(()=>cutting?.lay||/keine passenden/.test($('hint').textContent));
+      if(await page.evaluate(()=>!!cutting)){
+        await page.click('#cutDone');
+        assert(await page.evaluate(()=>parts.filter(p=>p.gap).length===1&&parts.every((p,j)=>!j||p.line[0]===parts[j-1].line.at(-1))));
+      }
+    }
     // Once an end was chosen, a tap on the recording draws on. That is how the way back over the same street is added.
     await openRun();
     await page.locator('.anchor.stop').click();
@@ -1975,8 +2027,8 @@ const server=http.createServer((q,r)=>{
     await page.waitForTimeout(100);
     for(const cut of ['','Ende','cut','replace']){
     if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
-    // Fonts differ from phone to phone. The three buttons also fit with much wider letters.
-    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===3&&b[0].left>=0&&b[2].right<=innerWidth&&b.every(x=>x.height<=48)}),w+'x'+h+' breite Schrift');
+    // Fonts differ from phone to phone. The four buttons also fit into two rows with much wider letters.
+    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===4&&new Set(b.map(x=>x.top)).size<=2&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);

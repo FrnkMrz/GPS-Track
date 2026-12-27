@@ -36,6 +36,16 @@ Einfach gerade schließen, etwa bei wenigen Metern: einen der beiden Punkte an d
 
 Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann nicht zur Länge. Hast du sie erst zum Teil gezeichnet, geht nur **Strecke**. Für eine **Aktivität** zuerst schließen.
 
+### Aufzeichnung auf die Wege legen
+
+GPS liegt oft ein paar Meter daneben. Wer eine saubere Linie möchte:
+
+1. Einen Punkt der Aufzeichnung antippen, zum Beispiel das Ende, und **Auf Wege legen** wählen.
+2. Die Karte zeigt die neue Linie, darunter grau die Aufzeichnung. Der Hinweis nennt den Anteil auf Wegen und die Länge vorher und nachher.
+3. **Übernehmen** oder **Abbrechen**. Rückgängig geht auch später noch.
+
+Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt die Aufzeichnung, wie sie war. Liegen zwei Wege dicht nebeneinander, kann der falsche gewählt sein. Deshalb kurz hinsehen.
+
 ## Neue Strecke planen
 
 **Strecke planen** wählen, später **Neu**. Zuerst auf deine Gegend tippen, bis die Wege zu sehen sind. Dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
