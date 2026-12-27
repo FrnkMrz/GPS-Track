@@ -14,6 +14,7 @@ Object.assign(COLORS,{forest:'#e0e3d5',green:'#e9ebe0',farmland:'#f1eee4',cemete
 
 // Signs and numbers made for fire crews and drivers. Stations, churches and level crossings stay, they help to find the way.
 const HIDDEN=/^(housenumbers|oneway-arrows|poi-(?!station$|church$).*)$/;
+const ICONS=['poi-station','poi-church','level-crossing'];
 const EDGED=['paths','tracks'];
 // Runners need paths and tracks more than roads, so these are drawn wider than in OpenFireMap.
 function adaptStyle(style){
@@ -61,7 +62,7 @@ export async function readWays(x,y,signal){
 // Resolves to {layer, bounds, setLand}. Rejects if the map cannot be reached, so the caller can use another one.
 export async function createOpenFireMap(){
   if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL fehlt');
-  const [{url,archive,bounds},icons]=await Promise.all([openArchive(),rasterizeIcons()]);
+  const [{url,archive,bounds},icons]=await Promise.all([openArchive(),rasterizeIcons(false,ICONS)]);
   document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:here('basemap.css')}));
   maplibregl.setWorkerUrl(here('maplibre-worker.mjs'));
   const protocol=new Protocol();

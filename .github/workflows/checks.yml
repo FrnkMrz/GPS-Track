@@ -12,20 +12,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: JavaScript und lokale Wegberechnung prüfen
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Pakete installieren und JavaScript prüfen
         run: |
           npm ci
-          for file in prototype/*.js prototype/*.cjs prototype/vendor/*.js; do
-            node --check "$file"
+          git ls-files '*.js' '*.cjs' '*.mjs' | while read -r file; do
+            node --check "$file" || exit 1
           done
-          node prototype/check.cjs
       - name: Browser für den Bedientest installieren
-        run: |
-          npx playwright install --with-deps --only-shell chromium
-      - name: Bedienung mit simulierten Kartenkacheln prüfen
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - name: Berechnungen und Bedienung in Chromium prüfen
         run: npm test
+      - name: Bedienung in Firefox und WebKit prüfen
+        run: npm run test:browsers

@@ -142,13 +142,13 @@ main :focus-visible{outline-offset:0;box-shadow:0 0 0 6px white}
 #map:focus-visible{outline-offset:-3px;box-shadow:none}
 /* Landscape phones and strong magnification: the controls share the lower edge. */
 @media(max-height:520px){
-.dock{left:10px;width:auto;max-width:calc(100% - 20px);transform:none;justify-items:start;align-items:center;grid-template-columns:auto auto;pointer-events:none}
+.dock{left:10px;bottom:calc(var(--credit,12px) + 14px);width:auto;max-width:calc(100% - 20px);transform:none;justify-items:start;align-items:center;grid-template-columns:auto auto;pointer-events:none}
 .dock>*{pointer-events:auto}
 .point{grid-area:1/2}
 #cutPanel{grid-area:auto/1/auto/3;grid-template-columns:minmax(110px,170px) auto auto;width:auto;padding:4px 8px;align-items:center}
 #cutAt{grid-column:auto}
 .group{grid-column:1/3}
-.zoom{display:flex;bottom:calc(var(--credit,12px) + 24px)}
+.zoom{display:flex;bottom:calc(var(--credit,12px) + 14px)}
 }
 @media(max-height:520px) and (min-width:500px){
 #start{width:min(520px,100% - 32px);padding:16px 20px;grid-template-columns:1fr 1fr;top:calc(50% - var(--credit,12px)/2)}
