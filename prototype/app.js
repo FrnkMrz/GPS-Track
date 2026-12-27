@@ -13,7 +13,13 @@ for(const b of document.querySelectorAll('[data-icon]')){
 
 // Whoever asked the system for less motion gets none here.
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
+// Until a place is known: as much of the own map as fits, without leaving it.
+function home(){
+  const land=L.latLngBounds([[45.8,5.7],[55.1,17.2]]);
+  map.setView(land.getCenter(),map.getBoundsZoom(land,true),{animate:false});
+}
+const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18});
+home();
 map.attributionControl.setPrefix('<span class="legal"><a href="impressum/" target="_blank">Impressum</a> <a href="datenschutz/" target="_blank">Datenschutz</a></span>').addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
 // Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
 map.createPane('aerial').style.zIndex=150;
@@ -44,6 +50,21 @@ async function loadWays(groups){
 }
 // Runs an edit once its ways are there, at once if they already are. Edits keep the order of the taps.
 // Undo, a new track or another file cancel what is still waiting.
+// Questions are asked one after the other, in the page itself: browsers may switch off their own prompts for good.
+// A question about a track is void if that track has changed in the meantime.
+let asking=Promise.resolve();
+function ask(text,yes,state){
+  return asking=asking.then(()=>new Promise(done=>{
+    if(state&&state!==parts)return done(false);
+    let answer=false;
+    $('askText').textContent=text;
+    $('askYes').textContent=yes;
+    $('askYes').onclick=()=>{answer=true;$('ask').close()};
+    $('askNo').onclick=()=>$('ask').close();
+    $('ask').onclose=()=>done(answer&&(!state||state===parts));
+    $('ask').showModal();
+  }));
+}
 let queue=Promise.resolve(),waiting=0,turn=0,release,released;
 // Whoever waits for ways goes on at once. The answer is still used for later taps, but changes nothing here.
 function cancelWaiting(){
@@ -69,7 +90,8 @@ function withWays(groups,edit){
         return;
       }
     }
-    if(mine===turn)edit();
+    // An edit may ask something. The next one waits for the answer.
+    if(mine===turn)await edit();
   }).finally(()=>{waiting--});
 }
 // Between tap and answer the track must not have changed.
@@ -78,6 +100,8 @@ function editWithWays(groups,edit){
   return withWays(()=>groups,()=>parts===before?edit():render('Die Strecke hat sich inzwischen geändert. Bitte noch einmal.'));
 }
 const drawing=L.layerGroup().addTo(map);
+// True until the first choice between opening a file and drawing.
+let starting=true;
 let base,parts=[],past=[],future=[],magnetic=true;
 // The background is OpenFireMap. OSM tiles step in outside its area or if it cannot be loaded.
 let openFireMap=null;
@@ -126,7 +150,7 @@ function fit(){
   // On low screens the controls leave less room, see style.css.
   const low=matchMedia('(max-height:520px) and (min-width:500px)').matches;
   if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:125],paddingBottomRight:[75,low?125:155],maxZoom:17,animate:false});
-  else map.setView([49.549,11.32],16,{animate:false});
+  else home();
 }
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 // The parts of a line as drawn: recorded, added along ways, or added freely.
@@ -163,6 +187,8 @@ function middle(line){
 // Click, tap, Enter and space do the same. Leaflet itself ignores the keyboard on markers.
 function onPress(marker,action){
   const icon=marker.getElement();
+  icon.setAttribute('role','button');
+  icon.ariaLabel=marker.options.title;
   // Reached with the Tab key, a point outside the view or below the controls is brought into it.
   icon.addEventListener('focus',()=>{if(icon.matches(':focus-visible'))map.panInside(marker.getLatLng(),{paddingTopLeft:[60,100],paddingBottomRight:[80,150],animate:false})});
   marker.on('click keydown',({type,originalEvent:e})=>{
@@ -227,7 +253,7 @@ function closeGap(j){
     const line=connect(from,to);
     if(!line)return render('Keine Verbindung gefunden. Wähle „Frei“ und tippe noch einmal auf die Lücke.');
     const length=lineLength(line),detour=length>3*map.distance(from,to)&&length>300;
-    fill(line,false,'Lücke geschlossen, '+km(length)+' km.'+(detour?' Das ist ein großer Umweg. Stimmt der Weg?':' Anderer Weg? Ziehe den Griff in der Mitte.'));
+    return fill(line,false,'Lücke geschlossen, '+km(length)+' km.'+(detour?' Das ist ein großer Umweg. Stimmt der Weg?':' Anderer Weg? Ziehe den Griff in der Mitte.'));
   });
 }
 map.on('zoomend',showHandles);
@@ -252,7 +278,7 @@ function insertNow(j,point){
     if(!first||!second)return render('Keine Verbindung. Strecke bleibt unverändert.');
   }
   if(distance(start,first.at(-1))<.5||distance(second[0],end)<.5)return render('Punkte liegen zu nah zusammen.');
-  commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],'Punkt eingefügt. Zum Ändern verschieben.');
+  return commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],'Punkt eingefügt. Zum Ändern verschieben.');
 }
 // The recording itself cannot be removed point by point.
 const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i].line.at(-1)));
@@ -261,7 +287,7 @@ function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
   return editWithWays(i&&after&&!(before.free&&after.free)&&(magnetic||!before.free&&!after.free)&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
 }
-function removeNow(i){
+function removeNow(i,sure){
   const before=parts[i],after=parts[i+1];
   // Beside an open gap the gap grows again.
   const gap=before.gap?before:after?.gap?after:null;
@@ -272,11 +298,12 @@ function removeNow(i){
   if(distance(start,end)<.5)return render('Dieser Punkt hält die Runde offen. Entferne zuerst das Ende.');
   // Between a way and a free part the way goes on if there is one. Nothing becomes a straight line unasked.
   const along=mixed&&magnetic&&snap(start).offset<=30&&snap(end).offset<=30?connect(start,end):null;
-  if(mixed&&!along&&!confirm('Ohne diesen Punkt wird auch das Stück entlang des Weges eine gerade Linie. Trotzdem entfernen?'))return render('Punkt bleibt, wo er ist.',i);
+  if(mixed&&!along&&!sure)return ask('Ohne diesen Punkt wird auch das Stück entlang des Weges eine gerade Linie. Trotzdem entfernen?','Entfernen',parts)
+    .then(yes=>yes?removeNow(i,true):render('Punkt bleibt, wo er ist.',i));
   const free=!along&&!!(before.free||after.free);
   const line=along||(free?[start,end]:connect(start,end));
   if(!line)return render('Ohne diesen Punkt gibt es keine Verbindung.');
-  commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],along?'Punkt entfernt. Die Strecke folgt hier jetzt dem Weg.':'Punkt entfernt.');
+  return commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],along?'Punkt entfernt. Die Strecke folgt hier jetzt dem Weg.':'Punkt entfernt.');
 }
 let selected=null;
 // Set while the track is being shortened: which end, all its points, and the one chosen as the new end.
@@ -301,6 +328,8 @@ function render(message,pick=null){
   selected=pick;
   moving=false;
   cutting=null;
+  if(parts.length)starting=false;
+  document.body.classList.toggle('starting',starting);
   $('cutPanel').hidden=true;
   $('tools').hidden=false;
   drawing.clearLayers();
@@ -325,7 +354,7 @@ function render(message,pick=null){
       // Start and end lie above their neighbours, they are needed most.
       zIndexOffset:start||end?400:0,
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben',
+      title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben'+(active&&parts.length>1?', hier geht es weiter':''),
       icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
@@ -337,6 +366,7 @@ function render(message,pick=null){
       render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
+    marker.getElement().ariaPressed=String(i===selected);
     marker.on('dragend',()=>{
       const {lat,lng}=marker.getLatLng();
       moveAnchor(i,[lat,lng]);
@@ -347,7 +377,7 @@ function render(message,pick=null){
   $('move').ariaPressed='false';
   $('cut').hidden=!cuttable(selected);
   $('remove').hidden=selected===null||!removable(selected);
-  $('km').textContent=km(length);
+  if($('km').textContent!==km(length))$('km').textContent=km(length);
   $('added').hidden=!added||!parts.some(p=>p.source);
   $('added').textContent='davon ergänzt '+km(added)+' km';
   $('points').textContent=shown+(shown===1?' Punkt':' Punkte');
@@ -356,7 +386,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
@@ -364,17 +394,17 @@ const ASK_KM=30,MAX_KM=100;
 let longAllowed=false;
 const lineLength=line=>line.reduce((sum,p,i)=>i?sum+map.distance(line[i-1],p):0,0);
 const drawnLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='recorded'||s.kind==='gap'?sum:sum+lineLength(s.line),0);
-function lengthRefused(next){
-  const length=drawnLength(next)/1000;
-  if(length<=ASK_KM||length<=drawnLength(parts)/1000)return null;
-  if(length>MAX_KM)return 'Mehr als '+MAX_KM+' km lassen sich hier nicht zeichnen. Die Strecke bleibt unverändert.';
-  if(longAllowed||(longAllowed=confirm('Damit hast du mehr als '+ASK_KM+' km gezeichnet. Möglich sind bis zu '+MAX_KM+' km. Weiter zeichnen?')))return null;
-  return 'Die Strecke bleibt unverändert.';
-}
 // Keep old geometries by reference. Never mutate a saved part.
 function commitParts(next,message){
-  const refused=lengthRefused(next);
-  if(refused)return render(refused);
+  const length=drawnLength(next)/1000;
+  if(length>ASK_KM&&length>drawnLength(parts)/1000){
+    if(length>MAX_KM)return render('Mehr als '+MAX_KM+' km lassen sich hier nicht zeichnen. Die Strecke bleibt unverändert.');
+    if(!longAllowed)return ask('Damit hast du mehr als '+ASK_KM+' km gezeichnet. Möglich sind bis zu '+MAX_KM+' km. Weiter zeichnen?','Weiter zeichnen',parts).then(yes=>{
+      if(!yes)return render('Die Strecke bleibt unverändert.');
+      longAllowed=true;
+      return commitParts(next,message);
+    });
+  }
   past.push(parts);
   future=[];
   parts=next;
@@ -405,7 +435,7 @@ function moveAnchor(i,point){
 }
 // Between two recorded points a short break is a rest, a longer one is a missing way.
 const gapBetween=(gap,line)=>({...gap,line,rest:line.every(p=>recorded.has(p))&&map.distance(...line)<REST});
-function moveNow(i,point){
+function moveNow(i,point,sure){
   const next=parts.slice();
   const incoming=parts[i], outgoing=parts[i+1],alone=parts.length===1,beside=i>0&&routed(incoming)||routed(outgoing);
   if(beside||alone&&!incoming.free&&magnetic){
@@ -414,7 +444,8 @@ function moveNow(i,point){
     point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
-  if(measuredAt(i)&&!confirm('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.'))return render('Messpunkt bleibt unverändert.');
+  if(measuredAt(i)&&!sure)return ask('Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.','Verschieben',parts)
+    .then(yes=>yes?moveNow(i,point,true):render('Messpunkt bleibt unverändert.'));
   point=[...point];
   // The time was measured and stays. Height and sensor values belong to the old place.
   const old=recorded.get(incoming.line.at(-1));
@@ -433,7 +464,7 @@ function moveNow(i,point){
     line[line.length-1]=end;
     next[j]=part.gap?gapBetween(part,line):{...part,line};
   }
-  commitParts(next);
+  return commitParts(next);
 }
 // Adds a part running from the active end outwards. At the start it is stored in walking direction.
 function extend(line,free,message){
@@ -449,7 +480,7 @@ function extend(line,free,message){
   }
   if(!atStart)return commitParts([...parts,{line,free}],message);
   const part={line:line.slice().reverse(),free};
-  commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
+  return commitParts([{line:[part.line[0]],free},part,...parts.slice(1)],message);
 }
 function add(point){
   const follow=magnetic,start=atStart,spot=inGap;
@@ -461,8 +492,9 @@ function add(point){
     if(spot&&gapAt(spot)<0)return render('Die Lücke ist schon geschlossen. Der Punkt wurde nicht gesetzt.');
     const chosen=[atStart,inGap];
     atStart=start;inGap=spot;
-    addNow(point,follow);
+    const done=addNow(point,follow);
     if(chosen[0]!==start||chosen[1]!==spot){[atStart,inGap]=chosen;render($('hint').textContent)}
+    return done;
   });
 }
 function addNow(point,follow){
@@ -486,32 +518,20 @@ function addNow(point,follow){
     }else line=[target.point];
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
-  extend(line,!follow);
+  return extend(line,!follow);
 }
 let dirty=false;
+// Gives false if the unsaved track is kept. At once, or after the answer.
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
-  if(dirty&&!confirm('Ungespeicherte Strecke verwerfen?'))return false;
-  cancelWaiting();draft={};dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;
-  parts=next;past=steps;future=[];magnetic=true;render();fit();return true;
+  const begin=()=>{
+    cancelWaiting();draft={};dirty=false;longAllowed=false;original=null;atStart=false;inGap=null;starting=false;
+    parts=next;past=steps;future=[];magnetic=true;render();
+    // A new track begins where the map is.
+    if(next.length)fit();
+    return true;
+  };
+  return dirty?ask('Ungespeicherte Strecke verwerfen?','Verwerfen').then(yes=>yes&&begin()):begin();
 }
-// Loads beside the queue, so nobody has to wait for the example.
-async function example(){
-  // Field tracks along the A 9 west of Schnaittach.
-  const ends=[[49.542,11.318],[49.5555,11.3224]],mine=turn;
-  // Whoever has already tapped wants to draw, not see the example.
-  const unused=()=>mine===turn&&!parts.length&&!waiting;
-  $('hint').textContent='Wege werden geladen …';
-  try{await loadWays([ends])}
-  catch(e){
-    console.info('Wege nicht geladen:',e.message);
-    if(unused())render('Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.');
-    return;
-  }
-  if(!unused())return;
-  const [a,b]=ends.map(snap),line=route(a,b);
-  if(line)reset([{line:[a.point]},{line}]);
-}
-$('map').setAttribute('aria-label','Karte. Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.');
 $('map').addEventListener('keydown',e=>{
   if(e.target!==$('map')||e.repeat)return;
   if(e.key==='Enter'){
@@ -519,13 +539,24 @@ $('map').addEventListener('keydown',e=>{
     const center=map.getCenter();
     place([center.lat,center.lng]);
   }else if(e.key.startsWith('Arrow')){
-    $('hint').textContent=moving?'Mit Eingabe den Punkt in die Kartenmitte setzen. Escape bricht ab.':'Mit Eingabe einen Punkt in der Kartenmitte setzen.';
+    // The same text is not set again, or a screen reader would repeat it with every step.
+    const text=moving?'Mit Eingabe den Punkt in die Kartenmitte setzen. Escape bricht ab.':!parts.length&&map.getZoom()<NEAR_ZOOM?'Mit Eingabe die Kartenmitte vergrößern.':'Mit Eingabe einen Punkt in der Kartenmitte setzen.';
+    if(!starting&&$('hint').textContent!==text)$('hint').textContent=text;
   }
 });
+// Far away nobody can hit a way. A tap comes closer until ways can be seen.
+const NEAR_ZOOM=14,COME_CLOSER='Tippe auf deine Gegend, um sie zu vergrößern.',SET_START='Setze deinen Startpunkt auf der Karte.';
+const firstStep=()=>map.getZoom()<NEAR_ZOOM?COME_CLOSER:SET_START;
+map.on('zoomend',()=>{if([COME_CLOSER,SET_START].includes($('hint').textContent))$('hint').textContent=firstStep()});
 map.on('click',({latlng:p})=>place([p.lat,p.lng]));
 // The same as dragging, for everyone who cannot drag.
 function place(point){
   if(cutting)return pickCut(point);
+  if(!parts.length&&!waiting&&map.getZoom()<NEAR_ZOOM){
+    starting=false;
+    render();
+    return map.setView(point,Math.min(map.getZoom()+3,16));
+  }
   return moving?moveAnchor(selected,point):add(point);
 }
 $('move').onclick=e=>{
@@ -606,7 +637,7 @@ function pickCut(point){
 $('cutCancel').onclick=()=>render('Nichts abgeschnitten.');
 $('cutDone').onclick=()=>commitParts(cutting.next,km(cutting.less)+' km abgeschnitten. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.');
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||selected===null&&!cutting||$('saveDialog').open)return;
+  if(e.key!=='Escape'||selected===null&&!cutting||document.querySelector('dialog[open]'))return;
   if(!cutting)inGap=null;
   render(cutting?'Nichts abgeschnitten.':'Auswahl aufgehoben.');
   $('map').focus({preventScroll:true});
@@ -626,10 +657,10 @@ $('free').onclick=()=>{
   magnetic=false;
   render(dropped?'Die Wege waren noch nicht geladen. Der letzte Schritt entfällt, du zeichnest jetzt frei.':undefined);
 };
-$('newTrack').onclick=()=>reset([]);
+$('newTrack').onclick=$('startNew').onclick=()=>reset([]);
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
-$('openFile').onclick=()=>$('file').click();
+$('openFile').onclick=$('startOpen').onclick=()=>$('file').click();
 $('file').onchange=e=>{
   const file=e.target.files[0];
   e.target.value='';
@@ -650,7 +681,7 @@ async function openTrack(file){
     if(count>MAX_POINTS)throw new FileProblem('Der Track hat '+count.toLocaleString('de')+' Punkte. Möglich sind höchstens 20.000.');
     if(count<2)throw Error();
     const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
-    if(!reset(next,[]))return;
+    if(!await reset(next,[]))return;
     original=root;
     render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende, um dort zu verlängern oder zu kürzen.'));
   }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
@@ -659,7 +690,7 @@ async function openTrack(file){
 for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{
   if(!e.dataTransfer?.types.includes('Files'))return;
   e.preventDefault();
-  const busy=$('saveDialog').open;
+  const busy=!!document.querySelector('dialog[open]');
   if(type==='dragover')e.dataTransfer.dropEffect=busy?'none':'copy';
   document.body.classList.toggle('dropping',!busy&&(type==='dragenter'||type==='dragover'));
   if(type!=='drop'||busy)return;
@@ -668,4 +699,3 @@ for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventLis
 });
 render();
 startBackground();
-example();

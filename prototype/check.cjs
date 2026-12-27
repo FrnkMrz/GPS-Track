@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const html = read('index.html');
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if (!file.includes(':')) assert.ok(read(file).length, file);
+  if (!file.includes(':')) assert.ok(read(file.replace(/\/$/, '/index.html')).length, file);
 }
 // From, to, metres.
 const REFERENCE = [

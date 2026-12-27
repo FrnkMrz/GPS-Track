@@ -88,6 +88,7 @@ function allTimes(){
   if(!range||range.end<=range.start||mistaken(range))return null;
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
 }
+const touched=new Set();
 function update(){
   const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,kept,lost,ownLength,ownTime}=track,activity=chosen()==='activity';
   const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
@@ -151,11 +152,16 @@ function update(){
     row.append(dt,dd);return row;
   }));
   // Untouched fields are not an error yet, only something still to do.
-  $('saveNote').textContent=error||note;
+  if($('saveNote').textContent!==(error||note))$('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
   $('download').disabled=!!error||loading;
-  $('beforeTime').ariaInvalid=String(track.before===null||front>0&&track.before===0);
-  $('afterTime').ariaInvalid=String(track.after===null||back>0&&track.after===0);
+  // Marked as wrong only after somebody has been there.
+  const mark=(bad,...ids)=>{for(const id of ids)$(id).ariaInvalid=String(!!bad&&ids.some(i=>touched.has(i)))};
+  mark(track.before===null||front>0&&track.before===0,'beforeTime','newStart');
+  mark(track.after===null||back>0&&track.after===0,'afterTime','newEnd');
+  const fresh=activity&&!timed,range=fresh?newRange():null;
+  mark(fresh&&!$('date').value,'date');
+  mark(fresh&&(range?range.end<=range.start||mistaken(range):!$('startTime').value||!$('endTime').value),'startTime','endTime');
   [...$('gaps').querySelectorAll('input')].forEach((input,i)=>{input.ariaInvalid=String(!!gapError(gaps[i]))});
 }
 function showEnds(except){
@@ -284,6 +290,7 @@ $('save').onclick=async()=>{
     const sport=originalText('type').toLowerCase();
     if([...$('sport').options].some(o=>o.value===sport))$('sport').value=sport;
   }
+  touched.clear();
   track=collect();
   $('heights').checked=false;$('heightError').textContent='';
   const {timed,conflict,front,back,ownLength,ownTime}=track;
@@ -301,6 +308,7 @@ $('save').onclick=async()=>{
   update();
   $('saveDialog').showModal();
 };
+$('saveForm').addEventListener('input',e=>touched.add(e.target.id),true);
 $('saveForm').oninput=update;
 $('cancelSave').onclick=()=>$('saveDialog').close();
 $('saveForm').onsubmit=e=>{

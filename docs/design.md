@@ -2,7 +2,7 @@
 
 ## Einstieg
 
-Der Klickprototyp startet zum Ausprobieren mit einer Beispielstrecke auf der Vektorkarte OpenFireMap. Als Ersatz dient die gedämpfte OSM-Standardkarte. Der Schalter **Luftbild** legt ein Bild unter die Karte, ein Regler bestimmt die Stärke. Blau zeigt die Aufzeichnung, Magenta mit hellem Kern den berechneten Weg, Magenta gestrichelt die freie Querung.
+Der Klickprototyp startet mit einer leeren Übersicht der Vektorkarte OpenFireMap und einer Auswahl in der Mitte: **GPX öffnen** oder **Neu zeichnen**. Als Ersatz dient die gedämpfte OSM-Standardkarte. Der Schalter **Luftbild** legt ein Bild unter die Karte, ein Regler bestimmt die Stärke. Blau zeigt die Aufzeichnung, Magenta mit hellem Kern den berechneten Weg, Magenta gestrichelt die freie Querung.
 
 Für den späteren Pilot gilt folgender Einstieg.
 
@@ -45,7 +45,7 @@ Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, feste Farbrolle
 
 Linien erreichen mindestens 3:1 gegen den Wald der Karte, Texte mindestens 4,5:1. Nutzerentscheidung vom 26.12.2026.
 
-Auf dem Handy liegt die aktuelle Aktion unten in Daumenreichweite, am Desktop schwebt sie über der Karte. Dialoge dürfen den bearbeiteten Abschnitt nicht verdecken. Zwei Finger zoomen, Wischen verschiebt die Karte, erst ein abgeschlossener Tipp setzt einen Punkt. Touchziele mindestens 44 × 44 CSS-Pixel. Tastatursteuerung über Kartenmitte, Pfeiltasten, Eingabe, Escape und eine geordnete Punktliste. Fokus nach Dialogschluss zurück zum Auslöser. Statusänderungen für Screenreader ankündigen.
+Auf dem Handy liegt die aktuelle Aktion unten in Daumenreichweite, am Desktop schwebt sie über der Karte. Dialoge dürfen den bearbeiteten Abschnitt nicht verdecken. Zwei Finger zoomen, Wischen verschiebt die Karte, erst ein abgeschlossener Tipp setzt einen Punkt. Touchziele mindestens 44 × 44 CSS-Pixel, nur der Griff zum Einfügen hat 40. Tastatursteuerung über Kartenmitte, Pfeiltasten, Eingabe, Escape und eine geordnete Punktliste. Fokus nach Dialogschluss zurück zum Auslöser. Statusänderungen für Screenreader ankündigen.
 
 ## Fehlertexte
 

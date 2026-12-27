@@ -15,7 +15,15 @@
   <button class="primary" id="save" data-icon="save">GPX speichern</button>
 </header>
 <main>
-  <div id="map" role="application" aria-label="Karte"></div>
+  <section id="start" class="card" aria-labelledby="startTitle">
+    <h2 id="startTitle">Was möchtest du tun?</h2>
+    <p>Öffne deine Aufzeichnung, um sie zu ergänzen oder zu kürzen. Oder zeichne eine neue Strecke.</p>
+    <button id="startOpen" class="primary" data-icon="open">GPX öffnen</button>
+    <button id="startNew" data-icon="pen">Neu zeichnen</button>
+    <p>Deine Datei bleibt auf diesem Gerät. <a href="datenschutz/" target="_blank">Mehr zum Datenschutz</a></p>
+  </section>
+  <div id="map" role="application" aria-label="Karte" aria-describedby="mapHelp"></div>
+  <p id="mapHelp" hidden>Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.</p>
   <section class="summary card" aria-label="Strecke">
     <small aria-hidden="true">STRECKE</small>
     <div role="status"><strong id="km"></strong> km <span id="points"></span></div>
@@ -41,35 +49,39 @@
 </main>
 <script src="vendor/leaflet.js"></script>
 <script src="routing.js"></script>
+<dialog id="ask" role="alertdialog" aria-labelledby="askText">
+  <p id="askText"></p>
+  <div class="actions"><button id="askNo" autofocus>Abbrechen</button><button id="askYes" class="primary"></button></div>
+</dialog>
 <dialog id="saveDialog" aria-labelledby="saveTitle">
   <form id="saveForm" autocomplete="off" novalidate>
     <h2 id="saveTitle">Speichern</h2>
-    <div class="pair" role="radiogroup" aria-labelledby="saveTitle">
+    <fieldset class="pair"><legend class="unseen">Speichern als</legend>
       <label class="pick"><input type="radio" name="kind" value="course"><b>Strecke</b><span>Ohne Zeiten, zum Nachlaufen</span></label>
       <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
-    </div>
-    <label class="field">Name<input id="trackName" maxlength="80"></label>
+    </fieldset>
+    <label class="field" for="trackName">Name<input id="trackName" maxlength="80"></label>
     <div id="newTimes">
       <div class="pair">
-        <label class="field">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
-        <label class="field">Datum<input id="date" type="date"></label>
+        <label class="field" for="sport">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
+        <label class="field" for="date">Datum<input id="date" type="date" aria-describedby="saveNote"></label>
       </div>
       <div class="pair">
-        <label class="field">Start<input id="startTime" type="time"></label>
-        <label class="field">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
+        <label class="field" for="startTime">Start<input id="startTime" type="time" aria-describedby="saveNote"></label>
+        <label class="field" for="endTime">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
       </div>
     </div>
     <dl id="facts"></dl>
     <div id="gaps"></div>
     <div class="pair" id="before">
-      <label class="field">Dauer vorn ergänzt<input id="beforeTime" aria-describedby="saveNote" placeholder="min:s"></label>
-      <label class="field">Neuer Start<input id="newStart" type="time" step="1"></label>
+      <label class="field" for="beforeTime">Dauer vorn ergänzt<input id="beforeTime" aria-describedby="saveNote" placeholder="min:s"></label>
+      <label class="field" for="newStart">Neuer Start<input id="newStart" type="time" step="1" aria-describedby="saveNote"></label>
     </div>
     <div class="pair" id="after">
-      <label class="field">Dauer hinten ergänzt<input id="afterTime" aria-describedby="saveNote" placeholder="min:s"></label>
-      <label class="field">Neues Ende<input id="newEnd" type="time" step="1"></label>
+      <label class="field" for="afterTime">Dauer hinten ergänzt<input id="afterTime" aria-describedby="saveNote" placeholder="min:s"></label>
+      <label class="field" for="newEnd">Neues Ende<input id="newEnd" type="time" step="1" aria-describedby="saveNote"></label>
     </div>
-    <label class="check"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
+    <label class="check" for="heights"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
     <p id="heightInfo">Lädt Geländedaten von Amazon. Übertragen wird nur das grobe Gebiet, in dem Höhen fehlen, nicht deine Strecke.</p>
     <p id="heightSource" hidden>Berechnete Werte aus einem groben Raster. Quelle: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a> (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)</p>
     <p id="heightError" class="error" role="alert"></p>

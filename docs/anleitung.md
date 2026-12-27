@@ -29,7 +29,7 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 
 ## Ganzen Weg zeichnen
 
-**Neu** wählen, dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
+**Neu zeichnen** wählen, später **Neu**. Zuerst auf deine Gegend tippen, bis die Wege zu sehen sind. Dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
 
 ## Werkzeuge
 
