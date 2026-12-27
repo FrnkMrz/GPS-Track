@@ -1192,6 +1192,23 @@ const server=http.createServer((q,r)=>{
     assert(fresh[0].time>at(20)&&fresh[0].time<at(70),fresh[0].time);
     for(let n=0;n<3;n++)await page.click('#undo');
     assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent]),whole);
+    // PR #60 Codex finding: when the cut-out piece ends right before a short rest (< 20 m), the goal marker must still appear and close the gap.
+    {
+      const segA=[[49.5500,11.3500,'08:00:00'],[49.5504,11.3500,'08:00:30'],[49.5508,11.3500,'08:01:00'],[49.5512,11.3500,'08:01:30']];
+      const segB=[[49.55125,11.3500,'08:02:00'],[49.5520,11.3500,'08:03:00']];
+      await openGaps(withSegments(segA,segB),4);
+      await page.locator('.anchor.start').click();
+      await page.click('#replace');
+      await page.locator('#cutAt').fill('1');
+      await page.locator('#cutTo').fill('3');
+      await page.click('#cutDone');
+      assert.equal(await page.evaluate(()=>parts.some(p=>p.rest)),true);
+      assert.equal(await page.locator('.anchor.goal').count(),1);
+      await page.evaluate(()=>{magnetic=false;return add([49.5506,11.3505])});
+      assert.equal(await page.locator('.anchor.goal').count(),1);
+      await page.locator('.anchor.goal').press('Enter');
+      await page.waitForFunction(()=>!parts.some(p=>p.gap&&!p.rest));
+    }
     // Along the ways, with one tap on the gap.
     await page.evaluate(()=>{dirty=false;reset([])});
     // Recorded along a real way, with a wrong corner in the middle.
