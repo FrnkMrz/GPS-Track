@@ -25,7 +25,7 @@ Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden. G
 1. Die graue Punktlinie mit der Aufschrift **Lücke** antippen. Sie schließt sich entlang der Wege.
 2. Bist du anders gelaufen, den Griff in der Mitte auf den richtigen Weg ziehen.
 
-Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann nicht zur Länge.
+Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann nicht zur Länge. Hast du sie erst zum Teil gezeichnet, geht nur **Strecke**. Für eine **Aktivität** zuerst schließen.
 
 ## Ganzen Weg zeichnen
 

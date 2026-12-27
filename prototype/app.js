@@ -530,10 +530,15 @@ $('move').onclick=e=>{
   $('map').focus({preventScroll:true});
 };
 // A07: a recording that began too early or ran on too long is cut at its start or end.
-const cuttable=i=>i!==null&&parts.length>1&&(!i||i===parts.length-1)&&measuredAt(i);
+// Only where something can go and something stays.
+function cuttable(i){
+  if(i===null||parts.length<2||i&&i!==parts.length-1||!measuredAt(i))return false;
+  const ends=cutEnds(parts,!i);
+  return ends.length>2&&trackLength(cutParts(parts,!i,ends.at(i?-2:1)))>=1;
+}
 const trackLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='gap'?sum:sum+lineLength(s.line),0);
 $('cut').onclick=()=>{
-  const spots=cutSpots(parts),start=!selected,range=$('cutAt');
+  const start=!selected,spots=cutEnds(parts,start),range=$('cutAt');
   cutting={start,spots};
   selected=null;
   for(const id of ['move','cut','remove','tools'])$(id).hidden=true;
@@ -553,7 +558,8 @@ function showCut(){
   Object.assign(cutting,{next,less});
   drawing.clearLayers();
   handles.clearLayers();
-  const gone=(start?spots.slice(0,at+1):spots.slice(at)).map(([j,k])=>parts[j].line[k]);
+  const all=cutSpots(parts),here=all.findIndex(([a,b])=>a===j&&b===k);
+  const gone=(start?all.slice(0,here+1):all.slice(here)).map(([j,k])=>parts[j].line[k]);
   for(const [color,weight,dashArray] of [['white',6,null],['#5a6170',3,'5 6']])L.polyline(gone,{interactive:false,color,weight,dashArray,smoothFactor:1,kind:'cut'}).addTo(drawing);
   for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
   const symbol=(at,name)=>L.marker(at,{interactive:false,keyboard:false,icon:L.divIcon({className:'anchor '+name,iconSize:[44,44]})}).addTo(drawing);

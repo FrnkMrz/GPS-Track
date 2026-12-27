@@ -50,7 +50,8 @@ Auf dem Handy liegt die aktuelle Aktion unten in Daumenreichweite, am Desktop sc
 ## Fehlertexte
 
 - „Kein Fußweg gefunden. Verschiebe den Punkt oder verbinde direkt.“
-- „Die Endzeit liegt vor dem Start. Prüfe Datum und Uhrzeit.“
+- „Das Ende liegt vor dem Start. Prüfe Datum und Uhrzeit.“
+- „Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.“
 - „Diese Datei enthält nur Wegpunkte. Öffne eine GPX-Datei mit einer Trackaufzeichnung.“
 - „Die Berechnung dauert länger. Dein bisheriger Track ist erhalten.“
 

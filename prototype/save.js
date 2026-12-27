@@ -6,13 +6,16 @@ let track=null;
 // Points in walking order. A stop at one place has several recorded points, all of them stay.
 function collect(){
   // breaks: points that begin a new segment, also where the file had a straight line across a gap. filled: closed gaps.
-  const points=[],breaks=new Set(),filled=[];
+  // joined: breaks the file did not have. A jump in the recording that nobody touched stays inside its segment.
+  const points=[],breaks=new Set(),joined=new Set(),filled=[];
+  const jump=p=>p.gap&&p.joined&&p.line.every(q=>recorded.has(q));
   parts.forEach((p,i)=>{
     const from=points.length-1;
     for(const q of i?p.line.slice(1):p.line){
       const before=points.at(-1);
       if(before&&(q===before||!recorded.has(q)&&distance(q,before)===0))continue;
       if(p.gap)breaks.add(points.length);
+      if(jump(p))joined.add(points.length);
       points.push(q);
     }
     if(!p.closes)return;
@@ -27,7 +30,10 @@ function collect(){
   // Even one measured time is fixed. It only says nothing about the pace.
   const timed=first>=0;
   const known=times.flatMap((t,i)=>t===null?[]:[i]),gaps=[];
+  // Metres drawn into gaps that are still open. When these places were reached is unknown.
+  let half=0;
   for(const {from,to} of filled){
+    if(breaks.has(from)&&!recorded.has(points[from])||breaks.has(to+1)&&!recorded.has(points[to])){half+=along[to]-along[from];continue}
     const a=known.findLast(k=>k<=from),b=known.find(k=>k>=to);
     // a, b: the measured times around the gap. from: where it begins, that is where the pause was.
     if(a!==undefined&&b!==undefined)gaps.push({a,b,from,length:along[to]-along[from],span:along[b]-along[a],time:times[b]-times[a],pause:0});
@@ -40,10 +46,10 @@ function collect(){
     for(let k=a+1;k<=b;k++)if(breaks.has(k))return;
     ownLength+=along[b]-along[a];ownTime+=times[b]-times[a];
   });
-  const open=parts.filter(p=>p.gap&&!p.rest).length;
-  return {draft,parts,points,along,times,first,last,timed,breaks,gaps,open,ownLength,ownTime,
+  const open=parts.filter(p=>p.gap&&!p.rest&&!jump(p)).length,jumps=parts.filter(jump).length;
+  return {draft,parts,points,along,times,first,last,timed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
-    heights:null,loading:false,
+    heights:null,loading:false,late:{},
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
 }
 const child=(node,tag)=>[...node?.children||[]].find(c=>c.localName===tag);
@@ -72,27 +78,30 @@ function gapError(g){
 }
 // Nobody covers a way in no time.
 const noTime=()=>track.front>0&&track.before===0||track.back>0&&track.after===0;
+// Slower than 30 min/km. Together with half a day it is a slip of the clock, not a walk past midnight.
+const SLOW=1800,HALF_DAY=12*3600000;
+const mistaken=range=>range.overnight&&range.end-range.start>HALF_DAY&&(range.end-range.start)/track.along.at(-1)>SLOW;
 // The complete list of times, or null while something is missing.
 function allTimes(){
-  const {along,times,timed,conflict,before,after,gaps}=track;
-  if(timed)return conflict||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
+  const {along,times,timed,conflict,before,after,gaps,half}=track;
+  if(timed)return conflict||half||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
   const range=newRange();
-  if(!range||range.end<=range.start)return null;
+  if(!range||range.end<=range.start||mistaken(range))return null;
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
 }
 function update(){
-  const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,open,ownLength,ownTime}=track,activity=chosen()==='activity';
+  const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,ownLength,ownTime}=track,activity=chosen()==='activity';
   const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
-  $('gaps').hidden=!activity||conflict;
+  $('gaps').hidden=!activity||conflict||!!half;
   $('before').hidden=!activity||conflict||!front;
   $('after').hidden=!activity||conflict||!back;
   if(!activity){
     facts.push(['Länge',km(along.at(-1))+' km']);
     note=original?(heights?'Gespeichert werden Weg und Höhen, ohne Zeiten und Sensorwerte.':'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
   }else if(timed){
-    const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]);
+    const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
     const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
     facts.push(first===last?['Gemessene Zeit',clock(times[first]),'recorded']:['Aufgezeichnet',km(length)+' km · '+clock(times[first],false)+' bis '+clock(times[last],false),'recorded']);
     if(front>0)end('Vorn',points[0],front);
@@ -103,18 +112,24 @@ function update(){
       fast||=time/g.span<150;
       facts.push([gaps.length>1?'Lücke '+(i+1):'Lücke',km(g.length)+' km'+(time>0?' · '+pace(time,g.span):''),'added']);
     });
+    if(half)facts.push(['In offener Lücke',km(half)+' km','added']);
     if(back>0)end('Hinten',points.at(-1),back);
+    const slow=[[front,track.before],[back,track.after]].some(([m,time])=>m>0&&time>60000&&time/m>SLOW);
     if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
+    else if(half)error='Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.';
+    else if(front>0&&late.before)error='Der neue Start liegt nach dem Beginn der Aufzeichnung ('+clock(times[first])+'). Prüfe die Uhrzeit.';
+    else if(back>0&&late.after)error='Das neue Ende liegt vor dem Ende der Aufzeichnung ('+clock(times[last])+'). Prüfe die Uhrzeit.';
     else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
     else if(noTime())error='Die ergänzte Strecke braucht eine Dauer über 0:00.';
     else if(gaps.some(gapError))error=gaps.map(gapError).find(Boolean);
-    else if(front>0||back>0||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>0||back>0)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
+    else if(front>0||back>0||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(slow?'Eine ergänzte Strecke wäre sehr langsam. Stimmt die Dauer? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>0||back>0)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
     else note='Die aufgezeichneten Zeiten bleiben unverändert.';
   }else{
     const range=newRange();
     facts.push(['Länge',km(along.at(-1))+' km']);
     if(!range)error='Trage Datum, Start und Ende ein.';
     else if(range.end<=range.start)error='Start und Ende sind gleich.';
+    else if(mistaken(range))error='Das Ende liegt vor dem Start. Prüfe Datum und Uhrzeit.';
     else{
       const time=range.end-range.start;
       facts.push(['Dauer',formatDuration(time)+(time<3600000?' min':' h')],['Tempo',pace(time,along.at(-1))]);
@@ -126,6 +141,7 @@ function update(){
     facts.push(['Höhenmeter',up+' m bergauf, '+down+' m bergab']);
   }
   if(open&&!error)note=(open===1?'Eine Lücke ist':open+' Lücken sind')+' noch offen und '+(open===1?'bleibt':'bleiben')+' in der Datei. '+note;
+  if(jumps&&!error)note=(jumps===1?'Ein GPS-Sprung bleibt':jumps+' GPS-Sprünge bleiben')+' wie in deiner Datei. '+note;
   if(loading)note='Höhen werden geladen …';
   $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
@@ -163,11 +179,14 @@ function showGaps(){
 }
 // Duration and clock time of an added end describe the same thing, so each follows the other.
 function bindEnd(key,durationId,clockId,from){
-  $(durationId).oninput=()=>{track[key]=parseDuration($(durationId).value);showEnds(durationId);update()};
+  $(durationId).oninput=()=>{track.late[key]=false;track[key]=parseDuration($(durationId).value);showEnds(durationId);update()};
   $(clockId).oninput=()=>{
     const text=$(clockId).value;
     // The fields show whole seconds.
     track[key]=text?timeTo(Math.floor(from()/1000)*1000,text,key==='before'?-1:1):null;
+    // The next such time would be almost a day away: it lies on the wrong side of the recording.
+    track.late[key]=track[key]>HALF_DAY;
+    if(track.late[key])track[key]=null;
     showEnds(clockId);update();
   };
 }
@@ -206,7 +225,7 @@ function buildGpx(times,name){
   let segment=add(trk,'trkseg');
   const rests=times&&track.timed?pauses():new Map();
   track.points.forEach((p,i)=>{
-    if(track.breaks.has(i))segment=add(trk,'trkseg');
+    if(track.breaks.has(i)&&!track.joined.has(i))segment=add(trk,'trkseg');
     writePoint(p,i);
     // The rest itself: a second point at the same place, when the way goes on.
     if(!rests.get(i))return;
@@ -214,7 +233,7 @@ function buildGpx(times,name){
     again.setAttribute('lat',p[0]);again.setAttribute('lon',p[1]);
     const height=track.heights?track.heights[i]:measuredHeight(p);
     if(height!==null)add(again,'ele',height);
-    add(again,'time',new Date(times[i]+rests.get(i)).toISOString().replace('.000Z','Z'));
+    add(again,'time',new Date(Math.round(times[i]+rests.get(i))).toISOString().replace('.000Z','Z'));
   });
   function writePoint(p,i){
     const iso=times&&new Date(Math.round(times[i])).toISOString().replace('.000Z','Z'),source=times&&recorded.get(p)?.node;
@@ -253,7 +272,7 @@ $('heights').onchange=async()=>{
   if(!current.loading)return;
   try{
     const measured=points.map(measuredHeight);
-    const heights=measured.includes(null)?fillHeights(along,measured,await terrainHeights(points)):measured;
+    const heights=measured.includes(null)?fillHeights(along,measured,await terrainHeights(points),current.breaks):measured;
     if(outdated())return;
     current.heights=heights;
   }catch{
