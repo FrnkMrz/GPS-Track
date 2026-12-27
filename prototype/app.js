@@ -348,13 +348,14 @@ function render(message,pick=null){
   }
   let shown=0;
   parts.forEach((p,i)=>{
-    // A rest needs no points to drag. Start and end are always there, that is where the track grows.
-    if(i&&i<parts.length-1&&(p.rest||parts[i+1].rest))return;
-    shown++;
     const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
-    const measured=measuredAt(i);
     // The other side of the gap that is being drawn. A tap on it joins the recording again.
     const goal=!!inGap&&i===(inGap.back?gap-1:gap);
+    // A rest needs no points to drag. Start, end and points beside an open gap stay reachable.
+    const openGap=p.gap&&!p.rest||parts[i+1]?.gap&&!parts[i+1].rest;
+    if(i&&i<parts.length-1&&!goal&&!active&&!openGap&&(p.rest||parts[i+1].rest))return;
+    shown++;
+    const measured=measuredAt(i);
     const marker=L.marker(p.line.at(-1),{
       // Start and end lie above their neighbours, they are needed most.
       zIndexOffset:goal?600:start||end?400:0,
