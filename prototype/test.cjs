@@ -43,7 +43,7 @@ const server=http.createServer((q,r)=>{
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
-  const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
+  const page=await browser.newPage({locale:'de-DE',hasTouch:true,viewport:{width,height:780}});
   page.setDefaultTimeout(+process.env.WAIT||30000);
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
@@ -107,7 +107,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz Deutsch · km.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -1589,7 +1589,7 @@ const server=http.createServer((q,r)=>{
     // Typing the name says nothing new.
     const said=await page.evaluate(()=>{window.said=0;new MutationObserver(()=>said++).observe($('saveNote'),{childList:true,characterData:true,subtree:true})}).then(async()=>{await page.locator('#trackName').pressSequentially('abc');return page.evaluate(()=>said)});
     assert.equal(said,0);
-    assert.equal(await page.locator('fieldset legend').textContent(),'Speichern als');
+    assert.equal(await page.locator('#saveForm fieldset legend').textContent(),'Speichern als');
     await page.click('#cancelSave');
     await page.evaluate(()=>{dirty=false;reset([])});
   }
@@ -1815,8 +1815,70 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
     assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
   }
-  // Strong magnification and phones in landscape: nothing covers a control.
+  // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
   const size=page.viewportSize();
+  const german=async()=>page.evaluate(()=>[...[...document.querySelectorAll('header,main,dialog[open]')].map(e=>e.innerText),...[...document.querySelectorAll('[aria-label],[title]')].filter(e=>!e.closest('.leaflet-control-attribution')).map(e=>e.ariaLabel+' '+e.title)].join('\n').split('\n').filter(l=>/[äöüß„]|\\b(Punkt|Strecke|Weg|Start und)\\b/.test(l)&&!/Bayerische|© Daten/.test(l)));
+  const view=async(language,units,key)=>{
+    if(key)await page.locator('#view').press('Enter');else await page.click('#view');
+    await page.locator('#viewForm input[value='+language+']').check();
+    await page.locator('#viewForm input[value='+units+']').check();
+  };
+  const recorded=(a,b,from)=>'<trkseg>'+Array.from({length:9},(_,i)=>'<trkpt lat="'+(a[0]+(b[0]-a[0])*i/8)+'" lon="'+(a[1]+(b[1]-a[1])*i/8)+'"><time>'+new Date(from+i*30000).toISOString()+'</time></trkpt>').join('')+'</trkseg>';
+  const t0=Date.UTC(2026,11,26,8);
+  await page.evaluate(()=>{dirty=false;reset([])});
+  await page.setInputFiles('#file',{name:'t.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Run</name>'+recorded([49.55,11.35],[49.555,11.355],t0)+recorded([49.557,11.358],[49.56,11.361],t0+400000)+'</trk></gpx>')});
+  await page.waitForFunction(()=>parts.length===4);
+  const same=await page.evaluate(()=>{window.kept=parts;return localStorage.length});
+  assert.equal(same,0);
+  await view('en','mi');
+  assert.deepEqual(await checked(),[]);
+  assert.deepEqual(await german(),[]);
+  await page.locator('#viewForm input[value=mi]').press('Enter');
+  await page.waitForFunction(()=>document.activeElement.id==='view');
+  assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
+  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles']);
+  assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
+  assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
+  await page.locator('.anchor.stop').press('Enter');
+  assert.match(await page.textContent('#hint'),/^Finish selected\..*“Trim”/);
+  assert.deepEqual(await german(),[]);
+  await page.click('#cut');
+  assert.match(await page.textContent('#hint'),/^Move the slider/);
+  assert.deepEqual(await german(),[]);
+  await page.click('#cutCancel');
+  await page.evaluate(async()=>{magnetic=false;await closeGap(2);atStart=false;await add([49.558,11.362])});
+  await page.click('#save');
+  assert.match(await page.textContent('#facts'),/Recorded\d\.\d\d mi · \d\d:\d\d to \d\d:\d\d.*min\/mi/);
+  assert.match(await page.textContent('#saveNote'),/Suggested from your pace \([\d:]+ min\/mi\)/);
+  assert.deepEqual(await german(),[]);
+  assert.deepEqual(await checked(),[]);
+  await page.click('#cancelSave');
+  // English words are as long as they are. The most crowded state fits on small phones too.
+  for(const [w,h] of [[320,568],[375,667],[640,400]]){
+    await page.setViewportSize({width:w,height:h});
+    await page.evaluate(()=>{dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false});
+    await page.waitForTimeout(100);
+    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('header button,main button,#hint,.leaflet-control-attribution')].filter(e=>e.offsetWidth).filter(e=>{const b=e.getBoundingClientRect();return b.left<-1||b.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.id||e.className)),[],w+'x'+h);
+  }
+  await page.setViewportSize(size);
+  // Kept for the next visit, together with the texts that are written while it runs.
+  await page.evaluate(()=>{dirty=false});
+  await page.reload();
+  assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
+  assert.deepEqual(await german(),[]);
+  // And back, with the keyboard. A broken entry in the storage does no harm.
+  await view('de','km',true);
+  await page.click('#viewForm button');
+  assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
+  for(const bad of ['{','null','{"language":"fr","units":3}']){
+    await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
+  }
+  await page.waitForFunction(()=>base);
+  await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
+  await openRecording(recordedXml);
+  // Strong magnification and phones in landscape: nothing covers a control.
   for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
@@ -1838,6 +1900,14 @@ const server=http.createServer((q,r)=>{
   console.log(engine,width,mode,'OK',km);
   await page.close();
  };
+ // A15: without a choice the page follows the browser.
+ for(const [locale,...expected] of [['en-US','en','mi','English · mi'],['sv-SE','en','km','English · km'],['de-AT','de','km','Deutsch · km']]){
+  const guest=await browser.newPage({locale});
+  await guest.route(u=>!u.href.startsWith(home),r=>r.abort());
+  await guest.goto(home);
+  assert.deepEqual(await guest.evaluate(()=>[document.documentElement.lang,units,$('view').textContent,localStorage.length]),[...expected,0],locale);
+  await guest.close();
+ }
  // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.
  const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
  await probe.close();
