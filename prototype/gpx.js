@@ -2,9 +2,10 @@
 const GPX='http://www.topografix.com/GPX/1/1';
 // Elements without a namespace may not stand inside extensions, so they get this one.
 const BARE='https://missingmile.openfiremap.org/gpx/ohne-namensraum';
-// XHTML, SVG, MathML, XSLT and XInclude. A browser opening the file would run or load what is in them.
-const PLAIN=['http://www.w3.org/2001/XMLSchema-instance','http://www.w3.org/XML/1998/namespace','http://www.w3.org/2000/xmlns/'];
-const active=ns=>/^http:\/\/www\.w3\.org\//.test(ns||'')&&!PLAIN.includes(ns);
+// Formats that a browser opening the file would run or load. Other data of the W3C, such as RDF or positions, is harmless and stays.
+const ACTIVE=['1999/xhtml','2000/svg','1998/Math/MathML','1999/XSL/Transform','2001/XInclude','2003/XInclude','2001/xml-events','2002/xforms','ns/xbl'].map(n=>'http://www.w3.org/'+n)
+  .concat('http://www.mozilla.org/xbl','http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul');
+const active=ns=>ACTIVE.includes(ns);
 const harmful=e=>active(e.namespaceURI)||/^script$/i.test(e.localName);
 const childrenOf=(node,...tags)=>[...node?.children||[]].filter(c=>tags.includes(c.localName));
 function clean(node){

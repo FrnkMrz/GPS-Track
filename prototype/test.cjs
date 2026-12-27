@@ -636,6 +636,14 @@ const server=http.createServer((q,r)=>{
     const safe=(await download()).bytes.toString();
     assert.doesNotMatch(safe,/alert|onload|onclick|<\w*:?script|<s:svg|<h:/);
     assert.equal((safe.match(/<x:hr>150<\/x:hr>/g)||[]).length,5);
+    // Harmless data under other addresses of the W3C stays, also its attributes.
+    const passive='<extensions xmlns:g="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:r="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:l="http://www.w3.org/1999/xlink"><g:alt>400</g:alt><r:Description r:about="urn:a" l:href="https://example.org" xml:lang="de">T</r:Description></extensions>';
+    await page.evaluate(()=>{dirty=false});
+    await openRecording(recordedXml.replace(/<extensions>.*?<\/extensions>/g,passive));
+    await page.click('#save');
+    assert.doesNotMatch(await page.textContent('#saveNote'),/Programmcode/);
+    const calm=(await download()).bytes.toString();
+    assert.equal((calm.match(/<g:alt>400<\/g:alt><r:Description r:about="urn:a" l:href="https:\/\/example\.org" xml:lang="de">T</g)||[]).length,4);
     // No namespace at all: one level of extensions, nothing lost.
     const bare=recordedXml.replace(/ xmlns(:x)?="[^"]*"/g,'').replaceAll('x:','').replace('<type>','<link href="https://example.org"><text>T</text></link><type>');
     await page.evaluate(()=>{dirty=false});
