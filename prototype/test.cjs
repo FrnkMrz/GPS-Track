@@ -824,6 +824,10 @@ const server=http.createServer((q,r)=>{
       assert.deepEqual(long,[Array(12).fill(0).map((_,i)=>String(i+1)),long[1],true,'none']);
       assert(long[1].length>0&&long[1].length<12);
       await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
+      // They are measured like the length that is shown.
+      const off=await page.evaluate(()=>{const all=parts,from=[49.55,11.35];parts=[{line:[from]},{line:[from,[50.45,11.35]],free:true}];render();map.setView([50,11.35],14,{animate:false});const out=[];map.eachLayer(l=>{if(l.options.icon?.options.className==='milestone')out.push(Math.abs(map.distance(from,l.getLatLng())-1000*l.options.icon.options.html))});parts=all;render();return [out.length,Math.max(...out)]});
+      assert(off[0]===100&&off[1]<2,off.join());
+      await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
     }
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);

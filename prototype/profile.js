@@ -182,7 +182,8 @@ if(typeof document!=='undefined')(()=>{
   let placed=[],placedFor=null;
   function showStones(){
     if(placedFor?.parts!==parts||placedFor.units!==units){
-      placed=stonePlaces(parts,perUnit(),distance);
+      // Measured like the length shown and the profile, or stone 100 would lie 100 m beside it.
+      placed=stonePlaces(parts,perUnit(),map.distance.bind(map));
       placedFor={parts,units};
     }
     stones.clearLayers();
