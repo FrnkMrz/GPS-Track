@@ -248,6 +248,8 @@ const ENGLISH={
   'Eine ergänzte Strecke wäre sehr langsam. Stimmt die Dauer?':'An added section would be very slow. Is the duration right?',
   'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause.':'In gaps the time is spread evenly, after the rest.',
   'Vorschlag nach deinem Tempo ({}), du kannst ihn ändern.':'Suggested from your pace ({}), you can change it.',
+  'Tippe auf die Strecke, um dort ein Stück zu ersetzen, oder auf ein Ende zum Verlängern.':'Tap the track to replace a piece there, or tap one end to extend it.',
+  'Auswahl aufheben':'Clear selection',
   'Mehr':'More',
   'Weniger':'Less',
   'Mehr Quellenangaben':'More credits',

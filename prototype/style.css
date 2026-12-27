@@ -65,7 +65,7 @@ strong{font-size:23px}
 .layers{right:10px;top:12px;padding:4px}
 .group{padding:4px;gap:0}
 .zoom{right:10px;bottom:calc(var(--credit,12px) + 205px)}
-/* Four buttons for a recorded point take two rows. */
+/* The buttons for a recorded point take two rows. */
 .point:has(#lay:not([hidden])){max-width:290px}
 body:has(#lay:not([hidden])) .zoom{bottom:calc(var(--credit,12px) + 257px)}
 .dock{bottom:calc(var(--credit,12px) + 24px);width:96%}
