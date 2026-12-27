@@ -151,16 +151,82 @@ function addTile(tx,ty,features){
 
 // The nearest way in the tile of the point and the eight around it. That is at least 700 m, no edit needs more than 30.
 function snap(point){
-  const k=scale(point[0]),[tx,ty]=toGrid(point).map(v=>Math.floor(v/EXTENT));
   let nearest={offset:Infinity};
+  eachWay(point,found=>{if(found.offset<nearest.offset)nearest=found});
+  return nearest;
+}
+function eachWay(point,use){
+  const k=scale(point[0]),[tx,ty]=toGrid(point).map(v=>Math.floor(v/EXTENT));
   for(let x=tx-1;x<=tx+1;x++)for(let y=ty-1;y<=ty+1;y++)for(const edge of edges.get(x+'/'+y)||[]){
     const a=edge[0].point,b=edge[1].point;
     const u=(a[1]-point[1])*k,v=(a[0]-point[0])*METER,dx=(b[1]-a[1])*k,dy=(b[0]-a[0])*METER;
     const t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1)));
-    const offset=Math.hypot(u+t*dx,v+t*dy);
-    if(offset<nearest.offset)nearest={edge,offset,point:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
+    use({edge,offset:Math.hypot(u+t*dx,v+t*dy),point:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]});
   }
-  return nearest;
+}
+// The ways somebody walked while these points were measured, one place for each point. The nearest way alone is often
+// the wrong one, at a crossing for instance. So every place has to be reachable from the one before in about the distance
+// covered (map matching after Newson and Krumm, 2009). Where no way fits, the place is the point itself, marked free.
+const MATCH=25;
+function match(points){
+  let before=null;
+  for(let i=0;i<points.length;i++){
+    const near=[];
+    eachWay(points[i],found=>{if(found.offset<=MATCH)near.push({...found,cost:found.offset**2/72})});
+    const here=[{free:true,offset:0,point:points[i],cost:9},...near.sort((a,b)=>a.offset-b.offset).slice(0,10)];
+    if(before){
+      const covered=distance(points[i-1],points[i]),best=here.map(()=>({cost:Infinity}));
+      for(const from of before){
+        const reach=from.free?null:around(from,covered*2+40);
+        here.forEach((to,k)=>{
+          let step=from.free&&to.free?0:6;
+          if(!from.free&&!to.free){
+            const way=from.edge===to.edge?distance(from.point,to.point):Math.min(...to.edge.map(n=>(reach.get(n)??Infinity)+distance(n.point,to.point)));
+            step=Math.abs(way-covered)/4;
+          }
+          if(from.cost+step<best[k].cost)best[k]={cost:from.cost+step,from};
+        });
+      }
+      here.forEach((to,k)=>{to.cost+=best[k].cost;to.from=best[k].from});
+    }
+    before=here;
+  }
+  const places=[];
+  for(let place=before?.reduce((a,b)=>b.cost<a.cost?b:a);place;place=place.from)places.push(place);
+  return places.reverse();
+}
+// Distance to every corner that can be reached from a place on a way within the limit.
+function around(place,limit){
+  const near=new Map(),open=new Map(place.edge.map(n=>[n,distance(place.point,n.point)]));
+  while(open.size){
+    let next,d=Infinity;
+    for(const [n,away] of open)if(away<d){next=n;d=away}
+    if(d>limit)break;
+    open.delete(next);near.set(next,d);
+    next.links.forEach((length,n)=>{if(!near.has(n)&&d+length<(open.get(n)??Infinity))open.set(n,d+length)});
+  }
+  return near;
+}
+// A measured point lies some metres beside the way. The line meets the way a little further on, not at a right angle.
+function ease(line,offset){
+  if(line.length<3)return line;
+  const [from]=line,limit=Math.min(30,Math.max(10,3*offset),line.slice(2).reduce((sum,p,i)=>sum+distance(line[i+1],p),0)/2);
+  const beside=(p,to)=>{
+    const k=scale(from[0]),x=(to[1]-from[1])*k,y=(to[0]-from[0])*METER,u=(p[1]-from[1])*k,v=(p[0]-from[0])*METER;
+    const t=Math.max(0,Math.min(1,(u*x+v*y)/(x*x+y*y||1)));
+    return Math.hypot(u-t*x,v-t*y);
+  };
+  let best=line,gone=0;
+  const passed=[line[1]];
+  for(let i=2;i<line.length&&gone<limit;i++){
+    const a=line[i-1],b=line[i],length=distance(a,b);
+    for(let d=1;d<=length&&gone+d<=limit;d++){
+      const to=[a[0]+(b[0]-a[0])*d/length,a[1]+(b[1]-a[1])*d/length];
+      if(passed.every(p=>beside(p,to)<=offset+2))best=[from,to,...line.slice(i)];
+    }
+    gone+=length;passed.push(b);
+  }
+  return best;
 }
 // Shortest way from both ends of the starting edge to a virtual destination (A*).
 function route(start,end){

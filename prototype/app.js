@@ -429,13 +429,27 @@ function commitParts(next,message){
   dirty=true;
   render(message);
 }
+// Where the recording left the ways at one of its ends. The stretch before tells which of several ways it was.
+function leave(point){
+  const nearest=snap(point),part=recorded.has(point)&&parts.find(p=>p.source&&(p.line[0]===point||p.line.at(-1)===point));
+  if(!part||part.line.length<3)return nearest;
+  const line=part.line[0]===point?part.line:part.line.toReversed(),last=[point];
+  for(let i=1,gone=0;i<line.length&&gone<150;i++){
+    gone+=distance(line[i-1],line[i]);
+    if(distance(last.at(-1),line[i])>=10)last.push(line[i]);
+  }
+  const place=match(last.reverse()).at(-1);
+  return place.free?nearest:place;
+}
 // Route between two points and keep both exactly, even if they lie beside the path.
 function connect(from,to){
-  const a=snap(from),b=snap(to),line=route(a,b);
+  const a=leave(from),b=leave(to),line=route(a,b);
   if(!line)return null;
-  if(a.offset>0.01)line.unshift(from);else line[0]=from;
-  if(b.offset>0.01)line.push(to);else line[line.length-1]=to;
-  return line;
+  // A step of less than half a metre would only be a kink.
+  if(a.offset>.5)line.unshift(from);else line[0]=from;
+  if(b.offset>.5)line.push(to);else line[line.length-1]=to;
+  const eased=recorded.has(from)&&a.offset>.5?ease(line,a.offset):line;
+  return recorded.has(to)&&b.offset>.5?ease(eased.toReversed(),b.offset).toReversed():eased;
 }
 // Time and original element of every recorded point, found by the point itself. The file it came from.
 const recorded=new WeakMap();
