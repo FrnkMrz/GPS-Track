@@ -1673,6 +1673,15 @@ const server=http.createServer((q,r)=>{
       assert.equal(await page.evaluate(()=>original.getElementsByTagNameNS('*','ele').length),heights,mode);
     }
     const parts2=[at.slice(0,3),at.slice(3)],geo=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[11,49]},properties:{}},{type:'Feature',properties:{name:'Größe & Runde',coordTimes:[[0,1,2].map(time),[3,4].map(time)]},geometry:{type:'MultiLineString',coordinates:parts2.map((l,j)=>l.map((p,i)=>lonLat(p,400+j*3+i)))}}]});
+    // Carried on elsewhere with a new lap. A new lap at the usual distance is no gap.
+    const laps=(...list)=>'<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running">'+list.map(l=>'<Lap><Track>'+l.map(([p,i])=>tp(p,i)).join('')+'</Track></Lap>').join('')+'</Activity></Activities></TrainingCenterDatabase>';
+    for(const [far,shape] of [[.0003,[1,4]],[.01,[1,2,'Lücke',2]]]){
+      const from=[49.55,11.35],to=[49.5503,11.35],on=[to[0]+far,11.35];
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'runden.tcx',mimeType:'application/octet-stream',buffer:Buffer.from(laps([[from,0],[to,1]],[[on,2],[[on[0]+.0003,11.35],3]]))});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.gap?'Lücke':p.line.length)),shape);
+    }
     for(const [name,data,times,extra] of [['lauf.tcx',tcx,true,true],['karte.kml',line,false],['karte.kmz',zip([['bilder/a.kml',Buffer.from('x')],['doc.kml',Buffer.from(line)]]),false],['spur.kml',timed,true],['weg.geojson',geo,true],['weg.zip',zip([['weg.geojson',Buffer.from(geo)]]),true],['weg2.zip',zip([['weg.json',Buffer.from(geo)]],{store:true}),true],['bom.geojson','\ufeff '+geo,true]]){
       await page.evaluate(()=>{dirty=false;reset([])});
       await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});

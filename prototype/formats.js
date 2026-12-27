@@ -59,7 +59,7 @@ const numberIn=(node,tag)=>{const text=node&&all(node,tag)[0]?.textContent.trim(
 function openTcx(doc){
   const tracks=[...all(doc,'Activity'),...all(doc,'Course')].filter(a=>all(a,'Position').length);
   if(tracks.length>1)throw several();
-  const [track]=tracks,course=track?.localName==='Course',lines=[];
+  const [track]=tracks,course=track?.localName==='Course',lines=[],stops=[];
   for(const part of track?all(track,'Track'):[]){
     const points=all(part,'Trackpoint').flatMap(p=>{
       const at=all(p,'Position')[0];
@@ -68,10 +68,15 @@ function openTcx(doc){
       return [course?place:{...place,time:parseTime(all(p,'Time')[0]?.textContent),pulse:numberIn(all(p,'HeartRateBpm')[0],'Value'),steps:numberIn(p,'Cadence')??numberIn(p,'RunCadence'),power:numberIn(p,'Watts')}];
     });
     if(!points.length)continue;
-    // Laps follow each other without a break. Only a second part inside a lap comes after a stop.
-    const stopped=part.previousElementSibling?.localName==='Track';
-    if(lines.length&&!(stopped&&elsewhere(lines.at(-1).at(-1),points[0])))lines.at(-1).push(...points);
-    else lines.push(points);
+    // A second part inside a lap comes after a stop. A new lap usually goes on where the last one ended.
+    lines.push(points);
+    stops.push(part.previousElementSibling?.localName==='Track');
+  }
+  // Watches that save few points leave long steps, also from lap to lap. Only a much longer one is a missing way.
+  const step=(a,b)=>map.distance([a.lat,a.lon],[b.lat,b.lon]),usual=lines.flatMap(l=>l.slice(1).map((p,i)=>step(l[i],p))).reduce((a,b)=>Math.max(a,b),0);
+  for(let i=lines.length-1;i>0;i--){
+    const [a,b]=[lines[i-1].at(-1),lines[i][0]];
+    if(!elsewhere(a,b)||!stops[i]&&step(a,b)<=2*usual)lines.splice(i-1,2,lines[i-1].concat(lines[i]));
   }
   return toGpx({lines,sport:track?.getAttribute('Sport'),name:course?childrenOf(track,'Name')[0]?.textContent.trim():'',
     lost:course?'':'Aus der TCX-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz und Leistung mit. Runden und weitere Werte fallen weg.'});
