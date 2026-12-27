@@ -1,0 +1,10 @@
+// Webseite bei Cloudflare, nur statische Dateien. Veröffentlicht wird nur nach Freigabe, siehe docs/entwicklung.md.
+{
+  "name": "missingmile",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "routes": [{"pattern": "missingmile.openfiremap.org", "custom_domain": true}],
+  "assets": {"directory": "./site/"}
+}

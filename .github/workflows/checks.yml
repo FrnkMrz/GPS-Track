@@ -37,6 +37,8 @@ jobs:
         run: |
           node prototype/check.cjs
           node tests/garmin/pruefen.cjs
+      - name: Dateien der Webseite vollständig
+        run: npm run site
 
   bedienung:
     name: Bedienung ${{ matrix.browser }} ${{ matrix.teil }}
