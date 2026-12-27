@@ -1830,7 +1830,8 @@ const server=http.createServer((q,r)=>{
     window.expected=[];
     const script=document.createElement('script');script.textContent='window.foreign=1';document.head.append(script);
     await fetch('https://example.org/').catch(()=>{});
-    await new Promise(done=>setTimeout(done));
+    // A busy browser reports what it blocked a little later.
+    for(let n=0;n<100&&expected.length<2;n++)await new Promise(done=>setTimeout(done,20));
     const result=[expected,!!window.foreign];delete window.expected;return result;
   }),[['script-src-elem','connect-src'],false]);
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
