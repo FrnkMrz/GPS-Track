@@ -682,10 +682,15 @@ function showCut(){
 const cutPadding={paddingTopLeft:[60,100],paddingBottomRight:[80,190],animate:false};
 $('cutAt').oninput=$('cutTo').oninput=e=>{
   if(!cutting.range)return map.panInside(showCut(),cutPadding);
-  const first=e.target===$('cutAt'),other=$(first?'cutTo':'cutAt'),now=+e.target.value;
-  cutting.set=2;
-  // The two never meet. One pushes the other along.
-  if(first?+other.value<=now:+other.value>=now)other.value=now+(first?1:-1);
+  const first=e.target===$('cutAt'),other=$(first?'cutTo':'cutAt');
+  // Until the second place is chosen it only follows the first.
+  if(first&&cutting.set===1)other.value=+e.target.value+1;
+  else{
+    cutting.set=2;
+    // Each one stops before the other place, which stays where it was put.
+    if(first?+e.target.value>=+other.value:+e.target.value<=+other.value)e.target.value=+other.value+(first?-1:1);
+  }
+  const now=+e.target.value;
   showCut();
   const [j,k]=cutting.spots[now];
   map.panInside(parts[j].line[k],{...cutPadding,paddingBottomRight:[80,240]});

@@ -1079,16 +1079,33 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>place([49.5514,11.35]));
     assert.match(await page.textContent('#hint'),/^Von \d\d:00:20 bis \d\d:01:10, 0,11 km\./);
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
-    // A third tap moves the nearer place, the sliders do the same. They push each other along.
+    // A third tap moves the nearer place, the sliders do the same. Each stops before the other place.
     await page.evaluate(()=>place([49.5512,11.35]));
     assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['2','6']);
     await page.locator('#cutAt').fill('9');
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['9','10']);
-    await page.locator('#cutTo').fill('4');
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['5','6']);
+    await page.locator('#cutAt').fill('3');
+    await page.locator('#cutTo').fill('1');
     assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['3','4']);
+    // The same while dragging with the mouse, all the way to the other end.
+    await page.locator('#cutTo').fill('20');
+    {
+      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2,x=await page.evaluate(()=>{const e=$('cutAt');return 8+(e.offsetWidth-16)*(e.value-e.min)/(e.max-e.min)});
+      await page.mouse.move(b.x+x,y);await page.mouse.down();
+      await page.mouse.move(b.x+b.width/2,y,{steps:4});await page.mouse.move(b.x+b.width-3,y,{steps:4});await page.mouse.up();
+      assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['19','20']);
+    }
+    await page.locator('#cutAt').fill('3');
+    await page.locator('#cutTo').fill('4');
     assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/00:40/);
     await page.keyboard.press('Escape');
     assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
+    // With only one place set, its slider can go both ways.
+    await page.evaluate(()=>place([49.5504,11.35]));
+    await page.locator('#cutAt').fill('8');
+    assert.equal(await page.inputValue('#cutAt'),'8');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('Escape');
     // The second place may lie before the first.
     await page.evaluate(()=>{place([49.5514,11.35]);place([49.5504,11.35])});
     await page.click('#cutDone');
