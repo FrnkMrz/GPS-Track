@@ -988,6 +988,15 @@ const server=http.createServer((q,r)=>{
     }
     await page.click('#undo');
     assert.equal(await page.locator('.gap').count(),1);
+    // Single recorded points at both ends lie at the gap too, and still are start and finish.
+    for(const name of ['start','stop']){
+      await openGaps(withSegments([[49.553,11.352,'08:00:00']],[[49.559,11.365,'08:30:00']]),2);
+      await page.evaluate(()=>fit());
+      await page.locator('.anchor.'+name).press('Enter');
+      assert.match(await page.textContent('#hint'),name==='start'?/^Start ausgewählt/:/^Ende ausgewählt/);
+      await page.click('#join');
+      assert.deepEqual(await page.evaluate(()=>[parts.length,!!parts[1].gap,parts[1].line.length,parts[1].free]),[2,false,2,true],name);
+    }
     // The label of a short gap never covers one of its points, whatever the direction.
     for(const [dy,dx] of [[.0004,0],[.0004,.0001],[-.0004,.0002],[0,.0005],[.0001,.0001]]){
       await openGaps(withSegments([[49.553,11.352,'08:00:00'],[49.554,11.354,'08:10:00']],[[49.554+dy,11.354+dx,'08:20:00'],[49.556,11.356,'08:30:00']]),4);

@@ -381,7 +381,7 @@ function render(message,pick=null){
   showHandles();
   $('move').hidden=selected===null;
   $('move').ariaPressed='false';
-  $('join').hidden=!inGap;
+  $('join').hidden=joinable()<0;
   $('cut').hidden=!cuttable(selected);
   $('replace').hidden=selected===null||!measuredAt(selected)||!replaceable();
   $('remove').hidden=selected===null||!removable(selected);
@@ -633,7 +633,9 @@ function startRange(){
   for(const [id,min,max,value] of [['cutAt',0,last-1,Math.floor(last/3)],['cutTo',1,last,Math.ceil(last*2/3)]])Object.assign($(id),{min,max,value});
   showCut();
 }
-$('join').onclick=()=>{closeGap(gapAt(inGap),true);$('map').focus({preventScroll:true})};
+// The gap beside the chosen point. A single recorded point can be the start or finish and lie at a gap as well.
+const joinable=()=>inGap?gapAt(inGap):selected===null?-1:[selected,selected+1].find(j=>parts[j]?.gap&&!parts[j].rest)??-1;
+$('join').onclick=()=>{closeGap(joinable(),true);$('map').focus({preventScroll:true})};
 $('replace').onclick=()=>{
   startRange();
   $('hint').textContent='Tippe auf die Strecke, wo das falsche Stück beginnt, oder schiebe die Regler.';
