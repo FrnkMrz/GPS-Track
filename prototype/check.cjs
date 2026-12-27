@@ -126,6 +126,26 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
   // The far end of an added or open part is a recorded point too.
   assert.deepEqual(plain(rangeSpots(mixed)).filter(([j]) => !mixed[j].source), [[2, 2], [4, 1]]);
 }
+// A06: FIT, written by a separate program. All ways to write the same values, in both byte orders.
+{
+  const {readFit} = vm.runInNewContext(read('fit.js') + '\n({readFit})', {TextDecoder});
+  const {fit, point, timer, semi, stamp} = require('../tests/fit/erzeugen.cjs'), t = Date.UTC(2026, 11, 26, 8);
+  const file = fit([[0, {0: ['enum', 4]}], timer(t, 0), point([49.55, 11.35], t), point([49.5501, 11.3501], t + 1000, {height: null, pulse: null, steps: null, temperature: null, power: null}, {big: true}),
+    [20, {253: ['uint32', stamp(t + 2000)], 0: ['sint32', null], 1: ['sint32', null], 3: ['uint8', 120]}], timer(t + 5000, 4), timer(t + 60000, 0),
+    [20, {0: ['sint32', semi(-33.9)], 1: ['sint32', semi(-70.6)], 2: ['uint16', 5000]}, {short: stamp(t + 61000), extra: true}], [18, {5: ['enum', 1]}], [12, {3: ['string', 'Läufchen']}]], {head: 12});
+  const got = plain(readFit(new Uint8Array(file)));
+  assert.deepEqual([got.course, got.sport, got.name, got.points.length], [false, 1, 'Läufchen', 3]);
+  assert.deepEqual(got.points.map(p => [p.time - t, p.resumed, p.height === null ? null : Math.round(p.height * 10) / 10, p.pulse, p.steps, p.temperature, p.power]),
+    [[0, false, 400.4, 140, 84, -3, 250], [1000, false, null, null, null, null, null], [61000, true, 500, null, null, null, null]]);
+  got.points.forEach((p, i) => [[49.55, 11.35], [49.5501, 11.3501], [-33.9, -70.6]][i].forEach((v, k) => assert.ok(Math.abs(v - [p.lat, p.lon][k]) < 1e-7)));
+  // Two files joined to one, a planned course, and time counted from switching on the watch.
+  assert.equal(readFit(new Uint8Array(Buffer.concat([file, file]))).points.length, 6);
+  const course = readFit(new Uint8Array(fit([[0, {0: ['enum', 6]}], [31, {5: ['string', 'Runde']}], [20, {253: ['uint32', 77], 0: ['sint32', 1], 1: ['sint32', 1]}]])));
+  assert.deepEqual([course.course, course.name, course.points[0].time], [true, 'Runde', null]);
+  // Every cut and every changed byte is noticed, and nothing runs for ever.
+  for (let n = 1; n < file.length; n++) assert.throws(() => readFit(new Uint8Array(file.subarray(0, n))), undefined, 'gekürzt auf ' + n);
+  for (let n = 0; n < file.length; n++) {const bad = new Uint8Array(file); bad[n] ^= 0x15; assert.throws(() => readFit(bad), undefined, 'Byte ' + n)}
+}
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
 const {terrarium, cells, heightAt, fillHeights, climb, lacking} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb, lacking})');
 assert.equal(terrarium(129, 144, 128), 400.5);

@@ -1,4 +1,5 @@
 // ENGINE=firefox or webkit runs the main paths in that browser, WebKit being what Safari is built on.
+const {fit,zip,point,timer,stamp}=require('../tests/fit/erzeugen.cjs');
 const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwright');
 // On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
 const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
@@ -128,7 +129,7 @@ const server=http.createServer((q,r)=>{
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
-  await page.waitForFunction(()=>/keine GPX-Datei/.test($('hint').textContent));
+  await page.waitForFunction(()=>/weder GPX noch FIT/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
   await page.focus('#startNew');
   await page.keyboard.press('Enter');
@@ -822,7 +823,9 @@ const server=http.createServer((q,r)=>{
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/TCX-Dateien/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Dateien/],
-      [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Dateien/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/KMZ-Dateien/],
+      [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Datei ist beschädigt/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/ZIP-Archiv lässt sich nicht lesen/],
+      [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine FIT- oder GPX-Datei/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
+      [zip([['gross.gpx',Buffer.alloc(6000000,32)]]),/zu groß/],[fit([[20,{253:['uint32',stamp(Date.UTC(2026,11,26))],3:['uint8',120]}]]),/keine Strecke/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
       [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
     ]){
@@ -1576,6 +1579,43 @@ const server=http.createServer((q,r)=>{
   await accessible();
   await page.keyboard.press('Escape');
   assert.equal(await focused(),'save');
+  // A06: a FIT file from a watch, also inside the ZIP archive of Garmin Connect. Stopped and carried on elsewhere: a gap.
+  {
+    const t=Date.UTC(2026,11,26,8),at=[[49.554,11.354],[49.5541,11.3541],[49.5542,11.3542],[49.55421,11.35421],[49.5550,11.3560],[49.5551,11.3561]];
+    const watch=fit([[0,{0:['enum',4]}],timer(t,0),point(at[0],t),point(at[1],t+10000),point(at[2],t+20000),timer(t+21000,4),timer(t+50000,0),point(at[3],t+51000),timer(t+52000,1),timer(t+200000,0),point(at[4],t+201000),point(at[5],t+211000,{pulse:null}),[18,{5:['enum',1]}]]);
+    let kept;
+    for(const [name,buffer] of [['lauf.fit',watch],['1234.zip',zip([['__MACOSX/._1234_ACTIVITY.fit',Buffer.from('x')],['1234_ACTIVITY.fit',watch]])],['1234.zip',zip([['1234_ACTIVITY.fit',watch]],{store:true})]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>[parts.map(p=>p.gap?'Lücke':p.line.length),$('hint').textContent.includes('Eine Lücke')]),[[1,4,'Lücke',2],true]);
+      await page.click('#save');
+      assert(await page.locator('input[value=activity]').isChecked());
+      assert.match(await page.textContent('#facts')+await page.textContent('#saveNote'),/Runden und weitere Werte fallen weg/);
+      const file=(await download()).bytes,list=await points(file);
+      assert.deepEqual(list.map(p=>(Date.parse(p.time)-t)/1000),[0,10,20,51,201,211]);
+      assert(list.every((p,i)=>Math.abs(p.at[0]-at[i][0])<1e-6&&Math.abs(p.at[1]-at[i][1])<1e-6));
+      const xml=file.toString();
+      assert.match(xml,/<type>running<\/type>/);
+      assert.match(xml,/<ele>400\.4<\/ele><time>2026-12-26T08:00:00Z<\/time><extensions><gpxtpx:TrackPointExtension><gpxtpx:atemp>-3<\/gpxtpx:atemp><gpxtpx:hr>140<\/gpxtpx:hr><gpxtpx:cad>84<\/gpxtpx:cad><\/gpxtpx:TrackPointExtension>/);
+      assert.equal(xml.match(/<gpxtpx:hr>/g).length,5);
+      assert.equal(xml.match(/PowerInWatts[^>]*>250</g).length,6);
+      if(kept)assert.equal(xml,kept);
+      kept=xml;
+    }
+    // The saved file opens again just the same.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'neu.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(kept)});
+    await page.waitForFunction(()=>parts.length===4);
+    // A planned course has no times of its own.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'plan.fit',mimeType:'application/octet-stream',buffer:fit([[0,{0:['enum',6]}],[31,{5:['string','Feierabendrunde']}],...at.slice(0,3).map((p,i)=>point(p,t+i*1000))])});
+    await page.waitForFunction(()=>parts.length===2);
+    await page.click('#save');
+    assert.deepEqual([await page.locator('input[value=course]').isChecked(),await page.inputValue('#trackName')],[true,'Feierabendrunde']);
+    await page.click('#cancelSave');
+    await page.evaluate(()=>{dirty=false});
+  }
   // A04: outside the area of the tiles there are no ways. A tap still sets the point, connected straight, and says why.
   {
     allowOsm=true;
