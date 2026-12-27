@@ -320,7 +320,7 @@ $('saveForm').onsubmit=e=>{
   const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||'Strecke';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buildGpx(times,name)],{type:'application/gpx+xml'}));
-  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'strecke')+'.gpx';
+  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||'strecke')+'.gpx';
   a.click();
   // Something may have been added after this copy was taken.
   if(parts===track.parts)dirty=false;

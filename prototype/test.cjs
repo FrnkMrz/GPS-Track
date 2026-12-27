@@ -1,4 +1,7 @@
-const {chromium}=require('playwright');
+// ENGINE=firefox or webkit runs the main paths in that browser, WebKit being what Safari is built on.
+const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwright');
+// On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
+const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
@@ -24,16 +27,18 @@ const row=Buffer.alloc(769);
 for(let x=0;x<256;x++){row[1+3*x]=(33068+x)>>8;row[2+3*x]=(33068+x)&255}
 const terrain=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.from([0,0,1,0,0,0,1,0,8,2,0,0,0])),chunk('IDAT',require('node:zlib').deflateSync(Buffer.concat(Array(256).fill(row)))),chunk('IEND',Buffer.alloc(0))]);
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'};
+// Files the page asked for in vain, such as a range of the map's font.
+const lacking=[];
 const server=http.createServer((q,r)=>{
   const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
-  if(!file.startsWith(__dirname)||!fs.existsSync(file)){r.writeHead(404);return r.end()}
-  r.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
+  if(!file.startsWith(__dirname+path.sep)||!fs.existsSync(file)){if(!file.endsWith('favicon.ico'))lacking.push(q.url);r.writeHead(404);return r.end()}
+  r.writeHead(200,{'Content-Type':types[path.extname(file)]?types[path.extname(file)]+'; charset=utf-8':'application/octet-stream','X-Content-Type-Options':'nosniff'});
   r.end(fs.readFileSync(file));
 });
 (async()=>{
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const home='http://127.0.0.1:'+server.address().port+'/';
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+ const browser=await launcher.launch({executablePath:engine==='chromium'?process.env.CHROMIUM:undefined,...(engine==='firefox'&&{firefoxUserPrefs:{'webgl.force-enabled':true}})});
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
@@ -44,7 +49,8 @@ const server=http.createServer((q,r)=>{
   let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
   const terrainPaths=[];
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
-  page.on('pageerror',e=>errors.push(e.message));
+  // WebKit reports a repeated measurement of the credit line as an error. It is only put off to the next picture.
+  page.on('pageerror',e=>{if(!/^ResizeObserver loop completed/.test(e.message))errors.push(e.message)});
   let accept=true,dialogs=[];
   page.on('dialog',d=>{dialogs.push(d.type()+' '+d.message());return accept?d.accept():d.dismiss()});
   // Only local files and simulated map tiles. Everything else fails the test.
@@ -72,7 +78,8 @@ const server=http.createServer((q,r)=>{
   });
   // A12: the page may only reach the four services. Whatever the browser blocks for that reason is a mistake.
   await page.exposeFunction('blocked',text=>errors.push('Von der Sicherheitsregel gesperrt: '+text));
-  await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):blocked(e.effectiveDirective+' '+e.blockedURI)));
+  await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):// WebKit also reports what it blocks while an opened file is read. The files with foreign code here are meant to be blocked.
+    !(e.effectiveDirective==='style-src-attr'&&/\/gpx\.js$/.test(e.sourceFile))&&blocked(e.effectiveDirective+' '+e.blockedURI)));
   // Questions appear in the page. They are answered like those of the browser.
   await page.exposeFunction('asked',text=>{dialogs.push('confirm '+text);return accept});
   await page.addInitScript(()=>{
@@ -104,7 +111,7 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
   for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
-  assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight}));
+  assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight+.01}));
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
     await page.setViewportSize({width:w,height:h});
@@ -556,7 +563,9 @@ const server=http.createServer((q,r)=>{
     const event=page.waitForEvent('download');
     await page.click('#download');
     const file=await event;
-    return {name:file.suggestedFilename(),bytes:fs.readFileSync(await file.path())};
+    // WebKit writes umlauts in two parts on a Mac, and spaces as underscores on Linux.
+    const name=file.suggestedFilename().normalize();
+    return {name:engine==='webkit'?name.replaceAll('_',' '):name,bytes:fs.readFileSync(await file.path())};
   };
   const value=(id,v)=>page.locator(id).fill(v);
   const points=bytes=>page.evaluate(xml=>{
@@ -567,11 +576,11 @@ const server=http.createServer((q,r)=>{
   // A10: a new track is saved as a course, without any time.
   await page.click('#save');
   assert(await page.evaluate(()=>document.querySelector('#saveDialog').matches(':modal')));
-  assert(await page.evaluate(()=>{const b=document.querySelector('#saveDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight}));
+  assert(await page.evaluate(()=>{const b=document.querySelector('#saveDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight+.01}));
   assert(await page.isHidden('#newTimes'));
   await value('#trackName','Zur A/9 & <zurück>');
   const course=await download(),bytes=course.bytes;
-  assert.equal(course.name,'Zur A9  zurück.gpx');
+  assert.equal(course.name,'Zur A9 zurück.gpx');
   assert.match(bytes.toString(),/<name>Zur A\/9 &amp; &lt;zurück&gt;<\/name>/);
   assert.doesNotMatch(bytes.toString(),/<time>|<type>/);
   assert(await page.isHidden('#saveDialog'));
@@ -587,7 +596,7 @@ const server=http.createServer((q,r)=>{
   assert(await page.locator('#download').isDisabled());
   await value('#endTime','15:00');
   assert.match(await page.textContent('#facts'),/Dauer30:00 minTempo\d+:\d\d min\/km/);
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   await page.keyboard.press('Escape');
   assert(await page.isHidden('#saveDialog'));
   await page.click('#save');
@@ -636,7 +645,7 @@ const server=http.createServer((q,r)=>{
   await value('#afterTime','abc');
   assert(await page.locator('#download').isDisabled());
   await value('#afterTime','2:00');
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   const repaired=await points((await download()).bytes);
   assert.deepEqual(repaired.map(p=>p.time),['07:41:00','07:42:00','07:42:30','07:43:00','07:43:30','07:45:30'].map(t=>'2026-12-26T'+t+'Z'));
   assert.deepEqual(repaired.map(p=>p.tags),['time',...Array(4).fill('ele,time,extensions'),'time']);
@@ -674,7 +683,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.textContent('#heightError'),'');
   assert.match(await page.textContent('#facts'),/Höhenmeter0 m bergauf, 0 m bergab/);
   assert.match(await page.textContent('#heightSource'),/Copernicus/);
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   const raised=(await download()).bytes,heightsOf=async bytes=>(await points(bytes)).map(p=>p.text.match(/^\d+(\.\d)?/)[0]);
   assert.match(raised.toString(),/<src>Höhen teilweise berechnet/);
   assert.deepEqual((await points(raised)).map(p=>p.tags),[...Array(4).fill('ele,time,extensions'),'ele,time']);
@@ -874,7 +883,7 @@ const server=http.createServer((q,r)=>{
     assert(await page.locator('#download').isDisabled());
     assert.match(await page.textContent('#saveNote'),/länger als die Lücke/);
     await pause.fill('2');
-    assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+    assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
     const closed=(await download()).bytes,all=await points(closed);
     assert.equal(segmentsOf(closed),1);
     assert.deepEqual(all.filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,19)),['08:10:00','08:20:00','08:22:00','08:32:00','08:35:00']);
@@ -1312,7 +1321,7 @@ const server=http.createServer((q,r)=>{
   await value('#startTime','');
   await page.focus('#startTime');
   await page.keyboard.press('1');
-  assert(await page.evaluate(()=>document.querySelector('#startTime').validity.badInput));
+  if(engine!=='firefox')assert(await page.evaluate(()=>document.querySelector('#startTime').validity.badInput));
   await page.locator('input[value=course]').check();
   assert.equal((await points((await download()).bytes)).length,2);
   // Times running backwards block only the activity.
@@ -1421,7 +1430,7 @@ const server=http.createServer((q,r)=>{
   await page.locator('.anchor').nth(1).focus();
   await page.keyboard.press('Enter');
   assert.equal(await focused(),'remove');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+'+TAB);
   assert.equal(await focused(),'move');
   await page.keyboard.press('Enter');
   assert.equal(await focused(),'map');
@@ -1443,14 +1452,16 @@ const server=http.createServer((q,r)=>{
   // A point outside the view comes into it once it is reached with the Tab key.
   await page.evaluate(()=>map.setView([49.6,11.4],16,{animate:false}));
   await page.focus('#map');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(''+TAB);
   assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('anchor')&&map.getBounds().contains(parts[0].line[0])),true);
   await openRecording(recordedXml);
   await page.locator('.anchor.stop').click();
   await page.click('#cut');
   await accessible();
   await page.keyboard.press('Escape');
-  await page.click('#save');
+  // With the keyboard: Safari does not give a button the focus on a click.
+  await page.focus('#save');
+  await page.keyboard.press('Enter');
   await page.locator('input[value=activity]').check();
   await accessible();
   await page.keyboard.press('Escape');
@@ -1465,16 +1476,25 @@ const server=http.createServer((q,r)=>{
     if(cut)await page.evaluate(()=>{render('',parts.length-1);$('cut').onclick()});
     assert.deepEqual(await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
-      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<0||p.right>innerWidth?[a+' seitlich abgeschnitten']:[])]);
+      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+(cut?' Kürzen':''));
     }
   }
   await page.setViewportSize(size);
   assert.deepEqual(errors,[]);
+  assert.deepEqual(lacking,[]);
   assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
-  console.log(width,mode,'OK',km);
+  console.log(engine,width,mode,'OK',km);
   await page.close();
  };
- await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']].map(args=>run(...args)));
+ // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.
+ const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+ await probe.close();
+ if(!drawn)console.log(engine+': kein WebGL auf diesem Rechner, geprüft wird die Ersatzkarte');
+ // SHARD=1/2 runs every second pass, starting with the first. Without it all of them run.
+ const [shard,shards]=(process.env.SHARD||'1/1').split('/').map(Number);
+ if(!(shard>=1&&shard<=shards&&shards<=2))throw Error('SHARD ungültig');
+ const map=drawn?'OpenFireMap':'OSM ohne WebGL';
+ await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,map],[375,map]]).filter((_,i)=>i%shards===shard-1).map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

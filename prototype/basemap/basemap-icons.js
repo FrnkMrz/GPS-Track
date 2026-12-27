@@ -71,9 +71,9 @@ export const ICON_IDS = [...POI_ICONS.map((p) => p.id), ONEWAY_ICON.id, LEVEL_CR
  * Rastert alle Symbole (nur im Browser). Liefert Map id -> { data: ImageData, pixelRatio } für map.addImage.
  * Der Einbahnpfeil ist flacher (Breite 2:1), damit er in eine Fahrbahn passt.
  */
-export async function rasterizeIcons(night = false) {
+export async function rasterizeIcons(night = false, ids = ICON_IDS) {
   const out = new Map();
-  for (const id of ICON_IDS) {
+  for (const id of ids) {
     const w = ICON_CSS_PX * ICON_PIXEL_RATIO;
     const h = id === ONEWAY_ICON.id ? Math.round(w / 2) : w;
     const img = new Image();
