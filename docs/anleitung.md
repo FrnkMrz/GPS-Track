@@ -1,0 +1,65 @@
+# Anleitung
+
+Für die Basisversion von MissingMile. Gestartet wird sie wie in der [README](../README.md#starten) beschrieben.
+
+## Aufzeichnung reparieren
+
+Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden. Grün mit Dreieck ist der Start, Rot mit Quadrat das Ende. Der dunkle Ring zeigt, an welchem Ende es weitergeht.
+
+**Zu spät gestartet**
+1. Den grünen Startpunkt antippen.
+2. Rückwärts zeichnen: vom bisherigen Start dorthin, wo du wirklich losgelaufen bist.
+
+**Zu früh gestoppt**
+1. Den roten Endpunkt antippen, falls er nicht schon ausgewählt ist.
+2. Den fehlenden Weg bis zum tatsächlichen Ziel antippen.
+
+**Zu spät gestoppt**
+1. Den roten Endpunkt antippen und **Kürzen** wählen.
+2. Mit dem Regler oder einem Tipp auf die Strecke den letzten richtigen Punkt wählen. Was wegfällt, wird grau.
+3. **Abschneiden** wählen. Am Start geht es genauso.
+
+**Kürzen** gibt es nur an Enden, die aus der Aufzeichnung stammen. Also zuerst kürzen, dann weiterzeichnen.
+
+**Lücke in der Mitte**
+1. Die graue Punktlinie mit der Aufschrift **Lücke** antippen. Sie schließt sich entlang der Wege.
+2. Bist du anders gelaufen, den Griff in der Mitte auf den richtigen Weg ziehen.
+
+Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann nicht zur Länge.
+
+## Ganzen Weg zeichnen
+
+**Neu** wählen, dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
+
+## Werkzeuge
+
+| Schaltfläche | Wirkung |
+| --- | --- |
+| **Wegen folgen** | Die Linie folgt den Wegen der Karte |
+| **Frei** | Gerade Linien, zum Beispiel über eine Wiese |
+| **Punkt versetzen**, **Punkt entfernen** | Erscheinen, wenn ein passender Punkt ausgewählt ist |
+| Pfeile | Rückgängig und Wiederholen |
+| **Luftbild** | Luftbild unter der Karte, nur in Bayern |
+
+## Speichern
+
+**GPX speichern** öffnet das Speichermenü.
+
+- **Strecke** enthält nur den Weg, zum Beispiel zum Nachlaufen.
+- **Aktivität** enthält auch Datum und Zeiten. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert.
+- **Höhen ergänzen** berechnet fehlende Höhen aus Geländedaten. Gemessene Höhen bleiben.
+
+Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts automatisch, also vor dem Schließen die Datei herunterladen.
+
+## Wenn etwas nicht klappt
+
+| Was passiert | Was hilft |
+| --- | --- |
+| Der Punkt rastet nicht ein | Näher heranzoomen und auf den Weg tippen, oder **Frei** wählen |
+| Es wird kein Weg gefunden | Punkte enger setzen. Ein Abschnitt darf etwa 6 bis 9 km lang sein. Autobahnen, Schnellstraßen und private Wege sind ausgeschlossen |
+| Die Aufzeichnung endet weit neben einem Weg | Ab etwa 30 m Abstand zuerst **Frei** bis zum Weg zeichnen, dann **Wegen folgen** |
+| Eine Lücke wird nicht angezeigt | Kleine Sprünge gelten nicht als Lücke. Die genauen Regeln stehen unter [Grenzen](../prototype/README.md#grenzen) |
+| Die Datei lässt sich nicht öffnen | Möglich ist nur GPX mit einem Track, bis 5 MB und 20.000 Punkte |
+| Falsches Stück mitten in der Aufzeichnung | Das kann die Basisversion nicht ersetzen |
+
+Bedienung mit der Tastatur: siehe [Barrierefreiheit](barrierefreiheit.md) und die [Hinweise zur Demo](../prototype/README.md).
