@@ -1,0 +1,32 @@
+// Puts the files of the public website into site/, and nothing else. It publishes nothing.
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
+const root=path.join(__dirname,'..'),site=path.join(root,'site');
+// Only files that git knows: a track lying around in the folder never gets online.
+const tracked=execFileSync('git',['ls-files','-z','prototype'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(f=>f.slice('prototype/'.length));
+const files=tracked.filter(f=>!/\.cjs$|(^|\/)README\.\w+$|^basemap\/(?!LICENSE)/.test(f));
+const built=['basemap.js','basemap.css','maplibre-worker.mjs','LICENSE.txt','LICENSES.txt','TRADEMARKS.md.txt'].map(f=>'dist/'+f);
+fs.rmSync(site,{recursive:true,force:true});
+for(const f of [...files,...built,...fs.readdirSync(path.join(__dirname,'dist')).filter(f=>f.endsWith('.LEGAL.txt')).map(f=>'dist/'+f)]){
+  fs.mkdirSync(path.dirname(path.join(site,f)),{recursive:true});
+  fs.copyFileSync(path.join(__dirname,f),path.join(site,f));
+}
+// Every file a page, style sheet or script asks for has to be there.
+const missing=[],all=fs.readdirSync(site,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(site,f)).isFile());
+// Leaflet's own style sheet names three pictures for controls that are not used here.
+for(const f of all.filter(f=>f!=='vendor/leaflet.css'&&/\.(html|css|webmanifest)$|^[\w-]+\.js$/.test(f))){
+  const text=fs.readFileSync(path.join(site,f),'utf8');
+  const wanted=[...text.matchAll(/(?:\b(?:src|href)="|url\(["']?|import\('|"src": *")([^"')#?]+)/g)].map(m=>m[1]).filter(w=>!/^(\w+:|\/\/)|[${}]/.test(w));
+  for(const w of wanted){
+    const to=path.join(site,path.dirname(f),w);
+    if(!fs.existsSync(to)||fs.statSync(to).isDirectory()&&!fs.existsSync(path.join(to,'index.html')))missing.push(f+' → '+w);
+  }
+}
+if(missing.length){console.error('Fehlt in site/:\n'+missing.join('\n'));process.exit(1)}
+fs.writeFileSync(path.join(site,'_headers'),`/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+`);
+console.log('site/ mit '+(all.length+1)+' Dateien bereit');

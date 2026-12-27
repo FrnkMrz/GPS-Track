@@ -22,6 +22,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
 | `vendor/`, `fonts/` | Leaflet und Kartenschriften |
 | `build.cjs` | Bündelt die Karte nach `prototype/dist` (nicht im Repo) |
+| `site.cjs` | Stellt die Dateien der Webseite in `site/` zusammen (nicht im Repo) |
 
 Eine Strecke ist eine Liste von Teilen. Jeder Teil ist aufgezeichnet, gezeichnet oder eine offene Lücke. So bleiben Messpunkte beim Bearbeiten erhalten, und die Karte kann Gemessenes und Ergänztes unterschiedlich zeigen.
 
@@ -62,8 +63,19 @@ Nur erfundene Testtracks einchecken, keine echten Läufe. Alle Regeln stehen in 
 
 Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der Sicherheitsregel (`Content-Security-Policy`) stehen. Kommt ein Dienst dazu, dort ergänzen und in `prototype/datenschutz/index.html` auf Deutsch und Englisch beschreiben, mit neuem Stand. Ein Test vergleicht beides.
 
-## Noch offen vor einer öffentlichen Webseite
+## Webseite veröffentlichen
+
+Nur nach ausdrücklicher Freigabe des Nutzers, immer von einem sauberen, geprüften Stand von `main`. Es gibt keine automatische Veröffentlichung.
+
+1. `npm ci && npm run site` stellt die Dateien in `site/` zusammen und meldet, wenn eine fehlt. Aufgenommen wird nur, was git kennt.
+2. `npx wrangler@4.177.0 deploy --dry-run` zeigt, was hochgeladen würde.
+3. `npx wrangler@4.177.0 deploy` veröffentlicht. Die Anmeldung bei Cloudflare macht der Nutzer selbst, Schlüssel gehören nicht ins Repo.
+4. Danach Karte, Datei öffnen und Speichern auf der Seite mit Testdaten ausprobieren. Zurück geht es mit `npx wrangler@4.177.0 rollback`.
+
+Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Solange der Kartenserver die Adresse nicht freigibt (CORS), zeigt die Webseite die OSM-Ersatzkarte und **Wegen folgen** geht dort nicht.
+
+## Noch offen vor einer angekündigten Webseite
 
 - [Garmin-Import testen](garmin-test.md)
 - Echte Handys und Screenreader prüfen
-- Hosting einrichten und die neue Adresse beim Kartenserver freigeben
+- Die Adresse der Webseite beim Kartenserver freigeben

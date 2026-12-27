@@ -20,7 +20,7 @@ Gespeichert wird immer eine neue GPX-Datei, das Original bleibt unverändert. Wi
 
 ## Starten
 
-Es gibt noch keine öffentliche Webseite. Auf dem eigenen Rechner brauchst du Node.js mit npm und Python 3:
+Eine Vorschau läuft unter https://missingmile.openfiremap.org. Sie kann älter sein als der Stand hier. Auf dem eigenen Rechner brauchst du Node.js mit npm und Python 3:
 
 ```bash
 npm ci
