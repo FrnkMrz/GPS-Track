@@ -74,7 +74,7 @@ const server=http.createServer((q,r)=>{
       return heightsAllowed==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:terrain});
     }
     if(url.hostname==='nominatim.openstreetmap.org'&&places){
-      searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer,Date.now()]);
+      searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer]);
       if(places==='langsam')await new Promise(done=>setTimeout(done,1500));
       return places==='langsam'?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{lat:'52.5',lon:'13.4',name:'Berlin',display_name:'Berlin'}]}).catch(()=>{}):places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
     }
@@ -1971,6 +1971,8 @@ const server=http.createServer((q,r)=>{
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
     assert.equal(searches.length,0);
+    // Timed where it is sent. A busy machine may deliver a request late, and the next one would seem too early.
+    await page.evaluate(()=>{const real=window.fetch;window.sent=[];window.fetch=(url,...rest)=>{if(String(url).startsWith(PLACES))sent.push(performance.now());return real(url,...rest)}});
     // An older search still under way shows nothing under a newer, too short one.
     await ask('Berlin','langsam');
     await note('Suche läuft …');
@@ -1997,7 +1999,8 @@ const server=http.createServer((q,r)=>{
     await ask('Schnaittach Markt',[town]);
     await note('1 Treffer');
     assert.equal(searches.length,4);
-    assert(searches.slice(1).every((s,i)=>s[3]-searches[i][3]>=900));
+    const sent=await page.evaluate(()=>window.sent);
+    assert(sent.length===5&&sent.every((t,i)=>!i||t-sent[i-1]>=990),sent.map(Math.round).join());
     await page.locator('#hits button').first().press('Enter');
     await page.waitForFunction(()=>!$('findDialog').open&&map.getZoom()>=14&&map.getZoom()<=16&&map.distance(map.getCenter(),[49.557,11.36])<60);
     await page.waitForFunction(()=>document.activeElement.id==='map');
