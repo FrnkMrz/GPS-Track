@@ -32,10 +32,19 @@ translatePage();
 showCredit();
 // Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
 map.createPane('aerial').style.zIndex=150;
+// On a phone the first line of its credit is shown, the rest after a tap. Wide screens show all of it.
+let allSources=false;
+const aerialCredit=()=>({attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© <span class="rest'+(allSources?' open':'')+'">Datenquellen: </span>Bayerische Vermessungsverwaltung</a><span class="rest'+(allSources?' open':'')+'">, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert</span> <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>'});
 const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
   pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
-  attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Datenquellen: Bayerische Vermessungsverwaltung</a>, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert'
+  ...aerialCredit()
 }).on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar. Die Karte bleibt nutzbar.`});
+function showAerialCredit(){
+  const control=map.attributionControl,on=map.hasLayer(aerial);
+  if(on)control.removeAttribution(aerial.options.attribution);
+  Object.assign(aerial.options,aerialCredit());
+  if(on)control.addAttribution(aerial.options.attribution);
+}
 // The controls stay above the credit, however many lines it takes.
 const credit=map.attributionControl.getContainer();
 new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit);
@@ -939,6 +948,13 @@ for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventLis
 });
 // Opened from the credit line, which is written anew with every change.
 credit.addEventListener('click',e=>{
+  if(e.target.closest('#sources')){
+    // The line is written anew below. Without its old place in the page the tap would count as one on the map.
+    e.stopPropagation();
+    allSources=!allSources;
+    showAerialCredit();
+    $('sources').focus();
+  }
   if(!e.target.closest('#view'))return;
   $('viewForm').elements.language.value=language;
   $('viewForm').elements.units.value=units;
@@ -950,6 +966,7 @@ $('viewForm').onchange=()=>{
   try{localStorage.setItem(VIEW_KEY,JSON.stringify({language,units}))}catch{}
   translatePage();
   showCredit();
+  showAerialCredit();
   render(cutting?nothingCut():undefined);
 };
 $('viewForm').onsubmit=e=>{e.preventDefault();$('viewDialog').close()};

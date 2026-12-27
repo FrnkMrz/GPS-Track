@@ -539,6 +539,26 @@ const server=http.createServer((q,r)=>{
   assert.equal(imageryReferrer,undefined);
   assert.equal(await landOpacity(),.5);
   assert.match(await page.textContent('.leaflet-control-attribution'),/OpenStreetMap.*Bayerische Vermessungsverwaltung.*Sentinel-2.*CC BY 4\.0/);
+  // On a phone the long credit of the aerial view opens with a tap, wide screens show it at once. OpenStreetMap is always named.
+  {
+    const read=()=>page.evaluate(()=>({text:document.querySelector('.leaflet-control-attribution').innerText,high:document.querySelector('.leaflet-control-attribution').offsetHeight,room:$('map').getBoundingClientRect().bottom-document.querySelector('.dock').getBoundingClientRect().bottom}));
+    const short=await read();
+    assert.match(short.text,/OpenStreetMap.*Bayerische Vermessungsverwaltung/s);
+    assert.equal(/Sentinel/.test(short.text),width>720);
+    assert.equal(await page.isVisible('#sources'),width<=720);
+    if(width<=720){
+      await page.click('#sources');
+      const long=await read();
+      assert.match(long.text,/Sentinel-2.*BKG.*CC BY 4\.0.*Farben verändert/s);
+      assert(long.high>short.high);
+      await page.waitForFunction(high=>document.querySelector('.dock').getBoundingClientRect().bottom<=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top,long.high);
+      assert.deepEqual(await page.evaluate(()=>[document.activeElement.id,$('sources').ariaExpanded,$('sources').offsetHeight>=24]),['sources','true',true]);
+      assert.deepEqual((await checked()).filter(v=>/sources|attribution/.test(v)),[]);
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
+      await page.keyboard.press('Enter');
+      assert.equal((await read()).high,short.high);
+    }
+  }
   if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks','line-opacity')??1),1);
   await page.focus('#strength');
   // Below half the image is too faint to be useful.
@@ -2228,6 +2248,26 @@ const server=http.createServer((q,r)=>{
   }
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
+  // Installed on a phone: the map reaches the lower edge, everything to read or tap stays above the home bar. Only Chromium can pretend to have one.
+  if(engine==='chromium'){
+    const phone=await page.context().newCDPSession(page),bar=34;
+    await page.setViewportSize({width:393,height:852});
+    await phone.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:bar,left:0,right:0}});
+    await page.waitForFunction(()=>document.querySelector('header').getBoundingClientRect().top===59&&map.getSize().y===$('map').offsetHeight);
+    const lowest=s=>page.evaluate(s=>Math.max(...[...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().bottom)),s);
+    assert.equal(await lowest('#map'),852);
+    assert(await lowest('.leaflet-control-attribution a,#view')<=852-bar+3);
+    assert(await lowest('.dock,.zoom')<=await page.evaluate(()=>document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top));
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    assert(await lowest('#profileClose,#profileChart,#profileSource')<=852-bar);
+    await page.click('#profileClose');
+    await page.click('#save');
+    assert(await lowest('#saveDialog button')<=852-bar);
+    await page.evaluate(()=>$('saveDialog').close());
+    await phone.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+    await phone.detach();
+  }
   // Strong magnification and phones in landscape: nothing covers a control.
   for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){
     await page.setViewportSize({width:w,height:h});
