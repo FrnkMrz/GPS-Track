@@ -1669,12 +1669,12 @@ const server=http.createServer((q,r)=>{
     // A track before a line, with heights above the ground.
     const track=(a,b,mode)=>'<gx:Track>'+mode+at.slice(a,b).map((_,i)=>'<when>'+time(a+i)+'</when>').join('')+at.slice(a,b).map((p,i)=>'<gx:coord>'+lonLat(p,10+i).join(' ')+'</gx:coord>').join('')+'</gx:Track>';
     const mixed=mode=>kml('<MultiGeometry>'+track(0,3,mode)+'<LineString>'+mode+'<coordinates>'+at.slice(3).map(p=>lonLat(p,20).join(',')).join(' ')+'</coordinates></LineString></MultiGeometry>');
-    for(const [mode,heights] of [['<altitudeMode>relativeToGround</altitudeMode>',0],['<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>',0],['<altitudeMode>absolute</altitudeMode>',5],['',5]]){
+    for(const [mode,heights] of [['<altitudeMode>relativeToGround</altitudeMode>',0],['<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>',0],['<altitudeMode>clampToGround</altitudeMode>',0],['<gx:altitudeMode>clampToSeaFloor</gx:altitudeMode>',0],['<altitudeMode>absolute</altitudeMode>',5],['',5]]){
       await page.evaluate(()=>{dirty=false;reset([])});
       await page.setInputFiles('#file',{name:'gemischt.kml',mimeType:'application/octet-stream',buffer:Buffer.from(mixed(mode))});
       await page.waitForFunction(()=>parts.length>1);
       await page.click('#save');
-      assert.equal(/Höhen über dem Boden/.test(await page.textContent('#facts')+await page.textContent('#saveNote')),!heights,mode);
+      assert.equal(/nicht über dem Meer/.test(await page.textContent('#facts')+await page.textContent('#saveNote')),!heights,mode);
       await page.locator('input[value=course]').check();
       const bytes=(await download()).bytes;
       assert.deepEqual((await points(bytes)).map(p=>p.at),at,mode);
