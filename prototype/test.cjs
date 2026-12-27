@@ -1278,6 +1278,32 @@ const server=http.createServer((q,r)=>{
     await page.locator('.gap').press('Enter');
     await page.waitForFunction(()=>$('hint').textContent.startsWith('Lücke geschlossen'));
     assert.equal(await page.evaluate(wrong=>parts.length===4&&parts[2].closes&&!parts[2].free&&!parts.some(p=>p.line.some(q=>Math.abs(q[0]-wrong)<1e-6)),wrong),true);
+    // A07: recorded beside the way, the added piece meets it further on: no step sideways, no way back. That holds at both ends and in a gap.
+    {
+      const way=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365])),out=[];for(let i=1;i<l.length;i++){const n=Math.max(1,Math.round(distance(l[i-1],l[i])/8));for(let k=0;k<n;k++)out.push([0,1].map(c=>l[i-1][c]+(l[i][c]-l[i-1][c])*k/n))}return out});
+      const beside=way.map(([a,b],i)=>[a+(4+Math.sin(i)*1.5)/111320,b,'08:'+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')]);
+      const third=Math.floor(way.length/3);
+      // The sharpest turn where the new piece leaves the recording, in degrees.
+      const turn=()=>page.evaluate(()=>{
+        const angle=(a,b,c)=>{const k=scale(b[0]),u=[(b[1]-a[1])*k,(b[0]-a[0])*METER],v=[(c[1]-b[1])*k,(c[0]-b[0])*METER];return Math.acos((u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)))*180/Math.PI};
+        return Math.max(...parts.flatMap((p,j)=>{
+          if(j<1||p.source||p.line.length<3)return [];
+          const line=p.line,own=[];
+          if(recorded.has(line[0]))own.push(angle(parts[j-1].line.at(-4),line[0],line[1]),angle(line[0],line[1],line[2]));
+          if(recorded.has(line.at(-1)))own.push(angle(line.at(-2),line.at(-1),parts[j+1].line[3]),angle(line.at(-3),line.at(-2),line.at(-1)));
+          return own;
+        }));
+      });
+      for(const kind of ['end','start','gap']){
+        const xml=kind==='gap'?withSegments(beside.slice(0,third),beside.slice(-third)):withSegments(kind==='end'?beside.slice(0,2*third):beside.slice(third));
+        await openGaps(xml,kind==='gap'?4:2);
+        const measured=await page.evaluate(()=>JSON.stringify(parts.filter(p=>p.source&&p.line.length>1).map(p=>p.line)));
+        await page.evaluate(([kind,goal])=>{magnetic=true;if(kind==='gap')return closeGap(2);atStart=kind==='start';return add(goal)},[kind,kind==='end'?way.at(-1):way[0]]);
+        assert.equal(await page.evaluate(()=>parts.some(p=>p.gap)),false,kind);
+        assert((await turn())<60,kind+' '+await turn());
+        assert.equal(await page.evaluate(()=>JSON.stringify(parts.filter(p=>p.source&&p.line.length>1).map(p=>p.line))),measured);
+      }
+    }
     // Once an end was chosen, a tap on the recording draws on. That is how the way back over the same street is added.
     await openRun();
     await page.locator('.anchor.stop').click();
