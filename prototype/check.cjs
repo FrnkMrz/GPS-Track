@@ -283,6 +283,9 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   const closed = network();
   closed.addTile(X, Y, [{kind_detail: 'motorway', lines: across}, {kind_detail: 'trunk', lines: across}, {kind_detail: 'track', access: 'private', lines: across}, {kind_detail: 'rail', lines: across}]);
   assert.equal(closed.nodes.size, 0, 'gesperrte Wege');
+  // Farm, forest and delivery traffic only: that is about vehicles.
+  for(const access of ['agricultural','forestry','delivery'])assert.equal(joined([[0, [[across, {access}], [down]]]], [200, 1000], [1000, 200]), true, access);
+  for(const access of ['private','no','customers','military'])assert.equal(((n) => (n.addTile(X, Y, [{kind_detail: 'path', access, lines: across}]), n.nodes.size))(network()), 0, access);
   // Room for detours around both ends, a limit for long distances.
   const {tilesAround} = closed;
   assert.equal(tilesAround([[49.55, 11.35]]).length <= 4, true);
