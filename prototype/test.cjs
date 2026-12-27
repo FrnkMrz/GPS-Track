@@ -1491,7 +1491,10 @@ const server=http.createServer((q,r)=>{
  const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
  await probe.close();
  if(!drawn)console.log(engine+': kein WebGL auf diesem Rechner, geprüft wird die Ersatzkarte');
+ // SHARD=1/2 runs every second pass, starting with the first. Without it all of them run.
+ const [shard,shards]=(process.env.SHARD||'1/1').split('/').map(Number);
+ if(!(shard>=1&&shard<=shards&&shards<=2))throw Error('SHARD ungültig');
  const map=drawn?'OpenFireMap':'OSM ohne WebGL';
- await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,map],[375,map]]).map(args=>run(...args)));
+ await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,map],[375,map]]).filter((_,i)=>i%shards===shard-1).map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

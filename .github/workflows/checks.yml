@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# Ein neuer Stand im selben Pull Request bricht den alten Lauf ab.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build:
+  rechnen:
+    name: Skripte und Berechnungen
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,15 +27,49 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Pakete installieren und JavaScript prüfen
+      - run: npm ci
+      - name: Skripte auf Schreibfehler prüfen
         run: |
-          npm ci
           git ls-files '*.js' '*.cjs' '*.mjs' | while read -r file; do
             node --check "$file" || exit 1
           done
-      - name: Browser für den Bedientest installieren
-        run: npx playwright install --with-deps --only-shell chromium firefox webkit
-      - name: Berechnungen und Bedienung in Chromium prüfen
-        run: npm test
-      - name: Bedienung in Firefox und WebKit prüfen
-        run: npm run test:browsers
+      - name: Wege, Zeiten und Garmin-Dateien prüfen
+        run: |
+          node prototype/check.cjs
+          node tests/garmin/pruefen.cjs
+
+  bedienung:
+    name: Bedienung ${{ matrix.browser }} ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        teil: [1/2, 2/2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - run: npm run build && node prototype/test.cjs
+        env:
+          ENGINE: ${{ matrix.browser }}
+          SHARD: ${{ matrix.teil }}
+
+  # Der Schutz von main verlangt genau diesen Namen. Grün nur, wenn alle Teile wirklich gelaufen und grün sind.
+  build:
+    needs: [rechnen, bedienung]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$RECHNEN $BEDIENUNG" = "success success"
+        env:
+          RECHNEN: ${{ needs.rechnen.result }}
+          BEDIENUNG: ${{ needs.bedienung.result }}
