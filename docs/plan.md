@@ -60,7 +60,7 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, eine Aufzeichnung zu reparieren, wenn Start oder Stopp vergessen wurde. Weitere Funktionen kommen später in eine erweiterte Version. Noch nichts davon ist beauftragt oder geschätzt.
 
 - **Kilometer- und Meilenmarken** auf der Karte entlang der Strecke anzeigen (Nutzerwunsch vom 27.12.2026).
-- Weitere Formate nach D2: KML/KMZ, TCX und zuletzt FIT. Dateien mit mehreren Tracks (A06).
+- Weitere Formate nach D2: KML/KMZ und TCX öffnen, danach auch speichern. FIT lässt sich seit dem 27.12.2026 öffnen. Dateien mit mehreren Tracks (A06).
 - Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
 - Englische Oberfläche und eine eigene Wegekarte für weitere Länder.
 

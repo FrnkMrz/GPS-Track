@@ -58,15 +58,11 @@ function decode(buffer){
 class FileProblem extends Error{}
 const MAX_BYTES=5000000,MAX_POINTS=20000;
 function readGpx(buffer){
-  const foreign=kind=>new FileProblem(kind+'-Dateien kann die App noch nicht öffnen. Exportiere die Aufzeichnung als GPX.');
-  // The name of a file can be wrong, so its content counts.
-  const begin=new TextDecoder('latin1').decode(new Uint8Array(buffer,0,Math.min(12,buffer.byteLength)));
-  if(begin.slice(8)==='.FIT')throw foreign('FIT');
-  if(begin.startsWith('PK'))throw foreign('ZIP- und KMZ');
+  const foreign=kind=>new FileProblem(kind+'-Dateien kann die App noch nicht öffnen. Exportiere die Aufzeichnung als GPX oder FIT.');
   const xml=decode(buffer);
   if(/<!DOCTYPE/i.test(xml))throw Error();
   const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
-  if(doc.querySelector('parsererror'))throw new FileProblem('Die Datei ist beschädigt oder keine GPX-Datei. Deine Strecke bleibt unverändert.');
+  if(doc.querySelector('parsererror'))throw new FileProblem('Die Datei ist beschädigt oder weder GPX noch FIT. Deine Strecke bleibt unverändert.');
   if(root.localName==='TrainingCenterDatabase')throw foreign('TCX');
   if(root.localName==='kml')throw foreign('KML');
   const segments=[...doc.querySelectorAll('trkseg')].filter(s=>s.querySelector('trkpt'));
@@ -87,7 +83,7 @@ function besides(root){
 // What cannot go along. Totals of a track or a segment would be wrong after a change.
 const TOTALS=/(^|Track|Segment|Lap)(Stats|Statistics)/i;
 function losses(root){
-  const track=root.querySelector('trkseg')?.parentNode,list=[];
+  const track=root.querySelector('trkseg')?.parentNode,list=converted.has(root)?[converted.get(root)]:[];
   if(childrenOf(track,'trkseg').some(s=>childrenOf(s,'extensions').length)||childrenOf(track,'extensions').some(e=>[...e.children].some(c=>TOTALS.test(c.localName))))list.push('Gespeicherte Summen und Zusatzdaten ganzer Abschnitte fallen weg.');
   if([root,...root.querySelectorAll('*')].some(harmful))list.push('Eingebetteter Programmcode fällt weg.');
   return list;
