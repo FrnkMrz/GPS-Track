@@ -112,6 +112,10 @@ const server=http.createServer((q,r)=>{
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
   for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
   assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight+.01}));
+  // D5: repairing and planning stand side by side with the same weight.
+  assert.deepEqual(await page.locator('#start h3').allTextContents(),['Forgot to hit Start/Stop?','Neue Strecke planen']);
+  assert(await page.evaluate(()=>{const [a,b]=['startOpen','startNew'].map(id=>$(id)),s=e=>getComputedStyle(e).backgroundColor;return s(a)===s(b)&&Math.abs(a.offsetWidth-b.offsetWidth)<2&&a.offsetHeight===b.offsetHeight}));
+  assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
     await page.setViewportSize({width:w,height:h});
@@ -240,7 +244,7 @@ const server=http.createServer((q,r)=>{
   }
   // D5: name and slogan. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
-  assert.equal(await page.textContent('.brand'),'MissingMileForgot to hit Start/Stop?');
+  assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
@@ -252,8 +256,9 @@ const server=http.createServer((q,r)=>{
   const beforeEdge=await page.evaluate(()=>JSON.stringify(parts));
   await page.evaluate(async()=>{await add([49.53,11.32])});
   assert.match(await page.textContent('#hint'),/Kein Weg in 30 m/);
+  // Never a straight line across half of Europe.
   await page.evaluate(async()=>{await add([40.4,-3.7])});
-  assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
+  assert.match(await page.textContent('#hint'),/Mehr als 100 km/);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
   // A02: OSM tiles are toned down, OpenFireMap is not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
@@ -1571,6 +1576,35 @@ const server=http.createServer((q,r)=>{
   await accessible();
   await page.keyboard.press('Escape');
   assert.equal(await focused(),'save');
+  // A04: outside the area of the tiles there are no ways. A tap still sets the point, connected straight, and says why.
+  {
+    allowOsm=true;
+    await page.evaluate(()=>{dirty=false;reset([]);map.setView([40.405,-3.7038],15,{animate:false})});
+    for(const [i,at] of [[40.405,-3.7038],[40.407,-3.708],[40.409,-3.704]].entries()){
+      await page.evaluate(at=>place(at),at);
+      await page.waitForFunction(n=>parts.length===n,i+1);
+      assert.match(await page.textContent('#hint'),/keine Wege zum Folgen.*gerade verbunden/);
+    }
+    assert.deepEqual(await page.evaluate(()=>[magnetic,parts.every(p=>p.free),parts.at(-1).line]),[true,true,[[40.407,-3.708],[40.409,-3.704]]]);
+    // The points stay changeable: inserted, moved, removed.
+    await page.evaluate(()=>insertAnchor(1,[40.4065,-3.7050]));
+    await page.evaluate(()=>moveAnchor(1,[40.4066,-3.7052]));
+    assert.deepEqual(await page.evaluate(()=>[parts.length,parts[1].line[1]]),[4,[40.4066,-3.7052]]);
+    await page.evaluate(()=>removeAnchor(1));
+    assert.equal(await page.evaluate(()=>parts.length),3);
+    // A gap in a recording from there closes straight.
+    const pt=([a,b,t])=>'<trkpt lat="'+a+'" lon="'+b+'"><time>2026-12-26T'+t+'Z</time></trkpt>';
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'madrid.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+[[40.405,-3.703,'08:00:00'],[40.4052,-3.7032,'08:01:00']].map(pt).join('')+'</trkseg><trkseg>'+[[40.407,-3.706,'08:05:00'],[40.4072,-3.7062,'08:06:00']].map(pt).join('')+'</trkseg></trk></gpx>')});
+    await page.waitForFunction(()=>parts.some(p=>p.gap));
+    await page.locator('.gap').press('Enter');
+    await page.waitForFunction(()=>!parts.some(p=>p.gap));
+    assert.match(await page.textContent('#hint'),/keine Wege zum Folgen/);
+    assert.equal(await page.evaluate(()=>parts.filter(p=>p.free&&p.closes).length),1);
+    await page.evaluate(()=>{dirty=false;reset([]);map.setView([49.55,11.35],16,{animate:false})});
+    if(own)await page.waitForFunction(()=>base===openFireMap.layer&&base.getMaplibreMap().loaded());
+    allowOsm=!own;if(own)hosts.delete('tile.openstreetmap.org');
+  }
   // A05: the delete key removes the chosen point without asking, undo and redo have keys as well.
   {
     await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
