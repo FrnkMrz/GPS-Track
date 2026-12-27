@@ -62,5 +62,5 @@ Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der 
 ## Noch offen vor einer öffentlichen Webseite
 
 - [Garmin-Import testen](garmin-test.md)
-- Echte Handys, Safari und Screenreader prüfen
+- Echte Handys und Screenreader prüfen
 - Hosting einrichten und die neue Adresse beim Kartenserver freigeben

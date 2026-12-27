@@ -35,7 +35,7 @@ Danach http://localhost:8000 im Browser öffnen. Für Karte und Wege ist Interne
 - Gedacht für Laufen und Wandern. Geöffnet und gespeichert wird nur GPX.
 - Wegen folgen geht in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. Frei zeichnen geht überall.
 - Ergänzte Wege und Zeiten sind Schätzungen. Puls wird nicht erfunden.
-- Getestet wird automatisch in Chromium, Firefox und WebKit, der Technik hinter Safari. Auf einem echten Handy ist noch nichts geprüft.
+- Getestet wird automatisch in Chromium, Firefox und WebKit, der Technik hinter Safari. Safari auf dem Mac ist von Hand ausprobiert. Auf einem echten Handy ist noch nichts geprüft.
 
 Weitere Einzelheiten stehen unter [Grenzen](prototype/README.md#grenzen).
 

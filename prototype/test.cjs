@@ -1070,6 +1070,89 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
     const later=await saved();
     assert.deepEqual([later.length,later[1].time],[38,at(50)]);
+    // A07: a wrong piece in the middle. A tap on the recording sets the first place, another one the second.
+    await openRun();
+    const measured=await saved();
+    await page.evaluate(()=>place([49.5504,11.35]));
+    assert.match(await page.textContent('#hint'),/^Trennstelle gesetzt um \d\d:00:20\./);
+    assert(await page.isHidden('#tools')&&await page.locator('#cutDone').isDisabled()&&await page.locator('#save').isDisabled());
+    await page.evaluate(()=>place([49.5514,11.35]));
+    assert.match(await page.textContent('#hint'),/^Von \d\d:00:20 bis \d\d:01:10, 0,11 km\./);
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
+    // A third tap moves the nearer place, the sliders do the same. They push each other along.
+    await page.evaluate(()=>place([49.5512,11.35]));
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['2','6']);
+    await page.locator('#cutAt').fill('9');
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['9','10']);
+    await page.locator('#cutTo').fill('4');
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['3','4']);
+    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/00:40/);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
+    // The second place may lie before the first.
+    await page.evaluate(()=>{place([49.5514,11.35]);place([49.5504,11.35])});
+    await page.click('#cutDone');
+    assert.match(await page.textContent('#hint'),/^0,11 km herausgenommen\./);
+    assert.equal(await page.locator('.gap').count(),1);
+    // Open, the file has a break there and everything else as before.
+    const outside=measured.filter((_,i)=>i<=2||i>=7);
+    assert.deepEqual(await saved(),outside);
+    // The next points draw into the gap. The measured point on the other side closes it.
+    await page.evaluate(()=>{magnetic=false;return add([49.5509,11.3506])});
+    assert.equal(await page.evaluate(()=>!!inGap&&parts.filter(p=>p.gap).length===1),true);
+    await page.evaluate(()=>closeGap(gapAt(inGap)));
+    await page.waitForFunction(()=>!parts.some(p=>p.gap));
+    await page.click('#save');
+    assert(await page.locator('input[value=activity]').isChecked());
+    const replaced=await points((await download()).bytes);
+    assert.deepEqual(replaced.filter(p=>outside.some(o=>o.time===p.time&&String(o.at)===String(p.at))),outside);
+    const fresh=replaced.filter(p=>!outside.some(o=>String(o.at)===String(p.at)));
+    assert.equal(fresh.length,1);
+    assert(fresh[0].time>at(20)&&fresh[0].time<at(70),fresh[0].time);
+    for(let n=0;n<3;n++)await page.click('#undo');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent]),whole);
+    // Along the ways, with one tap on the gap.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    // Recorded along a real way, with a wrong corner in the middle.
+    const street=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365]));const k=Math.floor(l.length/2);l.splice(k,0,[l[k][0]+.0006,l[k][1]]);return l});
+    const wrong=street[Math.floor((street.length-1)/2)][0];
+    await openRecording(withSegments(street.flatMap((p,i)=>{const q=street[i+1]||p,n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],(q[1]-p[1])*.65)/.0002));return Array.from({length:n},(_,m)=>[p[0]+(q[0]-p[0])*m/n,p[1]+(q[1]-p[1])*m/n])}).map((p,i)=>[...p,'08:'+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')])));
+    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;$('cutAt').value=k-5;$('cutTo').value=k+5;showCut()},wrong);
+    await page.click('#cutDone');
+    await page.locator('.gap').press('Enter');
+    await page.waitForFunction(()=>$('hint').textContent.startsWith('Lücke geschlossen'));
+    assert.equal(await page.evaluate(wrong=>parts.length===4&&parts[2].closes&&!parts[2].free&&!parts.some(p=>p.line.some(q=>Math.abs(q[0]-wrong)<1e-6)),wrong),true);
+    // Once an end was chosen, a tap on the recording draws on. That is how the way back over the same street is added.
+    await openRun();
+    await page.locator('.anchor.stop').click();
+    assert(await page.isVisible('#replace'));
+    await page.evaluate(()=>{magnetic=false;return place([49.5504,11.35])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,cutting]),[3,null]);
+    // Then the button leads there, also with the keyboard.
+    await page.locator('.anchor.start').press('Enter');
+    await page.locator('#replace').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('ArrowRight');
+    assert(await page.locator('#cutDone').isEnabled());
+    await page.locator('#cutDone').press('Enter');
+    assert.equal(await page.evaluate(()=>parts.filter(p=>p.gap).length),1);
+    // From the very start to the very end nothing would be left.
+    await openRun();
+    await page.evaluate(()=>startRange());
+    await page.locator('#cutAt').fill('0');
+    await page.locator('#cutTo').fill('41');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('Escape');
+    // Nothing recorded, nothing changes: a tap on a drawn line still draws on.
+    await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;map.setView([49.55,11.35],16,{animate:false});await add([49.55,11.35]);await add([49.55,11.354]);extending=false;await place([49.55,11.352])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,cutting]),[3,null]);
+    await openRun();
+    await page.locator('.anchor.start').click();
+    await page.click('#cut');
+    await page.locator('#cutAt').fill('5');
+    await page.click('#cutDone');
+    await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
     // Nothing to cut off a drawn end, that one can be removed.
     await page.locator('.anchor.start').click();
     assert(await page.isHidden('#cut')&&await page.isVisible('#remove'));
@@ -1458,6 +1541,8 @@ const server=http.createServer((q,r)=>{
   await page.locator('.anchor.stop').click();
   await page.click('#cut');
   await accessible();
+  await page.evaluate(()=>{render('',parts.length-1);$('replace').onclick()});
+  await accessible();
   await page.keyboard.press('Escape');
   // With the keyboard: Safari does not give a button the focus on a click.
   await page.focus('#save');
@@ -1513,12 +1598,12 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
-    for(const cut of [false,true]){
-    if(cut)await page.evaluate(()=>{render('',parts.length-1);$('cut').onclick()});
+    for(const cut of ['','Ende','cut','replace']){
+    if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
-    }),[],w+'x'+h+(cut?' Kürzen':''));
+    }),[],w+'x'+h+' '+cut);
     }
   }
   await page.setViewportSize(size);
