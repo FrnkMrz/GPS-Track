@@ -56,7 +56,7 @@ const server=http.createServer((q,r)=>{
   let accept=true,dialogs=[];
   page.on('dialog',d=>{dialogs.push(d.type()+' '+d.message());return accept?d.accept():d.dismiss()});
   // Only local files and simulated map tiles. Everything else fails the test.
-  await page.route('**/*',r=>{
+  await page.route('**/*',async r=>{
     const url=new URL(r.request().url());
     if(url.href.startsWith(home)||url.protocol==='blob:')return r.continue();
     hosts.add(url.hostname);
@@ -75,7 +75,8 @@ const server=http.createServer((q,r)=>{
     }
     if(url.hostname==='nominatim.openstreetmap.org'&&places){
       searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer,Date.now()]);
-      return places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
+      if(places==='langsam')await new Promise(done=>setTimeout(done,1500));
+      return places==='langsam'?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{lat:'52.5',lon:'13.4',name:'Berlin',display_name:'Berlin'}]}).catch(()=>{}):places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
     }
     if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
     if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
@@ -1900,9 +1901,10 @@ const server=http.createServer((q,r)=>{
     await at([49.557,11.36],14);
     // Exact enough to begin right there. The first point is on the way beside it.
     await page.evaluate(()=>{window.gps={latitude:49.554,longitude:11.354,accuracy:12}});
-    await page.click('#locate');
+    await page.locator('#locate').press('Enter');
     await at([49.554,11.354],16);
     assert.match(await page.textContent('#hint'),/auf etwa 12 m genau/);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'here');
     assert.deepEqual(await shown(),['here','find']);
     assert.equal(await page.locator('.here-spot').count(),1);
     assert.deepEqual(await checked(),[]);
@@ -1942,6 +1944,14 @@ const server=http.createServer((q,r)=>{
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
     assert.equal(searches.length,0);
+    // An older search still under way shows nothing under a newer, too short one.
+    await ask('Berlin','langsam');
+    await note('Suche läuft …');
+    await page.waitForTimeout(200);
+    await ask('ab','langsam');
+    await page.waitForTimeout(1800);
+    assert.deepEqual(await page.evaluate(()=>[$('findNote').textContent,$('hits').childElementCount]),['Gib mindestens drei Zeichen ein.',0]);
+    searches.length=0;
     await ask('Schnaittach',[town,evil]);
     await note('2 Treffer');
     assert.deepEqual(searches[0].slice(0,2),['/search',{format:'jsonv2',limit:'5','accept-language':'de',q:'Schnaittach'}]);
