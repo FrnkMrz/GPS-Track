@@ -56,6 +56,8 @@ strong{font-size:23px}
 i{margin:0 2px}
 }
 
+/* The same size on every screen, whatever the credits do. */
+.legal a{display:inline-block;font-size:12px;line-height:24px;padding:0 4px}
 @media(max-width:365px){.brand div{position:absolute;clip-path:inset(50%)}header button{padding:0 6px}}
 .anchor{display:grid;place-items:center;cursor:grab}
 .anchor:active{cursor:grabbing}

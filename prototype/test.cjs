@@ -40,7 +40,7 @@ const server=http.createServer((q,r)=>{
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
-  let allowOsm=false,lost=0,heightsAllowed=false;
+  let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
   const terrainPaths=[];
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   page.on('pageerror',e=>errors.push(e.message));
@@ -64,10 +64,14 @@ const server=http.createServer((q,r)=>{
       terrainPaths.push(url.pathname+url.search);
       return heightsAllowed==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:terrain});
     }
+    if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
     if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
+  // A12: the page may only reach the four services. Whatever the browser blocks for that reason is a mistake.
+  await page.exposeFunction('blocked',text=>errors.push('Von der Sicherheitsregel gesperrt: '+text));
+  await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):blocked(e.effectiveDirective+' '+e.blockedURI)));
   await page.goto(home);
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
@@ -75,7 +79,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/OpenStreetMap.*OpenFireMap.*Protomaps/:/^© OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
   if(down){
     // A04: without the ways nothing happens silently. Free drawing works, and the next tap tries again.
     await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('konnten nicht geladen werden'));
@@ -434,6 +438,7 @@ const server=http.createServer((q,r)=>{
   await page.click('#aerial');
   await page.waitForFunction(()=>document.querySelector('.aerial .leaflet-tile-loaded'));
   assert(hosts.has(imagery));
+  assert.equal(imageryReferrer,undefined);
   assert.equal(await landOpacity(),.5);
   assert.match(await page.textContent('.leaflet-control-attribution'),/OpenStreetMap.*Bayerische Vermessungsverwaltung.*Sentinel-2.*CC BY 4\.0/);
   if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks','line-opacity')??1),1);
@@ -625,6 +630,22 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await heightsOf(raisedCourse),['400.5','400.5','400.5','400.5','402']);
   // The service sees tile numbers only.
   assert(terrainPaths.length>0&&terrainPaths.every(p=>/^\/elevation-tiles-prod\/terrarium\/12\/2177\/139\d\.png$/.test(p)));
+  // A12: a recording with heights that starts in Hamburg and lacks them only here must not tell about Hamburg.
+  terrainPaths.length=0;
+  // The wide view reaches beyond the own map, so the other one may be asked here.
+  const before13=allowOsm;allowOsm=true;
+  await page.evaluate(()=>{terrainTiles.clear();dirty=false});
+  await openRecording(recordedXml.replace(/<trkseg>/,'<trkseg>'+[53.5,52.5,51.5,50.5].map((lat,i)=>'<trkpt lat="'+lat+'" lon="10"><ele>10</ele><time>2026-12-25T0'+(i+1)+':00:00Z</time></trkpt>').join('')));
+  await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555])});
+  await page.click('#save');
+  await page.locator('#heights').check();
+  await page.waitForFunction(()=>track.heights&&!document.querySelector('#download').disabled);
+  assert(terrainPaths.length>0&&terrainPaths.every(p=>/\/12\/2177\/139\d\.png$/.test(p)),terrainPaths.join());
+  await page.click('#cancelSave');
+  await page.evaluate(()=>{dirty=false});
+  await openRecording(recordedXml);
+  if(own)await page.waitForFunction(()=>base===openFireMap.layer&&base.getMaplibreMap().loaded());
+  allowOsm=before13;if(own)hosts.delete('tile.openstreetmap.org');
   heightsAllowed=false;hosts.delete('s3.amazonaws.com');
   // A single measured time stays fixed too. It gives no pace, so both durations have to be entered.
   await openRecording(recordedXml.replace(/<time>[^<]*07:4(?:2:00|3:00|3:30)[^<]*<\/time>/g,''));
@@ -1262,6 +1283,31 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.locator('.anchor').count(),2);
   await repairs();
   // Accessibility: the automatic check of the page, with a selected point and with the dialog.
+  // The rule blocks foreign code and foreign addresses.
+  assert.deepEqual(await page.evaluate(async()=>{
+    window.expected=[];
+    const script=document.createElement('script');script.textContent='window.foreign=1';document.head.append(script);
+    await fetch('https://example.org/').catch(()=>{});
+    await new Promise(done=>setTimeout(done));
+    const result=[expected,!!window.foreign];delete window.expected;return result;
+  }),[['script-src-elem','connect-src'],false]);
+  // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
+  for(const name of ['Impressum','Datenschutz']){
+    const box=await page.locator('.legal a',{hasText:name}).boundingBox();
+    assert(box.height>=24&&box.width>=24,name);
+    const [side]=await Promise.all([page.waitForEvent('popup'),page.click('.legal a:text("'+name+'")')]);
+    await side.waitForLoadState();
+    assert.match(await side.title(),new RegExp('^'+name+' – MissingMile$'));
+    assert.match(await side.textContent('main'),/Frank März/);
+    if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
+    assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='12px'));
+    await side.evaluate(axe);
+    for(const colorScheme of ['light','dark']){
+      await side.emulateMedia({colorScheme});
+      assert.deepEqual(await side.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
+    }
+    await side.close();
+  }
   await page.evaluate(axe);
   const accessible=async()=>assert.deepEqual(await page.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '))),[]);
   await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});

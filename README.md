@@ -41,7 +41,7 @@ Weitere Einzelheiten stehen unter [Grenzen](prototype/README.md#grenzen).
 
 ## Datenschutz
 
-Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet der Browser selbst. Die Kartenanbieter sehen, welche Kartenausschnitte geladen werden. Wer **Höhen ergänzen** ankreuzt, lädt zusätzlich grobe Geländekacheln von Amazon.
+Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet der Browser selbst. Die Kartenanbieter sehen, welche Kartenausschnitte geladen werden. Wer **Höhen ergänzen** ankreuzt, lädt zusätzlich grobe Geländekacheln von Amazon, nur für das Gebiet ohne Höhen. Ausführlich: [Datenschutzerklärung](prototype/datenschutz/index.html) und [Impressum](prototype/impressum/index.html), auf der Seite am unteren Rand verlinkt.
 
 ## Unterlagen
 

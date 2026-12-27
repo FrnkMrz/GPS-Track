@@ -2,6 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://wmtsod1.bayernwolke.de; connect-src 'self' https://pipeline.openfiremap.org https://s3.amazonaws.com; base-uri 'none'; form-action 'none'">
 <title>MissingMile</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -69,7 +70,7 @@
       <label class="field">Neues Ende<input id="newEnd" type="time" step="1"></label>
     </div>
     <label class="check"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
-    <p id="heightInfo">Lädt Geländedaten von Amazon. Übertragen wird nur das grobe Gebiet, nicht deine Strecke.</p>
+    <p id="heightInfo">Lädt Geländedaten von Amazon. Übertragen wird nur das grobe Gebiet, in dem Höhen fehlen, nicht deine Strecke.</p>
     <p id="heightSource" hidden>Berechnete Werte aus einem groben Raster. Quelle: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a> (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)</p>
     <p id="heightError" class="error" role="alert"></p>
     <p id="saveNote" role="status"></p>
