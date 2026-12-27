@@ -199,7 +199,8 @@ body:has(#lay:not([hidden])) .zoom{display:block;bottom:calc(var(--credit,12px) 
 #profileSpot{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:20px}
 #profileMarks{position:absolute;inset:22px 0 0;pointer-events:none}
 #profileMarks span{position:absolute;top:94px;transform:translateX(-50%);font-size:12px;line-height:16px;color:#5a6170}
-#profileMarks span::before{content:'';position:absolute;left:50%;bottom:calc(100% + 2px);height:92px;border-left:1px dashed #5a617099}
+/* No dashed border: Safari on the phone leaves it out at some places. */
+#profileMarks span::before{content:'';position:absolute;left:50%;bottom:calc(100% + 2px);height:92px;width:1px;background:repeating-linear-gradient(#5a617099 0 3px,#0000 3px 6px)}
 #profileMarks span.bare{font-size:0}
 .milestone{display:grid;place-items:center;border-radius:12px;background:white;border:2px solid var(--ink);color:var(--ink);font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 /* The chart itself takes mouse and touch. The slider is there for the keyboard and for screen readers. */
