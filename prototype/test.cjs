@@ -23,7 +23,7 @@ const chunk=(name,data)=>{const body=Buffer.concat([Buffer.from(name),data]),out
 const row=Buffer.alloc(769);
 for(let x=0;x<256;x++){row[1+3*x]=(33068+x)>>8;row[2+3*x]=(33068+x)&255}
 const terrain=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.from([0,0,1,0,0,0,1,0,8,2,0,0,0])),chunk('IDAT',require('node:zlib').deflateSync(Buffer.concat(Array(256).fill(row)))),chunk('IEND',Buffer.alloc(0))]);
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
 const server=http.createServer((q,r)=>{
   const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
   if(!file.startsWith(__dirname)||!fs.existsSync(file)){r.writeHead(404);return r.end()}
@@ -231,9 +231,11 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     allowOsm=false;hosts.delete('tile.openstreetmap.org');
   }
-  // D5: name and slogan. Below 366 pixels only the logo fits, screen readers still get the name.
+  // D5: name, slogan, brand mark and adaptive favicon. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
   assert.equal(await page.textContent('.brand'),'MissingMileForgot to hit Start/Stop?');
+  assert.equal(await page.getAttribute('.brand svg','aria-hidden'),'true');
+  assert.equal(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),'image/svg+xml');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());

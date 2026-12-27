@@ -8,6 +8,10 @@ const html = read('index.html');
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file.replace(/\/$/, '/index.html')).length, file);
 }
+// D5: adaptive SVG favicon (light & dark mode) and PNG/Apple fallbacks.
+assert.match(read('favicon.svg'), /prefers-color-scheme:\s*dark/);
+assert.ok(fs.readFileSync(path.join(__dirname, 'favicon-32.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
+assert.ok(fs.readFileSync(path.join(__dirname, 'apple-touch-icon.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
 // From, to, metres.
 const REFERENCE = [
   [[49.5529811,11.3438671],[49.561275,11.3354391],1415],

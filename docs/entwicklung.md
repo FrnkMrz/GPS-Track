@@ -8,7 +8,8 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 
 | Datei | Aufgabe |
 | --- | --- |
-| `index.html`, `style.css` | Oberfläche |
+| `index.html`, `style.css` | Oberfläche ([Styleguide](styleguide.md)) |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Wegpunkt-Favicon (hell/dunkel) und iOS-Homescreen-Icon |
 | `app.js` | Karte, Zeichnen, Öffnen, Kürzen, Rückgängig |
 | `routing.js` | Wegenetz aus den Kartenkacheln und kürzester Weg |
 | `gaps.js` | Lücken erkennen und Strecke kürzen |

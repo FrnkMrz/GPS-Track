@@ -30,6 +30,8 @@ Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mi
 
 ## Visuelle und zugängliche Gestaltung
 
+Verbindliche Einzelwerte für Marke, Logo, Farben, Abstände, Breakpoints und Fokusregeln stehen im [Styleguide](styleguide.md).
+
 Systemschrift, klare Zahlen, dunkle Schrift auf hellen Flächen, feste Farbrollen laut Tabelle. Weißer Linienrand auf detailreichen Karten. Durchgezogen, gestrichelt und Symbole ergänzen Farben. Keine dauerhaft offene Werkzeugleiste für seltene Optionen. Animationen auf kurze Zustandswechsel beschränken und reduzierte Bewegung respektieren.
 
 | Rolle | Farbe | Weiteres Merkmal |
