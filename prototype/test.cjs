@@ -970,10 +970,36 @@ const server=http.createServer((q,r)=>{
       assert.equal(await page.locator('#gaps input').count(),1,name);
       assert.equal(segmentsOf((await download()).bytes),1);
     }
+    // A07: the shortest way to close a gap: tap a point beside it, then the button. Straight, also while ways are followed.
+    for(const i of [1,2])for(const key of [false,true]){
+      await openGaps(withSegments(early,late),4);
+      const ends=await page.evaluate(()=>parts[2].line);
+      assert(await page.isHidden('#join'));
+      await page.evaluate(i=>map.setView(parts[i].line.at(-1),17,{animate:false}),i);
+      await page.locator('.anchor').nth(i).click();
+      assert(await page.isVisible('#join'));
+      assert(await page.evaluate(()=>[...document.querySelectorAll('.point button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.height>=44})));
+      if(key)await page.locator('#join').press('Enter');else await page.click('#join');
+      assert.deepEqual(await page.evaluate(()=>[magnetic,parts.length,parts[2].line,parts[2].free,parts[2].closes]),[true,4,ends,true,true]);
+      assert(await page.isHidden('#join'));
+      assert.match(await page.textContent('#hint'),/Lücke gerade verbunden/);
+    }
+    await page.click('#undo');
+    assert.equal(await page.locator('.gap').count(),1);
+    // The label of a short gap never covers one of its points, whatever the direction.
+    for(const [dy,dx] of [[.0004,0],[.0004,.0001],[-.0004,.0002],[0,.0005],[.0001,.0001]]){
+      await openGaps(withSegments([[49.553,11.352,'08:00:00'],[49.554,11.354,'08:10:00']],[[49.554+dy,11.354+dx,'08:20:00'],[49.556,11.356,'08:30:00']]),4);
+      await page.evaluate(()=>map.setView([49.554,11.354],18,{animate:false}));
+      if(!await page.locator('.gap').count())continue;
+      assert.deepEqual(await page.evaluate(()=>{
+        const l=document.querySelector('.gap').getBoundingClientRect();
+        return [...document.querySelectorAll('.anchor')].map(e=>e.getBoundingClientRect()).filter(e=>{const x=(e.left+e.right)/2,y=(e.top+e.bottom)/2;return x>l.left-10&&x<l.right+10&&y>l.top-10&&y<l.bottom+10}).length;
+      }),0,dy+' '+dx);
+    }
     // A07: draw into a gap from the point before it, then tap the point on the other side.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor').nth(1).press('Enter');
-    assert.match(await page.textContent('#hint'),/Hier geht es weiter/);
+    assert.match(await page.textContent('#hint'),/„Verbinden“ schließt die Lücke gerade/);
     assert.equal(await page.locator('.anchor.last').count(),1);
     // Two quick taps follow each other. The recording behind the gap stays the end.
     await page.evaluate(()=>Promise.all([add([49.55598,11.3577]),add([49.5562,11.3600])]));
