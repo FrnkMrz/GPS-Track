@@ -1,5 +1,4 @@
 // Save dialog. A course has no times, an activity asks only for the times that are missing.
-const GPX='http://www.topografix.com/GPX/1/1';
 const two=n=>String(n).padStart(2,'0');
 const clock=(time,seconds=true)=>{const d=new Date(time);return two(d.getHours())+':'+two(d.getMinutes())+(seconds?':'+two(d.getSeconds()):'')};
 let track=null;
@@ -49,7 +48,7 @@ function collect(){
   const open=parts.filter(p=>p.gap&&!p.rest&&!jump(p)).length,jumps=parts.filter(jump).length;
   return {draft,parts,points,along,times,first,last,timed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
-    heights:null,loading:false,late:{},
+    heights:null,loading:false,late:{},kept:original?besides(original):'',lost:original?losses(original):[],
     front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
 }
 const child=(node,tag)=>[...node?.children||[]].find(c=>c.localName===tag);
@@ -90,7 +89,7 @@ function allTimes(){
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
 }
 function update(){
-  const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,ownLength,ownTime}=track,activity=chosen()==='activity';
+  const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,kept,lost,ownLength,ownTime}=track,activity=chosen()==='activity';
   const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
@@ -99,7 +98,7 @@ function update(){
   $('after').hidden=!activity||conflict||!back;
   if(!activity){
     facts.push(['Länge',km(along.at(-1))+' km']);
-    note=original?(heights?'Gespeichert werden Weg und Höhen, ohne Zeiten und Sensorwerte.':'Gespeichert wird nur der Weg, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
+    note=original?(heights?'Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.':'Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
   }else if(timed){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
     const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
@@ -142,6 +141,8 @@ function update(){
   }
   if(open&&!error)note=(open===1?'Eine Lücke ist':open+' Lücken sind')+' noch offen und '+(open===1?'bleibt':'bleiben')+' in der Datei. '+note;
   if(jumps&&!error)note=(jumps===1?'Ein GPS-Sprung bleibt':jumps+' GPS-Sprünge bleiben')+' wie in deiner Datei. '+note;
+  if(kept)facts.push(['Bleibt erhalten',kept]);
+  if(!error)note+=lost.map(l=>' '+l).join('');
   if(loading)note='Höhen werden geladen …';
   $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
@@ -192,36 +193,19 @@ function bindEnd(key,durationId,clockId,from){
 }
 bindEnd('before','beforeTime','newStart',()=>track.times[track.first]);
 bindEnd('after','afterTime','newEnd',()=>track.times[track.last]);
-// GPX 1.0 has the same values under another namespace. What GPX 1.1 does not know, such as speed, moves to the extensions.
-const POINT_TAGS='ele time magvar geoidheight name cmt desc src link sym type fix sat hdop vdop pdop ageofdgpsdata dgpsid'.split(' ');
-function toGpx11(source,doc){
-  const point=doc.createElementNS(GPX,'trkpt');
-  for(const a of ['lat','lon'])point.setAttribute(a,source.getAttribute(a));
-  const own=[...source.children].filter(c=>c.namespaceURI===source.namespaceURI);
-  const known=c=>own.includes(c)&&POINT_TAGS.includes(c.localName)&&!c.children.length;
-  for(const tag of POINT_TAGS)for(const c of own.filter(c=>c.localName===tag&&known(c))){
-    const copy=doc.createElementNS(GPX,tag);
-    copy.textContent=c.textContent;point.append(copy);
-  }
-  const rest=[...source.children].filter(c=>!known(c));
-  if(rest.length){
-    const extensions=point.appendChild(doc.createElementNS(GPX,'extensions'));
-    for(const c of rest)extensions.append(doc.importNode(c,true));
-  }
-  return point;
-}
 // Recorded points keep their original element with height and sensor values. The rest gets position and time only.
 function buildGpx(times,name){
   const doc=document.implementation.createDocument(GPX,'gpx'),root=doc.documentElement;
   const add=(parent,tag,text)=>{const e=doc.createElementNS(GPX,tag);if(text!==undefined)e.textContent=text;return parent.appendChild(e)};
   root.setAttribute('version','1.1');root.setAttribute('creator','MissingMile');
-  if(times&&original)for(const a of original.attributes)if(a.prefix==='xmlns')root.setAttributeNS('http://www.w3.org/2000/xmlns/',a.name,a.value);
-  const trk=add(root,'trk');
-  add(trk,'name',name);
+  if(original)for(const a of original.attributes)if(a.prefix==='xmlns'&&!active(a.value))root.setAttributeNS('http://www.w3.org/2000/xmlns/',a.name,a.value);
+  const source=original?.querySelector('trkseg')?.parentNode,iso=t=>new Date(Math.round(t)).toISOString().replace('.000Z','Z');
+  const begun=source&&parseTime(childrenOf(source.querySelector('trkpt'),'time')[0]?.textContent);
+  if(original)writeHead(root,original,{name,oldName:originalText('name'),first:times&&iso(times[0]),begun});
+  const trk=add(root,'trk'),fixed={name,type:!times?null:track.timed?originalText('type'):$('sport').value};
   // The file says where calculated heights come from. GPX has no mark for single points.
-  if(track.heights&&track.points.some(p=>measuredHeight(p)===null))add(trk,'src','Höhen teilweise berechnet: Mapzen Terrain Tiles');
-  const type=!times?null:track.timed?originalText('type'):$('sport').value;
-  if(type)add(trk,'type',type);
+  if(track.heights&&track.points.some(p=>measuredHeight(p)===null))fixed.src=[originalText('src'),'Höhen teilweise berechnet: Mapzen Terrain Tiles'].filter(Boolean).join('; ');
+  writeTrack(trk,source,fixed,!!times);
   let segment=add(trk,'trkseg');
   const rests=times&&track.timed?pauses():new Map();
   track.points.forEach((p,i)=>{
@@ -233,12 +217,12 @@ function buildGpx(times,name){
     again.setAttribute('lat',p[0]);again.setAttribute('lon',p[1]);
     const height=track.heights?track.heights[i]:measuredHeight(p);
     if(height!==null)add(again,'ele',height);
-    add(again,'time',new Date(Math.round(times[i]+rests.get(i))).toISOString().replace('.000Z','Z'));
+    add(again,'time',iso(times[i]+rests.get(i)));
   });
   function writePoint(p,i){
-    const iso=times&&new Date(Math.round(times[i])).toISOString().replace('.000Z','Z'),source=times&&recorded.get(p)?.node;
+    const at=times&&iso(times[i]),source=times&&recorded.get(p)?.node;
     if(source){
-      const copy=segment.appendChild(source.namespaceURI===GPX?doc.importNode(source,true):toGpx11(source,doc));
+      const copy=segment.appendChild(adopt(source,doc,POINT_TAGS));
       if(track.heights&&measuredHeight(p)===null){
         child(copy,'ele')?.remove();
         const ele=doc.createElementNS(GPX,'ele');
@@ -248,18 +232,19 @@ function buildGpx(times,name){
       if(track.timed&&track.times[i]!==null)return;
       child(copy,'time')?.remove();
       const time=doc.createElementNS(GPX,'time'),ele=child(copy,'ele');
-      time.textContent=iso;
+      time.textContent=at;
       copy.insertBefore(time,ele?ele.nextSibling:copy.firstChild);
       return;
     }
     const point=add(segment,'trkpt');
     point.setAttribute('lat',p[0]);point.setAttribute('lon',p[1]);
     if(track.heights)add(point,'ele',track.heights[i]);
-    if(iso)add(point,'time',iso);
+    if(at)add(point,'time',at);
   }
+  if(times)writeExtensions(root,original);
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(doc);
 }
-const originalText=tag=>[...(original?.getElementsByTagNameNS('*','trkseg')[0]?.parentNode.children||[])].find(c=>c.localName===tag)?.textContent.trim()||'';
+const originalText=tag=>childrenOf(original?.querySelector('trkseg')?.parentNode,tag)[0]?.textContent.trim()||'';
 // Loads only after the box is ticked, and only if a height is missing.
 let heightRequest=0;
 $('heights').onchange=async()=>{
@@ -291,7 +276,12 @@ $('save').onclick=async()=>{
   if($('save').disabled||$('saveDialog').open)return;
   // Opened again for the same track, the entries stay. A new track starts with an empty form.
   const last=track?.draft===draft?track:null,same=last?.parts===parts;
-  if(!last)$('saveForm').reset();
+  if(!last){
+    $('saveForm').reset();
+    // Only the kinds of sport on offer. Everything else stays with the default.
+    const sport=originalText('type').toLowerCase();
+    if([...$('sport').options].some(o=>o.value===sport))$('sport').value=sport;
+  }
   track=collect();
   $('heights').checked=false;$('heightError').textContent='';
   const {timed,conflict,front,back,ownLength,ownTime}=track;

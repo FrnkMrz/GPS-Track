@@ -44,7 +44,7 @@
   <form id="saveForm" autocomplete="off" novalidate>
     <h2 id="saveTitle">Speichern</h2>
     <div class="pair" role="radiogroup" aria-labelledby="saveTitle">
-      <label class="pick"><input type="radio" name="kind" value="course"><b>Strecke</b><span>Nur der Weg, zum Nachlaufen</span></label>
+      <label class="pick"><input type="radio" name="kind" value="course"><b>Strecke</b><span>Ohne Zeiten, zum Nachlaufen</span></label>
       <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
     </div>
     <label class="field">Name<input id="trackName" maxlength="80"></label>
@@ -77,6 +77,7 @@
   </form>
 </dialog>
 <script src="times.js"></script>
+<script src="gpx.js"></script>
 <script src="elevation.js"></script>
 <script src="gaps.js"></script>
 <script src="app.js"></script>

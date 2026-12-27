@@ -622,18 +622,15 @@ $('newTrack').onclick=()=>reset([]);
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 $('openFile').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
+$('file').onchange=e=>{
   const file=e.target.files[0];
   e.target.value='';
-  if(!file)return;
+  if(file)openTrack(file);
+};
+async function openTrack(file){
   try{
-    if(file.size>5000000)throw Error();
-    const xml=await file.text();
-    if(/<!DOCTYPE/i.test(xml))throw Error();
-    const doc=new DOMParser().parseFromString(xml,'application/xml');
-    if(doc.querySelector('parsererror'))throw Error();
-    const segments=[...doc.querySelectorAll('trkseg')].filter(s=>s.querySelector('trkpt'));
-    if(new Set(segments.map(s=>s.parentNode)).size>1)return render('Diese Datei enthält mehrere Tracks. Öffnen lassen sich Dateien mit genau einem Track.');
+    if(file.size>MAX_BYTES)throw new FileProblem('Die Datei ist zu groß. Möglich sind höchstens 5 MB.');
+    const {root,segments}=readGpx(await file.arrayBuffer());
     const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
       const a=p.getAttribute('lat'),b=p.getAttribute('lon');
       if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
@@ -642,13 +639,25 @@ $('file').onchange=async e=>{
       return point;
     }));
     const count=lines.flat().length;
-    if(count<2||count>20000)throw Error();
+    if(count>MAX_POINTS)throw new FileProblem('Der Track hat '+count.toLocaleString('de')+' Punkte. Möglich sind höchstens 20.000.');
+    if(count<2)throw Error();
     const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
     if(!reset(next,[]))return;
-    original=doc.documentElement;
+    original=root;
     render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende, um dort zu verlängern oder zu kürzen.'));
-  }catch{render('Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
-};
+  }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
+}
+// A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
+for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{
+  if(!e.dataTransfer?.types.includes('Files'))return;
+  e.preventDefault();
+  const busy=$('saveDialog').open;
+  if(type==='dragover')e.dataTransfer.dropEffect=busy?'none':'copy';
+  document.body.classList.toggle('dropping',!busy&&(type==='dragenter'||type==='dragover'));
+  if(type!=='drop'||busy)return;
+  if(e.dataTransfer.files.length>1)return render('Bitte nur eine Datei auf einmal öffnen.');
+  if(e.dataTransfer.files[0])openTrack(e.dataTransfer.files[0]);
+});
 render();
 startBackground();
 example();
