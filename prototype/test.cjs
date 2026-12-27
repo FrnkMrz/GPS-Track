@@ -2257,11 +2257,20 @@ const server=http.createServer((q,r)=>{
     const lowest=s=>page.evaluate(s=>Math.max(...[...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().bottom)),s);
     assert.equal(await lowest('#map'),852);
     assert(await lowest('.leaflet-control-attribution a,#view')<=852-bar+3);
-    assert(await lowest('.dock,.zoom')<=await page.evaluate(()=>document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top));
+    // Only the inset changes here, not the text of the credit. The controls must follow all the same.
+    const clear=()=>page.waitForFunction(()=>{const top=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top;return ['.dock','.zoom'].every(s=>document.querySelector(s).getBoundingClientRect().bottom<=top)},null,{timeout:3000});
+    await clear();
+    for(const bottom of [0,60,bar]){
+      await phone.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom,left:0,right:0}});
+      await page.waitForFunction(b=>parseFloat(getComputedStyle(document.querySelector('.leaflet-control-attribution')).paddingBottom)===b,bottom);
+      await clear();
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--credit')),await page.evaluate(()=>document.querySelector('.leaflet-control-attribution').offsetHeight+'px'));
+    }
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);
     assert(await lowest('#profileClose,#profileChart,#profileSource')<=852-bar);
     await page.click('#profileClose');
+    await clear();
     await page.click('#save');
     assert(await lowest('#saveDialog button')<=852-bar);
     await page.evaluate(()=>$('saveDialog').close());

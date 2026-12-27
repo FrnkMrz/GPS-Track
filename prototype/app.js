@@ -45,9 +45,9 @@ function showAerialCredit(){
   Object.assign(aerial.options,aerialCredit());
   if(on)control.addAttribution(aerial.options.attribution);
 }
-// The controls stay above the credit, however many lines it takes.
+// The controls stay above the credit, however many lines it takes and however much space the home bar needs below it.
 const credit=map.attributionControl.getContainer();
-new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit);
+new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit,{box:'border-box'});
 // The ways to follow come from the tiles of OpenFireMap, also while another background is shown.
 // Only the tiles around the points in question are loaded. The dashed line shows where they end.
 let area=null;
