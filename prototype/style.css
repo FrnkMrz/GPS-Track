@@ -18,6 +18,7 @@ button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9
 main{flex:1;position:relative;isolation:isolate}
 #map{position:absolute;inset:0;z-index:0;background:#f3f0ea;cursor:crosshair}
 .card,#hint{box-shadow:0 3px 14px #20242f20,0 1px 3px #20242f15;border-radius:16px;background:white}
+.card.primary{background:var(--ink)}
 .summary,.layers,.dock,.zoom{position:absolute}
 .summary{top:22px;left:22px;padding:17px 20px}
 small{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#5a6170}

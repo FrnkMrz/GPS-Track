@@ -979,6 +979,8 @@ const server=http.createServer((q,r)=>{
       await page.locator('.anchor').nth(i).click();
       assert(await page.isVisible('#join'));
       assert(await page.evaluate(()=>[...document.querySelectorAll('.point button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.height>=44})));
+      // White letters on a white button would pass every other check.
+      assert.deepEqual(await page.evaluate(()=>{const s=getComputedStyle($('join'));return [s.color,s.backgroundColor]}),['rgb(255, 255, 255)','rgb(32, 36, 47)']);
       if(key)await page.locator('#join').press('Enter');else await page.click('#join');
       assert.deepEqual(await page.evaluate(()=>[magnetic,parts.length,parts[2].line,parts[2].free,parts[2].closes]),[true,4,ends,true,true]);
       assert(await page.isHidden('#join'));
