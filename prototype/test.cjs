@@ -38,7 +38,7 @@ const server=http.createServer((q,r)=>{
 (async()=>{
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const home='http://127.0.0.1:'+server.address().port+'/';
- const browser=await launcher.launch({executablePath:engine==='chromium'?process.env.CHROMIUM:undefined});
+ const browser=await launcher.launch({executablePath:engine==='chromium'?process.env.CHROMIUM:undefined,...(engine==='firefox'&&{firefoxUserPrefs:{'webgl.force-enabled':true}})});
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
@@ -1485,6 +1485,11 @@ const server=http.createServer((q,r)=>{
   console.log(engine,width,mode,'OK',km);
   await page.close();
  };
- await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,'OpenFireMap'],[375,'OpenFireMap']]).map(args=>run(...args)));
+ // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.
+ const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+ await probe.close();
+ if(!drawn)console.log(engine+': kein WebGL auf diesem Rechner, geprüft wird die Ersatzkarte');
+ const map=drawn?'OpenFireMap':'OSM ohne WebGL';
+ await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,map],[375,map]]).map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
