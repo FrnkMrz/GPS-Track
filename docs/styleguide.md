@@ -30,6 +30,7 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 
 ### Regeln für den Logo-Einsatz
 
+- **Rechtlicher Schutz:** Name, Unterzeilen und alle Logo-/Icon-Dateien sind von der AGPL-3.0-Code-Lizenz ausgenommen (**Alle Rechte vorbehalten**, siehe [TRADEMARKS.md](../TRADEMARKS.md)).
 - **Proportionen und Lücke wahren:** Das Signet niemals verzerren, drehen, mit Schlagschatten versehen oder die Lücke zwischen Linie und Punkt schließen.
 - **Echte Überschrift im DOM behalten:** Im App-Header steht das Signet als dekoratives `<svg aria-hidden="true">` neben echtem HTML-Text (`<h1>MissingMile</h1>` + `<span class="slogan" lang="en">`). Niemals die `<h1>`-Überschrift durch eine reine Pfad-Wortmarke ohne zugänglichen Text ersetzen.
 - **Einstiegs- und Außenwirkung:** Auf Startkarten, Dokumentationsköpfen und Vorschaugrafiken das Signet zusammen mit dem Namen **MissingMile** zeigen, damit das Monogramm eindeutig als `M` / `Mi` gelesen wird.
