@@ -15,5 +15,12 @@ Promise.all([
     if(!fs.existsSync(text))throw Error('Lizenztext fehlt: '+name);
     return name+' '+version+' ('+license+')\n\n'+fs.readFileSync(text,'utf8');
   });
+  // Include project notices even when only the web directory is deployed.
+  for(const name of ['LICENSE','TRADEMARKS.md']){
+    fs.copyFileSync(at('../'+name),at('dist/'+name+'.txt'));
+  }
+  for(const name of ['basemap/LICENSE','vendor/LICENSE','fonts/OFL.txt']){
+    texts.push(name+'\n\n'+fs.readFileSync(at(name),'utf8'));
+  }
   fs.writeFileSync(at('dist/LICENSES.txt'),texts.join('\n\n----\n\n'));
 }).catch(e=>{console.error(e.message);process.exit(1)});
