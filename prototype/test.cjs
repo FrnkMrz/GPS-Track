@@ -43,7 +43,7 @@ const server=http.createServer((q,r)=>{
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
-  const page=await browser.newPage({locale:'de-DE',hasTouch:true,viewport:{width,height:780}});
+  const page=await browser.newPage({locale:'de-DE',timezoneId:'Europe/Berlin',hasTouch:true,viewport:{width,height:780}});
   page.setDefaultTimeout(+process.env.WAIT||30000);
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
@@ -938,6 +938,23 @@ const server=http.createServer((q,r)=>{
       const moved=await points((await download()).bytes);
       assert.deepEqual(moved.map(p=>Date.parse(p.time)),wanted);
       assert.deepEqual(moved.map(p=>[p.at,p.tags]),old.map(p=>[p.at,p.tags]));
+      // Where the clocks change the times of day cannot all stay. That is said, not hidden.
+      const night=recorded=>'<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+recorded.map((t,i)=>'<trkpt lat="'+(49.55+i*.001)+'" lon="11.35"><time>'+t+'</time></trkpt>').join('')+'</trkseg></trk></gpx>';
+      for(const [times,date,fits] of [[['2026-03-29T00:30:00Z','2026-03-29T01:30:00Z'],'2026-04-01',false],[['2026-04-01T00:30:00Z','2026-04-01T01:30:00Z'],'2026-03-29',false],[['2026-07-01T06:30:00Z','2026-07-01T07:30:00Z'],'2026-01-05',true]]){
+        await openRecording(night(times));
+        await page.click('#save');
+        await page.fill('#recordedDate',date);
+        assert.equal(/Uhr umgestellt/.test(await page.textContent('#saveNote')),!fits,date);
+        assert.equal(await page.isEnabled('#download'),fits,date);
+        assert.equal(await page.getAttribute('#recordedDate','aria-invalid'),fits?'false':'true');
+        await page.click('#cancelSave');
+        await page.evaluate(()=>{dirty=false;reset([])});
+      }
+      await openGaps(withSegments(early,late),4);
+      await page.evaluate(()=>closeGap(2));
+      await page.click('#save');
+      await page.fill('#recordedDate','2014-05-18');
+      await page.click('#cancelSave');
       // Opened once more the choice is still there. A new file begins with its own date.
       await page.click('#save');
       assert.equal(await page.inputValue('#recordedDate'),'2014-05-18');
@@ -1899,10 +1916,12 @@ const server=http.createServer((q,r)=>{
   // English words are as long as they are. The most crowded state fits on small phones too.
   for(const [w,h] of [[320,568],[375,667],[640,400]]){
     await page.setViewportSize({width:w,height:h});
-    await page.evaluate(()=>{dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false});
+    // Letters are wider on other systems.
+    await page.evaluate(()=>{dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false;$('tools').style.letterSpacing='.8px'});
     await page.waitForTimeout(100);
     assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('header button,main button,#hint,.leaflet-control-attribution')].filter(e=>e.offsetWidth).filter(e=>{const b=e.getBoundingClientRect();return b.left<-1||b.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.id||e.className)),[],w+'x'+h);
   }
+  await page.evaluate(()=>{$('tools').style.letterSpacing=''});
   await page.setViewportSize(size);
   // Kept for the next visit, together with the texts that are written while it runs.
   await page.evaluate(()=>{dirty=false});

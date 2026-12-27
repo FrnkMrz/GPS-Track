@@ -74,6 +74,11 @@ function dayShift(text){
   date.setFullYear(y,m-1,d);
   return date.getTime()-begin;
 }
+// Between summer and winter time the same distances lead to other times of day.
+const clockMoves=()=>{
+  const {times,first,last,before,after,shift}=track;
+  return !!shift&&[times[first]-(before||0),...times.filter(t=>t!==null),times[last]+(after||0)].some(t=>clock(t)!==clock(t+shift));
+};
 $('recordedDate').oninput=()=>{track.shift=dayShift($('recordedDate').value)};
 const pauses=()=>new Map(track.gaps.map(g=>[g.from,g.pause]));
 // Several gaps can lie between the same two measured times. They share the time.
@@ -93,7 +98,7 @@ const mistaken=range=>range.overnight&&range.end-range.start>HALF_DAY&&(range.en
 // The complete list of times, or null while something is missing.
 function allTimes(){
   const {along,times,timed,conflict,before,after,gaps,half}=track;
-  if(timed)return conflict||half||track.shift===null||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
+  if(timed)return conflict||half||track.shift===null||clockMoves()||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
   const range=newRange();
   if(!range||range.end<=range.start||mistaken(range))return null;
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
@@ -133,6 +138,7 @@ function update(){
     else if(back>0&&late.after)error=say`Das neue Ende liegt vor dem Ende der Aufzeichnung (${clock(times[last])}). Prüfe die Uhrzeit.`;
     else if(track.before===null||track.after===null)error=say`Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.`;
     else if(track.shift===null)error=say`Trage ein Datum ein.`;
+    else if(clockMoves())error=say`An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.`;
     else if(noTime())error=say`Die ergänzte Strecke braucht eine Dauer über 0:00.`;
     else if(gaps.some(gapError))error=gaps.map(gapError).find(Boolean);
     else if(front>0||back>0||gaps.length)note=[fast&&say`In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg?`,slow&&say`Eine ergänzte Strecke wäre sehr langsam. Stimmt die Dauer?`,gaps.length&&say`In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause.`,
@@ -171,7 +177,7 @@ function update(){
   $('download').disabled=!!error||loading;
   // Marked as wrong only after somebody has been there.
   const mark=(bad,...ids)=>{for(const id of ids)$(id).ariaInvalid=String(!!bad&&ids.some(i=>touched.has(i)))};
-  mark(timed&&track.shift===null,'recordedDate');
+  mark(timed&&(track.shift===null||clockMoves()),'recordedDate');
   mark(track.before===null||front>0&&track.before===0,'beforeTime','newStart');
   mark(track.after===null||back>0&&track.after===0,'afterTime','newEnd');
   const fresh=activity&&!timed,range=fresh?newRange():null;

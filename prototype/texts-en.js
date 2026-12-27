@@ -244,6 +244,7 @@ const ENGLISH={
   'Ergänzte Punkte bekommen keinen Puls.':'Added points get no heart rate.',
   'Ergänzte Punkte bekommen weder Höhe noch Puls.':'Added points get neither elevation nor heart rate.',
   'Trage ein Datum ein.':'Enter a date.',
+  'An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.':'The clocks change on one of the two days, so times of day would shift. Choose another date.',
   'Das Datum wird geändert, die Uhrzeiten bleiben. Deine geöffnete Datei behält ihr Datum.':'The date changes, the times of day stay. The file you opened keeps its date.',
   'Trage Datum, Start und Ende ein.':'Enter date, start and finish.',
   'Start und Ende sind gleich.':'Start and finish are the same.',
