@@ -192,6 +192,32 @@ for (let n = 0; n < 512; n++) for (const breaks of [new Set(), new Set([4]), new
   assert.deepEqual(plain(fillHeights([...terrain.keys()], measured, some, breaks)), plain(fillHeights([...terrain.keys()], measured, terrain, breaks)));
 }
 assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, down: 6});
+// What lies between two segments was not walked: two flat ones at different heights have no climb.
+assert.deepEqual(plain(climb([100, 100, 600, 600], new Set([2]))), {up: 0, down: 0});
+assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down: 10});
+// A17: the profile. Missing heights get points in between, a break stays a break, a flat route stays flat.
+{
+  const {profilePoints, profileShape, profileAt, milestones} = vm.runInNewContext(read('profile.js') + '\n({profilePoints, profileShape, profileAt, milestones})');
+  {
+    const many = Array(200000).fill(0).map((_, i) => i);
+    assert.equal(profileShape({along: many, heights: many.map(i => i % 300), breaks: new Set()}, 100, 50).high, 299);
+  }
+  assert.deepEqual(plain(milestones(3500, 1000, 20)), [1, 2, 3]);
+  assert.deepEqual(plain(milestones(21100, 1000, 8)), [5, 10, 15, 20]);
+  assert.deepEqual(plain(milestones(5000, 1609.344, 20)), [1, 2, 3]);
+  assert.deepEqual(plain(milestones(3000, 1000, 20)), [1, 2], 'keine Marke am Ziel');
+  assert.deepEqual(plain(milestones(900, 1000, 20)), []);
+  const made = profilePoints([[0, 0], [0, 1], [0, 2], [0, 5]], [0, 120, 240, 240], new Set([3]), [100, 110, null, 90]);
+  assert.deepEqual(plain(made.along), [0, 120, 160, 200, 240, 240]);
+  assert.deepEqual(plain(made.measured), [100, 110, null, null, null, 90]);
+  assert.deepEqual([...made.breaks], [5]);
+  const two = {points: [[0, 0], [0, 1], [0, 3], [0, 4]], along: [0, 100, 100, 200], heights: [100, 110, 120, 100], breaks: new Set([2])};
+  const shape = profileShape(two, 200, 40);
+  assert.deepEqual([shape.low, shape.high, shape.line], [100, 120, 'M0.0 30.0L100.0 20.0M100.0 10.0L200.0 30.0']);
+  assert.deepEqual(plain(profileAt(two, 50)), {point: [0, .5], height: 105});
+  assert.deepEqual(plain(profileAt(two, 150)), {point: [0, 3.5], height: 110});
+  assert.deepEqual(plain(profileAt(two, 999)), {point: [0, 4], height: 100});
+}
 // Clock changes in Germany: 29.03.2026 skips an hour, 25.10.2026 repeats one.
 const minutes = (iso, text, direction) => timeTo(Date.parse(iso), text, direction) / 60000;
 assert.equal(minutes('2026-03-29T01:30:00+01:00', '03:30', 1), 60);
@@ -205,7 +231,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

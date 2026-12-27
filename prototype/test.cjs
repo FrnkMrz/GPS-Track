@@ -100,7 +100,15 @@ const server=http.createServer((q,r)=>{
     };
   });
   const answered=()=>page.evaluate(async()=>{await asking});
-  await page.goto(home);
+  // On a slow machine OSM tiles bridge the wait for OpenFireMap after 8 s. That is intended and no failure.
+  const start=async go=>{
+    const before=allowOsm;
+    allowOsm=true;
+    await go();
+    await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
+    allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
+  };
+  await start(()=>page.goto(home));
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
@@ -650,9 +658,11 @@ const server=http.createServer((q,r)=>{
   // A07, A08: a recording keeps times, height and sensor values. Only the added ends get estimated times.
   const recordedXml='<?xml version="1.0"?><gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:x="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>Morgenlauf</name><type>running</type><trkseg>'+
     [[49.5540,11.3540,0],[49.5545,11.3545,30],[49.5545,11.3545,60],[49.5550,11.3550,90]].map(([a,b,s])=>'<trkpt lat="'+a.toFixed(5)+'" lon="'+b.toFixed(5)+'"><ele>400.5</ele><time>'+new Date(Date.UTC(2026,11,26,7,42,s)).toISOString().replace('.000','')+'</time><extensions><x:TrackPointExtension><x:hr>14'+s/30+'</x:hr></x:TrackPointExtension></extensions></trkpt>').join('')+'</trkseg></trk></gpx>';
+  // The track before may look the same. Without a comparison the test would go on with the old one.
   const openRecording=async xml=>{
+    await page.evaluate(()=>{window.oldParts=parts});
     await page.setInputFiles('#file',{name:'lauf.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
-    await page.waitForFunction(()=>parts.length===2&&parts[1].source);
+    await page.waitForFunction(()=>parts!==oldParts&&parts.length===2&&parts[1].source);
   };
   await openRecording(recordedXml);
   await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555]);atStart=true;add([49.5535,11.3535])});
@@ -738,6 +748,63 @@ const server=http.createServer((q,r)=>{
   await openRecording(recordedXml);
   if(own)await page.waitForFunction(()=>base===openFireMap.layer&&base.getMaplibreMap().loaded());
   allowOsm=before13;if(own)hosts.delete('tile.openstreetmap.org');
+  // A17: the profile. A recording brings its heights along, nothing is asked for.
+  {
+    terrainPaths.length=0;
+    const label=()=>page.textContent('#profile'),lines=()=>page.evaluate(()=>drawing.getLayers().filter(l=>l.options.kind).length);
+    assert.match(await label(),/^↑ \d+ m$/);
+    const drawn=await lines(),high=await page.evaluate(()=>$('map').offsetHeight);
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    assert.match(await page.textContent('#profileFacts'),/^↑ \d+ m  ↓ \d+ m  ·  \d+\u2060–\u2060\d+\sm$/);
+    assert(await page.isHidden('#profileSource'));
+    assert.deepEqual(terrainPaths,[]);
+    // It lies below the map, nothing covers the route, and the route is still drawn.
+    assert(await page.evaluate(high=>$('map').offsetHeight<high&&$('map').getBoundingClientRect().bottom<=$('profilePanel').getBoundingClientRect().top+1&&map.getSize().y===$('map').offsetHeight,high));
+    assert.equal(await lines(),drawn);
+    assert.deepEqual(await checked(),[]);
+    // Keyboard: the place on the map follows. Escape closes and returns to the button.
+    if(await page.isVisible('#profileChart')){
+      await page.focus('#profileAt');
+      await page.keyboard.press('End');
+      assert.equal(await page.evaluate(()=>{const spot=document.querySelector('.profile-spot'),stop=document.querySelector('.anchor.stop'),[a,b]=[spot,stop].map(e=>e.getBoundingClientRect());return Math.abs(a.x+a.width/2-b.x-b.width/2)<4&&Math.abs(a.y+a.height/2-b.y-b.height/2)<4&&$('profileAt').ariaValueText===$('profileSpot').textContent}),true);
+      // At both edges the text stays inside the profile, only the mark goes to the very end.
+      for(const key of ['Home','End']){
+        await page.keyboard.press(key);
+        assert.deepEqual(await page.evaluate(()=>{const s=$('profileSpot').getBoundingClientRect(),c=$('profileChart').getBoundingClientRect(),m=$('profileCursor').getBoundingClientRect();return [s.left>=c.left-1&&s.right<=c.right+1,Math.min(Math.abs(m.left-c.left),Math.abs(m.left-c.right))<2,document.documentElement.scrollWidth<=innerWidth]}),[true,true,true],key);
+      }
+      const box=await page.locator('#profileArea').boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+20);await page.mouse.down();await page.mouse.move(box.x+1,box.y+20);await page.mouse.up();
+      assert(await page.evaluate(()=>+$('profileAt').value<=+$('profileAt').max/20));
+      await page.focus('#profileAt');
+    }else await page.focus('#profileClose');
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(()=>[$('profilePanel').hidden,document.activeElement.id,document.querySelectorAll('.profile-spot,.milestone').length,$('map').offsetHeight]),[true,'profile',0,high]);
+    // A planned route has no heights. They are asked for when the profile opens, never before.
+    await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.55,11.379]);terrainTiles.clear()});
+    assert.equal(await label(),'Höhenprofil');
+    assert.deepEqual(terrainPaths,[]);
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    assert.match(await label(),/^ca\. ↑ \d+ m$/);
+    assert(terrainPaths.length>0&&terrainPaths.every(p=>/^\/elevation-tiles-prod\/terrarium\/12\/\d+\/\d+\.png$/.test(p)));
+    assert(await page.isVisible('#profileSource')||await page.isHidden('#profileChart'));
+    if(await page.isVisible('#profileChart'))assert.deepEqual(await page.evaluate(()=>[[...document.querySelectorAll('#profileMarks span')].map(e=>e.textContent),[...document.querySelectorAll('.milestone')].map(e=>e.textContent)]),[['1','2'],['1','2']]);
+    // Drawing goes on beside it where the tools are visible. On a phone a stray tap changes nothing.
+    const count=await page.evaluate(()=>parts.length),room=await page.isVisible('#tools');
+    await page.evaluate(()=>place([49.552,11.36]));
+    await page.waitForFunction(()=>!waiting);
+    assert.equal(await page.evaluate(()=>parts.length),count+(room?1:0));
+    if(!room)assert.match(await page.textContent('#hint'),/Schließe das Höhenprofil/);
+    // Without the service the rest keeps working.
+    await page.click('#profileClose');
+    await page.evaluate(()=>{window.realHeights=terrainHeights;terrainHeights=async()=>{throw Error()}});
+    await page.click('#profile');
+    await page.waitForFunction(()=>/konnten nicht geladen/.test($('profileNote').textContent));
+    await page.evaluate(()=>{terrainHeights=realHeights;dirty=false;reset([])});
+    assert(await page.isHidden('#profilePanel')&&await page.isHidden('#profile'));
+    await openRecording(recordedXml);
+  }
   heightsAllowed=false;hosts.delete('s3.amazonaws.com');
   // A single measured time stays fixed too. It gives no pace, so both durations have to be entered.
   await openRecording(recordedXml.replace(/<time>[^<]*07:4(?:2:00|3:00|3:30)[^<]*<\/time>/g,''));
@@ -2029,6 +2096,31 @@ const server=http.createServer((q,r)=>{
     assert.doesNotMatch(await note(.02),/aufgezeichneten Zeiten bleiben unverändert/);
     assert.match(await note(.02,true),/Das Datum wird geändert.*neu geschätzt/);
     assert.match(await note(.000001),/Die aufgezeichneten Zeiten bleiben unverändert\./);
+    // The first and the last point have a measured neighbour on one side only. Their time is missing then and is asked for.
+    for(const end of [0,-1]){
+      await openRecording(recordedXml);
+      const got=await page.evaluate(end=>{
+        const old=(end?parts.at(-1):parts[0]).line.at(end),point=[old[0]+(end?.02:-.02),old[1]];
+        recorded.set(point,{time:recorded.get(old).time,node:null,displaced:true});
+        for(const p of parts)p.line=p.line.map(q=>q===old?point:q);
+        render();$('save').click();
+        return [track.guessed,track.times.at(end),!$(end?'after':'before').hidden,/neu geschätzt/.test($('saveNote').textContent)];
+      },end);
+      await page.evaluate(()=>{$('saveDialog').close();dirty=false});
+      assert.deepEqual(got,[1,null,true,true],'Rand '+end);
+    }
+    // Two flat pieces at different heights with an open gap between them: no climb, neither closed nor open.
+    await openRecording(recordedXml);
+    await page.evaluate(()=>{
+      const level=h=>(q,i)=>{const p=[49.55+h/1e5,11.35+i/1000];recorded.set(p,{time:1e12+h*1000+i*300000,node:null,height:h});return p};
+      const a=[0,1,2].map(level(100)),b=[0,1,2].map(level(600));
+      dirty=false;reset([{line:a,source:true,measured:a},{line:[a[2],b[0]],gap:true},{line:b,source:true,measured:b}]);
+    });
+    assert.equal(await page.textContent('#profile'),'↑ 0 m');
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    assert.match(await page.textContent('#profileFacts'),/^↑ 0 m  ↓ 0 m/);
+    await page.click('#profileClose');
     await openRecording(recordedXml);
   }
   // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
@@ -2056,7 +2148,7 @@ const server=http.createServer((q,r)=>{
   await page.locator('#viewForm input[value=mi]').press('Enter');
   await page.waitForFunction(()=>document.activeElement.id==='view');
   assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
-  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles']);
+  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','Mapzen Terrain Tiles']);
   assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
@@ -2085,21 +2177,19 @@ const server=http.createServer((q,r)=>{
   await page.setViewportSize(size);
   // Kept for the next visit, together with the texts that are written while it runs.
   await page.evaluate(()=>{dirty=false});
-  await page.reload();
+  await start(()=>page.reload());
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
   assert.deepEqual(await german(),[]);
   // The credit is written anew once the map is there.
-  await page.waitForFunction(()=>base);
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
   await page.click('#viewForm button');
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
   for(const bad of ['{','null','{"language":"fr","units":3}']){
     await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
-    await page.reload();
+    await start(()=>page.reload());
     assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
   }
-  await page.waitForFunction(()=>base);
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
   // Strong magnification and phones in landscape: nothing covers a control.
@@ -2107,14 +2197,20 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
-    for(const cut of ['','Ende','cut','replace']){
-    if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
+    for(const cut of ['','Profil','Ende','cut','replace']){
+    if(cut==='Profil'){
+      await page.evaluate(()=>$('profile').click());
+      await page.waitForFunction(()=>!$('profileFacts').hidden&&map.getSize().y===$('map').offsetHeight);
+      // The panel ends inside the page, the map keeps some room.
+      assert.deepEqual(await page.evaluate(()=>[$('profilePanel').getBoundingClientRect().bottom<=innerHeight+1,$('map').offsetHeight>=90,document.documentElement.scrollWidth<=innerWidth]),[true,true,true],w+'x'+h+' Profil '+await page.evaluate(()=>$('map').offsetHeight));
+    }else if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
     // Fonts differ from phone to phone. The four buttons also fit into two rows with much wider letters.
     if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===4&&new Set(b.map(x=>x.top)).size<=2&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view'&&e.id!=='profile').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+' '+cut);
+    if(cut==='Profil')await page.evaluate(()=>$('profileClose').click());
     }
   }
   await page.setViewportSize(size);

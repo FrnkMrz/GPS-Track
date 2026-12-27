@@ -38,6 +38,7 @@
     <small aria-hidden="true">STRECKE</small>
     <div role="status"><strong id="km"></strong> <span id="unit">km</span> <span id="points"></span></div>
     <p id="added" hidden></p>
+    <button id="profile" aria-expanded="false" aria-controls="profilePanel" hidden>Höhenprofil</button>
   </section>
   <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="50" max="100" step="5" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
   <div class="zoom card" role="group" aria-label="Kartenausschnitt"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
@@ -58,6 +59,19 @@
     </div>
   </div>
 </main>
+<section id="profilePanel" aria-label="Höhenprofil" hidden>
+  <p id="profileFacts" role="img" hidden></p>
+  <button id="profileClose">Schließen</button>
+  <p id="profileNote" role="status"></p>
+  <div id="profileChart" hidden>
+    <svg id="profileArea" aria-hidden="true" preserveAspectRatio="none"><path id="profileFill"/><path id="profileLine"/></svg>
+    <div id="profileCursor"><span id="profileSpot"></span></div>
+    <input type="range" id="profileAt" min="0" max="1" step="1" value="0" aria-label="Stelle im Höhenprofil">
+    <div id="profileMarks" aria-hidden="true"></div>
+    <span aria-hidden="true">0</span><span id="profileEnd" aria-hidden="true"></span>
+  </div>
+  <p id="profileSource" hidden>Berechnete Werte aus einem groben Raster. Quelle: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a> (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)</p>
+</section>
 <script src="vendor/leaflet.js"></script>
 <script src="texts-en.js"></script>
 <script src="language.js"></script>
@@ -126,4 +140,5 @@
 <script src="lay.js"></script>
 <script src="app.js"></script>
 <script src="save.js"></script>
+<script src="profile.js"></script>
 </html>

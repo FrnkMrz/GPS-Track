@@ -158,7 +158,9 @@ function fit(){
   const data=parts.flatMap(p=>p.line);
   // On low screens the controls leave less room, see style.css.
   const low=matchMedia('(max-height:520px) and (min-width:500px)').matches;
-  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:125],paddingBottomRight:[75,low?125:155],maxZoom:17,animate:false});
+  // Below 721 px the profile takes the place of the tools, see style.css.
+  const free=document.body.classList.contains('profiled')&&!$('tools').offsetWidth;
+  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:125],paddingBottomRight:[75,free?55:low?125:155],maxZoom:17,animate:false});
   else home();
 }
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
@@ -418,6 +420,7 @@ function render(message,pick=null){
   $('free').ariaPressed=String(!magnetic);
   $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze weitere Punkte bis zum rosa umrandeten Punkt oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
   refocus();
+  document.dispatchEvent(new Event('trackchange'));
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
 const ASK_KM=30,MAX_KM=100;
@@ -605,6 +608,8 @@ map.on('click',({latlng:p})=>place([p.lat,p.lng]));
 // The same as dragging, for everyone who cannot drag.
 function place(point){
   if(cutting)return pickCut(point);
+  // On a phone the profile covers the tools. A stray tap could not be undone there.
+  if(document.body.classList.contains('profiled')&&!$('tools').offsetWidth){$('hint').textContent=say`Schließe das Höhenprofil, um weiterzuzeichnen.`;return}
   if(!parts.length&&!waiting&&map.getZoom()<NEAR_ZOOM){
     starting=false;
     render();
