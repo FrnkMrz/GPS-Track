@@ -197,7 +197,7 @@ assert.deepEqual(plain(climb([100, 100, 600, 600], new Set([2]))), {up: 0, down:
 assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down: 10});
 // A17: the profile. Missing heights get points in between, a break stays a break, a flat route stays flat.
 {
-  const {profilePoints, profileShape, profileAt, milestones} = vm.runInNewContext(read('profile.js') + '\n({profilePoints, profileShape, profileAt, milestones})');
+  const {profilePoints, profileShape, profileAt, milestones, stonePlaces} = vm.runInNewContext(read('profile.js') + '\n({profilePoints, profileShape, profileAt, milestones, stonePlaces})');
   {
     const many = Array(200000).fill(0).map((_, i) => i);
     assert.equal(profileShape({along: many, heights: many.map(i => i % 300), breaks: new Set()}, 100, 50).high, 299);
@@ -207,6 +207,11 @@ assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down
   assert.deepEqual(plain(milestones(5000, 1609.344, 20)), [1, 2, 3]);
   assert.deepEqual(plain(milestones(3000, 1000, 20)), [1, 2], 'keine Marke am Ziel');
   assert.deepEqual(plain(milestones(900, 1000, 20)), []);
+  // Stones on the map: several in one long step, none in a gap or at the finish, and counted on behind the gap.
+  const flat = (a, b) => Math.abs(b[1] - a[1]) * 1000, at = (...x) => x.map(v => [0, v]);
+  assert.deepEqual(plain(stonePlaces([{line: at(0)}, {line: at(0, 2.5)}, {line: at(2.5, 7.5), gap: true}, {line: at(7.5, 7.9, 9.7)}], 1000, flat)).map(p => p[1].toFixed(2)), ['1.00', '2.00', '8.00', '9.00']);
+  assert.deepEqual(plain(stonePlaces([{line: at(0, 2)}], 1000, flat)), [[0, 1]]);
+  assert.deepEqual(plain(stonePlaces([{line: at(0, 0, .9)}], 1000, flat)), []);
   const made = profilePoints([[0, 0], [0, 1], [0, 2], [0, 5]], [0, 120, 240, 240], new Set([3]), [100, 110, null, 90]);
   assert.deepEqual(plain(made.along), [0, 120, 160, 200, 240, 240]);
   assert.deepEqual(plain(made.measured), [100, 110, null, null, null, 90]);

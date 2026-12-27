@@ -39,9 +39,21 @@ function milestones(total,unit,room){
   for(let n=step;n*unit<total-unit*step*.02;n+=step)out.push(n);
   return out;
 }
+// Where the full kilometres or miles lie on the track. Open gaps and rests have no length. None right before the finish.
+function stonePlaces(parts,unit,distance){
+  const out=[];
+  let done=0;
+  for(const {line,gap} of parts)for(let i=1;!gap&&i<line.length;i++){
+    const [a,b]=[line[i-1],line[i]],length=distance(a,b);
+    for(let n=out.length+1;n*unit<=done+length&&length;n++)out.push([0,1].map(c=>a[c]+(b[c]-a[c])*(n*unit-done)/length));
+    done+=length;
+  }
+  while(out.length&&done-out.length*unit<=unit*.02)out.pop();
+  return out;
+}
 // In a scope of its own: names like draw belong to app.js.
 if(typeof document!=='undefined')(()=>{
-  const spot=L.layerGroup().addTo(map),marks=L.layerGroup().addTo(map);
+  const spot=L.layerGroup().addTo(map),stones=L.layerGroup().addTo(map);
   let shown=null,fresh=false,used=false,profileRequest=0,known={parts:null,climb:null};
   const isOpen=()=>!$('profilePanel').hidden;
   const tall=h=>height(Math.round(h)),ascent=({up})=>'↑ '+height(up);
@@ -63,12 +75,12 @@ if(typeof document!=='undefined')(()=>{
     $('profile').ariaLabel=up===undefined?say`Höhenprofil`:say`Höhenprofil, ${text}`;
     $('profile').ariaExpanded=String(isOpen());
   };
-  const message=text=>{$('profileNote').textContent=text;$('profileChart').hidden=true;$('profileFacts').hidden=true;$('profileSource').hidden=true;spot.clearLayers();marks.clearLayers()};
+  const message=text=>{$('profileNote').textContent=text;$('profileChart').hidden=true;$('profileFacts').hidden=true;$('profileSource').hidden=true;spot.clearLayers()};
   function close(){
     $('profilePanel').hidden=true;
     document.body.classList.remove('profiled');
     profileRequest++;shown=null;
-    spot.clearLayers();marks.clearLayers();
+    spot.clearLayers();
     label();
   }
   async function load(){
@@ -114,16 +126,15 @@ if(typeof document!=='undefined')(()=>{
     $('profileFill').setAttribute('d',area);
     $('profileLine').setAttribute('d',line);
     $('profileEnd').textContent=far(shown.along.at(-1));
-    // The same marks in the profile and on the map, so that a climb is found again there.
-    const total=shown.along.at(-1),stones=milestones(total,perUnit(),(box.width||innerWidth)/44);
-    marks.clearLayers();
-    $('profileMarks').replaceChildren(...stones.map(n=>{
+    // Every full kilometre has its line, as on the map. A number stands where there is room for it.
+    // Only closer than 3 px the lines would become one grey area. That takes about 100 km on the smallest phone.
+    const total=shown.along.at(-1),width=box.width||innerWidth,numbered=new Set(milestones(total,perUnit(),width/44));
+    $('profileMarks').replaceChildren(...milestones(total,perUnit(),width/3).map(n=>{
       const at=n*perUnit(),tick=document.createElement('span');
       tick.textContent=n;
       tick.style.left=at/total*100+'%';
       // Beside the length at the end there is no room for another number.
-      tick.className=(total-at)/total*box.width<70?'bare':'';
-      L.marker(profileAt(shown,at).point,{interactive:false,keyboard:false,zIndexOffset:-200,icon:L.divIcon({className:'milestone',html:String(n),iconSize:[24,24]})}).addTo(marks);
+      tick.className=!numbered.has(n)||(total-at)/total*box.width<70?'bare':'';
       return tick;
     }));
     $('profileCursor').hidden=!used;
@@ -167,8 +178,25 @@ if(typeof document!=='undefined')(()=>{
   matchMedia('(max-width:720px)').addEventListener('change',()=>{if(isOpen())render()});
   // The map gets lower or higher whenever the profile does.
   new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
+  // A stone at every kilometre or mile, also without the profile. Only where they would cover each other some are left out, zoomed in they are all there.
+  let placed=[],placedFor=null;
+  function showStones(){
+    if(placedFor?.parts!==parts||placedFor.units!==units){
+      // Measured like the length shown and the profile, or stone 100 would lie 100 m beside it.
+      placed=stonePlaces(parts,perUnit(),map.distance.bind(map));
+      placedFor={parts,units};
+    }
+    stones.clearLayers();
+    if(!placed.length)return;
+    const pixel=40075017*Math.cos(placed[0][0]*Math.PI/180)/2**(map.getZoom()+8),step=[1,2,5,10,20,50].find(s=>s*perUnit()/pixel>=28)||100;
+    placed.forEach((point,i)=>{
+      if((i+1)%step===0)L.marker(point,{interactive:false,keyboard:false,zIndexOffset:-200,icon:L.divIcon({className:'milestone',html:String(i+1),iconSize:[24,24]})}).addTo(stones);
+    });
+  }
+  map.on('zoomend',showStones);
   // Every change of the track arrives here.
   const changed=()=>{
+    showStones();
     const some=parts.some(p=>p.line.length>1&&!p.gap);
     $('profile').hidden=!some;
     if(!some&&isOpen())close();

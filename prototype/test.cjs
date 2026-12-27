@@ -74,7 +74,7 @@ const server=http.createServer((q,r)=>{
       return heightsAllowed==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:terrain});
     }
     if(url.hostname==='nominatim.openstreetmap.org'&&places){
-      searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer,Date.now()]);
+      searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer]);
       if(places==='langsam')await new Promise(done=>setTimeout(done,1500));
       return places==='langsam'?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{lat:'52.5',lon:'13.4',name:'Berlin',display_name:'Berlin'}]}).catch(()=>{}):places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
     }
@@ -805,17 +805,44 @@ const server=http.createServer((q,r)=>{
       await page.focus('#profileAt');
     }else await page.focus('#profileClose');
     await page.keyboard.press('Escape');
-    assert.deepEqual(await page.evaluate(()=>[$('profilePanel').hidden,document.activeElement.id,document.querySelectorAll('.profile-spot,.milestone').length,$('map').offsetHeight]),[true,'profile',0,high]);
+    assert.deepEqual(await page.evaluate(()=>[$('profilePanel').hidden,document.activeElement.id,document.querySelectorAll('.profile-spot').length,$('map').offsetHeight]),[true,'profile',0,high]);
     // A planned route has no heights. They are asked for when the profile opens, never before.
     await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.55,11.379]);terrainTiles.clear()});
     assert.equal(await label(),'Höhenprofil');
+    // Every kilometre has its stone, without the profile and without asking for heights.
+    const stones=()=>page.evaluate(()=>[...document.querySelectorAll('.milestone')].map(e=>e.textContent));
+    assert.deepEqual(await stones(),['1','2']);
     assert.deepEqual(terrainPaths,[]);
+    await page.evaluate(()=>{$('undo').click()});
+    assert.deepEqual(await stones(),[]);
+    await page.evaluate(()=>{$('redo').click()});
+    assert.deepEqual(await stones(),['1','2']);
+    // Far away some are left out instead of covering each other, close up all are there again. They never take a tap.
+    {
+      const view=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
+      const long=await page.evaluate(()=>{const all=[parts,past,future];parts=[{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.35+12.5*1000/distance([49.55,11.35],[49.55,12.35])]],free:true}];render();map.setView([49.55,11.43],14,{animate:false});const near=[...document.querySelectorAll('.milestone')].map(e=>e.textContent);const touch=getComputedStyle(document.querySelector('.milestone')).pointerEvents;map.setView([49.55,11.43],9,{animate:false});const far=[...document.querySelectorAll('.milestone')].map(e=>e.textContent),box=[...document.querySelectorAll('.milestone')].map(e=>e.getBoundingClientRect().left).sort((a,b)=>a-b);[parts,past,future]=all;render();return [near,far,box.every((x,i)=>!i||x-box[i-1]>=24),touch]});
+      assert.deepEqual(long,[Array(12).fill(0).map((_,i)=>String(i+1)),long[1],true,'none']);
+      assert(long[1].length>0&&long[1].length<12);
+      await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
+      // They are measured like the length that is shown.
+      const off=await page.evaluate(()=>{const all=parts,from=[49.55,11.35];parts=[{line:[from]},{line:[from,[50.45,11.35]],free:true}];render();map.setView([50,11.35],14,{animate:false});const out=[];map.eachLayer(l=>{if(l.options.icon?.options.className==='milestone')out.push(Math.abs(map.distance(from,l.getLatLng())-1000*l.options.icon.options.html))});parts=all;render();return [out.length,Math.max(...out)]});
+      assert(off[0]===100&&off[1]<2,off.join());
+      await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
+    }
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);
     assert.match(await label(),/^ca\. ↑ \d+ m$/);
     assert(terrainPaths.length>0&&terrainPaths.every(p=>/^\/elevation-tiles-prod\/terrarium\/12\/\d+\/\d+\.png$/.test(p)));
     assert(await page.isVisible('#profileSource')||await page.isHidden('#profileChart'));
     if(await page.isVisible('#profileChart'))assert.deepEqual(await page.evaluate(()=>[[...document.querySelectorAll('#profileMarks span')].map(e=>e.textContent),[...document.querySelectorAll('.milestone')].map(e=>e.textContent)]),[['1','2'],['1','2']]);
+    // A long route on a narrow screen: a line for every kilometre, but numbers only where there is room.
+    if(await page.isVisible('#profileChart')){
+      await page.evaluate(()=>{window.kept17=parts;parts=[{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.35+40.5*1000/distance([49.55,11.35],[49.55,12.35])]],free:true}];render()});
+      await page.waitForFunction(()=>$('profileMarks').childElementCount===40);
+      assert(await page.evaluate(()=>{const b=[...document.querySelectorAll('#profileMarks span:not(.bare)')].map(e=>e.getBoundingClientRect());return b.length>2&&b.every((x,i)=>!i||x.left>=b[i-1].right)}));
+      await page.evaluate(()=>{parts=kept17;delete window.kept17;render()});
+      await page.waitForFunction(()=>$('profileMarks').childElementCount===2);
+    }
     // Drawing goes on beside it where the tools are visible. On a phone a stray tap changes nothing.
     const count=await page.evaluate(()=>parts.length),room=await page.isVisible('#tools');
     await page.evaluate(()=>place([49.552,11.36]));
@@ -1944,6 +1971,8 @@ const server=http.createServer((q,r)=>{
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
     assert.equal(searches.length,0);
+    // Timed where it is sent. A busy machine may deliver a request late, and the next one would seem too early.
+    await page.evaluate(()=>{const real=window.fetch;window.sent=[];window.fetch=(url,...rest)=>{if(String(url).startsWith(PLACES))sent.push(performance.now());return real(url,...rest)}});
     // An older search still under way shows nothing under a newer, too short one.
     await ask('Berlin','langsam');
     await note('Suche läuft …');
@@ -1970,7 +1999,8 @@ const server=http.createServer((q,r)=>{
     await ask('Schnaittach Markt',[town]);
     await note('1 Treffer');
     assert.equal(searches.length,4);
-    assert(searches.slice(1).every((s,i)=>s[3]-searches[i][3]>=900));
+    const sent=await page.evaluate(()=>window.sent);
+    assert(sent.length===5&&sent.every((t,i)=>!i||t-sent[i-1]>=990),sent.map(Math.round).join());
     await page.locator('#hits button').first().press('Enter');
     await page.waitForFunction(()=>!$('findDialog').open&&map.getZoom()>=14&&map.getZoom()<=16&&map.distance(map.getCenter(),[49.557,11.36])<60);
     await page.waitForFunction(()=>document.activeElement.id==='map');
