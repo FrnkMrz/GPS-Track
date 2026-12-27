@@ -292,6 +292,13 @@ function insertNow(j,point){
   return commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],say`Punkt eingefügt. Zum Ändern verschieben.`);
 }
 // The recording itself cannot be removed point by point.
+// The next points continue at this one: at the start, the end or beside an open gap. False for every other point.
+function drawFrom(i){
+  inGap=null;
+  if(!i||i===parts.length-1){atStart=!i&&parts.length>1;extending=true;return true}
+  for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
+  return !!inGap;
+}
 const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i].line.at(-1)));
 const removable=i=>!measuredAt(i);
 function removeAnchor(i,sure){
@@ -375,15 +382,20 @@ function render(message,pick=null){
     }).addTo(drawing);
     onPress(marker,()=>{
       if(goal)return closeGap(gap);
-      inGap=null;
-      if(start||end&&i){atStart=start;extending=true}
-      else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
+      drawFrom(i);
       render(inGap?say`„Verbinden“ schließt die Lücke gerade. Oder setze Punkte bis zum rosa umrandeten Punkt.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt verlängert hier.`:say`Ende ausgewählt. Der nächste Punkt verlängert hier.`)+(cuttable(i)?' '+say`Zu viel aufgezeichnet? „Kürzen“.`:''):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.getElement().ariaPressed=String(i===selected);
     marker.on('dragend',()=>{
       const {lat,lng}=marker.getLatLng();
+      // A recorded end stays where it was measured. Pulling at it draws on from there.
+      if(parts.length>1&&measuredAt(i)&&drawFrom(i)){
+        const pulled=map.latLngToContainerPoint(marker.getLatLng()),near=at=>pulled.distanceTo(map.latLngToContainerPoint(at))<22,other=inGap?.other;
+        render(undefined,near(p.line.at(-1))?i:null);
+        if(near(p.line.at(-1)))return;
+        return other&&near(other)?closeGap(gapAt(inGap)):add([lat,lng]);
+      }
       moveAnchor(i,[lat,lng]);
     });
   });
@@ -480,9 +492,9 @@ function moveNow(i,point,sure){
   if(measuredAt(i)&&!sure)return ask(say`Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.`,say`Verschieben`,parts)
     .then(yes=>yes?moveNow(i,point,true):render(say`Messpunkt bleibt unverändert.`));
   point=[...point];
-  // The time was measured and stays. Height and sensor values belong to the old place.
+  // The time was measured and stays, as long as the pace allows it. Height and sensor values belong to the old place.
   const old=recorded.get(incoming.line.at(-1));
-  if(old)recorded.set(point,{time:old.time,node:null});
+  if(old)recorded.set(point,{time:old.time,node:null,displaced:true});
   if(i===0)next[0]={...incoming,line:[point],...(alone&&!magnetic&&{free:true})};
   for(const j of [i,i+1]){
     if(!j||!parts[j])continue;
@@ -681,13 +693,13 @@ $('lay').onclick=()=>{
   if(new Set(groupsTiles(spots.map(p=>[p])).map(tileKey)).size>MAX_TILES_ROUTE)return render(say`Die Aufzeichnung ist zu lang, um sie auf Wege zu legen.`);
   return editWithWays(spots.map(p=>[p]),()=>{
     const places=new Map(),before=trackLength(parts);
-    const next=parts.map(p=>{
+    const next=parts.map((p,j)=>{
       if(!p.source||p.line.length<2)return {...p};
       const line=layLine(p.line,(point,old)=>{
         // Time and sensor values were measured there and go along.
         recorded.set(point,{...recorded.get(old),moved:true});
         places.set(old,point);
-      },(point,a,b,share)=>recorded.set(point,between(recorded.get(a),recorded.get(b),share)));
+      },(point,a,b,share)=>recorded.set(point,between(recorded.get(a),recorded.get(b),share)),drawnBeside(parts,j,-1),drawnBeside(parts,j,1));
       return {...p,line,measured:line};
     });
     if(!places.size)return render(say`Neben der Aufzeichnung liegen keine passenden Wege. Sie bleibt, wie sie ist.`);
@@ -719,7 +731,7 @@ $('lay').onclick=()=>{
 // A bend of the way between two measured points gets the time and height in between, but no pulse.
 function between(a,b,share){
   const mix=(x,y)=>x==null||y==null?null:x+(y-x)*share;
-  return {time:mix(a?.time,b?.time),height:mix(heightOf(a),heightOf(b)),node:null,moved:true};
+  return {time:mix(a?.time,b?.time),height:mix(heightOf(a),heightOf(b)),node:null,moved:true,bend:true};
 }
 const timeAt=point=>{const time=recorded.get(point)?.time;return time==null?'':clock(time)};
 function showRange(){

@@ -329,6 +329,21 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   assert.ok(laid.every(p => snap(p).offset < .1), 'Punkt neben dem Weg');
   assert.ok(Math.abs(lengthOf(laid, distance) / lengthOf(steps, distance) - 1) < .03, 'Länge ' + lengthOf(laid, distance));
   assert.ok(bends.every(([p, a, b, share]) => share > 0 && share < 1 && measured.indexOf(b) === measured.indexOf(a) + 1));
+  // What was drawn beside it decides where the recording begins, but is not laid itself.
+  {
+    const own=measured.slice(20,60),got=[],alone=[],beside=layLine(own,(p,old)=>got.push(own.indexOf(old)),p=>alone.push(p),measured.slice(12,20),measured.slice(60,68));
+    assert.deepEqual(plain(got),own.map((_,i)=>i));
+    assert.equal(beside.length,own.length+alone.length);
+  }
+  // No sprints: round a corner that was cut, and where the line leaves the way for open country and comes back.
+  {
+    const paces=(from,to)=>from.map((p,i)=>i?distance(to.get(from[i-1])||from[i-1],to.get(p)||p):0),places=new Map();
+    const away=measured.map((p,i)=>{const far=Math.max(0,Math.min(1,(i-60)/12,(110-i)/12))*90;return [p[0]+far/111319.49,p[1]]});
+    layLine(away,(p,old)=>places.set(old,p),()=>{});
+    assert.ok(places.size>40&&places.size<away.length,'Teils Weg, teils frei: '+places.size);
+    const own=paces(away,new Map()),now=paces(away,places);
+    assert.ok(now.every((d,i)=>d<Math.max(...own)*1.5),'Sprung '+Math.max(...now)+' statt '+Math.max(...own));
+  }
   // Standing still, and a line where there are no ways.
   assert.equal(layLine([measured[0], measured[0], measured[0], ...measured.slice(1, 30)], () => {}, () => {}).length >= 32, true);
   const wild = [[49, 11], [49.001, 11], [49.002, 11]];

@@ -297,6 +297,13 @@ const server=http.createServer((q,r)=>{
     await page.mouse.move(b.x+20+dx,b.y+20+dy,{steps:8});
     await page.mouse.up();
   }
+  // The same with the button, for everyone who cannot drag. This also moves a recorded end.
+  async function moveLast(dx,dy){
+    const b=await page.locator('.anchor.last').boundingBox();
+    await page.locator('.anchor.last').press('Enter');
+    await page.locator('#move').press('Enter');
+    await page.mouse.click(b.x+22+dx,b.y+22+dy);
+  }
   async function repairs(){
     // A04: a recording that ends beside a path continues along the path.
     await page.click('#newTrack');await answered();
@@ -330,11 +337,11 @@ const server=http.createServer((q,r)=>{
     // A05: a measured point moves only after confirmation.
     await page.click('#free');
     accept=false;dialogs=[];
-    await dragLast(0,-45);await answered();
+    await moveLast(0,-45);await answered();
     assert.equal(dialogs.length,1);
     assert.equal(await state(),opened);
     accept=true;
-    await dragLast(0,-45);await answered();
+    await moveLast(0,-45);await answered();
     assert.notEqual(await state(),opened);
     // A02: a moved measurement is no longer recorded, undo brings it back.
     assert.deepEqual(await kinds(),[2,0,2]);
@@ -1177,7 +1184,8 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await page.evaluate(()=>[parts[0].line[0],parts[1].line.length,atStart]),[[49.551,11.35],37,true]);
     await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
     const later=await saved();
-    assert.deepEqual([later.length,later[1].time],[38,at(50)]);
+    // The straight line there is so long that it gets a point in between. Otherwise it would be a gap in the next program.
+    assert.deepEqual([later.length,later[2].time],[39,at(50)]);
     // A07: a wrong piece in the middle. A tap on the recording sets the first place, another one the second.
     await openRun();
     const measured=await saved();
@@ -1347,6 +1355,46 @@ const server=http.createServer((q,r)=>{
       // It goes on from the new end, and one step back brings the measured line.
       await page.click('#undo');
       assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
+      // A07: a piece is replaced by a straight line and its end is moved. The old time would mean a sprint there, so it goes.
+      await open();
+      const paced=await page.evaluate(()=>{
+        const line=parts[1].line,from=line[30],to=line[70],next=takeOut(parts,[1,30],[1,70]);
+        commitParts(next);
+        closeGap(parts.findIndex(p=>p.gap),true);
+        const j=parts.findIndex(p=>p.closes);
+        return Promise.resolve(moveNow(j,[to[0]+60/111320,to[1]],true)).then(()=>[recorded.get(from).time,distance(from,to),recorded.get(to).time]);
+      });
+      assert(paced[1]>150);
+      const replaced=await saved(),speed=replaced.slice(1).map((p,i)=>Math.hypot((p.at[0]-replaced[i].at[0])*111320,(p.at[1]-replaced[i].at[1])*72200)*1000/(Date.parse(p.time)-Date.parse(replaced[i].time)));
+      assert(speed.every(v=>v<8),'Tempo '+Math.max(...speed));
+      assert(replaced.every((p,i)=>!i||p.time>replaced[i-1].time));
+      assert(!replaced.some(p=>Date.parse(p.time)===paced[2]));
+      // Opened again, the straight line is no gap.
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'neu.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+replaced.map(p=>'<trkpt lat="'+p.at[0]+'" lon="'+p.at[1]+'"><time>'+p.time+'</time></trkpt>').join('')+'</trkseg></trk></gpx>')});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.equal(await page.evaluate(()=>parts.filter(p=>p.gap).length),0);
+      // A05: pulling at the recorded end draws on along the way. The measured point stays, nothing is asked.
+      await open();
+      const pull=async(name,to)=>{
+        const at=await page.evaluate(([name,to])=>{
+          const from=name==='start'?parts[0].line[0]:parts.at(-1).line.at(-1);
+          map.setView(from,17,{animate:false});
+          const r=map.getContainer().getBoundingClientRect();
+          return [from,to].map(p=>{const q=map.latLngToContainerPoint(p);return [q.x+r.x,q.y+r.y]});
+        },[name,to]);
+        await page.mouse.move(...at[0]);await page.mouse.down();await page.mouse.move(...at[1],{steps:6});await page.mouse.up();
+      };
+      const drop=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365]));return l.find(p=>distance(p,l.at(-1))<90)});
+      const untouched=await page.evaluate(()=>JSON.stringify(parts));
+      await pull('stop',drop);
+      await page.waitForFunction(()=>parts.length===3);
+      assert(await page.evaluate(()=>!parts[2].free&&!parts[2].source&&!$('ask').open&&parts[2].line[0]===parts[1].line.at(-1)));
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts.slice(0,2))),untouched);
+      await page.click('#undo');
+      // A tap with a trembling hand only selects.
+      await pull('stop',await page.evaluate(()=>{const p=parts.at(-1).line.at(-1);return [p[0],p[1]+.00006]}));
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
       // A gap stays open, its ends move along. Nothing near a way: nothing happens.
       await openGaps(withSegments([[49.5530,11.3530,'08:10:00'],[49.5540,11.3540,'08:20:00']],[[49.5590,11.3650,'08:32:00'],[49.5600,11.3660,'08:35:00']]),4);
       await page.evaluate(()=>{render('',parts.length-1);$('lay').click()});
@@ -1399,7 +1447,8 @@ const server=http.createServer((q,r)=>{
     await filled();
     await page.click('#save');
     await page.locator('#gaps input').fill('10:00');
-    const rested=await points((await download()).bytes);
+    // Without the points in between that a long straight line gets.
+    const set=list=>list.filter(p=>[early[0],bare,...late].some(q=>q[0]===p.at[0]&&q[1]===p.at[1])),rested=set(await points((await download()).bytes));
     const minute=p=>(Date.parse(p.time)-Date.parse(rested[0].time))/60000;
     assert.deepEqual([rested.length,rested[1].at,rested[2].at,minute(rested[3])],[5,bare,bare,22]);
     assert(minute(rested[1])<6&&Math.abs(minute(rested[2])-minute(rested[1])-10)<.001,JSON.stringify(rested));

@@ -2,11 +2,33 @@
 const two=n=>String(n).padStart(2,'0');
 const clock=(time,seconds=true)=>{const d=new Date(time);return two(d.getHours())+':'+two(d.getMinutes())+(seconds?':'+two(d.getSeconds()):'')};
 let track=null;
+// Faster than any runner. A point set to another place by hand cannot have been reached at its old time then.
+const TOO_FAST=8;
+// A straight line this long would look like a pause of the watch when the file is opened again.
+const LONG_STEP=75;
+// Such times are dropped, together with those of the bends beside it. They get a share by distance like every drawn point.
+function plausibleTimes(points,along,breaks){
+  const entries=points.map(p=>recorded.get(p)),times=entries.map(e=>e?.time??null);
+  const own=i=>times[i]!==null&&!entries[i].bend;
+  entries.forEach((entry,i)=>{
+    if(!entry?.displaced||times[i]===null)return;
+    let a=i-1,b=i+1;
+    while(a>=0&&!own(a))a--;
+    while(b<points.length&&!own(b))b++;
+    if(a<0||b>=points.length)return;
+    for(let k=a+1;k<=b;k++)if(breaks.has(k))return;
+    const fast=(from,to)=>(along[to]-along[from])*1000>TOO_FAST*(times[to]-times[from]);
+    if(!fast(a,i)&&!fast(i,b))return;
+    for(let k=a+1;k<b;k++)times[k]=null;
+  });
+  return times;
+}
 // Points in walking order. A stop at one place has several recorded points, all of them stay.
 function collect(){
   // breaks: points that begin a new segment, also where the file had a straight line across a gap. filled: closed gaps.
   // joined: breaks the file did not have. A jump in the recording that nobody touched stays inside its segment.
   const points=[],breaks=new Set(),joined=new Set(),filled=[];
+  const timedFile=parts.some(p=>p.line.some(q=>recorded.get(q)?.time!=null));
   const jump=p=>p.gap&&p.joined&&p.line.every(q=>recorded.has(q));
   parts.forEach((p,i)=>{
     const from=points.length-1;
@@ -15,6 +37,8 @@ function collect(){
       if(before&&(q===before||!recorded.has(q)&&distance(q,before)===0))continue;
       if(p.gap)breaks.add(points.length);
       if(jump(p))joined.add(points.length);
+      const far=before&&!p.gap&&!p.source&&timedFile?distance(before,q):0;
+      if(far>=LONG_STEP)for(let n=Math.ceil(far/50),k=1;k<n;k++)points.push([0,1].map(c=>before[c]+(q[c]-before[c])*k/n));
       points.push(q);
     }
     if(!p.closes)return;
@@ -24,7 +48,7 @@ function collect(){
   });
   const along=[0];
   for(let i=1;i<points.length;i++)along.push(along[i-1]+(breaks.has(i)?0:map.distance(points[i-1],points[i])));
-  const times=points.map(p=>recorded.get(p)?.time??null);
+  const times=plausibleTimes(points,along,breaks);
   const first=times.findIndex(t=>t!==null),last=times.findLastIndex(t=>t!==null);
   // Even one measured time is fixed. It only says nothing about the pace.
   const timed=first>=0;
