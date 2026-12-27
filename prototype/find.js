@@ -11,7 +11,10 @@ function showFind(){
   $('find').hidden=!free;
   // One of the two, so that the buttons fit in one row on every phone.
   $('here').hidden=!found;
+  const left=document.activeElement===$('locate');
   $('locate').hidden=!free||!!found;
+  // The button that had the focus is gone. What it led to takes over.
+  if(left&&$('locate').hidden)$(found?'here':'map').focus({preventScroll:true});
 }
 document.addEventListener('trackchange',showFind);
 function goTo(point,zoom,message,start){
@@ -68,9 +71,10 @@ $('findForm').onsubmit=async e=>{
   e.preventDefault();
   const text=$('findText').value.trim(),note=$('findNote');
   $('hits').replaceChildren();
-  if(text.length<3){note.textContent=say`Gib mindestens drei Zeichen ein.`;$('findText').focus();return}
+  // Only the last thing sent may show results, also if it is too short to be looked up.
   const run=++lookups;
   running?.abort();
+  if(text.length<3){note.textContent=say`Gib mindestens drei Zeichen ein.`;$('findText').focus();return}
   note.textContent=say`Suche läuft …`;
   await ready;
   if(run!==lookups)return;
