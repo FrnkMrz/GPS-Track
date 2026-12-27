@@ -230,7 +230,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
   assert.deepEqual(plain(view('en', 'mi')), ['6.21', '1.00 mi', '100 ft', '13 ft', '500 ft', '328 ft', '482803.2 min/mi', 'From 1 to 2, {}.', 'New']);
 }
 console.log('Zeiten und Höhen geprüft');
-const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
+const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, besideLine, toPoint, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');
 const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
 
 // A03: ways that meet are joined, ways that cross on two levels are not. One unit is about 20 cm.
@@ -283,6 +283,15 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   const closed = network();
   closed.addTile(X, Y, [{kind_detail: 'motorway', lines: across}, {kind_detail: 'trunk', lines: across}, {kind_detail: 'track', access: 'private', lines: across}, {kind_detail: 'rail', lines: across}]);
   assert.equal(closed.nodes.size, 0, 'gesperrte Wege');
+  // A05: a recording beside an L-shaped way. The corner stays in the line, wherever a measured point was placed on it.
+  for (const shift of [0, 3, 7, 10, 14, 20, 25, 30, 35]) for (const side of [-12, 0, 12]) {
+    const net = network(), at = (x, y) => net.toPoint(X * 4096 + x, Y * 4096 + y);
+    net.addTile(X, Y, [{kind_detail: 'path', lines: [[[500, 1000], [1500, 1000], [1500, 2000]]]}]);
+    const walk = []; for (let m = shift; m < 2000; m += 40) walk.push(m < 1000 ? at(500 + m, 1000 + side) : at(1500 + side, m));
+    const laid = net.layLine(walk, () => {}, () => {}), corner = at(1500, 1000);
+    const near = Math.min(...laid.slice(1).map((p, i) => net.besideLine(corner, [laid[i], p])));
+    assert.ok(near < .35, 'Ecke um ' + near.toFixed(1) + ' m abgeschnitten, Versatz ' + shift + '/' + side);
+  }
   // Farm, forest and delivery traffic only: that is about vehicles.
   for(const access of ['agricultural','forestry','delivery'])assert.equal(joined([[0, [[across, {access}], [down]]]], [200, 1000], [1000, 200]), true, access);
   for(const access of ['private','no','customers','military'])assert.equal(((n) => (n.addTile(X, Y, [{kind_detail: 'path', access, lines: across}]), n.nodes.size))(network()), 0, access);

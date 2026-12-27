@@ -78,10 +78,14 @@ function layRun(line,along,places,leaves,returns,set,corner){
   // Towards open country the line leaves the way little by little, not with a jump to the side.
   const ramp=(place,i)=>{const d=4*distance(line[place.at],place.point);return d?Math.min(1,Math.abs(along[i]-along[place.at])/d):1};
   const share=i=>Math.min(leaves?ramp(places[0],i):1,returns?ramp(places.at(-1),i):1);
+  // Where two stretches meet the line often runs straight on. Only a real bend is kept there, and only once.
   const turns=k=>{
+    let n=k+1;
+    while(n<path.length-1&&far[n]-far[k]<.01)n++;
+    if(far[k]-far[k-1]<.01)return false;
     if(!joint[k])return true;
-    const [a,b,c]=path.slice(k-1,k+2),s=scale(b[0]),x=(b[1]-a[1])*s,y=b[0]-a[0],u=(c[1]-b[1])*s,v=c[0]-b[0];
-    return x*u+y*v<0;
+    const a=path[k-1],b=path[k],c=path[n],s=scale(b[0]),x=(b[1]-a[1])*s,y=(b[0]-a[0])*METER,u=(c[1]-b[1])*s,v=(c[0]-b[0])*METER;
+    return x*u+y*v<.99*Math.hypot(x,y)*Math.hypot(u,v);
   };
   let k=1;
   for(let i=start;i<=end;i++){
