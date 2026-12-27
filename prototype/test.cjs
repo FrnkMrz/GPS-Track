@@ -804,11 +804,26 @@ const server=http.createServer((q,r)=>{
       await page.focus('#profileAt');
     }else await page.focus('#profileClose');
     await page.keyboard.press('Escape');
-    assert.deepEqual(await page.evaluate(()=>[$('profilePanel').hidden,document.activeElement.id,document.querySelectorAll('.profile-spot,.milestone').length,$('map').offsetHeight]),[true,'profile',0,high]);
+    assert.deepEqual(await page.evaluate(()=>[$('profilePanel').hidden,document.activeElement.id,document.querySelectorAll('.profile-spot').length,$('map').offsetHeight]),[true,'profile',0,high]);
     // A planned route has no heights. They are asked for when the profile opens, never before.
     await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.55,11.379]);terrainTiles.clear()});
     assert.equal(await label(),'Höhenprofil');
+    // Every kilometre has its stone, without the profile and without asking for heights.
+    const stones=()=>page.evaluate(()=>[...document.querySelectorAll('.milestone')].map(e=>e.textContent));
+    assert.deepEqual(await stones(),['1','2']);
     assert.deepEqual(terrainPaths,[]);
+    await page.evaluate(()=>{$('undo').click()});
+    assert.deepEqual(await stones(),[]);
+    await page.evaluate(()=>{$('redo').click()});
+    assert.deepEqual(await stones(),['1','2']);
+    // Far away some are left out instead of covering each other, close up all are there again. They never take a tap.
+    {
+      const view=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
+      const long=await page.evaluate(()=>{const all=[parts,past,future];parts=[{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.35+12.5*1000/distance([49.55,11.35],[49.55,12.35])]],free:true}];render();map.setView([49.55,11.43],14,{animate:false});const near=[...document.querySelectorAll('.milestone')].map(e=>e.textContent);const touch=getComputedStyle(document.querySelector('.milestone')).pointerEvents;map.setView([49.55,11.43],9,{animate:false});const far=[...document.querySelectorAll('.milestone')].map(e=>e.textContent),box=[...document.querySelectorAll('.milestone')].map(e=>e.getBoundingClientRect().left).sort((a,b)=>a-b);[parts,past,future]=all;render();return [near,far,box.every((x,i)=>!i||x-box[i-1]>=24),touch]});
+      assert.deepEqual(long,[Array(12).fill(0).map((_,i)=>String(i+1)),long[1],true,'none']);
+      assert(long[1].length>0&&long[1].length<12);
+      await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
+    }
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);
     assert.match(await label(),/^ca\. ↑ \d+ m$/);
