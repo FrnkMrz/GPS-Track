@@ -283,9 +283,9 @@ function insertNow(j,point){
 // The recording itself cannot be removed point by point.
 const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i].line.at(-1)));
 const removable=i=>!measuredAt(i);
-function removeAnchor(i){
+function removeAnchor(i,sure){
   const before=parts[i],after=parts[i+1];
-  return editWithWays(i&&after&&!(before.free&&after.free)&&(magnetic||!before.free&&!after.free)&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
+  return editWithWays(i&&after&&!(before.free&&after.free)&&(magnetic||!before.free&&!after.free)&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i,sure));
 }
 function removeNow(i,sure){
   const before=parts[i],after=parts[i+1];
@@ -641,6 +641,20 @@ document.addEventListener('keydown',e=>{
   if(!cutting)inGap=null;
   render(cutting?'Nichts abgeschnitten.':'Auswahl aufgehoben.');
   $('map').focus({preventScroll:true});
+});
+// Delete removes the chosen point without asking, because undo has a key too. In a dialog or a field the keys keep their usual meaning.
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.altKey||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+  const key=e.key.toLowerCase(),command=e.ctrlKey||e.metaKey;
+  if(!command&&(key==='delete'||key==='backspace')&&selected!==null){
+    e.preventDefault();
+    if(!removable(selected)){$('hint').textContent='Messpunkte der Aufzeichnung lassen sich nicht einzeln entfernen.';return}
+    removeAnchor(selected,true);
+    $('map').focus({preventScroll:true});
+  }else if(command&&!cutting&&(key==='z'||key==='y')){
+    e.preventDefault();
+    $(key==='y'||e.shiftKey?'redo':'undo').click();
+  }
 });
 $('aerial').onclick=()=>{$('aerial').ariaPressed=String($('aerial').ariaPressed!=='true');showAerial()};
 $('strength').oninput=showAerial;

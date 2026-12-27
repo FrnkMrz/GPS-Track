@@ -1466,6 +1466,47 @@ const server=http.createServer((q,r)=>{
   await accessible();
   await page.keyboard.press('Escape');
   assert.equal(await focused(),'save');
+  // A05: the delete key removes the chosen point without asking, undo and redo have keys as well.
+  {
+    await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
+    const count=()=>page.evaluate(()=>parts.length),full=await page.evaluate(()=>JSON.stringify(parts));
+    dialogs=[];
+    await page.keyboard.press('Delete');
+    assert.equal(await count(),3);
+    for(const key of ['Delete','Backspace']){
+      await page.locator('.anchor').nth(1).click();
+      await page.keyboard.press(key);
+      assert.equal(await count(),2);
+      await page.keyboard.press('Control+z');
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),full);
+    }
+    await page.keyboard.press('Control+Shift+z');
+    assert.equal(await count(),2);
+    await page.keyboard.press('Meta+z');
+    assert.equal(await count(),3);
+    // In the save menu the keys belong to the text.
+    await page.locator('.anchor').nth(1).click();
+    await page.click('#save');
+    await page.locator('#trackName').fill('ab');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Control+z');
+    assert.equal(await count(),3);
+    await page.click('#cancelSave');
+    // Next to a way it may become a straight line. No question either, undo brings it back.
+    await page.evaluate(()=>{const a=snap([49.554,11.354]),line=route(a,snap([49.559,11.365]));dirty=false;reset([{line:[a.point]},{line},{line:[line.at(-1),[49.5556,11.358]],free:true}])});
+    await page.evaluate(()=>render('',1));
+    await page.focus('#map');
+    await page.keyboard.press('Delete');
+    await page.waitForFunction(()=>parts.length===2);
+    assert.deepEqual(dialogs,[]);
+    // A measured point stays, and the reason is given.
+    await openRecording(recordedXml);
+    await page.locator('.anchor.stop').click();
+    const kept=await page.evaluate(()=>JSON.stringify(parts));
+    await page.keyboard.press('Delete');
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
+    assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
+  }
   // Strong magnification and phones in landscape: nothing covers a control.
   const size=page.viewportSize();
   for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){

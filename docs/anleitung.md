@@ -39,6 +39,7 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 | **Frei** | Gerade Linien, zum Beispiel über eine Wiese |
 | **Punkt versetzen**, **Punkt entfernen** | Erscheinen, wenn ein passender Punkt ausgewählt ist |
 | Pfeile | Rückgängig und Wiederholen |
+| Taste Entfernen | Löscht den gewählten Punkt sofort, Strg+Z oder Cmd+Z holt ihn zurück |
 | **Luftbild** | Luftbild unter der Karte, nur in Bayern |
 
 ## Speichern
