@@ -21,6 +21,13 @@ Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden od
 
 **Kürzen** gibt es nur an Enden, die aus der Aufzeichnung stammen. Also zuerst kürzen, dann weiterzeichnen.
 
+**Falsches Stück in der Mitte**
+1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird grau. Mit den beiden Reglern lässt es sich genau einstellen.
+2. **Herausnehmen** wählen.
+3. Die **Lücke** antippen, dann schließt sie sich entlang der Wege. Oder selbst Punkte setzen und zum Schluss den rosa umrandeten Punkt gegenüber antippen, dann ist die Strecke wieder angeschlossen.
+
+Hast du schon ein Ende gewählt oder weitergezeichnet, zuerst einen Messpunkt antippen und dann **Stück ersetzen**. Alles außerhalb behält seine Punkte und Zeiten.
+
 **Lücke in der Mitte**
 1. Die graue Punktlinie mit der Aufschrift **Lücke** antippen. Sie schließt sich entlang der Wege.
 2. Bist du anders gelaufen, den Griff in der Mitte auf den richtigen Weg ziehen.
@@ -39,6 +46,7 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 | **Frei** | Gerade Linien, zum Beispiel über eine Wiese |
 | **Punkt versetzen**, **Punkt entfernen** | Erscheinen, wenn ein passender Punkt ausgewählt ist |
 | Pfeile | Rückgängig und Wiederholen |
+| Taste Entfernen | Löscht den gewählten Punkt sofort, Strg+Z oder Cmd+Z holt ihn zurück |
 | **Luftbild** | Luftbild unter der Karte, nur in Bayern |
 
 ## Speichern

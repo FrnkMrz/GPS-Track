@@ -44,7 +44,7 @@ Aufgezeichnet, ergänzt, frei und Lücke unterscheiden sich auch durch die Linie
 ## Offen
 
 - Kein Test mit VoiceOver, TalkBack oder NVDA und nicht mit Menschen, die sie nutzen.
-- Firefox und WebKit laufen seit dem 27.12.2026 automatisch mit. Nicht geprüft sind Safari selbst und echte Handys. Auf dem Mac überspringt Safari Knöpfe mit der Tabulatortaste, wenn das so eingestellt ist. Mit gedrückter Wahltaste geht es. Hoher Kontrast ist nur in Chromium nachgestellt, nicht unter Windows geprüft. Ebenso offen: die Darstellung bei Farbsehschwäche.
+- Firefox und WebKit laufen seit dem 27.12.2026 automatisch mit. Safari auf dem Mac hat der Nutzer von Hand ausprobiert. Nicht geprüft sind echte Handys. Auf dem Mac überspringt Safari Knöpfe mit der Tabulatortaste, wenn das so eingestellt ist. Mit gedrückter Wahltaste geht es. Hoher Kontrast ist nur in Chromium nachgestellt, nicht unter Windows geprüft. Ebenso offen: die Darstellung bei Farbsehschwäche.
 - Der Karteninhalt selbst ist für Screenreader nicht erfassbar. Eine Punktliste neben der Karte fehlt. Bei vielen Punkten braucht es viele Tabulatorschritte.
 - Der Griff zum Einfügen misst 40 statt 44 Pixel. Größer fängt er Tipps auf den Weg daneben ab. WCAG verlangt 24.
 - Wege setzen nur über die Kartenmitte ist mit der Tastatur möglich, aber langsam. Eine Ortssuche gibt es nicht.
