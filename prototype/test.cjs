@@ -1230,7 +1230,7 @@ const server=http.createServer((q,r)=>{
     // A07: draw into a gap from the point before it, then tap the point on the other side.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor').nth(1).press('Enter');
-    assert.match(await page.textContent('#hint'),/„Verbinden“ schließt die Lücke gerade/);
+    assert.match(await page.textContent('#hint'),/^Setze Punkte bis zum rosa Ring oder wähle „Verbinden“\.$/);
     assert.equal(await page.locator('.anchor.last').count(),1);
     // Two quick taps follow each other. The recording behind the gap stays the end.
     await page.evaluate(()=>Promise.all([add([49.55598,11.3577]),add([49.5562,11.3600])]));
@@ -1485,7 +1485,7 @@ const server=http.createServer((q,r)=>{
         await page.waitForFunction(()=>cutting?.lay);
       };
       await preview();
-      assert.match(await page.textContent('#hint'),/^100 % liegen jetzt auf Wegen, [\d,]+ (m|km) statt [\d,]+ (m|km)\./);
+      assert.match(await page.textContent('#hint'),/^100 % auf Wegen, [\d,]+ (m|km) statt [\d,]+ (m|km)\./);
       assert.deepEqual(await page.evaluate(()=>[$('cutAt').offsetWidth,$('cutTo').offsetWidth,$('save').disabled,$('cutDone').textContent,document.activeElement.id]),[0,0,true,'Übernehmen','cutDone']);
       assert.deepEqual(await checked(),[]);
       // A tap on the map changes nothing now. Both ways out leave everything as it was.
@@ -1512,7 +1512,7 @@ const server=http.createServer((q,r)=>{
           assert.deepEqual(await page.evaluate(()=>[$('unpick').offsetWidth,$('unpick').offsetHeight]),[44,44]);
           if(way==='button')await page.click('#unpick');else await anchor.press('Enter');
           assert.deepEqual(await marked(),[null,0,true,null],end+' '+way);
-          assert.match(await page.textContent('#hint'),/^Tippe auf die Strecke, um dort ein Stück zu ersetzen/);
+          assert.match(await page.textContent('#hint'),/^Tippe auf die Strecke zum Ersetzen/);
           assert.deepEqual(await tapLine(),[true,true],end+' '+way);
         }
       }
@@ -1750,7 +1750,7 @@ const server=http.createServer((q,r)=>{
       await page.evaluate(()=>{add([49.71,11.61])});
       assert.deepEqual(await page.evaluate(()=>[parts.length,waiting]),[2,2]);
       await page.click('#free');
-      assert.match(await page.textContent('#hint'),/letzte Schritt entfällt/);
+      assert.match(await page.textContent('#hint'),/^Letzter Schritt entfällt/);
       await page.evaluate(()=>add([49.552,11.35]));
       await page.waitForFunction(()=>parts.length===3&&!waiting,null,{timeout:2000});
       assert.deepEqual(await page.evaluate(()=>[parts[2].free,parts[2].line]),[true,[[49.551,11.35],[49.552,11.35]]]);
@@ -2011,6 +2011,76 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>document.activeElement.id==='find');
     places=null;hosts.delete('nominatim.openstreetmap.org');
     await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
+  }
+  // A11: a hint leaves the map after it could be read, but not while it is still needed. Its room stays, so no button moves.
+  {
+    const faded=yes=>page.waitForFunction(yes=>$('hint').classList.contains('read')===yes,yes);
+    await page.evaluate(()=>{hintRest=100;dirty=false;reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.552,11.352]],free:true},{line:[[49.552,11.352],[49.554,11.35]],free:true}])});
+    await faded(true);
+    await page.waitForFunction(()=>getComputedStyle($('hint')).visibility==='hidden');
+    const text=await page.textContent('#hint'),top=()=>page.evaluate(()=>$('remove').getBoundingClientRect().top);
+    await page.evaluate(text=>{render(text)},text);
+    await faded(false);
+    await page.locator('.anchor').nth(1).click();
+    const before=await top();
+    await faded(true);
+    assert.equal(await top(),before);
+    await page.click('#move');
+    await page.waitForTimeout(1500);
+    await faded(false);
+    await page.keyboard.press('Escape');
+    await faded(true);
+    await page.evaluate(()=>{hintRest=6000});
+  }
+  // A19: a newer version says so. Nothing is asked for without an own number, in the background or twice in a minute.
+  {
+    let online='neu',asked=0;
+    await page.route('**/version.json',r=>{asked++;return online?r.fulfill({json:{version:online}}):r.fulfill({status:500,body:'x'})});
+    const look=()=>page.evaluate(()=>{lastLook=0;return lookForUpdate()}),shown=()=>page.isVisible('#update');
+    await look();
+    assert.deepEqual([asked,await shown()],[0,false]);
+    await page.evaluate(()=>{ownVersion='alt'});
+    await look();
+    await page.evaluate(()=>lookForUpdate());
+    assert.deepEqual([asked,await shown()],[1,true]);
+    assert.deepEqual(await checked(),[]);
+    const small=page.viewportSize();
+    for(const [w,h] of [[320,256],[320,568],[375,553],[568,320],[812,375],[small.width,small.height]]){
+      await page.setViewportSize({width:w,height:h});
+      await page.waitForFunction(()=>map.getSize().y===$('map').offsetHeight&&map.getSize().x===$('map').offsetWidth);
+      assert.deepEqual(await page.evaluate(()=>{
+        const boxes=[...document.querySelectorAll('header button,#update p,#update button,main button,#hint,.summary')].filter(e=>e.offsetWidth&&!e.closest('.leaflet-control-attribution')&&e.id!=='profile'&&!e.matches('.gap,.handle')).map(e=>[e.id||e.className||e.tagName,e.getBoundingClientRect()]),bad=[];
+        boxes.forEach(([a,x],i)=>{
+          if(x.left<0||x.right>innerWidth+.5)bad.push(a);
+          for(const [b,y] of boxes.slice(i+1))if(x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1)bad.push(a+' × '+b);
+        });
+        return bad;
+      }),[],w+'x'+h);
+    }
+    // Later: not again for this version, but for the next one.
+    await page.click('#updateLater');
+    await look();
+    assert.equal(await shown(),false);
+    online='';
+    await look();
+    assert.equal(await shown(),false);
+    online='neuer';
+    await look();
+    assert.equal(await shown(),true);
+    // An unsaved track is never lost without a question. No keeps everything.
+    accept=false;dialogs=[];
+    const drawn=await page.evaluate(()=>{dirty=true;return JSON.stringify(parts)});
+    await page.click('#updateNow');
+    await answered();
+    assert.deepEqual(dialogs,['confirm Neue Version laden? Deine Strecke ist noch nicht gespeichert und geht verloren.']);
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),dirty]),[drawn,true]);
+    accept=true;
+    // The same version as the own one: the line goes away again.
+    online='alt';
+    await look();
+    assert.equal(await shown(),false);
+    await page.evaluate(()=>{ownVersion='';declined='';dirty=false});
+    await page.unroute('**/version.json');
   }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){
@@ -2366,10 +2436,10 @@ const server=http.createServer((q,r)=>{
   assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
-  assert.match(await page.textContent('#hint'),/^Finish selected\..*“Trim”/);
+  assert.match(await page.textContent('#hint'),/^Finish selected\. The next point continues here\.$/);
   assert.deepEqual(await german(),[]);
   await page.click('#cut');
-  assert.match(await page.textContent('#hint'),/^Move the slider/);
+  assert.match(await page.textContent('#hint'),/^Tap the last correct point/);
   assert.deepEqual(await german(),[]);
   await page.click('#cutCancel');
   await page.evaluate(async()=>{magnetic=false;await closeGap(2);atStart=false;await add([49.558,11.362])});

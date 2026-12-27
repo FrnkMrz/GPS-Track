@@ -6,6 +6,7 @@ function showFind(){
   const free=!starting&&!parts.length;
   if(!free){
     found=null;locating++;
+    delete $('hint').dataset.stay;
     mark?.remove();
   }
   $('find').hidden=!free;
@@ -27,13 +28,14 @@ function goTo(point,zoom,message,start){
 $('locate').onclick=()=>{
   const run=++locating;
   // Whoever has set a point or looked for a place in the meantime stays there.
-  const current=go=>value=>{if(run===locating&&!waiting)go(value)};
+  const current=go=>value=>{if(run!==locating)return;delete $('hint').dataset.stay;if(!waiting)go(value)};
+  $('hint').dataset.stay='1';
   $('hint').textContent=say`Dein Standort wird gesucht …`;
   const failed=error=>render(error?.code===1?say`Dein Standort ist für diese Seite nicht erlaubt. Gib ihn im Browser frei oder wähle „Ort suchen“.`:say`Dein Standort ließ sich nicht bestimmen. Wähle „Ort suchen“ oder verschiebe die Karte.`);
-  if(!navigator.geolocation)return failed();
+  if(!navigator.geolocation)return current(failed)();
   navigator.geolocation.getCurrentPosition(current(({coords})=>{
     const point=[coords.latitude,coords.longitude],exact=coords.accuracy<=100;
-    goTo(point,exact?16:14,exact?say`Dein Standort, auf etwa ${near(coords.accuracy)} genau. Tippe auf deinen Start oder wähle „Hier starten“.`:say`Dein Standort ist nur auf etwa ${far(coords.accuracy)} genau. Tippe auf deinen Start.`,exact);
+    goTo(point,exact?16:14,exact?say`Dein Standort, auf etwa ${near(coords.accuracy)} genau. Tippe auf deinen Start.`:say`Dein Standort ist nur auf etwa ${far(coords.accuracy)} genau. Tippe auf deinen Start.`,exact);
   }),current(failed),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };
 $('here').onclick=()=>{
@@ -43,6 +45,7 @@ $('here').onclick=()=>{
 };
 $('find').onclick=()=>{
   locating++;
+  delete $('hint').dataset.stay;
   render();
   $('findNote').textContent='';
   $('hits').replaceChildren();

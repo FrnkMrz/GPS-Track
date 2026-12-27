@@ -58,6 +58,16 @@ dialog #findInfo{font-size:12px}
 @media(min-width:721px){#start{width:600px;grid-template-columns:1fr 1fr}#start>p{grid-column:1/3}}
 body:not(.starting) #start,.starting :is(.summary,.layers,.zoom,#tools){display:none}
 #hint:empty{padding:0;box-shadow:none}
+/* Read long enough. It keeps its room, or the buttons above it would move under the finger. */
+#hint{transition:opacity .4s,visibility .4s}
+#hint.read{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+#update{display:flex;align-items:center;gap:8px;padding:6px 24px;background:var(--active)}
+#update p{margin:0;flex:1;font-size:14px;font-weight:600}
+#update button{border:1.5px solid var(--ink)}
+@media(max-width:720px){#update{padding:6px 9px}#update p{font-size:13px}}
+/* On a low screen the page scrolls by the height of the line, the map keeps its own. */
+@media(max-height:520px) and (min-width:500px),(min-height:521px) and (max-height:620px){body:has(#update:not([hidden])){height:calc(100dvh + 56px)}}
 .leaflet-container .leaflet-control-attribution{font-size:10px;padding-bottom:env(safe-area-inset-bottom)}
 .profiled .leaflet-container .leaflet-control-attribution{padding-bottom:0}
 @media(max-width:720px){

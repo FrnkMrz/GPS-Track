@@ -20,6 +20,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `elevation.js` | Höhen aus Geländekacheln |
 | `profile.js` | Höhenprofil unter der Karte, Marken je Kilometer oder Meile |
 | `find.js` | Eigener Standort und Ortssuche auf der leeren Karte |
+| `update.js` | Hinweis auf eine neue Version. Die Nummer berechnet `site.cjs` aus dem Inhalt aller Dateien, es ist nichts von Hand zu pflegen |
 | `lay.js` | Aufzeichnung auf die Wege legen |
 | `save.js` | Speichermenü und GPX-Ausgabe |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |

@@ -117,6 +117,8 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
   - Jede Linie liegt auf einer weißen Kontur (`11 px` bei Strecken, `7 px` bei offenen Lücken, `6 px` bei Abschneide-Vorschau), damit sie sich auch über dunklem Wald oder Luftbild mit mindestens `3 : 1` abhebt.
   - Anker-Marker (`.anchor`): `44 × 44 px` Klick-/Touchfläche; sichtbarer Punkt innen `12 × 12 px` (`3 px` weißer Rand + Schatten), bei `.start` (`#1d6b4f` + weißes Dreieck) und `.stop` (`#b3261e` + weißes Quadrat) `22 × 22 px`. Das aktive Ende (`.last`) und ein gewählter Punkt (`.selected`) tragen einen `4 px` starken Ring in `#20242f`.
   - Einfügegriff (`.handle`): `40 × 40 px` Klickfläche (bewusst `4 px` knapper, damit Tipps auf Nachbarwege nicht abgefangen werden; erfüllt WCAG 2.5.8 `≥ 24 px`), innen weißer Kreis mit `3 px` Rand in `#d6006e` und weißem Außenhalo.
+  - Hinweis (`#hint`): möglichst eine Zeile, höchstens etwa 70 Zeichen. Blendet sich nach dem Lesen aus und behält seinen Platz.
+  - Neue Version (`#update`): Zeile unter der Kopfzeile auf `--active`, schiebt die Karte nach unten.
   - Kilometerstein (`.milestone`): weißer Kreis `24 × 24 px` mit `2 px` Rahmen `#20242f`, `11 px` fett, nimmt keinen Tipp an und liegt unter den Ankern. Mindestens `28 px` Abstand entlang der Strecke, sonst entfallen Zwischensteine.
   - Auswahl aufheben (`#unpick`): Kreuz, `44 × 44 px`, steht als erster Knopf neben den Aktionen zum gewählten Punkt. Ohne Auswahl ist an einer Aufzeichnung kein Ende markiert.
   - Lücken-Schaltfläche (`.gap`): Weiße Pille mit `2 px` Rahmen `#20242f`, Fettschrift `13 px`, mindestens `44 px` hoch; bei kurzen Lücken (`< 170 px` Abstand) seitlich/versetzt verankert, damit die Nachbarpunkte erreichbar bleiben.
