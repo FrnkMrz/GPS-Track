@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
 :root{--ink:#20242f;--active:#ffd3e6;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{margin:0;display:flex;flex-direction:column;height:100dvh}
+/* Installed on a phone the page reaches the edges of the screen. The map runs under the home bar, everything to read or tap stays clear of it. */
+body{margin:0;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 header,.brand,.group,button{display:flex;align-items:center}
 header{height:72px;gap:12px;padding:0 24px}
 .brand{font-weight:750;font-size:23px;letter-spacing:-1px;gap:10px}
@@ -49,7 +50,8 @@ i{border-left:1px solid #dddcd9;height:24px;margin:0 5px}
 @media(min-width:721px){#start{width:600px;grid-template-columns:1fr 1fr}#start>p{grid-column:1/3}}
 body:not(.starting) #start,.starting :is(.summary,.layers,.zoom,#tools){display:none}
 #hint:empty{padding:0;box-shadow:none}
-.leaflet-control-attribution{font-size:10px}
+.leaflet-container .leaflet-control-attribution{font-size:10px;padding-bottom:env(safe-area-inset-bottom)}
+.profiled .leaflet-container .leaflet-control-attribution{padding-bottom:0}
 @media(max-width:720px){
 header{height:58px;padding:0 9px;gap:4px}
 .brand{font-size:14px;letter-spacing:-.5px;gap:5px}
@@ -68,13 +70,15 @@ strong{font-size:23px}
 body:has(#lay:not([hidden])) .zoom{bottom:calc(var(--credit,12px) + 257px)}
 .dock{bottom:calc(var(--credit,12px) + 24px);width:96%}
 #hint{font-size:12px;padding:8px 11px}
-.leaflet-control-attribution{font-size:9px}
+.leaflet-container .leaflet-control-attribution{font-size:9px}
 i{margin:0 2px}
 }
 
 /* The same size on every screen, whatever the credits do. */
-.legal a,.legal button{display:inline-block;font-size:12px;line-height:24px;padding:0 4px}
-.legal button{min-height:24px;min-width:0;background:none;color:#0078a8;font-weight:400;border:none;border-radius:4px}
+.legal a,.legal button,#sources{display:inline-block;font-size:12px;line-height:24px;padding:0 4px}
+.legal button,#sources{min-height:24px;min-width:0;background:none;color:#0078a8;font-weight:400;border:none;border-radius:4px}
+#sources{display:none}
+@media(max-width:720px),(max-height:520px){#sources{display:inline-block}.rest:not(.open){display:none}}
 @media(max-width:365px){.brand div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header button{padding:0 6px}#tools button{padding:0 7px}html[lang=en] :is(#magnet,#free) svg{display:none}}
 .anchor{display:grid;place-items:center;cursor:grab}
 .anchor:active{cursor:grabbing}
@@ -242,3 +246,6 @@ button:disabled{opacity:1;color:GrayText;border-color:GrayText}
 /* A file is being dragged over the page. */
 .dropping main::after{content:'Datei hier ablegen';position:absolute;inset:12px;z-index:2000;display:grid;place-items:center;border:3px dashed #20242f;border-radius:20px;background:#ffffffd9;color:#20242f;font-size:20px;font-weight:700;pointer-events:none}
 html[lang=en] .dropping main::after{content:'Drop the file here'}
+/* Sheets and the profile end above the home bar of an installed app. In the browser the inset is 0. */
+#profilePanel{border-bottom:env(safe-area-inset-bottom) solid white}
+@media(max-width:720px){dialog,#ask{border-bottom:env(safe-area-inset-bottom) solid white}}
