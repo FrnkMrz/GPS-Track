@@ -112,7 +112,7 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
   assert.equal(cutEnds(all, false).length, cutSpots(all).length - 2);
 }
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
-const {terrarium, cells, heightAt, fillHeights, climb} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb})');
+const {terrarium, cells, heightAt, fillHeights, climb, lacking} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb, lacking})');
 assert.equal(terrarium(129, 144, 128), 400.5);
 const around = cells([49.55, 11.35]);
 assert.ok(Math.abs(around.reduce((sum, c) => sum + c.weight, 0) - 1) < 1e-9);
@@ -127,6 +127,14 @@ assert.deepEqual(plain(fillHeights([0, 1], [null, null], [90.04, 100])), [90, 10
 assert.deepEqual(plain(fillHeights([0, 1, 1, 2], [110, null, 200, 210], [100, 100, 100, 110], new Set([2]))), [110, 110, 200, 210]);
 assert.deepEqual(plain(fillHeights([0, 1, 1, 2], [110, 120, null, 200], [100, 110, 100, 100], new Set([2]))), [110, 120, 200, 200]);
 assert.deepEqual(plain(fillHeights([0, 1, 1], [110, 110, null], [100, 100, 50], new Set([2]))), [110, 110, 60]);
+// A12: only points without a height and their measured neighbours are asked for, and that is all the calculation needs.
+assert.deepEqual(plain(lacking([1, 2, 3, null, null, 4, 5, null])), [2, 3, 4, 5, 6, 7]);
+assert.deepEqual(plain(lacking([1, 2, 3])), []);
+for (let n = 0; n < 512; n++) for (const breaks of [new Set(), new Set([4]), new Set([2, 6])]) {
+  const measured = Array.from({length: 9}, (_, i) => n >> i & 1 ? 100 + i * i : null), terrain = measured.map((_, i) => 90 + 3 * i), some = [];
+  for (const i of lacking(measured)) some[i] = terrain[i];
+  assert.deepEqual(plain(fillHeights([...terrain.keys()], measured, some, breaks)), plain(fillHeights([...terrain.keys()], measured, terrain, breaks)));
+}
 assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, down: 6});
 // Clock changes in Germany: 29.03.2026 skips an hour, 25.10.2026 repeats one.
 const minutes = (iso, text, direction) => timeTo(Date.parse(iso), text, direction) / 60000;

@@ -44,6 +44,8 @@ function climb(heights){
   }
   return {up:Math.round(up),down:Math.round(down)};
 }
+// Points whose terrain is needed: those without a height, and the measured ones right beside them.
+const lacking=measured=>measured.flatMap((h,i)=>h===null||measured[i-1]===null||measured[i+1]===null?[i]:[]);
 const terrainTiles=new Map();
 async function loadTile(key){
   const response=await fetch(TERRAIN+TERRAIN_ZOOM+'/'+key+'.png',{referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(10000)});

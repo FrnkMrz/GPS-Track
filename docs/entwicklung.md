@@ -54,9 +54,12 @@ npm test
 
 Nur erfundene Testtracks einchecken, keine echten Läufe. Alle Regeln stehen in [AGENTS.md](../AGENTS.md).
 
+## Neuer Dienst oder neue Adresse
+
+Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der Sicherheitsregel (`Content-Security-Policy`) stehen. Kommt ein Dienst dazu, dort ergänzen und in `prototype/datenschutz/index.html` auf Deutsch und Englisch beschreiben, mit neuem Stand. Ein Test vergleicht beides.
+
 ## Noch offen vor einer öffentlichen Webseite
 
 - [Garmin-Import testen](garmin-test.md)
 - Echte Handys, Safari, Firefox und Screenreader prüfen
-- Datenschutzhinweise und Anbieterkennzeichnung klären
 - Hosting einrichten und die neue Adresse beim Kartenserver freigeben

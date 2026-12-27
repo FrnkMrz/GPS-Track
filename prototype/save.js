@@ -257,7 +257,9 @@ $('heights').onchange=async()=>{
   if(!current.loading)return;
   try{
     const measured=points.map(measuredHeight);
-    const heights=measured.includes(null)?fillHeights(along,measured,await terrainHeights(points),current.breaks):measured;
+    const needed=lacking(measured),terrain=[];
+    if(needed.length)(await terrainHeights(needed.map(i=>points[i]))).forEach((h,k)=>{terrain[needed[k]]=h});
+    const heights=fillHeights(along,measured,terrain,current.breaks);
     if(outdated())return;
     current.heights=heights;
   }catch{

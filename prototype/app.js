@@ -14,11 +14,11 @@ for(const b of document.querySelectorAll('[data-icon]')){
 // Whoever asked the system for less motion gets none here.
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18}).setView([49.549,11.32],16);
-map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
+map.attributionControl.setPrefix('<span class="legal"><a href="impressum/" target="_blank">Impressum</a> <a href="datenschutz/" target="_blank">Datenschutz</a></span>').addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>');
 // Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
 map.createPane('aerial').style.zIndex=150;
 const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
-  pane:'aerial',className:'aerial',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
+  pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
   attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© Datenquellen: Bayerische Vermessungsverwaltung</a>, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert'
 }).on('tileerror',()=>{$('hint').textContent='Luftbild nicht vollständig verfügbar. Die Karte bleibt nutzbar.'});
 // The controls stay above the credit, however many lines it takes.
