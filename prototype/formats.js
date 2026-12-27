@@ -84,12 +84,18 @@ function openKml(doc){
   if(places.length>1)throw several();
   if(!places.length)throw new FileProblem('Diese KML-Datei enthält keine Linie, nur Orte oder Verweise.');
   const [place]=places,point=([lon,lat,height])=>({lat,lon,height});
-  const lines=[...all(place,'LineString').map(l=>(all(l,'coordinates')[0]?.textContent.trim()||'').split(/\s+/).filter(Boolean).map(t=>point(t.split(',').map(v=>v?+v:NaN)))),
-    ...all(place,'Track').map(t=>{
-      const times=all(t,'when').map(w=>parseTime(w.textContent));
-      return all(t,'coord').map((c,i)=>({...point(c.textContent.trim().split(/\s+/).map(v=>v?+v:NaN)),time:times[i]}));
-    })];
-  return toGpx({lines:withoutZeros(lines),name:childrenOf(place,'name')[0]?.textContent.trim(),lost:'Aus der KML-Datei kommen Weg, Höhen und Zeiten mit. Einzelne Orte, Farben und Beschreibungen fallen weg.'});
+  let ground=false;
+  // Lines and tracks can be mixed. Their order in the file is the order of the way.
+  const lines=all(place,'*').filter(e=>['LineString','Track'].includes(e.localName)).map(e=>{
+    const times=all(e,'when').map(w=>parseTime(w.textContent));
+    const line=e.localName==='Track'?all(e,'coord').map((c,i)=>({...point(c.textContent.trim().split(/\s+/).map(v=>v?+v:NaN)),time:times[i]}))
+      :(all(e,'coordinates')[0]?.textContent.trim()||'').split(/\s+/).filter(Boolean).map(t=>point(t.split(',').map(v=>v?+v:NaN)));
+    // Metres above the ground say nothing about the height above the sea.
+    if(!/^relative/.test(all(e,'altitudeMode')[0]?.textContent.trim()))return line;
+    ground||=line.some(p=>p.height);
+    return line.map(p=>({...p,height:null}));
+  });
+  return toGpx({lines:withoutZeros(lines),name:childrenOf(place,'name')[0]?.textContent.trim(),lost:'Aus der KML-Datei kommen Weg, Höhen und Zeiten mit. Einzelne Orte, Farben und Beschreibungen fallen weg.'+(ground?' Höhen über dem Boden auch, denn sie sind keine Meereshöhen.':'')});
 }
 // GeoJSON. Times stand in one of two customary places beside the line.
 function openGeoJson(text){
