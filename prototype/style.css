@@ -181,9 +181,58 @@ main{flex:none;height:500px}
 .zoom{display:block;bottom:calc(var(--credit,12px) + 205px)}
 body:has(#lay:not([hidden])) .zoom{display:block;bottom:calc(var(--credit,12px) + 257px)}
 }
+/* The elevation profile lies below the map, never on it. */
+#profile{min-height:44px;margin:4px 0 -10px -10px;padding:0 10px;font-size:13px;color:#3a45d6}
+#profilePanel{flex:none;background:white;border-top:1px solid #e0dfdc;padding:8px 24px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+#profilePanel p{margin:0;font-size:13px;color:#5a6170}
+#profilePanel #profileFacts{font-weight:600;color:var(--ink);white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#profileClose{border:1.5px solid #8a909c}
+#profileNote{grid-column:1/3}
+#profileFacts[hidden]+#profileClose{grid-column:2}
+#profileNote:empty{display:none}
+#profileChart{grid-column:1/3;position:relative;display:grid;grid-template-columns:1fr auto;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;padding-top:22px}
+#profileArea{grid-column:1/3;width:100%;height:92px;display:block;border-bottom:1.5px solid #8a909c;overflow:visible}
+#profileFill{fill:#e4e6f3}
+#profileLine{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+#profileChart>span{font-size:12px;color:#5a6170;pointer-events:none}
+#profileCursor{position:absolute;top:22px;height:92px;width:0;border-left:2px solid #d6006e;pointer-events:none}
+#profileSpot{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:20px}
+#profileMarks{position:absolute;inset:22px 0 0;pointer-events:none}
+#profileMarks span{position:absolute;top:94px;transform:translateX(-50%);font-size:12px;line-height:16px;color:#5a6170}
+#profileMarks span::before{content:'';position:absolute;left:50%;bottom:calc(100% + 2px);height:92px;border-left:1px dashed #5a617099}
+#profileMarks span.bare{font-size:0}
+.milestone{display:grid;place-items:center;border-radius:12px;background:white;border:2px solid var(--ink);color:var(--ink);font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+/* The chart itself takes mouse and touch. The slider is there for the keyboard and for screen readers. */
+#profileAt{position:absolute;inset:22px 0 auto;width:100%;height:92px;margin:0;opacity:0;pointer-events:none}
+#profileChart:has(#profileAt:focus-visible){outline:3px solid #3a45d6;outline-offset:2px;border-radius:4px}
+#profilePanel #profileSource{grid-column:1/3;font-size:11px;margin-top:2px}
+#profileSource a{color:#3a45d6}
+.profile-spot::before{content:'';display:block;width:16px;height:16px;margin:0;border:3px solid white;border-radius:50%;background:#20242f;box-shadow:0 0 0 2px #20242f,0 1px 5px #0005}
+@media(max-width:720px){
+#profile{font-size:12px;margin:0 0 -8px -8px;padding:0 8px}
+#profilePanel{padding:6px 12px 8px}
+#profileArea,#profileCursor,#profileAt,#profileMarks span::before{height:72px}
+#profileMarks span{top:74px}
+#profilePanel #profileSource{font-size:10px;line-height:1.3}
+/* No room for both: the profile takes the place of the tools. */
+.profiled :is(#tools,.point){display:none}
+.profiled .zoom,.profiled:has(#lay:not([hidden])) .zoom{bottom:calc(var(--credit,12px) + 14px)}
+.profiled .dock{width:auto;max-width:calc(100% - 140px);left:10px;transform:none;bottom:calc(var(--credit,12px) + 14px)}
+}
+/* A phone held sideways: only the numbers. */
+@media(max-height:520px) and (min-width:500px){
+  /* One row, or the card would reach down to the hint. */
+  .summary{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 12px}
+  .summary small{display:none}
+  .summary div{margin:0}
+  #profile{margin:0}
+#profileChart,#profilePanel #profileSource{display:none}
+#profilePanel{padding:2px 12px}
+}
 /* High contrast: the system drops shadows and backgrounds, so borders and its own marking colour show what is chosen. */
 @media(forced-colors:active){
-.anchor::before,.anchor::after,.handle::before,#facts dt::before{forced-color-adjust:none}
+.anchor::before,.anchor::after,.handle::before,#facts dt::before,.profile-spot::before,#profileCursor,#profileArea{forced-color-adjust:none}
+#profileArea{background:white}
 button,.card,#hint,dialog{border:1px solid ButtonText}
 main button[aria-pressed=true],.pick:has(:checked){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight;box-shadow:none}
 .pick:has(:checked) span{color:inherit}
