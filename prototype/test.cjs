@@ -2006,7 +2006,11 @@ const server=http.createServer((q,r)=>{
   const size=page.viewportSize();
   const german=async()=>page.evaluate(()=>[...[...document.querySelectorAll('header,main,dialog[open]')].map(e=>e.innerText),...[...document.querySelectorAll('[aria-label],[title]')].filter(e=>!e.closest('.leaflet-control-attribution')).map(e=>e.ariaLabel+' '+e.title)].join('\n').split('\n').filter(l=>/[äöüß„]|\\b(Punkt|Strecke|Weg|Start und)\\b/.test(l)&&!/Bayerische|© Daten/.test(l)));
   const view=async(language,units,key)=>{
-    if(key)await page.locator('#view').press('Enter');else await page.click('#view');
+    // The map rewrites its credits while it loads. The button in there is a new one then, and a press may miss it.
+    for(let n=0;n<5&&!await page.evaluate(()=>$('viewDialog').open);n++){
+      if(key)await page.locator('#view').press('Enter');else await page.click('#view');
+      await page.waitForFunction(()=>$('viewDialog').open,null,{timeout:1000}).catch(()=>{});
+    }
     await page.locator('#viewForm input[value='+language+']').check();
     await page.locator('#viewForm input[value='+units+']').check();
   };

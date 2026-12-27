@@ -67,12 +67,16 @@ function layRun(line,along,places,leaves,returns,set,corner){
   }
   const far=covered(path),total=far.at(-1);
   // The way round a corner is longer than the measured shortcut. The points around share that, or it would look like a sprint.
-  let done=0;
+  // Both ends of the window only move forward, so standing still for hours costs no more than walking.
+  const sums=[0];
+  reached.forEach((r,i)=>sums.push(sums[i]+r-along[start+i]));
+  let done=0,a=0,b=0;
   const even=reached.map((_,i)=>{
     const here=along[start+i],reach=Math.min(EVEN,here-along[start],along[end]-here);
-    let sum=0,count=0;
-    for(const step of [-1,1])for(let j=step<0?i:i+1;j>=0&&j<reached.length&&Math.abs(along[start+j]-here)<=reach;j+=step){sum+=reached[j]-along[start+j];count++}
-    return done=Math.max(done,Math.min(total,count?here+sum/count:reached[i]));
+    while(a<i&&along[start+a]<here-reach)a++;
+    b=Math.max(b,i);
+    while(b+1<reached.length&&along[start+b+1]<=here+reach)b++;
+    return done=Math.max(done,Math.min(total,here+(sums[b+1]-sums[a])/(b+1-a)));
   });
   even[0]=0;even[even.length-1]=total;
   // Towards open country the line leaves the way little by little, not with a jump to the side.

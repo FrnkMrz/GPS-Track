@@ -356,6 +356,12 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
     const own=paces(away,new Map()),now=paces(away,places);
     assert.ok(now.every((d,i)=>d<Math.max(...own)*1.5),'Sprung '+Math.max(...now)+' statt '+Math.max(...own));
   }
+  // Hours at one place must not block the page.
+  {
+    const long=[...measured.slice(0,30),...Array(32000).fill(measured[30]),...measured.slice(31,60)],began=Date.now();
+    assert.ok(layLine(long,()=>{},()=>{}).length>=long.length);
+    assert.ok(Date.now()-began<3000,'Stillstand braucht '+(Date.now()-began)+' ms');
+  }
   // Standing still, and a line where there are no ways.
   assert.equal(layLine([measured[0], measured[0], measured[0], ...measured.slice(1, 30)], () => {}, () => {}).length >= 32, true);
   const wild = [[49, 11], [49.001, 11], [49.002, 11]];
