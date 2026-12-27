@@ -232,17 +232,17 @@ function showHandles(){
 }
 function showGap(p,j){
   const [a,b]=p.line,text='Lücke '+(map.distance(a,b)<1000?Math.round(map.distance(a,b)/10)*10+' m':km(map.distance(a,b))+' km');
-  // Beside a short gap, so that the points at both ends can still be reached.
-  const short=map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b))<170;
+  // Above a short gap, clear of the points at both ends, so that they can be seen and reached.
+  const [p1,p2]=[a,b].map(q=>map.latLngToContainerPoint(q)),short=p1.distanceTo(p2)<170;
   const marker=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{
     bubblingMouseEvents:false,autoPanOnFocus:false,title:text+' schließen',zIndexOffset:500,
-    icon:L.divIcon({className:'gap',html:'<span>'+text+'</span>',iconSize:[120,44],iconAnchor:[60,short?64:22]})
+    icon:L.divIcon({className:'gap',html:'<span>'+text+'</span>',iconSize:[120,44],iconAnchor:[60,short?Math.abs(p1.y-p2.y)/2+58:22]})
   }).addTo(handles);
   onPress(marker,()=>closeGap(j));
 }
 // Fills a gap along the ways, or straight in free mode. The measured points on both sides stay.
-function closeGap(j){
-  const [from,to]=parts[j].line,follow=magnetic;
+function closeGap(j,straight=false){
+  const [from,to]=parts[j].line,follow=magnetic&&!straight;
   const fill=(line,free,message)=>commitParts([...parts.slice(0,j),{line,free,closes:true},...parts.slice(j+1)],message);
   return editWithWays(follow?[[from],[to],[from,to]]:[],()=>{
     if(!follow)return fill([from,to],true,'Lücke gerade verbunden. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
@@ -250,11 +250,13 @@ function closeGap(j){
     // A part drawn freely off the ways returns in a straight line, as at the ends of the track.
     if([[parts[j-1],from],[parts[j+1],to]].some(([p,end])=>p?.free&&offWay(end)))return fill([from,to],true,'Lücke gerade geschlossen.');
     if(!tilesAround([from,to]))return render('Die Lücke ist zu groß für „Wegen folgen“. Wähle „Frei“ und tippe noch einmal darauf.');
-    if(snap(from).offset>30||snap(to).offset>30)return render('Neben der Lücke liegt kein Weg in 30 m. Wähle „Frei“ und tippe noch einmal darauf.');
+    // From here on „Verbinden“ is on offer as well.
+    const refuse=message=>{inGap={other:to,back:false};return render(message+' „Verbinden“ schließt die Lücke gerade.')};
+    if(snap(from).offset>30||snap(to).offset>30)return refuse('Neben der Lücke liegt kein Weg in 30 m.');
     const line=connect(from,to);
-    if(!line)return render('Keine Verbindung gefunden. Wähle „Frei“ und tippe noch einmal auf die Lücke.');
+    if(!line)return refuse('Keine Verbindung über Wege gefunden.');
     const length=lineLength(line),detour=length>3*map.distance(from,to)&&length>300;
-    return fill(line,false,'Lücke geschlossen, '+km(length)+' km.'+(detour?' Das ist ein großer Umweg. Stimmt der Weg?':' Anderer Weg? Ziehe den Griff in der Mitte.'));
+    return fill(line,false,'Lücke geschlossen, '+km(length)+' km.'+(detour?' Das ist ein großer Umweg. Stimmt der Weg? Sonst Rückgängig, Punkt an der Lücke antippen und „Verbinden“.':' Anderer Weg? Ziehe den Griff in der Mitte.'));
   });
 }
 map.on('zoomend',showHandles);
@@ -367,7 +369,7 @@ function render(message,pick=null){
       inGap=null;
       if(start||end&&i){atStart=start;extending=true}
       else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
-      render(inGap?'Hier geht es weiter. Zum Anschließen den rosa umrandeten Punkt antippen.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
+      render(inGap?'„Verbinden“ schließt die Lücke gerade. Oder setze Punkte bis zum rosa umrandeten Punkt.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.getElement().ariaPressed=String(i===selected);
@@ -379,6 +381,7 @@ function render(message,pick=null){
   showHandles();
   $('move').hidden=selected===null;
   $('move').ariaPressed='false';
+  $('join').hidden=joinable()<0;
   $('cut').hidden=!cuttable(selected);
   $('replace').hidden=selected===null||!measuredAt(selected)||!replaceable();
   $('remove').hidden=selected===null||!removable(selected);
@@ -391,7 +394,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze weitere Punkte. Zum Anschließen den rosa umrandeten Punkt antippen.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?NO_WAYS:'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze weitere Punkte bis zum rosa umrandeten Punkt oder wähle „Verbinden“.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?NO_WAYS:'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
@@ -592,7 +595,7 @@ function cuttable(i){
 const trackLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='gap'?sum:sum+lineLength(s.line),0);
 function openCutPanel(name,done){
   selected=null;
-  for(const id of ['move','cut','replace','remove','tools'])$(id).hidden=true;
+  for(const id of ['join','move','cut','replace','remove','tools'])$(id).hidden=true;
   $('cutPanel').hidden=false;
   $('cutPanel').ariaLabel=name;
   $('cutDone').textContent=done;
@@ -630,6 +633,9 @@ function startRange(){
   for(const [id,min,max,value] of [['cutAt',0,last-1,Math.floor(last/3)],['cutTo',1,last,Math.ceil(last*2/3)]])Object.assign($(id),{min,max,value});
   showCut();
 }
+// The gap beside the chosen point. A single recorded point can be the start or finish and lie at a gap as well.
+const joinable=()=>inGap?gapAt(inGap):selected===null?-1:[selected,selected+1].find(j=>parts[j]?.gap&&!parts[j].rest)??-1;
+$('join').onclick=()=>{closeGap(joinable(),true);$('map').focus({preventScroll:true})};
 $('replace').onclick=()=>{
   startRange();
   $('hint').textContent='Tippe auf die Strecke, wo das falsche Stück beginnt, oder schiebe die Regler.';
@@ -799,7 +805,7 @@ $('file').onchange=e=>{
 async function openTrack(file){
   try{
     if(file.size>MAX_BYTES)throw new FileProblem('Die Datei ist zu groß. Möglich sind höchstens 5 MB.');
-    const {root,segments}=readGpx(await file.arrayBuffer());
+    const {root,segments}=await readTrack(await file.arrayBuffer());
     const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
       const a=p.getAttribute('lat'),b=p.getAttribute('lon');
       if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
@@ -814,7 +820,7 @@ async function openTrack(file){
     if(!await reset(next,[]))return;
     original=root;
     render('Datei geladen. '+(open?(open===1?'Eine Lücke':open+' Lücken')+' gefunden. Tippe darauf, um sie zu schließen.':'Tippe auf ein Ende zum Verlängern oder Kürzen, oder auf die Strecke, um ein Stück zu ersetzen.'));
-  }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind GPX-Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
+  }catch(e){render(e instanceof FileProblem?e.message:'Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.')}
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
 for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{

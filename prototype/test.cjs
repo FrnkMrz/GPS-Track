@@ -1,4 +1,5 @@
 // ENGINE=firefox or webkit runs the main paths in that browser, WebKit being what Safari is built on.
+const {fit,zip,point,timer,stamp}=require('../tests/fit/erzeugen.cjs');
 const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwright');
 // On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
 const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
@@ -128,7 +129,7 @@ const server=http.createServer((q,r)=>{
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
-  await page.waitForFunction(()=>/keine GPX-Datei/.test($('hint').textContent));
+  await page.waitForFunction(()=>/unbekanntes Format/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
   await page.focus('#startNew');
   await page.keyboard.press('Enter');
@@ -832,8 +833,15 @@ const server=http.createServer((q,r)=>{
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
-      ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/TCX-Dateien/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Dateien/],
-      [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Dateien/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/KMZ-Dateien/],
+      ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
+      [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Datei ist beschädigt/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/ZIP-Archiv lässt sich nicht lesen/],
+      [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine Datei, die sich öffnen lässt/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
+      ...[true,false].map(store=>[zip([['lauf.gpx',Buffer.from(recordedXml)]],{store,damaged:true}),/ZIP-Archiv lässt sich nicht lesen/]),
+      [Buffer.concat([1,2].map(n=>fit([[0,{0:['enum',6]}],point([49+n,11],Date.UTC(2026,11,26)),point([49+n,11.001],Date.UTC(2026,11,26))]))),/mehrere Strecken/],
+      [zip([['gross.gpx',Buffer.alloc(6000000,32)]]),/zu groß/],[fit([[20,{253:['uint32',stamp(Date.UTC(2026,11,26))],3:['uint8',120]}]]),/keine Strecke/],
+      ['{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[1,2]}}]}',/keine Linie/],['{"kaputt',/unbekanntes Format/],['[1,2]',/keine Linie/],['{"type":"LineString","coordinates":[[1,null],[1,2]]}',/lässt sich nicht öffnen/],
+      ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
+      ['<!DOCTYPE kml [<!ENTITY a "b">]><kml/>',/lässt sich nicht öffnen/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
       [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
     ]){
@@ -973,10 +981,47 @@ const server=http.createServer((q,r)=>{
       assert.equal(await page.locator('#gaps input').count(),1,name);
       assert.equal(segmentsOf((await download()).bytes),1);
     }
+    // A07: the shortest way to close a gap: tap a point beside it, then the button. Straight, also while ways are followed.
+    for(const i of [1,2])for(const key of [false,true]){
+      await openGaps(withSegments(early,late),4);
+      const ends=await page.evaluate(()=>parts[2].line);
+      assert(await page.isHidden('#join'));
+      await page.evaluate(i=>map.setView(parts[i].line.at(-1),17,{animate:false}),i);
+      await page.locator('.anchor').nth(i).click();
+      assert(await page.isVisible('#join'));
+      assert(await page.evaluate(()=>[...document.querySelectorAll('.point button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.height>=44})));
+      // White letters on a white button would pass every other check.
+      assert.deepEqual(await page.evaluate(()=>{const s=getComputedStyle($('join'));return [s.color,s.backgroundColor]}),['rgb(255, 255, 255)','rgb(32, 36, 47)']);
+      if(key)await page.locator('#join').press('Enter');else await page.click('#join');
+      assert.deepEqual(await page.evaluate(()=>[magnetic,parts.length,parts[2].line,parts[2].free,parts[2].closes]),[true,4,ends,true,true]);
+      assert(await page.isHidden('#join'));
+      assert.match(await page.textContent('#hint'),/Lücke gerade verbunden/);
+    }
+    await page.click('#undo');
+    assert.equal(await page.locator('.gap').count(),1);
+    // Single recorded points at both ends lie at the gap too, and still are start and finish.
+    for(const name of ['start','stop']){
+      await openGaps(withSegments([[49.553,11.352,'08:00:00']],[[49.559,11.365,'08:30:00']]),2);
+      await page.evaluate(()=>fit());
+      await page.locator('.anchor.'+name).press('Enter');
+      assert.match(await page.textContent('#hint'),name==='start'?/^Start ausgewählt/:/^Ende ausgewählt/);
+      await page.click('#join');
+      assert.deepEqual(await page.evaluate(()=>[parts.length,!!parts[1].gap,parts[1].line.length,parts[1].free]),[2,false,2,true],name);
+    }
+    // The label of a short gap never covers one of its points, whatever the direction.
+    for(const [dy,dx] of [[.0004,0],[.0004,.0001],[-.0004,.0002],[0,.0005],[.0001,.0001]]){
+      await openGaps(withSegments([[49.553,11.352,'08:00:00'],[49.554,11.354,'08:10:00']],[[49.554+dy,11.354+dx,'08:20:00'],[49.556,11.356,'08:30:00']]),4);
+      await page.evaluate(()=>map.setView([49.554,11.354],18,{animate:false}));
+      if(!await page.locator('.gap').count())continue;
+      assert.deepEqual(await page.evaluate(()=>{
+        const l=document.querySelector('.gap').getBoundingClientRect();
+        return [...document.querySelectorAll('.anchor')].map(e=>e.getBoundingClientRect()).filter(e=>{const x=(e.left+e.right)/2,y=(e.top+e.bottom)/2;return x>l.left-10&&x<l.right+10&&y>l.top-10&&y<l.bottom+10}).length;
+      }),0,dy+' '+dx);
+    }
     // A07: draw into a gap from the point before it, then tap the point on the other side.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor').nth(1).press('Enter');
-    assert.match(await page.textContent('#hint'),/Hier geht es weiter/);
+    assert.match(await page.textContent('#hint'),/„Verbinden“ schließt die Lücke gerade/);
     assert.equal(await page.locator('.anchor.last').count(),1);
     // Two quick taps follow each other. The recording behind the gap stays the end.
     await page.evaluate(()=>Promise.all([add([49.55598,11.3577]),add([49.5562,11.3600])]));
@@ -1596,6 +1641,93 @@ const server=http.createServer((q,r)=>{
   await accessible();
   await page.keyboard.press('Escape');
   assert.equal(await focused(),'save');
+  // A06: a FIT file from a watch, also inside the ZIP archive of Garmin Connect. Stopped and carried on elsewhere: a gap.
+  {
+    const t=Date.UTC(2026,11,26,8),at=[[49.554,11.354],[49.5541,11.3541],[49.5542,11.3542],[49.55421,11.35421],[49.5550,11.3560],[49.5551,11.3561]];
+    const watch=fit([[0,{0:['enum',4]}],timer(t,0),point(at[0],t),point(at[1],t+10000),point(at[2],t+20000),timer(t+21000,4),timer(t+50000,0),point(at[3],t+51000),timer(t+52000,1),timer(t+200000,0),point(at[4],t+201000),point(at[5],t+211000,{pulse:null}),[18,{5:['enum',1]}]]);
+    let kept;
+    for(const [name,buffer] of [['lauf.fit',watch],['1234.zip',zip([['__MACOSX/._1234_ACTIVITY.fit',Buffer.from('x')],['1234_ACTIVITY.fit',watch]])],['1234.zip',zip([['1234_ACTIVITY.fit',watch]],{store:true})]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>[parts.map(p=>p.gap?'Lücke':p.line.length),$('hint').textContent.includes('Eine Lücke')]),[[1,4,'Lücke',2],true]);
+      await page.click('#save');
+      assert(await page.locator('input[value=activity]').isChecked());
+      assert.match(await page.textContent('#facts')+await page.textContent('#saveNote'),/Runden und weitere Werte fallen weg/);
+      const file=(await download()).bytes,list=await points(file);
+      assert.deepEqual(list.map(p=>(Date.parse(p.time)-t)/1000),[0,10,20,51,201,211]);
+      assert(list.every((p,i)=>Math.abs(p.at[0]-at[i][0])<1e-6&&Math.abs(p.at[1]-at[i][1])<1e-6));
+      const xml=file.toString();
+      assert.match(xml,/<type>running<\/type>/);
+      assert.match(xml,/<ele>400\.4<\/ele><time>2026-12-26T08:00:00Z<\/time><extensions><gpxtpx:TrackPointExtension><gpxtpx:atemp>-3<\/gpxtpx:atemp><gpxtpx:hr>140<\/gpxtpx:hr><gpxtpx:cad>84<\/gpxtpx:cad><\/gpxtpx:TrackPointExtension>/);
+      assert.equal(xml.match(/<gpxtpx:hr>/g).length,5);
+      assert.equal(xml.match(/PowerInWatts[^>]*>250</g).length,6);
+      if(kept)assert.equal(xml,kept);
+      kept=xml;
+    }
+    // The saved file opens again just the same.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'neu.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(kept)});
+    await page.waitForFunction(()=>parts.length===4);
+    // A planned course has no times of its own.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'plan.fit',mimeType:'application/octet-stream',buffer:fit([[0,{0:['enum',6]}],[31,{5:['string','Feierabendrunde']}],...at.slice(0,3).map((p,i)=>point(p,t+i*1000))])});
+    await page.waitForFunction(()=>parts.length===2);
+    await page.click('#save');
+    assert.deepEqual([await page.locator('input[value=course]').isChecked(),await page.inputValue('#trackName')],[true,'Feierabendrunde']);
+    await page.click('#cancelSave');
+    await page.evaluate(()=>{dirty=false});
+  }
+  // A06: the other formats lead to the same track, with what each of them can hold.
+  {
+    const at=[[49.554,11.354],[49.5541,11.3541],[49.5542,11.3542],[49.5550,11.3560],[49.5551,11.3561]],time=i=>'2026-12-26T08:0'+i+':00Z',lonLat=([a,b],h)=>[b,a,h];
+    const tp=(p,i)=>'<Trackpoint><Time>'+time(i)+'</Time>'+(p?'<Position><LatitudeDegrees>'+p[0]+'</LatitudeDegrees><LongitudeDegrees>'+p[1]+'</LongitudeDegrees></Position><AltitudeMeters>'+(400+i)+'</AltitudeMeters>':'')+'<HeartRateBpm><Value>'+(140+i)+'</Value></HeartRateBpm><Extensions><x:TPX xmlns:x="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><x:RunCadence>84</x:RunCadence><x:Watts>250</x:Watts></x:TPX></Extensions></Trackpoint>';
+    const tcx='<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>1</Id><Lap><Track>'+tp(at[0],0)+tp(null,1)+'</Track></Lap><Lap><Track>'+tp(at[1],1)+tp(at[2],2)+'</Track><Track>'+tp(at[3],3)+tp(at[4],4)+'</Track></Lap></Activity></Activities></TrainingCenterDatabase>';
+    const kml=inside=>'<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><Placemark><name>Ort</name><Point><coordinates>11,49</coordinates></Point></Placemark><Placemark><name>Größe &amp; Runde</name>'+inside+'</Placemark></Document></kml>';
+    const line=kml('<MultiGeometry>'+[at.slice(0,3),at.slice(3)].map(l=>'<LineString><coordinates>\n '+l.map(p=>lonLat(p,0).join(',')).join('\n ')+' </coordinates></LineString>').join('')+'</MultiGeometry>');
+    const timed=kml('<gx:MultiTrack>'+[[0,3],[3,5]].map(([a,b])=>'<gx:Track>'+at.slice(a,b).map((_,i)=>'<when>'+time(a+i)+'</when>').join('')+at.slice(a,b).map((p,i)=>'<gx:coord>'+lonLat(p,400+a+i).join(' ')+'</gx:coord>').join('')+'</gx:Track>').join('')+'</gx:MultiTrack>');
+    // A track before a line, with heights above the ground.
+    const track=(a,b,mode)=>'<gx:Track>'+mode+at.slice(a,b).map((_,i)=>'<when>'+time(a+i)+'</when>').join('')+at.slice(a,b).map((p,i)=>'<gx:coord>'+lonLat(p,10+i).join(' ')+'</gx:coord>').join('')+'</gx:Track>';
+    const mixed=mode=>kml('<MultiGeometry>'+track(0,3,mode)+'<LineString>'+mode+'<coordinates>'+at.slice(3).map(p=>lonLat(p,20).join(',')).join(' ')+'</coordinates></LineString></MultiGeometry>');
+    for(const [mode,heights] of [['<altitudeMode>relativeToGround</altitudeMode>',0],['<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>',0],['<altitudeMode>clampToGround</altitudeMode>',0],['<gx:altitudeMode>clampToSeaFloor</gx:altitudeMode>',0],['<altitudeMode>absolute</altitudeMode>',5],['',5]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'gemischt.kml',mimeType:'application/octet-stream',buffer:Buffer.from(mixed(mode))});
+      await page.waitForFunction(()=>parts.length>1);
+      await page.click('#save');
+      assert.equal(/nicht über dem Meer/.test(await page.textContent('#facts')+await page.textContent('#saveNote')),!heights,mode);
+      await page.locator('input[value=course]').check();
+      const bytes=(await download()).bytes;
+      assert.deepEqual((await points(bytes)).map(p=>p.at),at,mode);
+      // A course is saved without heights, so they are counted in what was opened.
+      assert.equal(await page.evaluate(()=>original.getElementsByTagNameNS('*','ele').length),heights,mode);
+    }
+    const parts2=[at.slice(0,3),at.slice(3)],geo=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[11,49]},properties:{}},{type:'Feature',properties:{name:'Größe & Runde',coordTimes:[[0,1,2].map(time),[3,4].map(time)]},geometry:{type:'MultiLineString',coordinates:parts2.map((l,j)=>l.map((p,i)=>lonLat(p,400+j*3+i)))}}]});
+    // Carried on elsewhere with a new lap. A new lap at the usual distance is no gap.
+    const laps=(...list)=>'<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running">'+list.map(l=>'<Lap><Track>'+l.map(([p,i])=>tp(p,i)).join('')+'</Track></Lap>').join('')+'</Activity></Activities></TrainingCenterDatabase>';
+    for(const [far,shape] of [[.0003,[1,4]],[.01,[1,2,'Lücke',2]]]){
+      const from=[49.55,11.35],to=[49.5503,11.35],on=[to[0]+far,11.35];
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'runden.tcx',mimeType:'application/octet-stream',buffer:Buffer.from(laps([[from,0],[to,1]],[[on,2],[[on[0]+.0003,11.35],3]]))});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.gap?'Lücke':p.line.length)),shape);
+    }
+    for(const [name,data,times,extra] of [['lauf.tcx',tcx,true,true],['karte.kml',line,false],['karte.kmz',zip([['bilder/a.kml',Buffer.from('x')],['doc.kml',Buffer.from(line)]]),false],['spur.kml',timed,true],['weg.geojson',geo,true],['weg.zip',zip([['weg.geojson',Buffer.from(geo)]]),true],['weg2.zip',zip([['weg.json',Buffer.from(geo)]],{store:true}),true],['bom.geojson','\ufeff '+geo,true]]){
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
+      await page.waitForFunction(()=>parts.length>1);
+      assert.deepEqual(await page.evaluate(()=>parts.map(p=>p.gap?'Lücke':p.line.length)),[1,3,'Lücke',2],name);
+      await page.click('#save');
+      assert.equal(await page.locator('input[value=activity]').isChecked(),times,name);
+      assert.equal(await page.inputValue('#trackName'),extra?'Strecke':'Größe & Runde',name);
+      if(times)assert.match(await page.textContent('#facts')+await page.textContent('#saveNote'),/fallen weg/,name);
+      const bytes=(await download()).bytes,list=await points(bytes),xml=bytes.toString();
+      assert.deepEqual(list.map(p=>p.at),at,name);
+      if(times)assert.deepEqual(list.map(p=>p.time),at.map((_,i)=>time(i)),name);
+      assert.equal((xml.match(/<ele>40\d<\/ele>/g)||[]).length,times?5:0,name);
+      if(extra)assert.match(xml,/<type>running<\/type>.*<gpxtpx:hr>140<\/gpxtpx:hr><gpxtpx:cad>84<.*PowerInWatts[^>]*>250</s);
+    }
+    await page.evaluate(()=>{dirty=false});
+  }
   // A04: outside the area of the tiles there are no ways. A tap still sets the point, connected straight, and says why.
   {
     allowOsm=true;

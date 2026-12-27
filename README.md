@@ -32,7 +32,7 @@ Danach http://localhost:8000 im Browser öffnen. Für Karte und Wege ist Interne
 ## Gut zu wissen
 
 - **Garmin ist noch nicht geprüft.** Ob Garmin Connect die korrigierte Datei annimmt, vor allem neben der alten Aktivität, ist offen. Das Original in Garmin Connect deshalb behalten.
-- Gedacht für Laufen und Wandern. Geöffnet und gespeichert wird nur GPX.
+- Gedacht für Laufen und Wandern. Öffnen lassen sich GPX, FIT, TCX, KML, KMZ und GeoJSON, auch das ZIP-Archiv von Garmin Connect. Gespeichert wird GPX. FIT, TCX und das ZIP-Archiv sind mit echten Garmin-Dateien geprüft, KML, KMZ und GeoJSON bisher nur mit selbst erzeugten.
 - Wegen folgen geht in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. Frei zeichnen geht überall.
 - Ergänzte Wege und Zeiten sind Schätzungen. Puls wird nicht erfunden.
 - Getestet wird automatisch in Chromium, Firefox und WebKit, der Technik hinter Safari. Safari auf dem Mac ist von Hand ausprobiert. Auf einem echten Handy ist noch nichts geprüft.
@@ -41,7 +41,7 @@ Weitere Einzelheiten stehen unter [Grenzen](prototype/README.md#grenzen).
 
 ## Datenschutz
 
-Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet der Browser selbst. Die Kartenanbieter sehen, welche Kartenausschnitte geladen werden. Wer **Höhen ergänzen** ankreuzt, lädt zusätzlich grobe Geländekacheln von Amazon, nur für das Gebiet ohne Höhen. Ausführlich: [Datenschutzerklärung](prototype/datenschutz/index.html) und [Impressum](prototype/impressum/index.html), auf der Seite am unteren Rand verlinkt.
+Die Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet der Browser selbst. Die Kartenanbieter sehen, welche Kartenausschnitte geladen werden. Wer **Höhen ergänzen** ankreuzt, lädt zusätzlich grobe Geländekacheln von Amazon, nur für das Gebiet ohne Höhen. Ausführlich: [Datenschutzerklärung](prototype/datenschutz/index.html) und [Impressum](prototype/impressum/index.html), auf der Seite am unteren Rand verlinkt.
 
 ## Unterlagen
 

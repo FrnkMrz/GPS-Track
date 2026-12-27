@@ -13,8 +13,8 @@
 <header>
   <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 77 29 30 Q32 22 35 30 L48.5 68 Q51 75 55 68 L65.5 50 M86 47 90 77" stroke="#20242f" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path fill="#d6006e" fill-rule="evenodd" d="M66.5 23a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0 -23 0"/></svg><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your run. Plan the next one.</span></div></div>
   <button id="newTrack" data-icon="plus">Neu</button>
-  <button id="openFile" data-icon="open">GPX öffnen</button>
-  <input type="file" id="file" hidden accept=".gpx">
+  <button id="openFile" data-icon="open">Datei öffnen</button>
+  <input type="file" id="file" hidden accept=".gpx,.fit,.tcx,.kml,.kmz,.geojson,.json,.zip,application/gpx+xml,application/octet-stream">
   <button class="primary" id="save" data-icon="save">GPX speichern</button>
 </header>
 <main>
@@ -23,7 +23,7 @@
     <div>
       <h3 lang="en">Forgot to hit Start/Stop?</h3>
       <p>Öffne deine Aufzeichnung. Ergänze, was fehlt, und kürze, was zu viel ist.</p>
-      <button id="startOpen" class="primary" data-icon="open">GPX öffnen</button>
+      <button id="startOpen" class="primary" data-icon="open">Datei öffnen</button>
     </div>
     <div>
       <h3>Neue Strecke planen</h3>
@@ -42,7 +42,7 @@
   <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="50" max="100" step="5" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
   <div class="zoom card" role="group" aria-label="Kartenausschnitt"><button aria-label="Vergrößern" id="plus" data-icon="plus"></button><button aria-label="Verkleinern" id="minus" data-icon="minus"></button><button aria-label="Track zentrieren" id="fit" data-icon="fit"></button></div>
   <div class="dock">
-    <div class="point"><button id="move" class="card" aria-pressed="false" hidden>Punkt versetzen</button><button id="cut" class="card" hidden>Kürzen</button><button id="replace" class="card" hidden>Stück ersetzen</button><button id="remove" class="card" hidden>Punkt entfernen</button></div>
+    <div class="point"><button id="join" class="card primary" hidden>Verbinden</button><button id="move" class="card" aria-pressed="false" hidden>Punkt versetzen</button><button id="cut" class="card" hidden>Kürzen</button><button id="replace" class="card" hidden>Stück ersetzen</button><button id="remove" class="card" hidden>Punkt entfernen</button></div>
     <div id="hint" role="status"></div>
     <div id="cutPanel" class="card" role="group" aria-label="Kürzen" hidden>
       <input type="range" id="cutAt" step="1">
@@ -102,6 +102,8 @@
 </dialog>
 <script src="times.js"></script>
 <script src="gpx.js"></script>
+<script src="fit.js"></script>
+<script src="formats.js"></script>
 <script src="elevation.js"></script>
 <script src="gaps.js"></script>
 <script src="app.js"></script>
