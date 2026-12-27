@@ -637,12 +637,19 @@ function onRecording(point){
 // set: how many of the two places are chosen. Only with both of them something can be taken out.
 function startRange(){
   const spots=rangeSpots(parts),last=spots.length-1;
-  cutting={range:true,spots,set:0};
+  cutting={range:true,spots,set:0,placing:true};
   openCutPanel(say`Stück ersetzen`,say`Herausnehmen`);
   $('cutAt').ariaLabel=say`Erste Trennstelle`;
-  for(const [id,min,max,value] of [['cutAt',0,last-1,Math.floor(last/3)],['cutTo',1,last,Math.ceil(last*2/3)]])Object.assign($(id),{min,max,value});
+  placeFirst(Math.floor(last/2));
   showCut();
 }
+// Both sliders begin at the break: the left one leads back to the start, the right one on to the finish. So neither can pass the other.
+function setRange(a,b,left=Math.floor((a+b)/2),right=left+1){
+  Object.assign($('cutAt'),{min:0,max:left,value:a});
+  Object.assign($('cutTo'),{min:right,max:cutting.spots.length-1,value:b});
+}
+// Until something else is chosen the left slider looks for the first place along the whole track, and the right one begins there.
+const placeFirst=a=>setRange(a,a+1,cutting.spots.length-2,a+1);
 // The gap beside the chosen point. A single recorded point can be the start or finish and lie at a gap as well.
 const joinable=()=>inGap?gapAt(inGap):selected===null?-1:[selected,selected+1].find(j=>parts[j]?.gap&&!parts[j].rest)??-1;
 $('join').onclick=()=>{closeGap(joinable(),true);$('map').focus({preventScroll:true})};
@@ -672,7 +679,7 @@ function showRange(){
   $('cutAt').ariaValueText=timeAt(from)||say`Punkt ${+$('cutAt').value+1}`;
   $('cutTo').ariaValueText=timeAt(to)||say`Punkt ${+$('cutTo').value+1}`;
   const times=[from,to].map(timeAt);
-  $('hint').textContent=set<2?(times[0]?say`Trennstelle gesetzt um ${times[0]}.`:say`Trennstelle gesetzt.`)+' '+say`Tippe auf das andere Ende des Stücks.`:(times[0]&&times[1]?say`Von ${times[0]} bis ${times[1]}, ${far(less)}.`:far(less)+'.')+' '+say`Tippen oder Regler ändern die Auswahl.`;
+  $('hint').textContent=set<2?(times[0]?say`Trennstelle gesetzt um ${times[0]}.`:say`Trennstelle gesetzt.`)+' '+say`Tippe auf das andere Ende des Stücks oder schiebe einen Regler dorthin.`:(times[0]&&times[1]?say`Von ${times[0]} bis ${times[1]}, ${far(less)}.`:far(less)+'.')+' '+say`Tippen oder Regler ändern die Auswahl.`;
   $('cutDone').disabled=set<2||less<=0||length<1;
   $('save').disabled=true;
 }
@@ -707,15 +714,12 @@ function showCut(){
 const cutPadding={paddingTopLeft:[60,100],paddingBottomRight:[80,190],animate:false};
 $('cutAt').oninput=$('cutTo').oninput=e=>{
   if(!cutting.range)return map.panInside(showCut(),cutPadding);
-  const first=e.target===$('cutAt'),other=$(first?'cutTo':'cutAt');
-  // Until the second place is chosen it only follows the first.
-  if(first&&cutting.set===1)other.value=+e.target.value+1;
-  else{
-    cutting.set=2;
-    // Each one stops before the other place, which stays where it was put.
-    if(first?+e.target.value>=+other.value:+e.target.value<=+other.value)e.target.value=+other.value+(first?-1:1);
-  }
   const now=+e.target.value;
+  if(cutting.placing&&e.target===$('cutAt')){cutting.set=1;placeFirst(now)}
+  else{
+    if(cutting.placing)setRange(+$('cutAt').value,now,+$('cutAt').value);
+    cutting.placing=false;cutting.set=2;
+  }
   showCut();
   const [j,k]=cutting.spots[now];
   map.panInside(parts[j].line[k],{...cutPadding,paddingBottomRight:[80,240]});
@@ -755,7 +759,8 @@ function pickRange(passes){
     ends.splice(0,2,Math.min(i,kept),Math.max(i,kept));
     cutting.set=2;
   }
-  [$('cutAt').value,$('cutTo').value]=ends;
+  cutting.placing=false;
+  setRange(...ends);
   showCut();
 }
 const nothingCut=()=>cutting.range?say`Nichts geändert.`:say`Nichts abgeschnitten.`;

@@ -919,6 +919,36 @@ const server=http.createServer((q,r)=>{
       const along=[0];for(let i=1;i<at.length;i++)along.push(along[i-1]+map.distance(at[i-1],at[i]));
       return at.every((_,i)=>Math.abs(clocks[i]-clocks[0]-600000*along[i]/along.at(-1))<=1);
     },{at:all.slice(2,-1).map(p=>p.at),clocks:clocks.slice(2,-1)}),true);
+    // A09: the date of a recording is shown and can be changed. The times of day and everything between them stay.
+    {
+      await openGaps(withSegments(early,late),4);
+      await page.evaluate(()=>closeGap(2));
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2026-12-26');
+      const old=await points((await download()).bytes);
+      await page.click('#save');
+      const shown=await page.textContent('#facts');
+      await page.fill('#recordedDate','');
+      assert.match(await page.textContent('#saveNote'),/^Trage ein Datum ein/);
+      assert(await page.isDisabled('#download'));
+      await page.fill('#recordedDate','2014-05-18');
+      assert.equal(await page.textContent('#facts'),shown);
+      assert.match(await page.textContent('#saveNote'),/Das Datum wird geändert, die Uhrzeiten bleiben/);
+      const wanted=await page.evaluate(times=>times.map(t=>{const a=new Date(times[0]),b=new Date(a);b.setFullYear(2014,4,18);return Date.parse(t)+(b-a)}),old.map(p=>p.time));
+      const moved=await points((await download()).bytes);
+      assert.deepEqual(moved.map(p=>Date.parse(p.time)),wanted);
+      assert.deepEqual(moved.map(p=>[p.at,p.tags]),old.map(p=>[p.at,p.tags]));
+      // Opened once more the choice is still there. A new file begins with its own date.
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2014-05-18');
+      await page.locator('input[value=course]').check();
+      assert(await page.isHidden('#recordedDate'));
+      await page.click('#cancelSave');
+      await openGaps(withSegments(early,late),4);
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2026-12-26');
+      await page.click('#cancelSave');
+    }
     // A single measured point between two gaps can neither be removed nor lose its time.
     await openGaps(withSegments(early,[[49.5560,11.3600,'08:26:00']],late),5);
     assert.equal(await page.locator('.gap').count(),2);
@@ -1140,32 +1170,43 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>place([49.5514,11.35]));
     assert.match(await page.textContent('#hint'),/^Von \d\d:00:20 bis \d\d:01:10, 0,11 km\./);
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
-    // A third tap moves the nearer place, the sliders do the same. Each stops before the other place.
+    // A third tap moves the nearer place, the sliders do the same. The left one leads from the break to the start, the right one to the finish.
+    const sliders=()=>page.evaluate(()=>['cutAt','cutTo'].map(id=>[$(id).min,$(id).value,$(id).max].map(Number)));
     await page.evaluate(()=>place([49.5512,11.35]));
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['2','6']);
-    await page.locator('#cutAt').fill('9');
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['5','6']);
-    await page.locator('#cutAt').fill('3');
-    await page.locator('#cutTo').fill('1');
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['3','4']);
-    // The same while dragging with the mouse, all the way to the other end.
+    assert.deepEqual(await sliders(),[[0,2,4],[5,6,41]]);
+    await page.locator('#cutAt').fill('0');
+    await page.locator('#cutTo').fill('5');
+    assert.deepEqual(await sliders(),[[0,0,4],[5,5,41]]);
+    // The same while dragging with the mouse, all the way to the other end: it stops at the break.
     await page.locator('#cutTo').fill('20');
     {
-      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2,x=await page.evaluate(()=>{const e=$('cutAt');return 8+(e.offsetWidth-16)*(e.value-e.min)/(e.max-e.min)});
-      await page.mouse.move(b.x+x,y);await page.mouse.down();
+      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2;
+      await page.mouse.move(b.x+8,y);await page.mouse.down();
       await page.mouse.move(b.x+b.width/2,y,{steps:4});await page.mouse.move(b.x+b.width-3,y,{steps:4});await page.mouse.up();
-      assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['19','20']);
+      assert.deepEqual(await sliders(),[[0,4,4],[5,20,41]]);
     }
     await page.locator('#cutAt').fill('3');
-    await page.locator('#cutTo').fill('4');
-    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/00:40/);
+    await page.locator('#cutTo').fill('6');
+    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/01:00/);
     await page.keyboard.press('Escape');
     assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
-    // With only one place set, its slider can go both ways.
-    await page.evaluate(()=>place([49.5504,11.35]));
+    // After one tap both sliders stand at this place. Either of them sets the other end.
+    for(const [id,to,want] of [['cutAt','1',[[0,1,2],[3,3,41]]],['cutTo','9',[[0,2,2],[3,9,41]]]]){
+      await page.evaluate(()=>place([49.5504,11.35]));
+      assert.deepEqual(await sliders(),[[0,2,2],[3,3,41]]);
+      await page.locator('#'+id).fill(to);
+      assert.deepEqual(await sliders(),want);
+      assert(await page.locator('#cutDone').isEnabled());
+      await page.keyboard.press('Escape');
+    }
+    // Without a tap the left one looks for the first place along the whole track, the right one begins there.
+    await page.evaluate(()=>startRange());
+    await page.locator('#cutAt').fill('30');
     await page.locator('#cutAt').fill('8');
-    assert.equal(await page.inputValue('#cutAt'),'8');
+    assert.deepEqual(await sliders(),[[0,8,40],[9,9,41]]);
     assert(await page.locator('#cutDone').isDisabled());
+    await page.locator('#cutTo').fill('12');
+    assert.deepEqual(await sliders(),[[0,8,8],[9,12,41]]);
     await page.keyboard.press('Escape');
     // The second place may lie before the first.
     await page.evaluate(()=>{place([49.5514,11.35]);place([49.5504,11.35])});
@@ -1215,7 +1256,7 @@ const server=http.createServer((q,r)=>{
     const street=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365]));const k=Math.floor(l.length/2);l.splice(k,0,[l[k][0]+.0006,l[k][1]]);return l});
     const wrong=street[Math.floor((street.length-1)/2)][0];
     await openRecording(withSegments(street.flatMap((p,i)=>{const q=street[i+1]||p,n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],(q[1]-p[1])*.65)/.0002));return Array.from({length:n},(_,m)=>[p[0]+(q[0]-p[0])*m/n,p[1]+(q[1]-p[1])*m/n])}).map((p,i)=>[...p,'08:'+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')])));
-    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;$('cutAt').value=k-5;$('cutTo').value=k+5;showCut()},wrong);
+    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;setRange(k-5,k+5);showCut()},wrong);
     await page.click('#cutDone');
     await page.locator('.gap').press('Enter');
     await page.waitForFunction(()=>$('hint').textContent.startsWith('Lücke geschlossen'));
@@ -1232,6 +1273,8 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
     assert(await page.locator('#cutDone').isDisabled());
     await page.keyboard.press('ArrowRight');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.locator('#cutTo').press('ArrowRight');
     assert(await page.locator('#cutDone').isEnabled());
     await page.locator('#cutDone').press('Enter');
     assert.equal(await page.evaluate(()=>parts.filter(p=>p.gap).length),1);
@@ -1866,6 +1909,8 @@ const server=http.createServer((q,r)=>{
   await page.reload();
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
   assert.deepEqual(await german(),[]);
+  // The credit is written anew once the map is there.
+  await page.waitForFunction(()=>base);
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
   await page.click('#viewForm button');
@@ -1888,7 +1933,7 @@ const server=http.createServer((q,r)=>{
     // Fonts differ from phone to phone. The three buttons also fit with much wider letters.
     if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===3&&b[0].left>=0&&b[2].right<=innerWidth&&b.every(x=>x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+' '+cut);
     }
