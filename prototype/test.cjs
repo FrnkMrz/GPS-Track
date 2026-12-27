@@ -1395,6 +1395,15 @@ const server=http.createServer((q,r)=>{
       // A tap with a trembling hand only selects.
       await pull('stop',await page.evaluate(()=>{const p=parts.at(-1).line.at(-1);return [p[0],p[1]+.00006]}));
       assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
+      // A07: at the start of a file the walk after it tells the way as well, not only at the end.
+      await open();
+      assert.deepEqual(await page.evaluate(()=>{const real=match,seen=[];match=p=>{seen.push(p.length);return real(p)};try{for(const p of [parts[0].line[0],parts.at(-1).line.at(-1)])leave(p)}finally{match=real}return seen.map(n=>n>5)}),[true,true]);
+      // A16: a piece taken out on purpose stays a gap, however close its ends are.
+      await page.evaluate(()=>commitParts(takeOut(parts,[1,40],[1,41])));
+      assert.deepEqual(await page.evaluate(()=>parts.filter(p=>p.gap).map(p=>p.rest)),[false]);
+      await preview();
+      await page.click('#cutDone');
+      assert.deepEqual(await page.evaluate(()=>parts.filter(p=>p.gap).map(p=>p.rest)),[false]);
       // A gap stays open, its ends move along. Nothing near a way: nothing happens.
       await openGaps(withSegments([[49.5530,11.3530,'08:10:00'],[49.5540,11.3540,'08:20:00']],[[49.5590,11.3650,'08:32:00'],[49.5600,11.3660,'08:35:00']]),4);
       await page.evaluate(()=>{render('',parts.length-1);$('lay').click()});

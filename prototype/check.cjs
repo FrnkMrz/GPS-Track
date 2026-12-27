@@ -292,6 +292,15 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
     const near = Math.min(...laid.slice(1).map((p, i) => net.besideLine(corner, [laid[i], p])));
     assert.ok(near < .35, 'Ecke um ' + near.toFixed(1) + ' m abgeschnitten, Versatz ' + shift + '/' + side);
   }
+  // A16: a real turn stays, also when it lies less than 10 m behind the last point that was looked at.
+  {
+    const net = network(), at = m => net.toPoint(X * 4096 + 500 + m / .1985, Y * 4096 + 1000);
+    net.addTile(X, Y, [{kind_detail: 'path', lines: [[[100, 1000], [3000, 1000]]]}]);
+    for (const walk of [[0, 11, 18, 11, 0], [0, 4, 8, 12, 16, 19, 16, 12, 8, 4, 0], [0, 30, 60, 67, 60, 30]]) {
+      const line = walk.map(at), laid = net.layLine(line, () => {}, () => {});
+      assert.ok(Math.abs(lengthOf(laid, net.distance) - lengthOf(line, net.distance)) < 1.5, walk + ': ' + lengthOf(laid, net.distance));
+    }
+  }
   // Farm, forest and delivery traffic only: that is about vehicles.
   for(const access of ['agricultural','forestry','delivery'])assert.equal(joined([[0, [[across, {access}], [down]]]], [200, 1000], [1000, 200]), true, access);
   for(const access of ['private','no','customers','military'])assert.equal(((n) => (n.addTile(X, Y, [{kind_detail: 'path', access, lines: across}]), n.nodes.size))(network()), 0, access);

@@ -25,6 +25,13 @@ function layLine(own,moved,corner,before=[],after=[]){
   const picked=[0];
   for(let i=1;i<line.length-1;i++)if(distance(line[picked.at(-1)],line[i])>=10)picked.push(i);
   if(line.length>1)picked.push(line.length-1);
+  // What lies between two of them can still be a turn. The point farthest off the straight line is looked at as well.
+  for(let n=1;n<picked.length;n++){
+    const a=picked[n-1],b=picked[n],chord=[line[a],line[b]];
+    let far=0,at=0;
+    for(let i=a+1;i<b;i++){const d=besideLine(line[i],chord);if(d>far){far=d;at=i}}
+    if(far>=5)picked.splice(n--,0,at);
+  }
   const places=match(picked.map(i=>line[i])).map((place,n)=>({...place,at:picked[n]}));
   // A short trip into a side street and back, while the measured points went straight on: the receiver, not the runner.
   for(let n=1;n<places.length-1;){
@@ -33,7 +40,9 @@ function layLine(own,moved,corner,before=[],after=[]){
       const direct=wayBetween(a,c),extra=covered(wayBetween(a,b)).at(-1)+covered(wayBetween(b,c)).at(-1)-covered(direct).at(-1);
       const beside=besideLine(line[b.at],direct);
       // At a crossing the measured line cuts the corner. A few metres into the next way and back are no turn either.
-      if(extra>3&&(beside<8||extra<25&&beside<15)){places.splice(n,1);n=Math.max(1,n-1);continue}
+      // Whoever really went there and back has measured that length too.
+      const walked=distance(line[a.at],line[b.at])+distance(line[b.at],line[c.at]),short=walked<covered(direct).at(-1)+extra/2;
+      if(extra>3&&short&&(beside<8||extra<25&&beside<15)){places.splice(n,1);n=Math.max(1,n-1);continue}
     }
     n++;
   }
