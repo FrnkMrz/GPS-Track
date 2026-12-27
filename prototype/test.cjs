@@ -1600,6 +1600,8 @@ const server=http.createServer((q,r)=>{
     await page.waitForTimeout(100);
     for(const cut of ['','Ende','cut','replace']){
     if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
+    // Fonts differ from phone to phone. The three buttons also fit with much wider letters.
+    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===3&&b[0].left>=0&&b[2].right<=innerWidth&&b.every(x=>x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
