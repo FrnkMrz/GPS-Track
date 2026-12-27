@@ -221,7 +221,7 @@ function closeGap(j){
   return editWithWays(follow?[[from],[to],[from,to]]:[],()=>{
     if(!follow)return fill([from,to],true,'Lücke gerade verbunden. Ziehe den Griff in der Mitte, um Punkte einzufügen.');
     // A part drawn freely off the ways returns in a straight line, as at the ends of the track.
-    if([[parts[j-1],from],[parts[j+1],to]].some(([p,end])=>p?.free&&snap(end).offset>.01))return fill([from,to],true,'Lücke gerade geschlossen.');
+    if([[parts[j-1],from],[parts[j+1],to]].some(([p,end])=>p?.free&&offWay(end)))return fill([from,to],true,'Lücke gerade geschlossen.');
     if(!tilesAround([from,to]))return render('Die Lücke ist zu groß für „Wegen folgen“. Wähle „Frei“ und tippe noch einmal darauf.');
     if(snap(from).offset>30||snap(to).offset>30)return render('Neben der Lücke liegt kein Weg in 30 m. Wähle „Frei“ und tippe noch einmal darauf.');
     const line=connect(from,to);
@@ -259,7 +259,7 @@ const measuredAt=i=>!!(parts[i].source||parts[i+1]?.source||recorded.has(parts[i
 const removable=i=>!measuredAt(i);
 function removeAnchor(i){
   const before=parts[i],after=parts[i+1];
-  return editWithWays(i&&after&&!before.free&&!after.free&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
+  return editWithWays(i&&after&&!(before.free&&after.free)&&(magnetic||!before.free&&!after.free)&&!before.gap&&!after.gap?[[before.line[0],after.line.at(-1)]]:[],()=>removeNow(i));
 }
 function removeNow(i){
   const before=parts[i],after=parts[i+1];
@@ -268,11 +268,15 @@ function removeNow(i){
   if(gap)return commitParts([...parts.slice(0,i),gapBetween(gap,[before.line[0],after.line.at(-1)]),...parts.slice(i+2)],'Punkt entfernt.');
   if(!after)return commitParts(parts.slice(0,-1),'Punkt entfernt.');
   if(!i)return commitParts([{line:[after.line.at(-1)],free:!!after.free},...parts.slice(2)],'Punkt entfernt.');
-  const start=before.line[0],end=after.line.at(-1),free=!!(before.free||after.free);
+  const start=before.line[0],end=after.line.at(-1),mixed=!before.free!==!after.free;
   if(distance(start,end)<.5)return render('Dieser Punkt hält die Runde offen. Entferne zuerst das Ende.');
-  const line=free?[start,end]:connect(start,end);
+  // Between a way and a free part the way goes on if there is one. Nothing becomes a straight line unasked.
+  const along=mixed&&magnetic&&snap(start).offset<=30&&snap(end).offset<=30?connect(start,end):null;
+  if(mixed&&!along&&!confirm('Ohne diesen Punkt wird auch das Stück entlang des Weges eine gerade Linie. Trotzdem entfernen?'))return render('Punkt bleibt, wo er ist.',i);
+  const free=!along&&!!(before.free||after.free);
+  const line=along||(free?[start,end]:connect(start,end));
   if(!line)return render('Ohne diesen Punkt gibt es keine Verbindung.');
-  commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],'Punkt entfernt.');
+  commitParts([...parts.slice(0,i),{line,free,closes:before.closes},...parts.slice(i+2)],along?'Punkt entfernt. Die Strecke folgt hier jetzt dem Weg.':'Punkt entfernt.');
 }
 let selected=null;
 // Set while the track is being shortened: which end, all its points, and the one chosen as the new end.
@@ -352,7 +356,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&snap(activeEnd().point).offset>0.01?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(!parts.length?'Setze deinen Startpunkt auf der Karte.':inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.
@@ -388,22 +392,25 @@ function connect(from,to){
 // Time and original element of every recorded point, found by the point itself. The file it came from.
 const recorded=new WeakMap();
 let original=null;
+// A point set freely this close to a way was meant to be on it.
+const ON_WAY=10;
+const offWay=point=>snap(point).offset>ON_WAY;
 const routed=p=>p&&!p.free&&!p.source&&!p.gap;
 function moveAnchor(i,point){
   const incoming=parts[i],outgoing=parts[i+1],groups=[];
   if(i>0&&routed(incoming))groups.push([incoming.line[0],point]);
   if(routed(outgoing))groups.push([point,outgoing.line.at(-1)]);
-  if(parts.length===1&&!incoming.free)groups.push([point]);
+  if(parts.length===1&&!incoming.free&&magnetic)groups.push([point]);
   return editWithWays(groups,()=>moveNow(i,point));
 }
 // Between two recorded points a short break is a rest, a longer one is a missing way.
 const gapBetween=(gap,line)=>({...gap,line,rest:line.every(p=>recorded.has(p))&&map.distance(...line)<REST});
 function moveNow(i,point){
   const next=parts.slice();
-  const incoming=parts[i], outgoing=parts[i+1];
-  if((i>0&&routed(incoming))||routed(outgoing)||(parts.length===1&&!incoming.free)){
+  const incoming=parts[i], outgoing=parts[i+1],alone=parts.length===1,beside=i>0&&routed(incoming)||routed(outgoing);
+  if(beside||alone&&!incoming.free&&magnetic){
     const target=snap(point);
-    if(target.offset>30)return render('Kein Weg in der Nähe. Punkt bleibt unverändert.');
+    if(target.offset>30)return render(beside&&!magnetic?'Das angrenzende Stück folgt einem Weg, hier ist keiner in 30 m. Entferne den Punkt und zeichne frei weiter.':'Kein Weg in der Nähe. Punkt bleibt unverändert.');
     point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
@@ -412,7 +419,7 @@ function moveNow(i,point){
   // The time was measured and stays. Height and sensor values belong to the old place.
   const old=recorded.get(incoming.line.at(-1));
   if(old)recorded.set(point,{time:old.time,node:null});
-  if(i===0)next[0]={...incoming,line:[point]};
+  if(i===0)next[0]={...incoming,line:[point],...(alone&&!magnetic&&{free:true})};
   for(const j of [i,i+1]){
     if(!j||!parts[j])continue;
     const part=parts[j];
@@ -466,8 +473,9 @@ function addNow(point,follow){
     if(target.offset>30)return render(!area||area.contains(point)?'Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.':'Hier endet das Wegenetz. „Frei“ funktioniert überall.');
     if(prev){
       const start=snap(prev);
-      if(edge.free&&start.offset>0.01){
-        return extend([prev,target.point],true,'Weg erreicht. Der nächste Abschnitt folgt wieder dem Wegenetz.');
+      if(edge.free&&offWay(prev)){
+        const straight=map.distance(prev,target.point);
+        return extend([prev,target.point],true,'Weg erreicht'+(straight>300?', '+km(straight)+' km gerade verbunden':'')+'. Der nächste Abschnitt folgt wieder dem Wegenetz.');
       }
       if(start.offset>30)return render('Das Trackende liegt über 30 m neben dem Wegenetz. Wähle „Frei“, um direkt zu verbinden.');
       if(distance(prev,target.point)<.5)return;
