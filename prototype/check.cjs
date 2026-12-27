@@ -72,7 +72,7 @@ assert.deepEqual(plain(fillTimes([0, 1000, 2000], [0, null, 720000], 0, 0, new M
 assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 1000], 0, 0, new Map([[1, 200], [3, 400]]))), [0, 100, 400, 500, 1000]);
 // A06: gaps between segments and jumps inside one. One unit is one metre here.
 {
-  const {findJumps, buildParts, cutSpots, cutParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts, cutSpots, cutParts})');
+  const {findJumps, buildParts, cutSpots, cutEnds, cutParts} = vm.runInNewContext(read('gaps.js') + '\n({findJumps, buildParts, cutSpots, cutEnds, cutParts})');
   const metres = (a, b) => Math.abs(b[0] - a[0]), line = (from, to, step = 3) => Array.from({length: (to - from) / step + 1}, (_, i) => [from + i * step, 0]);
   const timed = l => l.map((_, i) => i * 1000), jump = [...line(0, 30), ...line(430, 460)];
   assert.deepEqual(plain(findJumps(jump, timed(jump), metres)), [11]);
@@ -97,6 +97,19 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
     }
   });
   assert.equal(JSON.stringify(mixed), before);
+  // Only a jump inside a segment is marked, so that the file keeps its segments.
+  assert.deepEqual(plain(buildParts([jump, line(600, 630)], p => p[0] * 1000, metres)).filter(p => p.gap).map(p => !!p.joined), [true, false]);
+  // The ends on offer never leave an open gap or a rest at the edge. The uncut track is always among them.
+  const single = buildParts([[[0, 0]], line(200, 230), line(235, 265), [[500, 0]]], p => p[0] * 1000, metres);
+  for (const track of [mixed, all, single]) for (const start of [false, true]) {
+    const every = cutSpots(track), ends = cutEnds(track, start), uncut = start ? every[0] : every.at(-1);
+    assert.deepEqual(plain(start ? ends[0] : ends.at(-1)), plain(uncut));
+    for (const spot of ends.filter(s => String(s) !== String(uncut))) {
+      const cut = cutParts(track, start, spot);
+      assert.ok(!(start ? cut[1] : cut.at(-1))?.gap, (start ? 'Start ' : 'Ende ') + spot);
+    }
+  }
+  assert.equal(cutEnds(all, false).length, cutSpots(all).length - 2);
 }
 // Heights: decoding, interpolation, meeting the measured values, climb without noise.
 const {terrarium, cells, heightAt, fillHeights, climb} = vm.runInNewContext(read('elevation.js') + '\n({terrarium, cells, heightAt, fillHeights, climb})');
@@ -110,6 +123,10 @@ const flat = new Uint8ClampedArray(262144).map((_, i) => [129, 144, 128, 255][i 
 assert.equal(heightAt({get: () => flat}, [49.55, 11.35]), 400.5);
 assert.deepEqual(plain(fillHeights([0, 1, 2, 3, 4], [null, 110, null, 130, null], [90, 100, 105, 110, 115])), [100, 110, 120, 130, 135]);
 assert.deepEqual(plain(fillHeights([0, 1], [null, null], [90.04, 100])), [90, 100]);
+// A13: across an open break only the height on the same side counts. Without one there the whole recording helps.
+assert.deepEqual(plain(fillHeights([0, 1, 1, 2], [110, null, 200, 210], [100, 100, 100, 110], new Set([2]))), [110, 110, 200, 210]);
+assert.deepEqual(plain(fillHeights([0, 1, 1, 2], [110, 120, null, 200], [100, 110, 100, 100], new Set([2]))), [110, 120, 200, 200]);
+assert.deepEqual(plain(fillHeights([0, 1, 1], [110, 110, null], [100, 100, 50], new Set([2]))), [110, 110, 60]);
 assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, down: 6});
 // Clock changes in Germany: 29.03.2026 skips an hour, 25.10.2026 repeats one.
 const minutes = (iso, text, direction) => timeTo(Date.parse(iso), text, direction) / 60000;

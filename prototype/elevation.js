@@ -15,14 +15,19 @@ const heightAt=(tiles,point)=>cells(point).reduce((sum,c)=>{
   return sum+c.weight*terrarium(d[c.offset],d[c.offset+1],d[c.offset+2]);
 },0);
 // Measured heights stay. Terrain and device often differ by some metres, so the terrain is shifted to meet them.
-function fillHeights(along,measured,terrain){
+// breaks: points that begin a new segment. Across a break only the measured height on the same side counts.
+function fillHeights(along,measured,terrain,breaks=new Set()){
+  let segment=0;
+  const segments=along.map((_,i)=>breaks.has(i)?++segment:segment);
   const known=measured.flatMap((h,i)=>h===null?[]:[i]);
   const shift=i=>measured[i]-terrain[i];
   let next=0;
   return measured.map((h,i)=>{
     if(h!==null)return h;
     while(next<known.length&&known[next]<i)next++;
-    const a=known[next-1],b=known[next];
+    let a=known[next-1],b=known[next];
+    const here=k=>segments[k]===segments[i];
+    if(here(a)||here(b)){if(!here(a))a=undefined;if(!here(b))b=undefined}
     let by=0;
     if(a!==undefined&&b!==undefined)by=shift(a)+(shift(b)-shift(a))*(along[b]>along[a]?(along[i]-along[a])/(along[b]-along[a]):1);
     else if(a!==undefined||b!==undefined)by=shift(a??b);

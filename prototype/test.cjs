@@ -666,9 +666,42 @@ const server=http.createServer((q,r)=>{
     await openGaps(withSegments([...dense(49.554,11.354,20),...dense(49.559,11.365,32)]),4);
     assert.equal(await page.locator('.gap').count(),1);
     await page.click('#save');
+    assert.match(await page.textContent('#saveNote'),/^Ein GPS-Sprung bleibt wie in deiner Datei\./);
     const jumped=(await download()).bytes;
-    assert.deepEqual([segmentsOf(jumped),(await points(jumped)).length],[2,16]);
+    assert.deepEqual([segmentsOf(jumped),(await points(jumped)).length],[1,16]);
     assert.equal(await page.evaluate(()=>track.along.at(-1)<50&&$('km').textContent===km(track.along.at(-1))),true);
+    // Drawn into halfway, the jump becomes an open gap: the file must not hold a straight line nobody drew.
+    await page.evaluate(()=>{magnetic=false;const j=parts.findIndex(p=>p.gap);inGap={other:parts[j].line[1],back:false};return add([49.556,11.358])});
+    await page.click('#save');
+    await page.locator('input[value=course]').check();
+    assert.match(await page.textContent('#saveNote'),/^Eine Lücke ist noch offen/);
+    assert.equal(segmentsOf((await download()).bytes),2);
+    // Removed again, it is the jump of the file.
+    await page.evaluate(()=>removeAnchor(2));
+    await page.click('#save');
+    await page.locator('input[value=activity]').check();
+    assert.equal(segmentsOf((await download()).bytes),1);
+    // A07, A08: a gap drawn halfway has no known time. No activity until it is closed, a course is fine.
+    for(const [back,name] of [[false,'von vorn'],[true,'von hinten']]){
+      await openGaps(withSegments(early,late),4);
+      await page.evaluate(back=>{magnetic=false;inGap={other:parts[2].line[back?0:1],back};return add([49.5565,11.3590])},back);
+      await page.click('#save');
+      await page.locator('input[value=activity]').check();
+      assert(await page.isDisabled('#download'),name);
+      assert.match(await page.textContent('#saveNote'),/erst zum Teil gezeichnet/);
+      assert.equal(await page.locator('#gaps input').count(),0,name);
+      assert.equal(await page.evaluate(()=>allTimes()),null);
+      // The recorded length does not include what was drawn.
+      assert.equal(await page.evaluate(()=>[...document.querySelectorAll('#facts dd')][0].textContent.startsWith(km(lineLength(parts[1].line)+lineLength(parts.at(-1).line))+' km')),true,name);
+      await page.locator('input[value=course]').check();
+      assert.equal(segmentsOf((await download()).bytes),2);
+      // Closed, everything is known again.
+      await page.evaluate(()=>closeGap(parts.findIndex(p=>p.gap)));
+      await page.click('#save');
+      await page.locator('input[value=activity]').check();
+      assert.equal(await page.locator('#gaps input').count(),1,name);
+      assert.equal(segmentsOf((await download()).bytes),1);
+    }
     // A07: draw into a gap from the point before it, then tap the point on the other side.
     await openGaps(withSegments(early,late),4);
     await page.locator('.anchor').nth(1).press('Enter');
@@ -829,7 +862,52 @@ const server=http.createServer((q,r)=>{
     await page.click('#cutDone');
     assert.deepEqual(await page.evaluate(()=>[parts.length,parts.some(p=>p.gap)]),[2,false]);
     assert.deepEqual((await saved()).map(p=>p.time.slice(11,16)),['08:10','08:20']);
+    // From the start the same. The slider offers no end that would leave the gap hanging.
+    await openGaps(withSegments(early,late),4);
+    await page.locator('.anchor.start').press('Enter');
+    await page.click('#cut');
+    assert.equal(await page.evaluate(()=>cutting.spots.length),3);
+    await page.locator('#cutAt').fill('1');
+    await page.click('#cutDone');
+    assert.deepEqual(await page.evaluate(()=>[parts.length,parts.some(p=>p.gap)]),[2,false]);
+    assert.deepEqual((await saved()).map(p=>p.time.slice(11,16)),['08:32','08:35']);
+    // Two points are the least a track can have.
+    await openGaps(withSegments(early),2);
+    await page.locator('.anchor.stop').click();
+    assert(await page.isHidden('#cut'));
+    assert.doesNotMatch(await page.textContent('#hint'),/Kürzen/);
   }
+  // A08: a clock time on the wrong side of the recording is a slip, not a whole day.
+  await page.evaluate(()=>{dirty=false;reset([])});
+  await openRecording(recordedXml.replaceAll('Z</time>','.800Z</time>'));
+  await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555]);atStart=true;add([49.5535,11.3535])});
+  await page.click('#save');
+  for(const [duration,edge,off] of [['#beforeTime','#newStart',1000],['#afterTime','#newEnd',-1000]]){
+    const at=n=>page.evaluate(([start,n])=>clock(track.times[start?track.first:track.last]+n),[edge==='#newStart',n]);
+    await page.locator(edge).fill(await at(off));
+    assert(await page.isDisabled('#download'),edge);
+    assert.match(await page.textContent('#saveNote'),edge==='#newStart'?/neue Start liegt nach dem Beginn/:/neue Ende liegt vor dem Ende/);
+    assert.equal(await page.inputValue(duration),'');
+    await page.locator(edge).fill(await at(off*-60));
+    assert.equal(await page.inputValue(duration),'1:00');
+    assert(await page.isEnabled('#download'));
+    await page.locator(duration).fill('5:00:00');
+    assert.match(await page.textContent('#saveNote'),/sehr langsam/);
+    await page.locator(duration).fill('1:00');
+    assert.doesNotMatch(await page.textContent('#saveNote'),/sehr langsam/);
+  }
+  assert((await points((await download()).bytes)).every((p,i,all)=>!i||Date.parse(p.time)>Date.parse(all[i-1].time)));
+  // The same for a new activity. A real run past midnight stays possible.
+  await page.evaluate(()=>{dirty=false;reset([]);magnetic=false;add([49.55,11.35]);add([49.56,11.35])});
+  await page.click('#save');
+  await page.locator('input[value=activity]').check();
+  await page.locator('#startTime').fill('10:30');await page.locator('#endTime').fill('10:20');
+  assert(await page.isDisabled('#download'));
+  assert.match(await page.textContent('#saveNote'),/Das Ende liegt vor dem Start/);
+  await page.locator('#startTime').fill('23:50');
+  await page.locator('#endTime').fill('00:20');
+  assert(await page.isEnabled('#download'));
+  await page.click('#cancelSave');
   // Issue 41: ways that do not arrive hold up only the taps that need them.
   {
     const hang=()=>page.evaluate(()=>{window.realLoad??=loadWays;loadWays=()=>new Promise((done,fail)=>{window.failLoad=fail;window.doneLoad=done});magnetic=true;add([49.7,11.6])});
