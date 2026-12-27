@@ -54,3 +54,15 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 3. Schnittstellen erst nach Prüfung von Partnerzugang, Einwilligung, Tokenverwaltung und Widerruf planen. Der kontofreie Dateiaustausch bleibt unabhängig nutzbar.
 4. Luftbild auch außerhalb Bayerns. Voraussetzung sind geklärte Nutzungsrechte je Anbieter.
 5. Gelände in 3D anzeigen. Bis dahin bleibt die Karte flach, nach Norden ausgerichtet und nicht drehbar (Nutzerentscheidung vom 26.12.2026). Fehlende Höhen lassen sich schon beim Speichern ergänzen (A13).
+
+## Erweiterte Version
+
+Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, eine Aufzeichnung zu reparieren, wenn Start oder Stopp vergessen wurde. Weitere Funktionen kommen später in eine erweiterte Version. Noch nichts davon ist beauftragt oder geschätzt.
+
+- **Kilometer- und Meilenmarken** auf der Karte entlang der Strecke anzeigen (Nutzerwunsch vom 27.12.2026).
+- Falsche Stücke mitten in einer Aufzeichnung ersetzen (Teil von A07).
+- Weitere Formate nach D2: KML/KMZ, TCX und zuletzt FIT. Dateien mit mehreren Tracks (A06).
+- Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
+- Englische Oberfläche und eine eigene Wegekarte für weitere Länder.
+
+Neue Ideen hier sammeln. Vor dem Bau bekommt jede eine eigene Anforderung mit Abnahme.

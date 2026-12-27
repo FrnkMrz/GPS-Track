@@ -1,5 +1,7 @@
 # MissingMile ausprobieren
 
+Technische Hinweise zur Demo. Für die normale Bedienung gibt es die [Anleitung](../docs/anleitung.md).
+
 Im Projektordner einmalig `npm ci`, danach `npm start` ausführen und http://localhost:8000 öffnen. Der Start bündelt die Karte nach prototype/dist. Kein Konto nötig. Beim direkten Öffnen von index.html fehlt der Kartenhintergrund. Für die Kartenbilder ist Internet erforderlich. Die Kartenanbieter sehen die angefragten Ausschnitte. Für „Wegen folgen“ lädt die App die Kartenkacheln rund um die gesetzten Punkte. Die Berechnung bleibt im Browser.
 
 1. Die Beispielstrecke führt mit zwei Ankern über 1,91 km auf Feldwegen westlich von Schnaittach an der A 9 entlang. Mit Rückgängig das Ende entfernen und auf einen anderen Weg tippen.

@@ -2,26 +2,56 @@
 
 *Forgot to hit Start/Stop?*
 
-**Zwei Klicks für einen Weg mit fünf Kurven.** MissingMile soll vergessene Abschnitte einer Garmin-Aufzeichnung ergänzen oder einen ganzen Lauf nachzeichnen. Ohne Konto, Werbung oder Installation.
+**Uhr zu spät gestartet oder vergessen zu stoppen? MissingMile repariert die Aufzeichnung.** Fehlende Stücke zeichnest du auf der Karte nach, die Linie folgt dabei den Wegen. Was zu viel ist, schneidest du ab. Ohne Konto, ohne Werbung, und deine Datei bleibt auf deinem Gerät.
 
-**Stand · Lokaler Klickprototyp.** [Demo-Anleitung](prototype/README.md) · `npm ci` und `npm start` ausführen und http://localhost:8000 öffnen. Es gibt keinen öffentlichen Dienst. Bis zum 26.12.2026 hieß das Projekt GPS Track.
+![Geöffnete Aufzeichnung mit einer Lücke auf der Karte](docs/bilder/luecke.png)
 
-| Einstieg | Ergebnis |
+## Was die Basisversion kann
+
+| Problem | Lösung |
 | --- | --- |
-| Neuer Track | Start und Ziel anklicken, Weg prüfen, bei Bedarf einen Zwischenpunkt setzen und Datei speichern |
-| Track öffnen | Lokale GPX-Datei wählen, Anfang, Lücke oder Ende korrigieren, Änderungen prüfen und eine Kopie speichern |
+| Zu spät gestartet | Den fehlenden Anfang vor die Aufzeichnung zeichnen |
+| Zu früh gestoppt | Den fehlenden Rest anhängen |
+| Zu spät gestoppt, etwa erst nach der Heimfahrt | Das Ende kürzen, am Anfang geht es genauso |
+| Nach einer Pause nicht weiter aufgezeichnet | Die Lücke mit einem Klick schließen |
+| Gar nicht aufgezeichnet | Den ganzen Weg neu zeichnen |
 
-## Projektunterlagen
+Gespeichert wird immer eine neue GPX-Datei, das Original bleibt unverändert. Wie es Schritt für Schritt geht, steht in der [Anleitung](docs/anleitung.md).
 
-1. [Lastenheft und Abnahmekriterien](docs/anforderungen.md) · Was soll funktionieren?
-2. [Bedienkonzept](docs/design.md) · Wie fühlt sich das auf Handy und Desktop an?
-3. [Technischer Entwurf](docs/technik.md) · Welche Teile aus OpenFireMapV2 helfen? Wie funktionieren Routing und Export?
-4. [Projektplan und Entscheidungen](docs/plan.md) · Was muss vor dem Bau geklärt sein?
-5. [Barrierefreiheit](docs/barrierefreiheit.md) · Was ist geprüft, was ist offen?
-5. [Aufgabendatenbank in GitHub Issues](https://github.com/FrnkMrz/MissingMile/issues) · Fortschritt, Abhängigkeiten und Prüfergebnisse
+## Starten
 
-Wir arbeiten nach **Specification-Driven Development**. Das Lastenheft beschreibt Ziele und prüfbare Regeln. Der technische Entwurf ist der Vorschlag für das Pflichtenheft. Der lokale Bedienversuch ist freigegeben. Die Pilotumsetzung bleibt offen. Bei Änderungen zuerst die betroffene Regel und ihre Abnahme aktualisieren.
+Es gibt noch keine öffentliche Webseite. Auf dem eigenen Rechner brauchst du Node.js mit npm und Python 3:
+
+```bash
+npm ci
+npm start
+```
+
+Danach http://localhost:8000 im Browser öffnen. Für Karte und Wege ist Internet nötig.
+
+## Gut zu wissen
+
+- **Garmin ist noch nicht geprüft.** Ob Garmin Connect die korrigierte Datei annimmt, vor allem neben der alten Aktivität, ist offen. Das Original in Garmin Connect deshalb behalten.
+- Gedacht für Laufen und Wandern. Geöffnet und gespeichert wird nur GPX.
+- Wegen folgen geht in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. Frei zeichnen geht überall.
+- Ergänzte Wege und Zeiten sind Schätzungen. Puls wird nicht erfunden.
+- Getestet ist bisher nur Chromium am Rechner, noch kein echtes Handy, Safari oder Firefox.
+
+Weitere Einzelheiten stehen unter [Grenzen](prototype/README.md#grenzen).
+
+## Datenschutz
+
+Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet der Browser selbst. Die Kartenanbieter sehen, welche Kartenausschnitte geladen werden. Wer **Höhen ergänzen** ankreuzt, lädt zusätzlich grobe Geländekacheln von Amazon.
+
+## Unterlagen
+
+- [Anleitung](docs/anleitung.md) · Bedienung und Hilfe bei Problemen
+- [Doku für die Weiterarbeit](docs/entwicklung.md) · Aufbau, Tests und Ablauf bei Änderungen
+- [Ideen für die erweiterte Version](docs/plan.md#erweiterte-version)
+- [Lastenheft](docs/anforderungen.md), [Bedienkonzept](docs/design.md), [technischer Entwurf](docs/technik.md) und [Projektplan](docs/plan.md)
+- [Barrierefreiheit](docs/barrierefreiheit.md) und [Garmin-Test](docs/garmin-test.md) · Was ist geprüft, was ist offen?
+- [Aufgaben in GitHub](https://github.com/FrnkMrz/MissingMile/issues)
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE), übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests).
+Der Code steht unter der [MIT-Lizenz](LICENSE). Übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests). Karte und Wege: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL.
