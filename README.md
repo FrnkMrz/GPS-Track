@@ -1,8 +1,8 @@
 # MissingMile
 
-*Forgot to hit Start/Stop?*
+*Fix your run. Plan the next one.*
 
-**Uhr zu spät gestartet oder vergessen zu stoppen? MissingMile repariert die Aufzeichnung.** Fehlende Stücke zeichnest du auf der Karte nach, die Linie folgt dabei den Wegen. Was zu viel ist, schneidest du ab. Ohne Konto, ohne Werbung, und deine Datei bleibt auf deinem Gerät.
+**Uhr zu spät gestartet oder vergessen zu stoppen? MissingMile repariert die Aufzeichnung. Und die nächste Runde planst du mit wenigen Klicks.** Fehlende Stücke zeichnest du auf der Karte nach, die Linie folgt dabei den Wegen. Was zu viel ist, schneidest du ab. Ohne Konto, ohne Werbung, und deine Datei bleibt auf deinem Gerät.
 
 ![Geöffnete Aufzeichnung mit einer Lücke auf der Karte](docs/bilder/luecke.png)
 
@@ -35,7 +35,7 @@ Danach http://localhost:8000 im Browser öffnen. Für Karte und Wege ist Interne
 - Gedacht für Laufen und Wandern. Geöffnet und gespeichert wird nur GPX.
 - Wegen folgen geht in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. Frei zeichnen geht überall.
 - Ergänzte Wege und Zeiten sind Schätzungen. Puls wird nicht erfunden.
-- Getestet ist bisher nur Chromium am Rechner, noch kein echtes Handy, Safari oder Firefox.
+- Getestet wird automatisch in Chromium, Firefox und WebKit, der Technik hinter Safari. Safari auf dem Mac ist von Hand ausprobiert. Auf einem echten Handy ist noch nichts geprüft.
 
 Weitere Einzelheiten stehen unter [Grenzen](prototype/README.md#grenzen).
 

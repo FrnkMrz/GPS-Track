@@ -43,3 +43,11 @@ function cutParts(parts,atStart,[j,k]){
   const recorded=part.source||part.gap||next?.source||next?.gap;
   return [recorded?{line:[point],source:true,measured:[(part.source?part.measured[k]:next?.measured?.[0])??point]}:{line:[point],free:!!next?.free},...rest];
 }
+// Recorded points between which a piece can be taken out.
+const rangeSpots=parts=>cutSpots(parts).filter(([j,k])=>parts[j].source||k===parts[j].line.length-1&&parts[j+1]?.source);
+// The track with an open gap instead of everything between two points. Both points stay, and so does all outside.
+// It is a missing way however close they are, and never a jump the file had before.
+function takeOut(parts,a,b){
+  const at=([j,k])=>parts[j].line[k];
+  return [...cutParts(parts,false,a),{line:[at(a),at(b)],gap:true,joined:false,rest:false},...cutParts(parts,true,b).slice(1)];
+}

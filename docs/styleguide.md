@@ -14,7 +14,7 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 ## 2. Marke und Logo (`D5`)
 
 - **Name:** `MissingMile` (ein Wort, Binnenmajuskel `M`).
-- **Unterzeile:** `Forgot to hit Start/Stop?` – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
+- **Unterzeile:** `Fix your run. Plan the next one.` im Header (sowie `Forgot to hit Start/Stop?` auf der Einstiegskarte für Reparaturen) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
 - **Bildmarke („Wegpunkt“):** Ein abgerundetes `M` / `Mi` (`viewBox="0 0 100 100"`, `stroke-width="14.5"`, `stroke-linecap="round"`, `stroke-linejoin="round"`), dessen fehlender rechter Scheitelpunkt durch einen freistehenden kreisrunden Punkt ersetzt ist – Sinnbild für die fehlende Strecke und den gesetzten Wegpunkt.
 
 ### Varianten und Dateien
@@ -77,7 +77,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 ## 5. Layout, Abstände und Responsive Breakpoints (`A11`)
 
 ```text
-┌ [Signet] MissingMile  Prototyp          + Neu   GPX öffnen   GPX speichern ┐ 72 px (58 px mobil)
+┌ [Signet] MissingMile                    + Neu   GPX öffnen   GPX speichern ┐ 72 px (58 px mobil)
 ├────────────────────────────────────────────────────────────────────────────┤
 │ ┌ STRECKE ──────┐                                           ┌ Luftbild ──┐ │
 │ │ 1,91 km · 2 P │                                           └────────────┘ │
@@ -93,8 +93,8 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 - **Seitenrahmen:** `body { height: 100dvh; display: flex; flex-direction: column }`, `main { flex: 1; position: relative; isolation: isolate }`.
 - **Quellenabstand (`--credit`):** Ein `ResizeObserver` misst die tatsächliche Höhe von `.leaflet-control-attribution` und schreibt `--credit`. Untere Bedienelemente (`.dock`, `.zoom`) positionieren sich mit `bottom: calc(var(--credit, 14px) + 24px)` immer kollisionsfrei oberhalb der Quellenangabe – auch wenn diese durch das Luftbild mehrzeilig wird.
 - **Verbindliche Breakpoints:**
-  1. **Breit (`> 720 px`):** Header `72 px` (`padding: 0 24px; gap: 12px`), Signet `36 × 36 px` + Wortmarke + Unterzeile + Badge. Dialog schwebt als Karte am rechten Rand (`width: 420px; margin: auto 40px auto auto; border-radius: 22px`), damit die Strecke links sichtbar bleibt.
-  2. **Mobil (`≤ 720 px`):** Header `58 px` (`padding: 0 9px; gap: 4px`), Signet `27 × 27 px`, Header-Button-Icons, `.badge` und `#points` ausgeblendet, `.zoom` rückt über das Dock (`+ 205px`), Dialog wird zum Bottom-Sheet (`width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0`).
+  1. **Breit (`> 720 px`):** Header `72 px` (`padding: 0 24px; gap: 12px`), Signet `36 × 36 px` + Wortmarke + Unterzeile. Dialog schwebt als Karte am rechten Rand (`width: 420px; margin: auto 40px auto auto; border-radius: 22px`), damit die Strecke links sichtbar bleibt.
+  2. **Mobil (`≤ 720 px`):** Header `58 px` (`padding: 0 9px; gap: 4px`), Signet `27 × 27 px`, Header-Button-Icons und `#points` ausgeblendet, `.zoom` rückt über das Dock (`+ 205px`), Dialog wird zum Bottom-Sheet (`width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0`).
   3. **Sehr schmal (`≤ 365 px`):** Im Header bleibt links nur das freistehende Signet sichtbar; `.brand div` (`<h1>` + Slogan) wird visuell versteckt (`position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap`), bleibt aber für Screenreader vollständig lesbar.
   4. **Niedrige Höhe / Querformat / 400 %-Zoom (`max-height: 520px`):** `.dock` rückt nach links, `.zoom` wird horizontal (`display: flex`) rechts daneben gelegt. Ist der Viewport gleichzeitig schmal (`max-height: 520px` und `max-width: 499px`), schaltet `body` auf `height: auto` mit `main { height: 500px }`, damit die Seite rollbar bleibt, statt Bedienelemente übereinanderzustapeln.
 

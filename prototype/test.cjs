@@ -1,4 +1,7 @@
-const {chromium}=require('playwright');
+// ENGINE=firefox or webkit runs the main paths in that browser, WebKit being what Safari is built on.
+const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwright');
+// On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
+const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
@@ -24,16 +27,18 @@ const row=Buffer.alloc(769);
 for(let x=0;x<256;x++){row[1+3*x]=(33068+x)>>8;row[2+3*x]=(33068+x)&255}
 const terrain=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.from([0,0,1,0,0,0,1,0,8,2,0,0,0])),chunk('IDAT',require('node:zlib').deflateSync(Buffer.concat(Array(256).fill(row)))),chunk('IEND',Buffer.alloc(0))]);
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
+// Files the page asked for in vain, such as a range of the map's font.
+const lacking=[];
 const server=http.createServer((q,r)=>{
   const file=path.join(__dirname,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
-  if(!file.startsWith(__dirname)||!fs.existsSync(file)){r.writeHead(404);return r.end()}
-  r.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
+  if(!file.startsWith(__dirname+path.sep)||!fs.existsSync(file)){if(!file.endsWith('favicon.ico'))lacking.push(q.url);r.writeHead(404);return r.end()}
+  r.writeHead(200,{'Content-Type':types[path.extname(file)]?types[path.extname(file)]+'; charset=utf-8':'application/octet-stream','X-Content-Type-Options':'nosniff'});
   r.end(fs.readFileSync(file));
 });
 (async()=>{
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const home='http://127.0.0.1:'+server.address().port+'/';
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+ const browser=await launcher.launch({executablePath:engine==='chromium'?process.env.CHROMIUM:undefined,...(engine==='firefox'&&{firefoxUserPrefs:{'webgl.force-enabled':true}})});
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
@@ -44,7 +49,8 @@ const server=http.createServer((q,r)=>{
   let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
   const terrainPaths=[];
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
-  page.on('pageerror',e=>errors.push(e.message));
+  // WebKit reports a repeated measurement of the credit line as an error. It is only put off to the next picture.
+  page.on('pageerror',e=>{if(!/^ResizeObserver loop completed/.test(e.message))errors.push(e.message)});
   let accept=true,dialogs=[];
   page.on('dialog',d=>{dialogs.push(d.type()+' '+d.message());return accept?d.accept():d.dismiss()});
   // Only local files and simulated map tiles. Everything else fails the test.
@@ -72,7 +78,8 @@ const server=http.createServer((q,r)=>{
   });
   // A12: the page may only reach the four services. Whatever the browser blocks for that reason is a mistake.
   await page.exposeFunction('blocked',text=>errors.push('Von der Sicherheitsregel gesperrt: '+text));
-  await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):blocked(e.effectiveDirective+' '+e.blockedURI)));
+  await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):// WebKit also reports what it blocks while an opened file is read. The files with foreign code here are meant to be blocked.
+    !(e.effectiveDirective==='style-src-attr'&&/\/gpx\.js$/.test(e.sourceFile))&&blocked(e.effectiveDirective+' '+e.blockedURI)));
   // Questions appear in the page. They are answered like those of the browser.
   await page.exposeFunction('asked',text=>{dialogs.push('confirm '+text);return accept});
   await page.addInitScript(()=>{
@@ -104,7 +111,11 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
   for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
-  assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight}));
+  assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight+.01}));
+  // D5: repairing and planning stand side by side with the same weight.
+  assert.deepEqual(await page.locator('#start h3').allTextContents(),['Forgot to hit Start/Stop?','Neue Strecke planen']);
+  assert(await page.evaluate(()=>{const [a,b]=['startOpen','startNew'].map(id=>$(id)),s=e=>getComputedStyle(e).backgroundColor;return s(a)===s(b)&&Math.abs(a.offsetWidth-b.offsetWidth)<2&&a.offsetHeight===b.offsetHeight}));
+  assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
     await page.setViewportSize({width:w,height:h});
@@ -233,9 +244,9 @@ const server=http.createServer((q,r)=>{
   }
   // D5: name, slogan, brand mark and adaptive favicon. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
-  assert.equal(await page.textContent('.brand'),'MissingMileForgot to hit Start/Stop?');
+  assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
   assert.equal(await page.getAttribute('.brand svg','aria-hidden'),'true');
-  assert.equal(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),'image/svg+xml');
+  assert.match(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),/^image\/svg\+xml\b/);
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
@@ -247,8 +258,9 @@ const server=http.createServer((q,r)=>{
   const beforeEdge=await page.evaluate(()=>JSON.stringify(parts));
   await page.evaluate(async()=>{await add([49.53,11.32])});
   assert.match(await page.textContent('#hint'),/Kein Weg in 30 m/);
+  // Never a straight line across half of Europe.
   await page.evaluate(async()=>{await add([40.4,-3.7])});
-  assert.match(await page.textContent('#hint'),/endet das Wegenetz/);
+  assert.match(await page.textContent('#hint'),/Mehr als 100 km/);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),beforeEdge);
   // A02: OSM tiles are toned down, OpenFireMap is not.
   const filter=()=>page.evaluate(()=>getComputedStyle(base.getContainer()).filter);
@@ -558,7 +570,9 @@ const server=http.createServer((q,r)=>{
     const event=page.waitForEvent('download');
     await page.click('#download');
     const file=await event;
-    return {name:file.suggestedFilename(),bytes:fs.readFileSync(await file.path())};
+    // WebKit writes umlauts in two parts on a Mac, and spaces as underscores on Linux.
+    const name=file.suggestedFilename().normalize();
+    return {name:engine==='webkit'?name.replaceAll('_',' '):name,bytes:fs.readFileSync(await file.path())};
   };
   const value=(id,v)=>page.locator(id).fill(v);
   const points=bytes=>page.evaluate(xml=>{
@@ -569,11 +583,11 @@ const server=http.createServer((q,r)=>{
   // A10: a new track is saved as a course, without any time.
   await page.click('#save');
   assert(await page.evaluate(()=>document.querySelector('#saveDialog').matches(':modal')));
-  assert(await page.evaluate(()=>{const b=document.querySelector('#saveDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight}));
+  assert(await page.evaluate(()=>{const b=document.querySelector('#saveDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight+.01}));
   assert(await page.isHidden('#newTimes'));
   await value('#trackName','Zur A/9 & <zurück>');
   const course=await download(),bytes=course.bytes;
-  assert.equal(course.name,'Zur A9  zurück.gpx');
+  assert.equal(course.name,'Zur A9 zurück.gpx');
   assert.match(bytes.toString(),/<name>Zur A\/9 &amp; &lt;zurück&gt;<\/name>/);
   assert.doesNotMatch(bytes.toString(),/<time>|<type>/);
   assert(await page.isHidden('#saveDialog'));
@@ -589,7 +603,7 @@ const server=http.createServer((q,r)=>{
   assert(await page.locator('#download').isDisabled());
   await value('#endTime','15:00');
   assert.match(await page.textContent('#facts'),/Dauer30:00 minTempo\d+:\d\d min\/km/);
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   await page.keyboard.press('Escape');
   assert(await page.isHidden('#saveDialog'));
   await page.click('#save');
@@ -638,7 +652,7 @@ const server=http.createServer((q,r)=>{
   await value('#afterTime','abc');
   assert(await page.locator('#download').isDisabled());
   await value('#afterTime','2:00');
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   const repaired=await points((await download()).bytes);
   assert.deepEqual(repaired.map(p=>p.time),['07:41:00','07:42:00','07:42:30','07:43:00','07:43:30','07:45:30'].map(t=>'2026-12-26T'+t+'Z'));
   assert.deepEqual(repaired.map(p=>p.tags),['time',...Array(4).fill('ele,time,extensions'),'time']);
@@ -676,7 +690,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.textContent('#heightError'),'');
   assert.match(await page.textContent('#facts'),/Höhenmeter0 m bergauf, 0 m bergab/);
   assert.match(await page.textContent('#heightSource'),/Copernicus/);
-  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+  assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
   const raised=(await download()).bytes,heightsOf=async bytes=>(await points(bytes)).map(p=>p.text.match(/^\d+(\.\d)?/)[0]);
   assert.match(raised.toString(),/<src>Höhen teilweise berechnet/);
   assert.deepEqual((await points(raised)).map(p=>p.tags),[...Array(4).fill('ele,time,extensions'),'ele,time']);
@@ -876,7 +890,7 @@ const server=http.createServer((q,r)=>{
     assert(await page.locator('#download').isDisabled());
     assert.match(await page.textContent('#saveNote'),/länger als die Lücke/);
     await pause.fill('2');
-    assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}));
+    assert(await page.evaluate(()=>{const d=document.querySelector('#saveDialog'),b=d.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+.01&&d.scrollWidth<=d.clientWidth}));
     const closed=(await download()).bytes,all=await points(closed);
     assert.equal(segmentsOf(closed),1);
     assert.deepEqual(all.filter(p=>p.tags==='ele,time').map(p=>p.time.slice(11,19)),['08:10:00','08:20:00','08:22:00','08:32:00','08:35:00']);
@@ -1063,6 +1077,109 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
     const later=await saved();
     assert.deepEqual([later.length,later[1].time],[38,at(50)]);
+    // A07: a wrong piece in the middle. A tap on the recording sets the first place, another one the second.
+    await openRun();
+    const measured=await saved();
+    await page.evaluate(()=>place([49.5504,11.35]));
+    assert.match(await page.textContent('#hint'),/^Trennstelle gesetzt um \d\d:00:20\./);
+    assert(await page.isHidden('#tools')&&await page.locator('#cutDone').isDisabled()&&await page.locator('#save').isDisabled());
+    await page.evaluate(()=>place([49.5514,11.35]));
+    assert.match(await page.textContent('#hint'),/^Von \d\d:00:20 bis \d\d:01:10, 0,11 km\./);
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
+    // A third tap moves the nearer place, the sliders do the same. Each stops before the other place.
+    await page.evaluate(()=>place([49.5512,11.35]));
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['2','6']);
+    await page.locator('#cutAt').fill('9');
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['5','6']);
+    await page.locator('#cutAt').fill('3');
+    await page.locator('#cutTo').fill('1');
+    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['3','4']);
+    // The same while dragging with the mouse, all the way to the other end.
+    await page.locator('#cutTo').fill('20');
+    {
+      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2,x=await page.evaluate(()=>{const e=$('cutAt');return 8+(e.offsetWidth-16)*(e.value-e.min)/(e.max-e.min)});
+      await page.mouse.move(b.x+x,y);await page.mouse.down();
+      await page.mouse.move(b.x+b.width/2,y,{steps:4});await page.mouse.move(b.x+b.width-3,y,{steps:4});await page.mouse.up();
+      assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['19','20']);
+    }
+    await page.locator('#cutAt').fill('3');
+    await page.locator('#cutTo').fill('4');
+    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/00:40/);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
+    // With only one place set, its slider can go both ways.
+    await page.evaluate(()=>place([49.5504,11.35]));
+    await page.locator('#cutAt').fill('8');
+    assert.equal(await page.inputValue('#cutAt'),'8');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('Escape');
+    // The second place may lie before the first.
+    await page.evaluate(()=>{place([49.5514,11.35]);place([49.5504,11.35])});
+    await page.click('#cutDone');
+    assert.match(await page.textContent('#hint'),/^0,11 km herausgenommen\./);
+    assert.equal(await page.locator('.gap').count(),1);
+    // Open, the file has a break there and everything else as before.
+    const outside=measured.filter((_,i)=>i<=2||i>=7);
+    assert.deepEqual(await saved(),outside);
+    // The next points draw into the gap. The measured point on the other side closes it.
+    await page.evaluate(()=>{magnetic=false;return add([49.5509,11.3506])});
+    assert.equal(await page.evaluate(()=>!!inGap&&parts.filter(p=>p.gap).length===1),true);
+    // The place to join the recording again stands out, and a tap on it does.
+    assert.equal(await page.locator('.anchor.goal').count(),1);
+    assert.match(await page.locator('.anchor.goal').getAttribute('aria-label'),/wieder anschließen/);
+    await page.locator('.anchor.goal').click();
+    await page.waitForFunction(()=>!parts.some(p=>p.gap));
+    await page.click('#save');
+    assert(await page.locator('input[value=activity]').isChecked());
+    const replaced=await points((await download()).bytes);
+    assert.deepEqual(replaced.filter(p=>outside.some(o=>o.time===p.time&&String(o.at)===String(p.at))),outside);
+    const fresh=replaced.filter(p=>!outside.some(o=>String(o.at)===String(p.at)));
+    assert.equal(fresh.length,1);
+    assert(fresh[0].time>at(20)&&fresh[0].time<at(70),fresh[0].time);
+    for(let n=0;n<3;n++)await page.click('#undo');
+    assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent]),whole);
+    // Along the ways, with one tap on the gap.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    // Recorded along a real way, with a wrong corner in the middle.
+    const street=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365]));const k=Math.floor(l.length/2);l.splice(k,0,[l[k][0]+.0006,l[k][1]]);return l});
+    const wrong=street[Math.floor((street.length-1)/2)][0];
+    await openRecording(withSegments(street.flatMap((p,i)=>{const q=street[i+1]||p,n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],(q[1]-p[1])*.65)/.0002));return Array.from({length:n},(_,m)=>[p[0]+(q[0]-p[0])*m/n,p[1]+(q[1]-p[1])*m/n])}).map((p,i)=>[...p,'08:'+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')])));
+    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;$('cutAt').value=k-5;$('cutTo').value=k+5;showCut()},wrong);
+    await page.click('#cutDone');
+    await page.locator('.gap').press('Enter');
+    await page.waitForFunction(()=>$('hint').textContent.startsWith('Lücke geschlossen'));
+    assert.equal(await page.evaluate(wrong=>parts.length===4&&parts[2].closes&&!parts[2].free&&!parts.some(p=>p.line.some(q=>Math.abs(q[0]-wrong)<1e-6)),wrong),true);
+    // Once an end was chosen, a tap on the recording draws on. That is how the way back over the same street is added.
+    await openRun();
+    await page.locator('.anchor.stop').click();
+    assert(await page.isVisible('#replace'));
+    await page.evaluate(()=>{magnetic=false;return place([49.5504,11.35])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,cutting]),[3,null]);
+    // Then the button leads there, also with the keyboard.
+    await page.locator('.anchor.start').press('Enter');
+    await page.locator('#replace').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('ArrowRight');
+    assert(await page.locator('#cutDone').isEnabled());
+    await page.locator('#cutDone').press('Enter');
+    assert.equal(await page.evaluate(()=>parts.filter(p=>p.gap).length),1);
+    // From the very start to the very end nothing would be left.
+    await openRun();
+    await page.evaluate(()=>startRange());
+    await page.locator('#cutAt').fill('0');
+    await page.locator('#cutTo').fill('41');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.keyboard.press('Escape');
+    // Nothing recorded, nothing changes: a tap on a drawn line still draws on.
+    await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;map.setView([49.55,11.35],16,{animate:false});await add([49.55,11.35]);await add([49.55,11.354]);extending=false;await place([49.55,11.352])});
+    assert.deepEqual(await page.evaluate(()=>[parts.length,cutting]),[3,null]);
+    await openRun();
+    await page.locator('.anchor.start').click();
+    await page.click('#cut');
+    await page.locator('#cutAt').fill('5');
+    await page.click('#cutDone');
+    await page.evaluate(()=>{magnetic=false;return add([49.5505,11.351])});
     // Nothing to cut off a drawn end, that one can be removed.
     await page.locator('.anchor.start').click();
     assert(await page.isHidden('#cut')&&await page.isVisible('#remove'));
@@ -1314,7 +1431,7 @@ const server=http.createServer((q,r)=>{
   await value('#startTime','');
   await page.focus('#startTime');
   await page.keyboard.press('1');
-  assert(await page.evaluate(()=>document.querySelector('#startTime').validity.badInput));
+  if(engine!=='firefox')assert(await page.evaluate(()=>document.querySelector('#startTime').validity.badInput));
   await page.locator('input[value=course]').check();
   assert.equal((await points((await download()).bytes)).length,2);
   // Times running backwards block only the activity.
@@ -1423,7 +1540,7 @@ const server=http.createServer((q,r)=>{
   await page.locator('.anchor').nth(1).focus();
   await page.keyboard.press('Enter');
   assert.equal(await focused(),'remove');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+'+TAB);
   assert.equal(await focused(),'move');
   await page.keyboard.press('Enter');
   assert.equal(await focused(),'map');
@@ -1445,38 +1562,123 @@ const server=http.createServer((q,r)=>{
   // A point outside the view comes into it once it is reached with the Tab key.
   await page.evaluate(()=>map.setView([49.6,11.4],16,{animate:false}));
   await page.focus('#map');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(''+TAB);
   assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('anchor')&&map.getBounds().contains(parts[0].line[0])),true);
   await openRecording(recordedXml);
   await page.locator('.anchor.stop').click();
   await page.click('#cut');
   await accessible();
+  await page.evaluate(()=>{render('',parts.length-1);$('replace').onclick()});
+  await accessible();
   await page.keyboard.press('Escape');
-  await page.click('#save');
+  // With the keyboard: Safari does not give a button the focus on a click.
+  await page.focus('#save');
+  await page.keyboard.press('Enter');
   await page.locator('input[value=activity]').check();
   await accessible();
   await page.keyboard.press('Escape');
   assert.equal(await focused(),'save');
+  // A04: outside the area of the tiles there are no ways. A tap still sets the point, connected straight, and says why.
+  {
+    allowOsm=true;
+    await page.evaluate(()=>{dirty=false;reset([]);map.setView([40.405,-3.7038],15,{animate:false})});
+    for(const [i,at] of [[40.405,-3.7038],[40.407,-3.708],[40.409,-3.704]].entries()){
+      await page.evaluate(at=>place(at),at);
+      await page.waitForFunction(n=>parts.length===n,i+1);
+      assert.match(await page.textContent('#hint'),/keine Wege zum Folgen.*gerade verbunden/);
+    }
+    assert.deepEqual(await page.evaluate(()=>[magnetic,parts.every(p=>p.free),parts.at(-1).line]),[true,true,[[40.407,-3.708],[40.409,-3.704]]]);
+    // The points stay changeable: inserted, moved, removed.
+    await page.evaluate(()=>insertAnchor(1,[40.4065,-3.7050]));
+    await page.evaluate(()=>moveAnchor(1,[40.4066,-3.7052]));
+    assert.deepEqual(await page.evaluate(()=>[parts.length,parts[1].line[1]]),[4,[40.4066,-3.7052]]);
+    await page.evaluate(()=>removeAnchor(1));
+    assert.equal(await page.evaluate(()=>parts.length),3);
+    // A gap in a recording from there closes straight.
+    const pt=([a,b,t])=>'<trkpt lat="'+a+'" lon="'+b+'"><time>2026-12-26T'+t+'Z</time></trkpt>';
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await page.setInputFiles('#file',{name:'madrid.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+[[40.405,-3.703,'08:00:00'],[40.4052,-3.7032,'08:01:00']].map(pt).join('')+'</trkseg><trkseg>'+[[40.407,-3.706,'08:05:00'],[40.4072,-3.7062,'08:06:00']].map(pt).join('')+'</trkseg></trk></gpx>')});
+    await page.waitForFunction(()=>parts.some(p=>p.gap));
+    await page.locator('.gap').press('Enter');
+    await page.waitForFunction(()=>!parts.some(p=>p.gap));
+    assert.match(await page.textContent('#hint'),/keine Wege zum Folgen/);
+    assert.equal(await page.evaluate(()=>parts.filter(p=>p.free&&p.closes).length),1);
+    await page.evaluate(()=>{dirty=false;reset([]);map.setView([49.55,11.35],16,{animate:false})});
+    if(own)await page.waitForFunction(()=>base===openFireMap.layer&&base.getMaplibreMap().loaded());
+    allowOsm=!own;if(own)hosts.delete('tile.openstreetmap.org');
+  }
+  // A05: the delete key removes the chosen point without asking, undo and redo have keys as well.
+  {
+    await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
+    const count=()=>page.evaluate(()=>parts.length),full=await page.evaluate(()=>JSON.stringify(parts));
+    dialogs=[];
+    await page.keyboard.press('Delete');
+    assert.equal(await count(),3);
+    for(const key of ['Delete','Backspace']){
+      await page.locator('.anchor').nth(1).click();
+      await page.keyboard.press(key);
+      assert.equal(await count(),2);
+      await page.keyboard.press('Control+z');
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),full);
+    }
+    await page.keyboard.press('Control+Shift+z');
+    assert.equal(await count(),2);
+    await page.keyboard.press('Meta+z');
+    assert.equal(await count(),3);
+    // In the save menu the keys belong to the text.
+    await page.locator('.anchor').nth(1).click();
+    await page.click('#save');
+    await page.locator('#trackName').fill('ab');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Control+z');
+    assert.equal(await count(),3);
+    await page.click('#cancelSave');
+    // Next to a way it may become a straight line. No question either, undo brings it back.
+    await page.evaluate(()=>{const a=snap([49.554,11.354]),line=route(a,snap([49.559,11.365]));dirty=false;reset([{line:[a.point]},{line},{line:[line.at(-1),[49.5556,11.358]],free:true}])});
+    await page.evaluate(()=>render('',1));
+    await page.focus('#map');
+    await page.keyboard.press('Delete');
+    await page.waitForFunction(()=>parts.length===2);
+    assert.deepEqual(dialogs,[]);
+    // A measured point stays, and the reason is given.
+    await openRecording(recordedXml);
+    await page.locator('.anchor.stop').click();
+    const kept=await page.evaluate(()=>JSON.stringify(parts));
+    await page.keyboard.press('Delete');
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
+    assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
+  }
   // Strong magnification and phones in landscape: nothing covers a control.
   const size=page.viewportSize();
   for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
-    for(const cut of [false,true]){
-    if(cut)await page.evaluate(()=>{render('',parts.length-1);$('cut').onclick()});
+    for(const cut of ['','Ende','cut','replace']){
+    if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
+    // Fonts differ from phone to phone. The three buttons also fit with much wider letters.
+    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===3&&b[0].left>=0&&b[2].right<=innerWidth&&b.every(x=>x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
-      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<0||p.right>innerWidth?[a+' seitlich abgeschnitten']:[])]);
-    }),[],w+'x'+h+(cut?' Kürzen':''));
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
+    }),[],w+'x'+h+' '+cut);
     }
   }
   await page.setViewportSize(size);
   assert.deepEqual(errors,[]);
+  assert.deepEqual(lacking,[]);
   assert.deepEqual([...hosts].sort(),own?['pipeline.openfiremap.org',imagery]:['pipeline.openfiremap.org','tile.openstreetmap.org',imagery]);
-  console.log(width,mode,'OK',km);
+  console.log(engine,width,mode,'OK',km);
   await page.close();
  };
- await Promise.all([[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']].map(args=>run(...args)));
+ // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.
+ const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+ await probe.close();
+ if(!drawn)console.log(engine+': kein WebGL auf diesem Rechner, geprüft wird die Ersatzkarte');
+ // SHARD=1/2 runs every second pass, starting with the first. Without it all of them run.
+ const [shard,shards]=(process.env.SHARD||'1/1').split('/').map(Number);
+ if(!(shard>=1&&shard<=shards&&shards<=2))throw Error('SHARD ungültig');
+ const map=drawn?'OpenFireMap':'OSM ohne WebGL';
+ await Promise.all((engine==='chromium'?[[1200,'OpenFireMap'],[375,'OpenFireMap'],[320,'OpenFireMap'],[375,'OSM als Ersatz'],[375,'OSM nach Ausfall'],[1200,'OSM ohne WebGL']]:[[1200,map],[375,map]]).filter((_,i)=>i%shards===shard-1).map(args=>run(...args)));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

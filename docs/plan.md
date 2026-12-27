@@ -12,7 +12,7 @@ Entschieden am 26.12.2026.
 | D2 | Import und Export unterstützen dieselben Formate: GPX, KML/KMZ für Google My Maps, TCX, zuletzt FIT | Weicht vom Vorschlag ab (nur GPX öffnen, GPX und TCX speichern). Jedes Format einzeln prüfen und freigeben. Vor dem Speichern verlorene Daten nennen. |
 | D3 | Aktivität mit bestätigten Schätzungen und Strecke ohne Zeiten getrennt anbieten | Garmin-Rückimport entscheidet über Nutzen. Bei Duplikatproblemen vor dem Bau neu entscheiden. |
 | D4 | Eigene Karte OpenFireMap als Standard, freie Querungen jederzeit, Routing im Browser. Luftbild für Bayern zuschaltbar | Keine Koordinaten für die Wegberechnung an Dritte. Das Wegenetz kommt aus den Kacheln von OpenFireMap. Eine eigene Wegekarte für weitere Länder ist eine Idee für später. |
-| D5 | Öffentliches Repo unter MIT-Lizenz, ohne Gewinnabsicht, GitHub Issues, später Cloudflare | Weicht vom Vorschlag ab (privates Repo). Keine laufenden Kosten voraussetzen. Name: MissingMile, Unterzeile „Forgot to hit Start/Stop?“. Geplante Adresse: missingmile.openfiremap.org, eine eigene Domain vielleicht später. Der Betrieb soll so gut wie nichts kosten. Ob und wie sich das Projekt finanziert, wird nach der Fertigstellung entschieden (Nutzerentscheidung vom 26.12.2026). Eine Markenprüfung steht aus. Eine veröffentlichte Webseite braucht eine eigene Freigabe. |
+| D5 | Öffentliches Repo unter MIT-Lizenz, ohne Gewinnabsicht, GitHub Issues, später Cloudflare | Weicht vom Vorschlag ab (privates Repo). Keine laufenden Kosten voraussetzen. Name: MissingMile, Unterzeile „Fix your run. Plan the next one.“, „Forgot to hit Start/Stop?“ steht im Startfeld (Nutzerwunsch vom 27.12.2026). Geplante Adresse: missingmile.openfiremap.org, eine eigene Domain vielleicht später. Der Betrieb soll so gut wie nichts kosten. Ob und wie sich das Projekt finanziert, wird nach der Fertigstellung entschieden (Nutzerentscheidung vom 26.12.2026). Eine Markenprüfung steht aus. Eine veröffentlichte Webseite braucht eine eigene Freigabe. |
 
 Spätere Änderungen mit Datum, Ergebnis und Begründung ergänzen. Neue Anforderungen bekommen neue IDs. Bestehende IDs nicht umnummerieren.
 
@@ -60,7 +60,6 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, eine Aufzeichnung zu reparieren, wenn Start oder Stopp vergessen wurde. Weitere Funktionen kommen später in eine erweiterte Version. Noch nichts davon ist beauftragt oder geschätzt.
 
 - **Kilometer- und Meilenmarken** auf der Karte entlang der Strecke anzeigen (Nutzerwunsch vom 27.12.2026).
-- Falsche Stücke mitten in einer Aufzeichnung ersetzen (Teil von A07).
 - Weitere Formate nach D2: KML/KMZ, TCX und zuletzt FIT. Dateien mit mehreren Tracks (A06).
 - Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
 - Englische Oberfläche und eine eigene Wegekarte für weitere Länder.

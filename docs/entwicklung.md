@@ -40,11 +40,12 @@ Alle werden zur Laufzeit im Browser geladen. Kein Schlüssel und kein Konto nöt
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
+npm run test:browsers
 ```
 
-`npm test` baut die Karte und startet danach drei Prüfungen: `check.cjs` für Berechnungen und 40 Vergleichsrouten, `tests/garmin/pruefen.cjs` für die Garmin-Testdateien und `test.cjs` für die Bedienung im Browser. Die Tests laufen ohne echte Netzzugriffe. Derselbe Ablauf läuft in GitHub als Check `build`.
+`npm test` baut die Karte und startet danach drei Prüfungen: `check.cjs` für Berechnungen und 40 Vergleichsrouten, `tests/garmin/pruefen.cjs` für die Garmin-Testdateien und `test.cjs` für die Bedienung in Chromium. `npm run test:browsers` wiederholt die Bedienung in Firefox und WebKit, je einmal schmal und breit. Die Tests laufen ohne echte Netzzugriffe. In GitHub laufen dieselben Prüfungen in sieben parallelen Teilen. `build` fasst sie zusammen und ist nur grün, wenn alle grün sind.
 
 ## Etwas ändern
 
@@ -62,5 +63,5 @@ Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der 
 ## Noch offen vor einer öffentlichen Webseite
 
 - [Garmin-Import testen](garmin-test.md)
-- Echte Handys, Safari, Firefox und Screenreader prüfen
+- Echte Handys und Screenreader prüfen
 - Hosting einrichten und die neue Adresse beim Kartenserver freigeben
