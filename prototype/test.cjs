@@ -100,7 +100,15 @@ const server=http.createServer((q,r)=>{
     };
   });
   const answered=()=>page.evaluate(async()=>{await asking});
-  await page.goto(home);
+  // On a slow machine OSM tiles bridge the wait for OpenFireMap after 8 s. That is intended and no failure.
+  const start=async go=>{
+    const before=allowOsm;
+    allowOsm=true;
+    await go();
+    await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
+    allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
+  };
+  await start(()=>page.goto(home));
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
@@ -650,9 +658,11 @@ const server=http.createServer((q,r)=>{
   // A07, A08: a recording keeps times, height and sensor values. Only the added ends get estimated times.
   const recordedXml='<?xml version="1.0"?><gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:x="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>Morgenlauf</name><type>running</type><trkseg>'+
     [[49.5540,11.3540,0],[49.5545,11.3545,30],[49.5545,11.3545,60],[49.5550,11.3550,90]].map(([a,b,s])=>'<trkpt lat="'+a.toFixed(5)+'" lon="'+b.toFixed(5)+'"><ele>400.5</ele><time>'+new Date(Date.UTC(2026,11,26,7,42,s)).toISOString().replace('.000','')+'</time><extensions><x:TrackPointExtension><x:hr>14'+s/30+'</x:hr></x:TrackPointExtension></extensions></trkpt>').join('')+'</trkseg></trk></gpx>';
+  // The track before may look the same. Without a comparison the test would go on with the old one.
   const openRecording=async xml=>{
+    await page.evaluate(()=>{window.oldParts=parts});
     await page.setInputFiles('#file',{name:'lauf.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
-    await page.waitForFunction(()=>parts.length===2&&parts[1].source);
+    await page.waitForFunction(()=>parts!==oldParts&&parts.length===2&&parts[1].source);
   };
   await openRecording(recordedXml);
   await page.evaluate(()=>{magnetic=false;add([49.5555,11.3555]);atStart=true;add([49.5535,11.3535])});
@@ -758,6 +768,11 @@ const server=http.createServer((q,r)=>{
       await page.focus('#profileAt');
       await page.keyboard.press('End');
       assert.equal(await page.evaluate(()=>{const spot=document.querySelector('.profile-spot'),stop=document.querySelector('.anchor.stop'),[a,b]=[spot,stop].map(e=>e.getBoundingClientRect());return Math.abs(a.x+a.width/2-b.x-b.width/2)<4&&Math.abs(a.y+a.height/2-b.y-b.height/2)<4&&$('profileAt').ariaValueText===$('profileSpot').textContent}),true);
+      // At both edges the text stays inside the profile, only the mark goes to the very end.
+      for(const key of ['Home','End']){
+        await page.keyboard.press(key);
+        assert.deepEqual(await page.evaluate(()=>{const s=$('profileSpot').getBoundingClientRect(),c=$('profileChart').getBoundingClientRect(),m=$('profileCursor').getBoundingClientRect();return [s.left>=c.left-1&&s.right<=c.right+1,Math.min(Math.abs(m.left-c.left),Math.abs(m.left-c.right))<2,document.documentElement.scrollWidth<=innerWidth]}),[true,true,true],key);
+      }
       const box=await page.locator('#profileArea').boundingBox();
       await page.mouse.move(box.x+box.width/2,box.y+20);await page.mouse.down();await page.mouse.move(box.x+1,box.y+20);await page.mouse.up();
       assert(await page.evaluate(()=>+$('profileAt').value<=+$('profileAt').max/20));
@@ -2162,21 +2177,19 @@ const server=http.createServer((q,r)=>{
   await page.setViewportSize(size);
   // Kept for the next visit, together with the texts that are written while it runs.
   await page.evaluate(()=>{dirty=false});
-  await page.reload();
+  await start(()=>page.reload());
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
   assert.deepEqual(await german(),[]);
   // The credit is written anew once the map is there.
-  await page.waitForFunction(()=>base);
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
   await page.click('#viewForm button');
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
   for(const bad of ['{','null','{"language":"fr","units":3}']){
     await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
-    await page.reload();
+    await start(()=>page.reload());
     assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
   }
-  await page.waitForFunction(()=>base);
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
   // Strong magnification and phones in landscape: nothing covers a control.

@@ -136,6 +136,9 @@ if(typeof document!=='undefined')(()=>{
     range.ariaValueText=text;
     $('profileCursor').style.left=at/(shown.along.at(-1)||1)*100+'%';
     $('profileSpot').textContent=text;
+    // The mark goes to the very edge, the text above it stays inside.
+    const width=$('profileArea').clientWidth||$('profileChart').clientWidth,half=$('profileSpot').offsetWidth/2,x=at/(shown.along.at(-1)||1)*width;
+    $('profileSpot').style.left=Math.max(half,Math.min(width-half,x))-x-$('profileCursor').clientLeft+'px';
     spot.clearLayers();
     L.marker(point,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'profile-spot',iconSize:[22,22]})}).addTo(spot);
     if(move)map.panInside(point,{padding:[40,40],animate:false});
