@@ -159,7 +159,7 @@ function fit(){
   // On low screens the controls leave less room, see style.css.
   const low=matchMedia('(max-height:520px) and (min-width:500px)').matches;
   // Below 721 px the profile takes the place of the tools, see style.css.
-  const free=document.body.classList.contains('profiled')&&!$('tools').offsetWidth;
+  const free=viewing();
   if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:125],paddingBottomRight:[75,free?55:low?125:155],maxZoom:17,animate:false});
   else home();
 }
@@ -195,6 +195,9 @@ function middle(line){
   return {i,point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
 }
 // Click, tap, Enter and space do the same. Leaflet itself ignores the keyboard on markers.
+// On a phone the profile covers the tools. A stray tap could not be undone there, so nothing on the map changes the track.
+const viewing=()=>document.body.classList.contains('profiled')&&!$('tools').offsetWidth;
+const onlyView=()=>{$('hint').textContent=say`Schließe das Höhenprofil, um weiterzuzeichnen.`};
 function onPress(marker,action){
   const icon=marker.getElement();
   icon.setAttribute('role','button');
@@ -207,7 +210,7 @@ function onPress(marker,action){
       e.preventDefault();
     }
     L.DomEvent.stopPropagation(e);
-    action();
+    if(viewing())onlyView();else action();
   });
 }
 // Markers are drawn anew after every change. The focus then goes to the map instead of getting lost.
@@ -221,13 +224,14 @@ function showHandles(){
   const refocus=keepFocus();
   handles.clearLayers();
   if(cutting)return;
+  const draggable=!viewing();
   parts.forEach((p,j)=>{
     if(p.gap&&!p.rest)return showGap(p,j);
     if(!j||p.source||p.gap)return;
     const box=L.latLngBounds(p.line.map(q=>map.latLngToContainerPoint(q)).map(q=>[q.y,q.x]));
     if(Math.hypot(box.getNorth()-box.getSouth(),box.getEast()-box.getWest())<110)return;
     const marker=L.marker(middle(p.line).point,{
-      draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
+      draggable, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:say`Punkt zwischen ${j} und ${j+1} einfügen`,
       // Not larger: it would catch taps on the ways beside it.
       icon:L.divIcon({className:'handle',iconSize:[40,40]})
@@ -366,6 +370,7 @@ function render(message,pick=null){
     }
   }
   let shown=0;
+  const draggable=!viewing();
   parts.forEach((p,i)=>{
     const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
     // The other side of the gap that is being drawn. A tap on it joins the recording again.
@@ -378,7 +383,7 @@ function render(message,pick=null){
     const marker=L.marker(p.line.at(-1),{
       // Start and end lie above their neighbours, they are needed most.
       zIndexOffset:goal?600:start||end?400:0,
-      draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
+      draggable, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:(start?say`${name} (Start) auswählen oder verschieben`:end&&i?say`${name} (Ende) auswählen oder verschieben`:say`${name} verschieben`)+(active&&parts.length>1?say`, hier geht es weiter`:goal?say`, hier wieder anschließen`:''),
       icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(goal?' goal':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
@@ -608,8 +613,7 @@ map.on('click',({latlng:p})=>place([p.lat,p.lng]));
 // The same as dragging, for everyone who cannot drag.
 function place(point){
   if(cutting)return pickCut(point);
-  // On a phone the profile covers the tools. A stray tap could not be undone there.
-  if(document.body.classList.contains('profiled')&&!$('tools').offsetWidth){$('hint').textContent=say`Schließe das Höhenprofil, um weiterzuzeichnen.`;return}
+  if(viewing())return onlyView();
   if(!parts.length&&!waiting&&map.getZoom()<NEAR_ZOOM){
     starting=false;
     render();
@@ -868,11 +872,13 @@ document.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase(),command=e.ctrlKey||e.metaKey;
   if(!command&&(key==='delete'||key==='backspace')&&selected!==null){
     e.preventDefault();
+    if(viewing())return onlyView();
     if(!removable(selected)){$('hint').textContent=say`Messpunkte der Aufzeichnung lassen sich nicht einzeln entfernen.`;return}
     removeAnchor(selected,true);
     $('map').focus({preventScroll:true});
   }else if(command&&!cutting&&(key==='z'||key==='y')){
     e.preventDefault();
+    if(viewing())return onlyView();
     $(key==='y'||e.shiftKey?'redo':'undo').click();
   }
 });

@@ -796,6 +796,36 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>!waiting);
     assert.equal(await page.evaluate(()=>parts.length),count+(room?1:0));
     if(!room)assert.match(await page.textContent('#hint'),/Schließe das Höhenprofil/);
+    // Neither do points, handles, gaps and keys: nothing there could be undone.
+    await page.click('#profileClose');
+    await page.evaluate(()=>{const at=[[49.55,11.35],[49.55,11.36],[49.55,11.37],[49.55,11.38]];dirty=false;reset([{line:[at[0]]},{line:[at[0],at[1]],free:true},{line:[at[1],at[2]],gap:true},{line:[at[2],at[3]],free:true}])});
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    const before17=await page.evaluate(()=>JSON.stringify(parts)),movable=()=>page.evaluate(()=>[...drawing.getLayers(),...handles.getLayers()].filter(l=>l.dragging?.enabled()).length);
+    assert.equal(await movable()>0,room);
+    if(!room){
+      for(const kind of ['.anchor.stop','.anchor.start','.handle','.gap'])if(await page.locator(kind).count()){
+        await page.evaluate(()=>{$('hint').textContent=''});
+        await page.locator(kind).first().dispatchEvent('click');
+        await page.waitForFunction(()=>!waiting);
+        assert.match(await page.textContent('#hint'),/Schließe das Höhenprofil/,kind);
+        assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before17,kind);
+      }
+      await page.evaluate(()=>{selected=3;past.push([]);$('map').focus()});
+      for(const key of ['Delete','Control+z']){await page.keyboard.press(key);assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before17,key)}
+      await page.evaluate(()=>{selected=null;past.pop()});
+      // Turned sideways on a wide screen the tools are back, and with them the points.
+      const size17=page.viewportSize();
+      await page.setViewportSize({width:900,height:700});
+      await page.waitForFunction(()=>drawing.getLayers().some(l=>l.dragging?.enabled()));
+      await page.setViewportSize(size17);
+      await page.waitForFunction(()=>!drawing.getLayers().some(l=>l.dragging?.enabled()));
+    }
+    await page.click('#profileClose');
+    assert(await movable()>0);
+    await page.evaluate(()=>{dirty=false;reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.379]],free:true}])});
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
     // Without the service the rest keeps working.
     await page.click('#profileClose');
     await page.evaluate(()=>{window.realHeights=terrainHeights;terrainHeights=async()=>{throw Error()}});

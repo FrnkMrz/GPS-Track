@@ -162,6 +162,8 @@ if(typeof document!=='undefined')(()=>{
   $('profileClose').onclick=()=>{close();render();$('profile').focus({preventScroll:true})};
   $('profilePanel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('profileClose').click()}});
   addEventListener('resize',draw);
+  // Turned round, the tools come or go. The points follow.
+  matchMedia('(max-width:720px)').addEventListener('change',()=>{if(isOpen())render()});
   // The map gets lower or higher whenever the profile does.
   new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
   // Every change of the track arrives here.
