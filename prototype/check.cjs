@@ -201,6 +201,34 @@ assert.equal(minutes('2026-10-25T02:50:00+02:00', '02:10', 1), 20);
 assert.equal(minutes('2026-12-26T23:50:00+01:00', '00:20', 1), 30);
 assert.equal(minutes('2026-12-26T00:10:00+01:00', '23:50', -1), 20);
 assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
+// A15: every text has an English form with the same values, and none is left over. The fixed page is compared in the browser as well.
+{
+  const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
+  const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js']) {
+    const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
+    assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
+    texts.forEach(t => used.add(t));
+    // German outside of say would stay German.
+    for (const line of code.split('\n')) if (!/^\s*\/\/|console\.info|attribution:|Error\('FIT/.test(line)) {
+      const rest = line.replace(/say`[^`]*`/g, '').replace(/\/\/ .*$/, '');
+      assert.doesNotMatch(rest, /'[^']*(?:[äöüß„]|\b(?:der|die|das|nicht|Punkt|Strecke|Datei)\b)[^']*'/, file + ': ' + line.trim());
+    }
+  }
+  for (const text of used) assert.ok(english[text], 'Englisch fehlt: ' + text);
+  const holes = t => (t.match(/\{\d?\}/g) || []).length;
+  for (const [german, text] of Object.entries(english)) {
+    assert.ok(used.has(german) || html.includes(german), 'Text wird nicht mehr gebraucht: ' + german);
+    assert.equal(holes(text), holes(german), german);
+    assert.doesNotMatch(text.replace('offene Daten Österreichs', ''), /[äöüß„]/, german);
+  }
+  const {browserView, view} = vm.runInNewContext(read('texts-en.js').replace('const ENGLISH', 'ENGLISH') + read('language.js') + `
+({browserView, view: (l, u) => {language = l; units = u; return [km(10000), far(1609.344), near(30), near(4), near(151), height(100), pace(300000, 1000), say\`Von \${1} bis \${2}, \${'{}'}.\`, say\`Neu\`]}})`, vmContext);
+  for (const [tag, ...expected] of [['de-DE', 'de', 'km'], ['de', 'de', 'km'], ['de-US', 'de', 'mi'], ['en-US', 'en', 'mi'], ['en-GB', 'en', 'mi'], ['en-AU', 'en', 'km'], ['fr-FR', 'en', 'km'], ['sv', 'en', 'km'], ['', 'en', 'km'], ['??', 'en', 'km']])
+    assert.deepEqual(plain(Object.values(browserView(tag))), expected, tag);
+  assert.deepEqual(plain(view('de', 'km')), ['10,00', '1,61 km', '30 m', '4 m', '151 m', '100 m', '300000 min/km', 'Von 1 bis 2, {}.', 'Neu']);
+  assert.deepEqual(plain(view('en', 'mi')), ['6.21', '1.00 mi', '100 ft', '13 ft', '500 ft', '328 ft', '482803.2 min/mi', 'From 1 to 2, {}.', 'New']);
+}
 console.log('Zeiten und Höhen geprüft');
 const network = () => vm.runInNewContext(read('routing.js') + '\n({snap, route, distance, addTile, tilesAround, nodes, loaded, edges})');
 const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);

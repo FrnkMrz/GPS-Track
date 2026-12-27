@@ -71,7 +71,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
   - **Formulareingaben (`.field input`, `.field select`):** Zwingend **`16 px`** Schriftgröße (`height: 46px`), damit mobile Browser (insb. iOS Safari) beim Fokussieren keinen automatischen Viewport-Zoom auslösen.
   - Faktenwerte (`#facts dd`): Gewicht `700`, rechtsbündig, **`font-variant-numeric: tabular-nums`**.
 - **Zahlenformat & Tonalität:**
-  - Deutsches Dezimalkomma (`1,91 km`, `0,14 km`), Dauern als `min:s` bzw. `h:mm:ss` (`5:09`, `1:05:09`).
+  - Auf Deutsch Dezimalkomma (`1,91 km`, `0,14 km`), auf Englisch Dezimalpunkt (`1.19 mi`), je nach Auswahl Kilometer oder Meilen (A15). Texte und Zahlen laufen über `language.js`, Dauern als `min:s` bzw. `h:mm:ss` (`5:09`, `1:05:09`).
   - Direkte, ruhige „Du“-Ansprache ohne technischen Jargon. Fehlermeldungen nennen zuerst, was passiert ist, und direkt danach den nächsten möglichen Schritt (z. B. *„Kein Weg in 30 m. Tippe näher am Weg oder wähle ‚Frei‘.“*). Auf beruhigende Datensicherheit hinweisen, wenn die Originaldatei unberührt bleibt (*„Deine geöffnete Datei bleibt unverändert.“*).
 
 ---
@@ -79,7 +79,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 ## 5. Layout, Abstände und Responsive Breakpoints (`A11`)
 
 ```text
-┌ [Signet] MissingMile                    + Neu   GPX öffnen   GPX speichern ┐ 72 px (58 px mobil)
+┌ [Signet] MissingMile                    + Neu   Datei öffnen GPX speichern ┐ 72 px (58 px mobil)
 ├────────────────────────────────────────────────────────────────────────────┤
 │ ┌ STRECKE ──────┐                                           ┌ Luftbild ──┐ │
 │ │ 1,91 km · 2 P │                                           └────────────┘ │

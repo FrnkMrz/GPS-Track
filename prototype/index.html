@@ -36,7 +36,7 @@
   <p id="mapHelp" hidden>Pfeiltasten verschieben die Karte, Eingabe setzt einen Punkt in der Mitte.</p>
   <section class="summary card" aria-label="Strecke">
     <small aria-hidden="true">STRECKE</small>
-    <div role="status"><strong id="km"></strong> km <span id="points"></span></div>
+    <div role="status"><strong id="km"></strong> <span id="unit">km</span> <span id="points"></span></div>
     <p id="added" hidden></p>
   </section>
   <div class="layers card"><button id="aerial" aria-pressed="false" data-icon="layers">Luftbild</button><input id="strength" type="range" min="50" max="100" step="5" value="50" aria-label="Stärke des Luftbilds in Prozent" title="Stärke des Luftbilds" hidden></div>
@@ -59,10 +59,26 @@
   </div>
 </main>
 <script src="vendor/leaflet.js"></script>
+<script src="texts-en.js"></script>
+<script src="language.js"></script>
 <script src="routing.js"></script>
 <dialog id="ask" role="alertdialog" aria-labelledby="askText">
   <p id="askText"></p>
   <div class="actions"><button id="askNo" autofocus>Abbrechen</button><button id="askYes" class="primary"></button></div>
+</dialog>
+<dialog id="viewDialog" aria-labelledby="viewTitle">
+  <form id="viewForm" autocomplete="off">
+    <h2 id="viewTitle">Sprache und Einheiten</h2>
+    <fieldset class="pair"><legend class="unseen">Sprache</legend>
+      <label class="pick" lang="de"><input type="radio" name="language" value="de"><b>Deutsch</b></label>
+      <label class="pick" lang="en"><input type="radio" name="language" value="en"><b>English</b></label>
+    </fieldset>
+    <fieldset class="pair"><legend class="unseen">Einheiten</legend>
+      <label class="pick"><input type="radio" name="units" value="km"><b>Kilometer</b></label>
+      <label class="pick"><input type="radio" name="units" value="mi"><b>Meilen</b></label>
+    </fieldset>
+    <div class="actions"><button class="primary">Fertig</button></div>
+  </form>
 </dialog>
 <dialog id="saveDialog" aria-labelledby="saveTitle">
   <form id="saveForm" autocomplete="off" novalidate>
@@ -82,6 +98,7 @@
         <label class="field" for="endTime">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
       </div>
     </div>
+    <label class="field" id="recordedDay" for="recordedDate">Datum<input id="recordedDate" type="date" aria-describedby="saveNote"></label>
     <dl id="facts"></dl>
     <div id="gaps"></div>
     <div class="pair" id="before">

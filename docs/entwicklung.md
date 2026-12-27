@@ -19,6 +19,8 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `times.js` | Zeiten lesen und verteilen |
 | `elevation.js` | Höhen aus Geländekacheln |
 | `save.js` | Speichermenü und GPX-Ausgabe |
+| `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
+| `texts-en.js` | Englische Texte. `check.cjs` meldet fehlende und überflüssige |
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
 | `vendor/`, `fonts/` | Leaflet und Kartenschriften |
 | `build.cjs` | Bündelt die Karte nach `prototype/dist` (nicht im Repo) |

@@ -49,7 +49,8 @@ function collect(){
   return {draft,parts,points,along,times,first,last,timed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
     heights:null,loading:false,late:{},kept:original?besides(original):'',lost:original?losses(original):[],
-    front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
+    // Milliseconds between the date in the file and the one chosen, null while none is chosen.
+    shift:0,front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
 }
 const child=(node,tag)=>[...node?.children||[]].find(c=>c.localName===tag);
 function measuredHeight(point){
@@ -65,15 +66,29 @@ function newRange(){
   const end=start+timeTo(start,to,1);
   return {start,end,overnight:new Date(end).getDate()!==new Date(start).getDate()};
 }
+const day=time=>{const d=new Date(time);return String(d.getFullYear()).padStart(4,'0')+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+// The same clock time on another day. Every time of the recording moves by as much, so all distances in time stay.
+function dayShift(text){
+  if(!text)return null;
+  const [y,m,d]=text.split('-').map(Number),begin=track.times[track.first],date=new Date(begin);
+  date.setFullYear(y,m-1,d);
+  return date.getTime()-begin;
+}
+// Between summer and winter time the same distances lead to other times of day.
+const clockMoves=()=>{
+  const {times,first,last,before,after,shift}=track;
+  return !!shift&&[times[first]-(before||0),...times.filter(t=>t!==null),times[last]+(after||0)].some(t=>clock(t)!==clock(t+shift));
+};
+$('recordedDate').oninput=()=>{track.shift=dayShift($('recordedDate').value)};
 const pauses=()=>new Map(track.gaps.map(g=>[g.from,g.pause]));
 // Several gaps can lie between the same two measured times. They share the time.
 const sharing=g=>track.gaps.filter(o=>o.a===g.a);
 const rested=g=>sharing(g).reduce((sum,o)=>sum+(o.pause||0),0);
 function gapError(g){
-  if(g.pause===null)return 'Trage die Pause als Minuten und Sekunden ein, zum Beispiel 2:00.';
-  if(g.length>0&&g.time<=0)return 'In einer Lücke ist keine Zeit vergangen. Speichern ist nur als Strecke möglich.';
+  if(g.pause===null)return say`Trage die Pause als Minuten und Sekunden ein, zum Beispiel 2:00.`;
+  if(g.length>0&&g.time<=0)return say`In einer Lücke ist keine Zeit vergangen. Speichern ist nur als Strecke möglich.`;
   if(!g.pause||rested(g)<g.time)return '';
-  return sharing(g).length>1?'Die Pausen dauern zusammen länger als die Zeit dazwischen ('+formatDuration(g.time)+').':'Die Pause dauert länger als die Lücke ('+formatDuration(g.time)+').';
+  return sharing(g).length>1?say`Die Pausen dauern zusammen länger als die Zeit dazwischen (${formatDuration(g.time)}).`:say`Die Pause dauert länger als die Lücke (${formatDuration(g.time)}).`;
 }
 // Nobody covers a way in no time.
 const noTime=()=>track.front>0&&track.before===0||track.back>0&&track.after===0;
@@ -83,7 +98,7 @@ const mistaken=range=>range.overnight&&range.end-range.start>HALF_DAY&&(range.en
 // The complete list of times, or null while something is missing.
 function allTimes(){
   const {along,times,timed,conflict,before,after,gaps,half}=track;
-  if(timed)return conflict||half||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
+  if(timed)return conflict||half||track.shift===null||clockMoves()||before===null||after===null||noTime()||gaps.some(gapError)?null:fillTimes(along,times,before,after,pauses());
   const range=newRange();
   if(!range||range.end<=range.start||mistaken(range))return null;
   return fillTimes(along,along.map((_,i)=>i?i===along.length-1?range.end:null:range.start));
@@ -91,60 +106,65 @@ function allTimes(){
 const touched=new Set();
 function update(){
   const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,kept,lost,ownLength,ownTime}=track,activity=chosen()==='activity';
-  const facts=[],pace=(ms,m)=>formatDuration(ms/m*1000)+' min/km';
+  const facts=[];
   let note='',error='';
   $('newTimes').hidden=!activity||timed;
+  $('recordedDay').hidden=!activity||!timed||conflict;
   $('gaps').hidden=!activity||conflict||!!half;
   $('before').hidden=!activity||conflict||!front;
   $('after').hidden=!activity||conflict||!back;
   if(!activity){
-    facts.push(['Länge',km(along.at(-1))+' km']);
-    note=original?(heights?'Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.':'Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.')+' Deine geöffnete Datei bleibt unverändert.':'Die Datei enthält keine Zeiten.';
+    facts.push([say`Länge`,far(along.at(-1))]);
+    note=original?(heights?say`Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.`:say`Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.`)+' '+say`Deine geöffnete Datei bleibt unverändert.`:say`Die Datei enthält keine Zeiten.`;
   }else if(timed){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
-    const end=(name,point,m)=>{const own=recorded.has(point);facts.push([name+(own?' ohne Zeit':' ergänzt'),km(m)+' km',own?'recorded':'added'])};
-    facts.push(first===last?['Gemessene Zeit',clock(times[first]),'recorded']:['Aufgezeichnet',km(length)+' km · '+clock(times[first],false)+' bis '+clock(times[last],false),'recorded']);
-    if(front>0)end('Vorn',points[0],front);
+    const end=(own,without,added,m)=>facts.push([own?without:added,far(m),own?'recorded':'added']);
+    facts.push(first===last?[say`Gemessene Zeit`,clock(times[first]),'recorded']:[say`Aufgezeichnet`,far(length)+' · '+say`${clock(times[first],false)} bis ${clock(times[last],false)}`,'recorded']);
+    if(front>0)end(recorded.has(points[0]),say`Vorn ohne Zeit`,say`Vorn ergänzt`,front);
     let fast=false;
     gaps.forEach((g,i)=>{
       const time=g.time-rested(g);
       if(g.length<1)return;
       fast||=time/g.span<150;
-      facts.push([gaps.length>1?'Lücke '+(i+1):'Lücke',km(g.length)+' km'+(time>0?' · '+pace(time,g.span):''),'added']);
+      facts.push([gaps.length>1?say`Lücke ${i+1}`:say`Lücke`,far(g.length)+(time>0?' · '+pace(time,g.span):''),'added']);
     });
-    if(half)facts.push(['In offener Lücke',km(half)+' km','added']);
-    if(back>0)end('Hinten',points.at(-1),back);
+    if(half)facts.push([say`In offener Lücke`,far(half),'added']);
+    if(back>0)end(recorded.has(points.at(-1)),say`Hinten ohne Zeit`,say`Hinten ergänzt`,back);
     const slow=[[front,track.before],[back,track.after]].some(([m,time])=>m>0&&time>60000&&time/m>SLOW);
-    if(conflict)error='Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.';
-    else if(half)error='Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.';
-    else if(front>0&&late.before)error='Der neue Start liegt nach dem Beginn der Aufzeichnung ('+clock(times[first])+'). Prüfe die Uhrzeit.';
-    else if(back>0&&late.after)error='Das neue Ende liegt vor dem Ende der Aufzeichnung ('+clock(times[last])+'). Prüfe die Uhrzeit.';
-    else if(track.before===null||track.after===null)error='Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.';
-    else if(noTime())error='Die ergänzte Strecke braucht eine Dauer über 0:00.';
+    const unchanged=track.shift?say`Das Datum wird geändert, die Uhrzeiten bleiben. Deine geöffnete Datei behält ihr Datum.`:say`Die aufgezeichneten Zeiten bleiben unverändert.`;
+    if(conflict)error=say`Die Zeiten der Aufzeichnung laufen rückwärts. Speichern ist nur als Strecke möglich.`;
+    else if(half)error=say`Eine Lücke ist erst zum Teil gezeichnet. Schließe sie oder speichere als Strecke.`;
+    else if(front>0&&late.before)error=say`Der neue Start liegt nach dem Beginn der Aufzeichnung (${clock(times[first])}). Prüfe die Uhrzeit.`;
+    else if(back>0&&late.after)error=say`Das neue Ende liegt vor dem Ende der Aufzeichnung (${clock(times[last])}). Prüfe die Uhrzeit.`;
+    else if(track.before===null||track.after===null)error=say`Trage die Dauer als Minuten und Sekunden ein, zum Beispiel 5:09.`;
+    else if(track.shift===null)error=say`Trage ein Datum ein.`;
+    else if(clockMoves())error=say`An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.`;
+    else if(noTime())error=say`Die ergänzte Strecke braucht eine Dauer über 0:00.`;
     else if(gaps.some(gapError))error=gaps.map(gapError).find(Boolean);
-    else if(front>0||back>0||gaps.length)note=(fast?'In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg? ':'')+(slow?'Eine ergänzte Strecke wäre sehr langsam. Stimmt die Dauer? ':'')+(gaps.length?'In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause. ':'')+((front>0||back>0)&&ownTime>0&&ownLength>0?'Vorschlag nach deinem Tempo ('+pace(ownTime,ownLength)+'), du kannst ihn ändern. ':'')+'Die aufgezeichneten Zeiten bleiben unverändert. Ergänzte Punkte bekommen '+(heights?'keinen Puls.':'weder Höhe noch Puls.');
-    else note='Die aufgezeichneten Zeiten bleiben unverändert.';
+    else if(front>0||back>0||gaps.length)note=[fast&&say`In einer Lücke wärst du sehr schnell gewesen. Stimmt der Weg?`,slow&&say`Eine ergänzte Strecke wäre sehr langsam. Stimmt die Dauer?`,gaps.length&&say`In Lücken wird die Zeit gleichmäßig verteilt, nach der Pause.`,
+      (front>0||back>0)&&ownTime>0&&ownLength>0&&say`Vorschlag nach deinem Tempo (${pace(ownTime,ownLength)}), du kannst ihn ändern.`,unchanged,heights?say`Ergänzte Punkte bekommen keinen Puls.`:say`Ergänzte Punkte bekommen weder Höhe noch Puls.`].filter(Boolean).join(' ');
+    else note=unchanged;
   }else{
     const range=newRange();
-    facts.push(['Länge',km(along.at(-1))+' km']);
-    if(!range)error='Trage Datum, Start und Ende ein.';
-    else if(range.end<=range.start)error='Start und Ende sind gleich.';
-    else if(mistaken(range))error='Das Ende liegt vor dem Start. Prüfe Datum und Uhrzeit.';
+    facts.push([say`Länge`,far(along.at(-1))]);
+    if(!range)error=say`Trage Datum, Start und Ende ein.`;
+    else if(range.end<=range.start)error=say`Start und Ende sind gleich.`;
+    else if(mistaken(range))error=say`Das Ende liegt vor dem Start. Prüfe Datum und Uhrzeit.`;
     else{
       const time=range.end-range.start;
-      facts.push(['Dauer',formatDuration(time)+(time<3600000?' min':' h')],['Tempo',pace(time,along.at(-1))]);
-      note=(range.overnight?'Das Ende liegt am nächsten Tag. ':'')+(time/along.at(-1)<150?'Das wäre sehr schnell. Stimmen die Zeiten? ':'')+'Die Zeiten werden gleichmäßig auf die Strecke verteilt.';
+      facts.push([say`Dauer`,formatDuration(time)+(time<3600000?' min':' h')],[say`Tempo`,pace(time,along.at(-1))]);
+      note=[range.overnight&&say`Das Ende liegt am nächsten Tag.`,time/along.at(-1)<150&&say`Das wäre sehr schnell. Stimmen die Zeiten?`,say`Die Zeiten werden gleichmäßig auf die Strecke verteilt.`].filter(Boolean).join(' ');
     }
   }
   if(heights){
     const {up,down}=climb(heights);
-    facts.push(['Höhenmeter',up+' m bergauf, '+down+' m bergab']);
+    facts.push([say`Höhenmeter`,say`${height(up)} bergauf, ${height(down)} bergab`]);
   }
-  if(open&&!error)note=(open===1?'Eine Lücke ist':open+' Lücken sind')+' noch offen und '+(open===1?'bleibt':'bleiben')+' in der Datei. '+note;
-  if(jumps&&!error)note=(jumps===1?'Ein GPS-Sprung bleibt':jumps+' GPS-Sprünge bleiben')+' wie in deiner Datei. '+note;
-  if(kept)facts.push(['Bleibt erhalten',kept]);
+  if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
+  if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
+  if(kept)facts.push([say`Bleibt erhalten`,kept]);
   if(!error)note+=lost.map(l=>' '+l).join('');
-  if(loading)note='Höhen werden geladen …';
+  if(loading)note=say`Höhen werden geladen …`;
   $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
     const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
@@ -157,6 +177,7 @@ function update(){
   $('download').disabled=!!error||loading;
   // Marked as wrong only after somebody has been there.
   const mark=(bad,...ids)=>{for(const id of ids)$(id).ariaInvalid=String(!!bad&&ids.some(i=>touched.has(i)))};
+  mark(timed&&(track.shift===null||clockMoves()),'recordedDate');
   mark(track.before===null||front>0&&track.before===0,'beforeTime','newStart');
   mark(track.after===null||back>0&&track.after===0,'afterTime','newEnd');
   const fresh=activity&&!timed,range=fresh?newRange():null;
@@ -176,7 +197,7 @@ function showGaps(){
   $('gaps').replaceChildren(...track.gaps.map(g=>{
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='field';
-    label.textContent='Pause in der '+(sharing(g).length>1?sharing(g).indexOf(g)+1+'. ':'')+'Lücke '+clock(track.times[g.a],false)+' bis '+clock(track.times[g.b],false);
+    label.textContent=sharing(g).length>1?say`Pause in der ${sharing(g).indexOf(g)+1}. Lücke ${clock(track.times[g.a],false)} bis ${clock(track.times[g.b],false)}`:say`Pause in der Lücke ${clock(track.times[g.a],false)} bis ${clock(track.times[g.b],false)}`;
     input.setAttribute('aria-describedby','saveNote');
     input.value=formatDuration(g.pause);input.placeholder='min:s';
     input.oninput=()=>{g.pause=parseDuration(input.value);update()};
@@ -205,12 +226,12 @@ function buildGpx(times,name){
   const add=(parent,tag,text)=>{const e=doc.createElementNS(GPX,tag);if(text!==undefined)e.textContent=text;return parent.appendChild(e)};
   root.setAttribute('version','1.1');root.setAttribute('creator','MissingMile');
   if(original)for(const a of original.attributes)if(a.prefix==='xmlns'&&!active(a.value))root.setAttributeNS('http://www.w3.org/2000/xmlns/',a.name,a.value);
-  const source=original?.querySelector('trkseg')?.parentNode,iso=t=>new Date(Math.round(t)).toISOString().replace('.000Z','Z');
+  const source=original?.querySelector('trkseg')?.parentNode,iso=t=>new Date(Math.round(t)+track.shift).toISOString().replace('.000Z','Z');
   const begun=source&&parseTime(childrenOf(source.querySelector('trkpt'),'time')[0]?.textContent);
   if(original)writeHead(root,original,{name,oldName:originalText('name'),first:times&&iso(times[0]),begun});
   const trk=add(root,'trk'),fixed={name,type:!times?null:track.timed?originalText('type'):$('sport').value};
   // The file says where calculated heights come from. GPX has no mark for single points.
-  if(track.heights&&track.points.some(p=>measuredHeight(p)===null))fixed.src=[originalText('src'),'Höhen teilweise berechnet: Mapzen Terrain Tiles'].filter(Boolean).join('; ');
+  if(track.heights&&track.points.some(p=>measuredHeight(p)===null))fixed.src=[originalText('src'),say`Höhen teilweise berechnet: Mapzen Terrain Tiles`].filter(Boolean).join('; ');
   writeTrack(trk,source,fixed,!!times);
   let segment=add(trk,'trkseg');
   const rests=times&&track.timed?pauses():new Map();
@@ -235,7 +256,7 @@ function buildGpx(times,name){
         ele.textContent=track.heights[i];
         copy.prepend(ele);
       }
-      if(track.timed&&track.times[i]!==null)return;
+      if(track.timed&&!track.shift&&track.times[i]!==null)return;
       child(copy,'time')?.remove();
       const time=doc.createElementNS(GPX,'time'),ele=child(copy,'ele');
       time.textContent=at;
@@ -271,7 +292,7 @@ $('heights').onchange=async()=>{
   }catch{
     if(outdated())return;
     $('heights').checked=false;
-    $('heightError').textContent='Die Höhen konnten nicht geladen werden. Versuche es noch einmal oder speichere ohne sie.';
+    $('heightError').textContent=say`Die Höhen konnten nicht geladen werden. Versuche es noch einmal oder speichere ohne sie.`;
   }
   current.loading=false;
   update();
@@ -299,11 +320,16 @@ $('save').onclick=async()=>{
   track.before=same&&last.before||guess(front);
   track.after=same&&last.after||guess(back);
   if(same)track.gaps.forEach((g,i)=>{g.pause=last.gaps[i].pause||0});
-  if(timed)showEnds();
+  if(timed){
+    showEnds();
+    // Opened again, the chosen date stays, also if the start was trimmed meanwhile.
+    if(last?.timed&&last.shift)track.shift=last.shift;
+    $('recordedDate').value=day(track.times[track.first]+track.shift);
+  }
   showGaps();
   const today=new Date();
-  $('date').value||=today.getFullYear()+'-'+two(today.getMonth()+1)+'-'+two(today.getDate());
-  $('trackName').value=last&&$('trackName').value.trim()||originalText('name').slice(0,80)||'Strecke';
+  $('date').value||=day(today);
+  $('trackName').value=last&&$('trackName').value.trim()||originalText('name').slice(0,80)||say`Strecke`;
   if(conflict||!last||last.timed!==timed)$('saveForm').elements.kind.value=timed&&!conflict?'activity':'course';
   update();
   $('saveDialog').showModal();
@@ -317,14 +343,14 @@ $('saveForm').onsubmit=e=>{
   const activity=chosen()==='activity',times=activity?allTimes():null;
   if(activity&&!times)return update();
   // Control characters are not allowed in XML, slashes and the like not in file names.
-  const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||'Strecke';
+  const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||say`Strecke`;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buildGpx(times,name)],{type:'application/gpx+xml'}));
-  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||'strecke')+'.gpx';
+  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.gpx';
   a.click();
   // Something may have been added after this copy was taken.
   if(parts===track.parts)dirty=false;
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('saveDialog').close();
-  $('hint').textContent=(activity?'Aktivität':'Strecke')+' heruntergeladen. Du kannst weiter bearbeiten.';
+  $('hint').textContent=activity?say`Aktivität heruntergeladen. Du kannst weiter bearbeiten.`:say`Strecke heruntergeladen. Du kannst weiter bearbeiten.`;
 };

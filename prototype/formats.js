@@ -6,7 +6,7 @@ const isNumber=v=>typeof v==='number'&&Number.isFinite(v);
 // lines: the parts of one track, each a list of points {lat, lon, time, height, temperature, pulse, steps, power}.
 function toGpx({name='',sport,lines,lost}){
   lines=lines.filter(l=>l.length);
-  if(lines.flat().length<2)throw new FileProblem('Diese Datei enthält keine Strecke.');
+  if(lines.flat().length<2)throw new FileProblem(say`Diese Datei enthält keine Strecke.`);
   const POINT='http://www.garmin.com/xmlschemas/TrackPointExtension/v1',POWER='http://www.garmin.com/xmlschemas/PowerExtension/v1';
   const doc=document.implementation.createDocument(GPX,'gpx'),root=doc.documentElement;
   const add=(parent,tag,text,ns=GPX)=>{const e=parent.appendChild(doc.createElementNS(ns,tag));if(text!==undefined)e.textContent=text;return e};
@@ -38,11 +38,11 @@ function toGpx({name='',sport,lines,lost}){
 }
 // Carried on somewhere else after a stop: a missing way. Every short rest would only cut the file into pieces.
 const elsewhere=(a,b)=>map.distance([a.lat,a.lon],[b.lat,b.lon])>=REST;
-const several=()=>new FileProblem('Diese Datei enthält mehrere Strecken. Öffnen lassen sich Dateien mit genau einer.');
+const several=()=>new FileProblem(say`Diese Datei enthält mehrere Strecken. Öffnen lassen sich Dateien mit genau einer.`);
 function openFit(buffer){
   let fit;
   try{fit=readFit(new Uint8Array(buffer))}
-  catch{throw new FileProblem('Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.')}
+  catch{throw new FileProblem(say`Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.`)}
   // Joined files are separate tracks. A line from one to the next was never recorded.
   if(fit.tracks>1)throw several();
   const lines=[];
@@ -51,7 +51,7 @@ function openFit(buffer){
     // The times of a planned course are only a suggestion of the program that made it.
     lines.at(-1).push(fit.course?{lat:p.lat,lon:p.lon,height:p.height}:p);
   });
-  return toGpx({...fit,lines,lost:fit.course?'':'Aus der FIT-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz, Temperatur und Leistung mit. Runden und weitere Werte fallen weg.'});
+  return toGpx({...fit,lines,lost:fit.course?null:()=>say`Aus der FIT-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz, Temperatur und Leistung mit. Runden und weitere Werte fallen weg.`});
 }
 const all=(node,tag)=>[...node.getElementsByTagNameNS('*',tag)];
 const numberIn=(node,tag)=>{const text=node&&all(node,tag)[0]?.textContent.trim();return text?+text:null};
@@ -79,7 +79,7 @@ function openTcx(doc){
     if(!elsewhere(a,b)||!stops[i]&&step(a,b)<=2*usual)lines.splice(i-1,2,lines[i-1].concat(lines[i]));
   }
   return toGpx({lines,sport:track?.getAttribute('Sport'),name:course?childrenOf(track,'Name')[0]?.textContent.trim():'',
-    lost:course?'':'Aus der TCX-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz und Leistung mit. Runden und weitere Werte fallen weg.'});
+    lost:course?null:()=>say`Aus der TCX-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz und Leistung mit. Runden und weitere Werte fallen weg.`});
 }
 // Programs without heights write zeros.
 const withoutZeros=lines=>lines.flat().some(p=>p.height)?lines:lines.map(l=>l.map(p=>({...p,height:null})));
@@ -87,7 +87,7 @@ const withoutZeros=lines=>lines.flat().some(p=>p.height)?lines:lines.map(l=>l.ma
 function openKml(doc){
   const places=all(doc,'Placemark').filter(p=>all(p,'LineString').length||all(p,'Track').length);
   if(places.length>1)throw several();
-  if(!places.length)throw new FileProblem('Diese KML-Datei enthält keine Linie, nur Orte oder Verweise.');
+  if(!places.length)throw new FileProblem(say`Diese KML-Datei enthält keine Linie, nur Orte oder Verweise.`);
   const [place]=places,point=([lon,lat,height])=>({lat,lon,height});
   let ground=false;
   // Lines and tracks can be mixed. Their order in the file is the order of the way.
@@ -100,24 +100,24 @@ function openKml(doc){
     ground||=line.some(p=>p.height);
     return line.map(p=>({...p,height:null}));
   });
-  return toGpx({lines:withoutZeros(lines),name:childrenOf(place,'name')[0]?.textContent.trim(),lost:'Aus der KML-Datei kommen Weg, Höhen und Zeiten mit. Einzelne Orte, Farben und Beschreibungen fallen weg.'+(ground?' Höhen, die nicht über dem Meer gelten, auch.':'')});
+  return toGpx({lines:withoutZeros(lines),name:childrenOf(place,'name')[0]?.textContent.trim(),lost:()=>say`Aus der KML-Datei kommen Weg, Höhen und Zeiten mit. Einzelne Orte, Farben und Beschreibungen fallen weg.`+(ground?' '+say`Höhen, die nicht über dem Meer gelten, auch.`:'')});
 }
 // GeoJSON. Times stand in one of two customary places beside the line.
 function openGeoJson(text){
   let data;
-  try{data=JSON.parse(text)}catch{throw new FileProblem('Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.')}
+  try{data=JSON.parse(text)}catch{throw new FileProblem(say`Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.`)}
   const lines=f=>{
     const shapes=g=>g?.type==='GeometryCollection'?(g.geometries||[]).flatMap(shapes):g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:[];
     return shapes(f?.type==='Feature'?f.geometry:f);
   };
   const tracks=(data?.type==='FeatureCollection'&&Array.isArray(data.features)?data.features:[data]).filter(f=>lines(f).length);
   if(tracks.length>1)throw several();
-  if(!tracks.length)throw new FileProblem('Diese Datei enthält keine Linie. Möglich ist GeoJSON mit genau einer.');
+  if(!tracks.length)throw new FileProblem(say`Diese Datei enthält keine Linie. Möglich ist GeoJSON mit genau einer.`);
   const [track]=tracks,about=track.properties||{},shapes=lines(track);
   let times=about.coordTimes??about.coordinateProperties?.times;
   if(Array.isArray(times)&&!Array.isArray(times[0]))times=[times];
   return toGpx({lines:withoutZeros(shapes.map((l,j)=>l.map((c,i)=>({lat:c?.[1],lon:c?.[0],height:c?.[2],time:parseTime(typeof times?.[j]?.[i]==='string'?times[j][i]:'')})))),
-    name:typeof about.name==='string'?about.name.trim():'',lost:'Aus der GeoJSON-Datei kommen Weg, Höhen und Zeiten mit. Weitere Angaben fallen weg.'});
+    name:typeof about.name==='string'?about.name.trim():'',lost:()=>say`Aus der GeoJSON-Datei kommen Weg, Höhen und Zeiten mit. Weitere Angaben fallen weg.`});
 }
 function zipCrc(bytes){
   let crc=-1;
@@ -129,7 +129,7 @@ function zipCrc(bytes){
 }
 // Garmin Connect hands out the original as a ZIP archive with one FIT file inside.
 async function unzip(buffer){
-  const view=new DataView(buffer),bytes=new Uint8Array(buffer),files=[],broken=()=>new FileProblem('Das ZIP-Archiv lässt sich nicht lesen. Entpacke es und öffne die Datei darin.');
+  const view=new DataView(buffer),bytes=new Uint8Array(buffer),files=[],broken=()=>new FileProblem(say`Das ZIP-Archiv lässt sich nicht lesen. Entpacke es und öffne die Datei darin.`);
   let packed,found;
   try{
     let last=bytes.length-22;
@@ -149,8 +149,8 @@ async function unzip(buffer){
       packed=bytes.subarray(from,from+found.size);
     }
   }catch{throw broken()}
-  if(!files.length)throw new FileProblem('Im ZIP-Archiv ist keine Datei, die sich öffnen lässt.');
-  if(!found)throw new FileProblem('Das ZIP-Archiv enthält mehrere Dateien. Entpacke es und öffne eine davon.');
+  if(!files.length)throw new FileProblem(say`Im ZIP-Archiv ist keine Datei, die sich öffnen lässt.`);
+  if(!found)throw new FileProblem(say`Das ZIP-Archiv enthält mehrere Dateien. Entpacke es und öffne eine davon.`);
   if(found.locked||![0,8].includes(found.method)||found.method&&!('DecompressionStream' in window))throw broken();
   // A damaged archive could still hold a readable track, at another place.
   const whole=data=>{if(zipCrc(new Uint8Array(data))!==found.crc)throw broken();return data};
@@ -164,7 +164,7 @@ async function unzip(buffer){
       if((size+=part.value.length)>MAX_BYTES)break;
     }
   }catch{throw broken()}
-  if(size>MAX_BYTES){reader.cancel().catch(()=>{});throw new FileProblem('Die Datei im ZIP-Archiv ist zu groß. Möglich sind höchstens 5 MB.')}
+  if(size>MAX_BYTES){reader.cancel().catch(()=>{});throw new FileProblem(say`Die Datei im ZIP-Archiv ist zu groß. Möglich sind höchstens 5 MB.`)}
   return whole(await new Blob(parts).arrayBuffer());
 }
 // The name of a file can be wrong, so its content counts.

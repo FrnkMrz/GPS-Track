@@ -43,7 +43,7 @@ const server=http.createServer((q,r)=>{
  try{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
-  const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
+  const page=await browser.newPage({locale:'de-DE',timezoneId:'Europe/Berlin',hasTouch:true,viewport:{width,height:780}});
   page.setDefaultTimeout(+process.env.WAIT||30000);
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
@@ -107,7 +107,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz Deutsch · km.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -919,6 +919,53 @@ const server=http.createServer((q,r)=>{
       const along=[0];for(let i=1;i<at.length;i++)along.push(along[i-1]+map.distance(at[i-1],at[i]));
       return at.every((_,i)=>Math.abs(clocks[i]-clocks[0]-600000*along[i]/along.at(-1))<=1);
     },{at:all.slice(2,-1).map(p=>p.at),clocks:clocks.slice(2,-1)}),true);
+    // A09: the date of a recording is shown and can be changed. The times of day and everything between them stay.
+    {
+      await openGaps(withSegments(early,late),4);
+      await page.evaluate(()=>closeGap(2));
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2026-12-26');
+      const old=await points((await download()).bytes);
+      await page.click('#save');
+      const shown=await page.textContent('#facts');
+      await page.fill('#recordedDate','');
+      assert.match(await page.textContent('#saveNote'),/^Trage ein Datum ein/);
+      assert(await page.isDisabled('#download'));
+      await page.fill('#recordedDate','2014-05-18');
+      assert.equal(await page.textContent('#facts'),shown);
+      assert.match(await page.textContent('#saveNote'),/Das Datum wird geändert, die Uhrzeiten bleiben/);
+      const wanted=await page.evaluate(times=>times.map(t=>{const a=new Date(times[0]),b=new Date(a);b.setFullYear(2014,4,18);return Date.parse(t)+(b-a)}),old.map(p=>p.time));
+      const moved=await points((await download()).bytes);
+      assert.deepEqual(moved.map(p=>Date.parse(p.time)),wanted);
+      assert.deepEqual(moved.map(p=>[p.at,p.tags]),old.map(p=>[p.at,p.tags]));
+      // Where the clocks change the times of day cannot all stay. That is said, not hidden.
+      const night=recorded=>'<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+recorded.map((t,i)=>'<trkpt lat="'+(49.55+i*.001)+'" lon="11.35"><time>'+t+'</time></trkpt>').join('')+'</trkseg></trk></gpx>';
+      for(const [times,date,fits] of [[['2026-03-29T00:30:00Z','2026-03-29T01:30:00Z'],'2026-04-01',false],[['2026-04-01T00:30:00Z','2026-04-01T01:30:00Z'],'2026-03-29',false],[['2026-07-01T06:30:00Z','2026-07-01T07:30:00Z'],'2026-01-05',true]]){
+        await openRecording(night(times));
+        await page.click('#save');
+        await page.fill('#recordedDate',date);
+        assert.equal(/Uhr umgestellt/.test(await page.textContent('#saveNote')),!fits,date);
+        assert.equal(await page.isEnabled('#download'),fits,date);
+        assert.equal(await page.getAttribute('#recordedDate','aria-invalid'),fits?'false':'true');
+        await page.click('#cancelSave');
+        await page.evaluate(()=>{dirty=false;reset([])});
+      }
+      await openGaps(withSegments(early,late),4);
+      await page.evaluate(()=>closeGap(2));
+      await page.click('#save');
+      await page.fill('#recordedDate','2014-05-18');
+      await page.click('#cancelSave');
+      // Opened once more the choice is still there. A new file begins with its own date.
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2014-05-18');
+      await page.locator('input[value=course]').check();
+      assert(await page.isHidden('#recordedDate'));
+      await page.click('#cancelSave');
+      await openGaps(withSegments(early,late),4);
+      await page.click('#save');
+      assert.equal(await page.inputValue('#recordedDate'),'2026-12-26');
+      await page.click('#cancelSave');
+    }
     // A single measured point between two gaps can neither be removed nor lose its time.
     await openGaps(withSegments(early,[[49.5560,11.3600,'08:26:00']],late),5);
     assert.equal(await page.locator('.gap').count(),2);
@@ -1140,32 +1187,43 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>place([49.5514,11.35]));
     assert.match(await page.textContent('#hint'),/^Von \d\d:00:20 bis \d\d:01:10, 0,11 km\./);
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
-    // A third tap moves the nearer place, the sliders do the same. Each stops before the other place.
+    // A third tap moves the nearer place, the sliders do the same. The left one leads from the break to the start, the right one to the finish.
+    const sliders=()=>page.evaluate(()=>['cutAt','cutTo'].map(id=>[$(id).min,$(id).value,$(id).max].map(Number)));
     await page.evaluate(()=>place([49.5512,11.35]));
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['2','6']);
-    await page.locator('#cutAt').fill('9');
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['5','6']);
-    await page.locator('#cutAt').fill('3');
-    await page.locator('#cutTo').fill('1');
-    assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['3','4']);
-    // The same while dragging with the mouse, all the way to the other end.
+    assert.deepEqual(await sliders(),[[0,2,4],[5,6,41]]);
+    await page.locator('#cutAt').fill('0');
+    await page.locator('#cutTo').fill('5');
+    assert.deepEqual(await sliders(),[[0,0,4],[5,5,41]]);
+    // The same while dragging with the mouse, all the way to the other end: it stops at the break.
     await page.locator('#cutTo').fill('20');
     {
-      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2,x=await page.evaluate(()=>{const e=$('cutAt');return 8+(e.offsetWidth-16)*(e.value-e.min)/(e.max-e.min)});
-      await page.mouse.move(b.x+x,y);await page.mouse.down();
+      const b=await page.locator('#cutAt').boundingBox(),y=b.y+b.height/2;
+      await page.mouse.move(b.x+8,y);await page.mouse.down();
       await page.mouse.move(b.x+b.width/2,y,{steps:4});await page.mouse.move(b.x+b.width-3,y,{steps:4});await page.mouse.up();
-      assert.deepEqual([await page.inputValue('#cutAt'),await page.inputValue('#cutTo')],['19','20']);
+      assert.deepEqual(await sliders(),[[0,4,4],[5,20,41]]);
     }
     await page.locator('#cutAt').fill('3');
-    await page.locator('#cutTo').fill('4');
-    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/00:40/);
+    await page.locator('#cutTo').fill('6');
+    assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/01:00/);
     await page.keyboard.press('Escape');
     assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
-    // With only one place set, its slider can go both ways.
-    await page.evaluate(()=>place([49.5504,11.35]));
+    // After one tap both sliders stand at this place. Either of them sets the other end.
+    for(const [id,to,want] of [['cutAt','1',[[0,1,2],[3,3,41]]],['cutTo','9',[[0,2,2],[3,9,41]]]]){
+      await page.evaluate(()=>place([49.5504,11.35]));
+      assert.deepEqual(await sliders(),[[0,2,2],[3,3,41]]);
+      await page.locator('#'+id).fill(to);
+      assert.deepEqual(await sliders(),want);
+      assert(await page.locator('#cutDone').isEnabled());
+      await page.keyboard.press('Escape');
+    }
+    // Without a tap the left one looks for the first place along the whole track, the right one begins there.
+    await page.evaluate(()=>startRange());
+    await page.locator('#cutAt').fill('30');
     await page.locator('#cutAt').fill('8');
-    assert.equal(await page.inputValue('#cutAt'),'8');
+    assert.deepEqual(await sliders(),[[0,8,40],[9,9,41]]);
     assert(await page.locator('#cutDone').isDisabled());
+    await page.locator('#cutTo').fill('12');
+    assert.deepEqual(await sliders(),[[0,8,8],[9,12,41]]);
     await page.keyboard.press('Escape');
     // The second place may lie before the first.
     await page.evaluate(()=>{place([49.5514,11.35]);place([49.5504,11.35])});
@@ -1215,7 +1273,7 @@ const server=http.createServer((q,r)=>{
     const street=await page.evaluate(()=>{const l=route(snap([49.554,11.354]),snap([49.559,11.365]));const k=Math.floor(l.length/2);l.splice(k,0,[l[k][0]+.0006,l[k][1]]);return l});
     const wrong=street[Math.floor((street.length-1)/2)][0];
     await openRecording(withSegments(street.flatMap((p,i)=>{const q=street[i+1]||p,n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],(q[1]-p[1])*.65)/.0002));return Array.from({length:n},(_,m)=>[p[0]+(q[0]-p[0])*m/n,p[1]+(q[1]-p[1])*m/n])}).map((p,i)=>[...p,'08:'+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')])));
-    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;$('cutAt').value=k-5;$('cutTo').value=k+5;showCut()},wrong);
+    await page.evaluate(wrong=>{magnetic=true;const l=parts[1].line,k=l.findIndex(p=>Math.abs(p[0]-wrong)<1e-6);startRange();cutting.set=2;setRange(k-5,k+5);showCut()},wrong);
     await page.click('#cutDone');
     await page.locator('.gap').press('Enter');
     await page.waitForFunction(()=>$('hint').textContent.startsWith('Lücke geschlossen'));
@@ -1232,6 +1290,8 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
     assert(await page.locator('#cutDone').isDisabled());
     await page.keyboard.press('ArrowRight');
+    assert(await page.locator('#cutDone').isDisabled());
+    await page.locator('#cutTo').press('ArrowRight');
     assert(await page.locator('#cutDone').isEnabled());
     await page.locator('#cutDone').press('Enter');
     assert.equal(await page.evaluate(()=>parts.filter(p=>p.gap).length),1);
@@ -1589,7 +1649,7 @@ const server=http.createServer((q,r)=>{
     // Typing the name says nothing new.
     const said=await page.evaluate(()=>{window.said=0;new MutationObserver(()=>said++).observe($('saveNote'),{childList:true,characterData:true,subtree:true})}).then(async()=>{await page.locator('#trackName').pressSequentially('abc');return page.evaluate(()=>said)});
     assert.equal(said,0);
-    assert.equal(await page.locator('fieldset legend').textContent(),'Speichern als');
+    assert.equal(await page.locator('#saveForm fieldset legend').textContent(),'Speichern als');
     await page.click('#cancelSave');
     await page.evaluate(()=>{dirty=false;reset([])});
   }
@@ -1815,8 +1875,74 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),kept);
     assert.match(await page.textContent('#hint'),/nicht einzeln entfernen/);
   }
-  // Strong magnification and phones in landscape: nothing covers a control.
+  // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
   const size=page.viewportSize();
+  const german=async()=>page.evaluate(()=>[...[...document.querySelectorAll('header,main,dialog[open]')].map(e=>e.innerText),...[...document.querySelectorAll('[aria-label],[title]')].filter(e=>!e.closest('.leaflet-control-attribution')).map(e=>e.ariaLabel+' '+e.title)].join('\n').split('\n').filter(l=>/[äöüß„]|\\b(Punkt|Strecke|Weg|Start und)\\b/.test(l)&&!/Bayerische|© Daten/.test(l)));
+  const view=async(language,units,key)=>{
+    if(key)await page.locator('#view').press('Enter');else await page.click('#view');
+    await page.locator('#viewForm input[value='+language+']').check();
+    await page.locator('#viewForm input[value='+units+']').check();
+  };
+  const recorded=(a,b,from)=>'<trkseg>'+Array.from({length:9},(_,i)=>'<trkpt lat="'+(a[0]+(b[0]-a[0])*i/8)+'" lon="'+(a[1]+(b[1]-a[1])*i/8)+'"><time>'+new Date(from+i*30000).toISOString()+'</time></trkpt>').join('')+'</trkseg>';
+  const t0=Date.UTC(2026,11,26,8);
+  await page.evaluate(()=>{dirty=false;reset([])});
+  await page.setInputFiles('#file',{name:'t.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Run</name>'+recorded([49.55,11.35],[49.555,11.355],t0)+recorded([49.557,11.358],[49.56,11.361],t0+400000)+'</trk></gpx>')});
+  await page.waitForFunction(()=>parts.length===4);
+  const same=await page.evaluate(()=>{window.kept=parts;return localStorage.length});
+  assert.equal(same,0);
+  await view('en','mi');
+  assert.deepEqual(await checked(),[]);
+  assert.deepEqual(await german(),[]);
+  await page.locator('#viewForm input[value=mi]').press('Enter');
+  await page.waitForFunction(()=>document.activeElement.id==='view');
+  assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
+  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles']);
+  assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
+  assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
+  await page.locator('.anchor.stop').press('Enter');
+  assert.match(await page.textContent('#hint'),/^Finish selected\..*“Trim”/);
+  assert.deepEqual(await german(),[]);
+  await page.click('#cut');
+  assert.match(await page.textContent('#hint'),/^Move the slider/);
+  assert.deepEqual(await german(),[]);
+  await page.click('#cutCancel');
+  await page.evaluate(async()=>{magnetic=false;await closeGap(2);atStart=false;await add([49.558,11.362])});
+  await page.click('#save');
+  assert.match(await page.textContent('#facts'),/Recorded\d\.\d\d mi · \d\d:\d\d to \d\d:\d\d.*min\/mi/);
+  assert.match(await page.textContent('#saveNote'),/Suggested from your pace \([\d:]+ min\/mi\)/);
+  assert.deepEqual(await german(),[]);
+  assert.deepEqual(await checked(),[]);
+  await page.click('#cancelSave');
+  // English words are as long as they are. The most crowded state fits on small phones too.
+  for(const [w,h] of [[320,568],[375,667],[640,400]]){
+    await page.setViewportSize({width:w,height:h});
+    // Letters are wider on other systems.
+    await page.evaluate(()=>{dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false;$('tools').style.letterSpacing='.8px'});
+    await page.waitForTimeout(100);
+    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('header button,main button,#hint,.leaflet-control-attribution')].filter(e=>e.offsetWidth).filter(e=>{const b=e.getBoundingClientRect();return b.left<-1||b.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.id||e.className)),[],w+'x'+h);
+  }
+  await page.evaluate(()=>{$('tools').style.letterSpacing=''});
+  await page.setViewportSize(size);
+  // Kept for the next visit, together with the texts that are written while it runs.
+  await page.evaluate(()=>{dirty=false});
+  await page.reload();
+  assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
+  assert.deepEqual(await german(),[]);
+  // The credit is written anew once the map is there.
+  await page.waitForFunction(()=>base);
+  // And back, with the keyboard. A broken entry in the storage does no harm.
+  await view('de','km',true);
+  await page.click('#viewForm button');
+  assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
+  for(const bad of ['{','null','{"language":"fr","units":3}']){
+    await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
+  }
+  await page.waitForFunction(()=>base);
+  await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
+  await openRecording(recordedXml);
+  // Strong magnification and phones in landscape: nothing covers a control.
   for(const [w,h] of [[320,256],[320,568],[375,667],[568,320],[640,400],[812,375]]){
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
@@ -1826,7 +1952,7 @@ const server=http.createServer((q,r)=>{
     // Fonts differ from phone to phone. The three buttons also fit with much wider letters.
     if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===3&&b[0].left>=0&&b[2].right<=innerWidth&&b.every(x=>x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth).map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+' '+cut);
     }
@@ -1838,6 +1964,14 @@ const server=http.createServer((q,r)=>{
   console.log(engine,width,mode,'OK',km);
   await page.close();
  };
+ // A15: without a choice the page follows the browser.
+ for(const [locale,...expected] of [['en-US','en','mi','English · mi'],['sv-SE','en','km','English · km'],['de-AT','de','km','Deutsch · km']]){
+  const guest=await browser.newPage({locale});
+  await guest.route(u=>!u.href.startsWith(home),r=>r.abort());
+  await guest.goto(home);
+  assert.deepEqual(await guest.evaluate(()=>[document.documentElement.lang,units,$('view').textContent,localStorage.length]),[...expected,0],locale);
+  await guest.close();
+ }
  // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.
  const probe=await browser.newPage(),drawn=await probe.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
  await probe.close();

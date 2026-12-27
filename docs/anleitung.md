@@ -22,7 +22,7 @@ Zuerst die Aktivität als GPX, FIT oder TCX exportieren und mit **Datei öffnen*
 **Kürzen** gibt es nur an Enden, die aus der Aufzeichnung stammen. Also zuerst kürzen, dann weiterzeichnen.
 
 **Falsches Stück in der Mitte**
-1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird grau. Mit den beiden Reglern lässt es sich genau einstellen.
+1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird grau. Mit den beiden Reglern lässt es sich genau einstellen: Der linke führt von der Unterbrechung zurück bis zum Start, der rechte weiter bis zum Ziel. Nach dem ersten Tipp genügt auch ein Regler für das andere Ende.
 2. **Herausnehmen** wählen.
 3. Die **Lücke** antippen, dann schließt sie sich entlang der Wege. Oder selbst Punkte setzen und zum Schluss den rosa umrandeten Punkt gegenüber antippen, dann ist die Strecke wieder angeschlossen.
 
@@ -58,11 +58,15 @@ Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Z
 **GPX speichern** öffnet das Speichermenü.
 
 - **Strecke** enthält den Weg ohne Zeiten, zum Beispiel zum Nachlaufen.
-- **Aktivität** enthält auch Datum und Zeiten. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert.
+- **Aktivität** enthält auch Datum und Zeiten. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert. Stimmt das Datum der Uhr nicht, lässt es sich ändern. Die Uhrzeiten bleiben dabei gleich.
 - Wegpunkte, Routen und Beschreibungen aus deiner Datei bleiben in beiden Fällen erhalten. Was wegfällt, steht vor dem Speichern im Menü.
 - **Höhen ergänzen** berechnet fehlende Höhen aus Geländedaten. Gemessene Höhen bleiben.
 
 Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts automatisch, also vor dem Schließen die Datei herunterladen.
+
+## Sprache und Einheiten
+
+MissingMile richtet sich nach der Sprache des Browsers. Zum Umstellen unten auf der Karte neben Datenschutz auf **Deutsch · km** tippen und Deutsch oder Englisch, Kilometer oder Meilen wählen. Der Browser merkt sich die Auswahl.
 
 ## Wenn etwas nicht klappt
 

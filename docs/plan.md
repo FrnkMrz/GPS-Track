@@ -62,6 +62,6 @@ Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, 
 - **Kilometer- und Meilenmarken** auf der Karte entlang der Strecke anzeigen (Nutzerwunsch vom 27.12.2026).
 - Weitere Formate nach D2: KML/KMZ, TCX und FIT speichern. Öffnen lassen sie sich seit dem 27.12.2026. Dateien mit mehreren Tracks (A06).
 - Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
-- Englische Oberfläche und eine eigene Wegekarte für weitere Länder.
+- Eine eigene Wegekarte für weitere Länder.
 
 Neue Ideen hier sammeln. Vor dem Bau bekommt jede eine eigene Anforderung mit Abnahme.

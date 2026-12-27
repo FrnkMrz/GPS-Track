@@ -60,30 +60,30 @@ const MAX_BYTES=5000000,MAX_POINTS=20000;
 function readXml(xml){
   if(/<!DOCTYPE/i.test(xml))throw Error();
   const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
-  if(doc.querySelector('parsererror'))throw new FileProblem('Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.');
+  if(doc.querySelector('parsererror'))throw new FileProblem(say`Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.`);
   if(root.localName==='TrainingCenterDatabase')return openTcx(doc);
   if(root.localName==='kml')return openKml(doc);
   const segments=[...doc.querySelectorAll('trkseg')].filter(s=>s.querySelector('trkpt'));
-  if(new Set(segments.map(s=>s.parentNode)).size>1)throw new FileProblem('Diese Datei enthält mehrere Tracks. Öffnen lassen sich Dateien mit genau einem Track.');
+  if(new Set(segments.map(s=>s.parentNode)).size>1)throw new FileProblem(say`Diese Datei enthält mehrere Tracks. Öffnen lassen sich Dateien mit genau einem Track.`);
   if(!segments.length){
-    const only=childrenOf(root,'rte').length?'eine geplante Route':childrenOf(root,'wpt').length?'Wegpunkte':null;
-    if(only)throw new FileProblem('Diese Datei enthält nur '+only+'. Öffne eine GPX-Datei mit einer Trackaufzeichnung.');
+    const only=childrenOf(root,'rte').length?say`Diese Datei enthält nur eine geplante Route.`:childrenOf(root,'wpt').length?say`Diese Datei enthält nur Wegpunkte.`:null;
+    if(only)throw new FileProblem(only+' '+say`Öffne eine GPX-Datei mit einer Trackaufzeichnung.`);
   }
   return {root,segments};
 }
 // What the file holds besides the track, for the summary before saving.
 function besides(root){
   const n=tag=>childrenOf(root,tag).length,list=[];
-  if(n('wpt'))list.push(n('wpt')===1?'1 Wegpunkt':n('wpt')+' Wegpunkte');
-  if(n('rte'))list.push(n('rte')===1?'1 Route':n('rte')+' Routen');
+  if(n('wpt'))list.push(n('wpt')===1?say`1 Wegpunkt`:say`${n('wpt')} Wegpunkte`);
+  if(n('rte'))list.push(n('rte')===1?say`1 Route`:say`${n('rte')} Routen`);
   return list.join(', ');
 }
 // What cannot go along. Totals of a track or a segment would be wrong after a change.
 const TOTALS=/(^|Track|Segment|Lap)(Stats|Statistics)/i;
 function losses(root){
-  const track=root.querySelector('trkseg')?.parentNode,list=converted.has(root)?[converted.get(root)]:[];
-  if(childrenOf(track,'trkseg').some(s=>childrenOf(s,'extensions').length)||childrenOf(track,'extensions').some(e=>[...e.children].some(c=>TOTALS.test(c.localName))))list.push('Gespeicherte Summen und Zusatzdaten ganzer Abschnitte fallen weg.');
-  if([root,...root.querySelectorAll('*')].some(harmful))list.push('Eingebetteter Programmcode fällt weg.');
+  const track=root.querySelector('trkseg')?.parentNode,list=converted.has(root)?[converted.get(root)()]:[];
+  if(childrenOf(track,'trkseg').some(s=>childrenOf(s,'extensions').length)||childrenOf(track,'extensions').some(e=>[...e.children].some(c=>TOTALS.test(c.localName))))list.push(say`Gespeicherte Summen und Zusatzdaten ganzer Abschnitte fallen weg.`);
+  if([root,...root.querySelectorAll('*')].some(harmful))list.push(say`Eingebetteter Programmcode fällt weg.`);
   return list;
 }
 // GPX 1.0 writes a link as two texts.
