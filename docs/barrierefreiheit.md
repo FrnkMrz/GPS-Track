@@ -1,4 +1,4 @@
-# Barrierefreiheit · Prüfbericht vom 26.12.2026
+# Barrierefreiheit · Prüfbericht vom 26.12.2026, ergänzt am 27.12.2026
 
 Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tastatur, Vergrößerung und nachgerechneten Kontrasten. Das ist eine eigene Prüfung, keine Zertifizierung.
 
@@ -16,6 +16,13 @@ Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tasta
 | Es gab keine Überschrift und keine benannten Knopfgruppen, die Karte hatte keine Rolle. | Ergänzt. Eine neue Streckenlänge wird angesagt. |
 | Falsche Dauern waren nur im Hinweistext erkennbar. | Das Feld selbst ist als fehlerhaft markiert und mit dem Hinweis verbunden. |
 | Die Karte bewegte sich trotz Systemeinstellung „Bewegung reduzieren“. | Zoomen und Nachlaufen dann ohne Animation. |
+| Punkte, Griffe und Lücken waren für Screenreader keine Knöpfe, Auswahl und aktives Ende nicht erkennbar. | Rolle, Name und Zustand ergänzt. |
+| Bei hohem Kontrast des Systems war nicht zu sehen, welcher Modus und welche Speicherart gewählt sind. | Eigene Darstellung mit der Markierungsfarbe des Systems. |
+| Rückfragen nutzten Fenster des Browsers, die sich dauerhaft abschalten lassen. | Eigene Rückfragen in der Seite, die sichere Antwort hat den Fokus. |
+| Zeitfelder galten schon vor der ersten Eingabe als falsch, Fehler bei Datum und Uhrzeit waren nicht am Feld erkennbar. | Einheitlich markiert, erst nach einer Eingabe. |
+| Der Hinweis im Speichermenü wurde bei jedem Buchstaben des Namens neu angesagt. | Nur noch bei geändertem Text. |
+
+Die Karte behält die Rolle „application“. Sonst fangen Screenreader die Pfeiltasten ab, mit denen sich die Karte verschieben lässt.
 
 ## Gemessene Kontraste
 
@@ -32,12 +39,12 @@ Aufgezeichnet, ergänzt, frei und Lücke unterscheiden sich auch durch die Linie
 
 ## Automatisch geprüft
 
-`npm test` lässt axe-core über Karte, Punktauswahl und Speichermenü laufen, bedient die App nur mit der Tastatur und prüft bei sechs weiteren Bildschirmgrößen von 320 × 256 bis 812 × 375, dass sich nichts überdeckt.
+`npm test` lässt axe-core einschließlich der Mindestgröße für Touchziele über Startauswahl, Rückfrage, Karte, Punktauswahl und Speichermenü laufen, bedient die App nur mit der Tastatur und prüft bei sechs weiteren Bildschirmgrößen von 320 × 256 bis 812 × 375, dass sich nichts überdeckt.
 
 ## Offen
 
 - Kein Test mit VoiceOver, TalkBack oder NVDA und nicht mit Menschen, die sie nutzen.
-- Nicht in Safari und Firefox und nicht auf echten Handys geprüft. Ebenso offen: hoher Kontrast unter Windows und die Darstellung bei Farbsehschwäche.
+- Nicht in Safari und Firefox und nicht auf echten Handys geprüft. Hoher Kontrast ist nur in Chromium nachgestellt, nicht unter Windows geprüft. Ebenso offen: die Darstellung bei Farbsehschwäche.
 - Der Karteninhalt selbst ist für Screenreader nicht erfassbar. Eine Punktliste neben der Karte fehlt. Bei vielen Punkten braucht es viele Tabulatorschritte.
 - Der Griff zum Einfügen misst 40 statt 44 Pixel. Größer fängt er Tipps auf den Weg daneben ab. WCAG verlangt 24.
 - Wege setzen nur über die Kartenmitte ist mit der Tastatur möglich, aber langsam. Eine Ortssuche gibt es nicht.

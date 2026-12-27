@@ -38,6 +38,7 @@ const server=http.createServer((q,r)=>{
  const run=async (width,mode)=>{
   const own=mode==='OpenFireMap',imagery='wmtsod1.bayernwolke.de';
   const page=await browser.newPage({hasTouch:true,viewport:{width,height:780}});
+  page.setDefaultTimeout(+process.env.WAIT||30000);
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
   let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
@@ -72,6 +73,25 @@ const server=http.createServer((q,r)=>{
   // A12: the page may only reach the four services. Whatever the browser blocks for that reason is a mistake.
   await page.exposeFunction('blocked',text=>errors.push('Von der Sicherheitsregel gesperrt: '+text));
   await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):blocked(e.effectiveDirective+' '+e.blockedURI)));
+  // Questions appear in the page. They are answered like those of the browser.
+  await page.exposeFunction('asked',text=>{dialogs.push('confirm '+text);return accept});
+  await page.addInitScript(()=>{
+    document.addEventListener('DOMContentLoaded',()=>{
+      const box=document.querySelector('#ask');
+      new MutationObserver(async()=>{
+        if(!box.open||window.byHand)return;
+        document.querySelector(await asked(document.querySelector('#askText').textContent)?'#askYes':'#askNo').click();
+      }).observe(box,{attributes:true,attributeFilter:['open']});
+    });
+    // A track of 1.91 km on field ways west of Schnaittach.
+    window.example=async()=>{
+      const ends=[[49.542,11.318],[49.5555,11.3224]];
+      await loadWays([ends]);
+      const [a,b]=ends.map(snap);
+      reset([{line:[a.point]},{line:route(a,b)}]);
+    };
+  });
+  const answered=()=>page.evaluate(async()=>{await asking});
   await page.goto(home);
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
@@ -80,18 +100,63 @@ const server=http.createServer((q,r)=>{
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
+  // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
+  assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
+  for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
+  for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
+  assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight}));
+  // The choice never hides the legal notice, also on a phone held sideways.
+  for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
+    await page.setViewportSize({width:w,height:h});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
+  }
+  await page.evaluate(axe);
+  const checked=()=>page.evaluate(async()=>(await axe.run({rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
+  assert.deepEqual(await checked(),[]);
+  const chooser=page.waitForEvent('filechooser');
+  await page.click('#startOpen');
+  await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
+  await page.waitForFunction(()=>/keine GPX-Datei/.test($('hint').textContent));
+  assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
+  await page.focus('#startNew');
+  await page.keyboard.press('Enter');
+  assert(await page.isHidden('#start')&&await page.isVisible('#tools'));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'map');
+  // Far away a tap or Enter comes closer instead of setting a point somewhere.
+  assert.match(await page.textContent('#hint'),/^Tippe auf deine Gegend/);
+  allowOsm=true;
+  for(let i=0;i<4&&await page.evaluate(()=>map.getZoom()<14);i++){
+    const old=await page.evaluate(()=>map.getZoom());
+    if(i)await page.keyboard.press('Enter');
+    else{const b=await page.locator('#map').boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/3)}
+    await page.waitForFunction(z=>map.getZoom()>z&&!map._animatingZoom,old);
+  }
+  assert.deepEqual(await page.evaluate(()=>[parts.length,map.getZoom()>=14,$('hint').textContent]),[0,true,'Setze deinen Startpunkt auf der Karte.']);
+  await page.evaluate(()=>map.setView([49.549,11.32],16,{animate:false}));
+  allowOsm=!own;if(own)hosts.delete('tile.openstreetmap.org');
+  // A05: the question stands in the page. The safe answer has the focus, Escape means no.
+  await page.evaluate(()=>{window.byHand=true;dirty=true});
+  await page.focus('#newTrack');await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>$('ask').open);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'askNo');
+  assert.deepEqual(await checked(),[]);
+  await page.keyboard.press('Escape');
+  await answered();
+  assert.deepEqual(await page.evaluate(()=>[dirty,document.activeElement.id]),[true,'newTrack']);
+  // An answer to a question about a track that has changed meanwhile changes nothing.
+  assert.equal(await page.evaluate(async()=>{const q=ask('?','Ja',parts);await new Promise(r=>setTimeout(r));const old=parts;parts=[];$('askYes').click();const a=await q;parts=old;return a}),false);
+  await page.evaluate(()=>{delete window.byHand;dirty=false});
   if(down){
     // A04: without the ways nothing happens silently. Free drawing works, and the next tap tries again.
-    await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('konnten nicht geladen werden'));
-    assert.equal(await page.evaluate(()=>parts.length),0);
     await page.evaluate(async()=>{magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;await add([49.554,11.354])});
     assert.match(await page.textContent('#hint'),/Wege konnten nicht geladen werden.*„Frei“/);
     assert.equal(await page.evaluate(()=>parts.length),2);
     down=false;
     await page.evaluate(async()=>{await add([49.554,11.354])});
     assert.deepEqual(await page.evaluate(()=>[parts.length,parts[2].free]),[3,true]);
-    await page.evaluate(async()=>{reset([]);await example()});
   }
+  await page.evaluate(async()=>{dirty=false;reset([]);await example()});
   await page.waitForFunction(()=>document.querySelector('#km').textContent==='1,91');
   // Edits wait for their ways and keep the order of the taps. Undo and a new track cancel them.
   assert.deepEqual(await page.evaluate(async()=>{
@@ -102,11 +167,10 @@ const server=http.createServer((q,r)=>{
     counts.push(parts.length,parts.at(-1).free,parts.at(-2).free);
     $('undo').click();$('undo').click();counts.push(parts===before);
     forget();
-    const c=add([49.554,11.354]);reset([]);await c;counts.push(parts.length);
+    const c=add([49.554,11.354]);await reset([]);await c;counts.push(parts.length);
     return counts;
   }),[2,4,true,false,true,0]);
   // A tap keeps the end it was made for, even if the other end is chosen while its ways load.
-  // Taps made before the example is ready replace it.
   assert.deepEqual(await page.evaluate(async()=>{
     const forget=()=>{nodes.clear();edges.clear();loaded.clear();borders.clear()};
     magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;
@@ -114,14 +178,9 @@ const server=http.createServer((q,r)=>{
     forget();
     const tap=add([49.554,11.354]);atStart=true;render();await tap;
     const result=[JSON.stringify(parts[1])===old,parts.length,atStart];
-    dirty=false;reset([]);forget();
-    const shown=example();magnetic=false;
-    const taps=[add([49.55,11.35]),add([49.551,11.351])];
-    await shown;await Promise.all(taps);
-    result.push(parts.length,parts[1].free);
     dirty=false;reset([]);
     return result;
-  }),[true,3,true,2,true]);
+  }),[true,3,true]);
   // A14: 30 km without asking, up to 100 km after one confirmation. A recording does not count.
   dialogs=[];accept=false;
   const drawTo=(...lats)=>page.evaluate(async lats=>{magnetic=false;for(const lat of lats)await add([lat,11.35]);return parts.length},lats);
@@ -216,7 +275,7 @@ const server=http.createServer((q,r)=>{
   }
   async function repairs(){
     // A04: a recording that ends beside a path continues along the path.
-    await page.click('#newTrack');
+    await page.click('#newTrack');await answered();
     const track=await page.evaluate(()=>{
       const a=snap([49.554,11.354]),b=snap([49.559,11.365]);
       return route(a,b).slice(0,20).map(([lat,lon])=>[lat+0.00005,lon+0.00003]);
@@ -247,11 +306,11 @@ const server=http.createServer((q,r)=>{
     // A05: a measured point moves only after confirmation.
     await page.click('#free');
     accept=false;dialogs=[];
-    await dragLast(0,-45);
+    await dragLast(0,-45);await answered();
     assert.equal(dialogs.length,1);
     assert.equal(await state(),opened);
     accept=true;
-    await dragLast(0,-45);
+    await dragLast(0,-45);await answered();
     assert.notEqual(await state(),opened);
     // A02: a moved measurement is no longer recorded, undo brings it back.
     assert.deepEqual(await kinds(),[2,0,2]);
@@ -273,7 +332,8 @@ const server=http.createServer((q,r)=>{
     assert.equal(await state(),opened);
     assert.equal(await page.locator('.anchor').first().evaluate(e=>e.classList.contains('last')),true);
     assert.equal(await page.locator('.anchor.last').count(),1);
-    const ahead=await page.evaluate(()=>{
+    accept=false;dialogs=[];
+    const ahead=await page.evaluate(async()=>{
       const old=parts[1].line[0];
       add(snap([49.559,11.365]).point);
       const routed=parts.map(p=>p.line);
@@ -281,17 +341,16 @@ const server=http.createServer((q,r)=>{
       const xml=parts.flatMap((p,i)=>i?p.line.slice(1):p.line);
       const recordedAnchors=document.querySelectorAll('.anchor.recorded').length;
       // The recorded start is still protected inside the longer track.
-      const before=JSON.stringify(parts),ask=window.confirm;let asked=0;
-      window.confirm=()=>{asked++;return false};
-      moveAnchor(2,[49.5561,11.3601]);
-      window.confirm=ask;
-      return {old,routed,first:xml[0],kept:JSON.stringify(parts[3]),removable:removable(2),asked,same:before===JSON.stringify(parts),count:parts.length,recordedAnchors};
+      const before=JSON.stringify(parts);
+      await moveAnchor(2,[49.5561,11.3601]);
+      return {old,routed,first:xml[0],kept:JSON.stringify(parts[3]),removable:removable(2),same:before===JSON.stringify(parts),count:parts.length,recordedAnchors};
     });
     assert.deepEqual(ahead.routed[1].at(-1),ahead.old);
     assert.deepEqual(ahead.routed[1][0],ahead.routed[0][0]);
     assert.deepEqual(ahead.first,[49.5601,11.3661]);
     assert.equal(ahead.kept,recorded);
-    assert.deepEqual([ahead.removable,ahead.asked,ahead.same,ahead.count,ahead.recordedAnchors],[false,1,true,4,2]);
+    assert.deepEqual([ahead.removable,dialogs.length,ahead.same,ahead.count,ahead.recordedAnchors],[false,1,true,4,2]);
+    accept=true;
     // A05: start and stop stay at the ends, whichever end is active.
     assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.anchor')].map(e=>['start','stop','last'].filter(c=>e.classList.contains(c)).join())),['start,last','','','stop']);
     await page.click('#undo');await page.click('#undo');
@@ -459,7 +518,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await landOpacity(),1);
   assert.equal(await page.locator('.aerial').count(),0);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
-  await page.click('#newTrack');
+  await page.click('#newTrack');await answered();
   assert.equal(await page.evaluate(()=>parts.length),0);
   assert.equal(await page.locator('.anchor.start,.anchor.stop').count(),0);
   await page.evaluate(async()=>{await example()});
@@ -1109,7 +1168,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{dirty=false;reset([])});
     await hang();
     assert.equal(await page.evaluate(()=>waiting),1);
-    await page.click('#newTrack');
+    await page.click('#newTrack');await answered();
     await sketch();
     await page.waitForFunction(()=>parts.length===2&&!waiting,null,{timeout:2000});
     await settled();
@@ -1169,11 +1228,6 @@ const server=http.createServer((q,r)=>{
     assert(await page.isHidden('#saveDialog'));
     await page.click('#save',{timeout:2000});
     assert.equal((await points((await download()).bytes)).length,4);
-    // The example loads beside the taps and never replaces them.
-    await page.evaluate(()=>{dirty=false;reset([]);example()});
-    await sketch();
-    assert.deepEqual(await page.evaluate(()=>[parts.length,waiting]),[2,0]);
-    await settled();
     await page.evaluate(()=>{loadWays=realLoad});
   }
   // Issue 45: an added way needs time. As a course without times it can always be saved.
@@ -1240,11 +1294,11 @@ const server=http.createServer((q,r)=>{
     await page.click('#save');
     assert.deepEqual(await entries(),mine);
     await page.click('#cancelSave');
-    await page.evaluate(()=>{const ask=confirm;confirm=()=>false;$('newTrack').click();confirm=ask});
+    accept=false;await page.click('#newTrack');await answered();accept=true;
     await page.click('#save');
     assert.deepEqual(await entries(),mine);
     await download();
-    await page.click('#newTrack');
+    await page.click('#newTrack');await answered();
     await draw(49.56);
     await page.click('#save');
     assert.deepEqual(await entries(),fresh);
@@ -1273,7 +1327,7 @@ const server=http.createServer((q,r)=>{
   await page.evaluate(()=>{dirty=false});
   await page.setInputFiles('#file',{name:'test.gpx',mimeType:'application/gpx+xml',buffer:bytes});
   await page.waitForFunction(km=>document.querySelector('#km').textContent===km&&document.querySelector('#hint').textContent.startsWith('Datei geladen'),km);
-  await page.click('#newTrack');
+  await page.click('#newTrack');await answered();
   await page.click('#free');
   await page.focus('#map');
   await page.keyboard.press('Enter');
@@ -1308,8 +1362,40 @@ const server=http.createServer((q,r)=>{
     }
     await side.close();
   }
+  // A11: points are buttons with a name. The chosen one is marked, the growing end is named.
+  {
+    await page.evaluate(()=>{dirty=false;reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.552,11.352]],free:true},{line:[[49.552,11.352],[49.554,11.35]],free:true}])});
+    const buttons=()=>page.evaluate(()=>[...document.querySelectorAll('.anchor,.handle')].map(e=>[e.getAttribute('role'),e.ariaLabel,e.ariaPressed]));
+    const list=await buttons();
+    assert(list.length>=3&&list.every(([role,name])=>role==='button'&&/^Punkt /.test(name)),JSON.stringify(list));
+    assert.deepEqual(list.filter(([,name])=>/hier geht es weiter$/.test(name)).map(([,name])=>/Ende/.test(name)),[true]);
+    await page.locator('.anchor').nth(1).click();
+    assert.deepEqual((await buttons()).filter(b=>b[2]==='true').map(b=>b[1]),['Punkt 2 verschieben']);
+    // High contrast of the system: what is chosen still looks different.
+    await page.emulateMedia({forcedColors:'active'});
+    const look=ids=>page.evaluate(ids=>ids.map(s=>{const c=getComputedStyle(document.querySelector(s));return c.backgroundColor+c.borderColor}),ids);
+    let [on,off]=await look(['#tools [aria-pressed=true]','#tools [aria-pressed=false]']);
+    assert.notEqual(on,off);
+    await page.click('#save');
+    [on,off]=await look(['.pick:has(:checked)','.pick:not(:has(:checked))']);
+    assert.notEqual(on,off);
+    await page.emulateMedia({forcedColors:'none'});
+    // Nothing is called wrong before somebody has been there.
+    await page.locator('input[value=activity]').check();
+    const wrong=()=>page.evaluate(()=>[...document.querySelectorAll('#saveForm [aria-invalid=true]')].map(e=>e.id));
+    assert.deepEqual(await wrong(),[]);
+    await page.locator('#startTime').fill('08:00');
+    await page.locator('#endTime').fill('08:00');
+    assert.deepEqual(await wrong(),['startTime','endTime']);
+    // Typing the name says nothing new.
+    const said=await page.evaluate(()=>{window.said=0;new MutationObserver(()=>said++).observe($('saveNote'),{childList:true,characterData:true,subtree:true})}).then(async()=>{await page.locator('#trackName').pressSequentially('abc');return page.evaluate(()=>said)});
+    assert.equal(said,0);
+    assert.equal(await page.locator('fieldset legend').textContent(),'Speichern als');
+    await page.click('#cancelSave');
+    await page.evaluate(()=>{dirty=false;reset([])});
+  }
   await page.evaluate(axe);
-  const accessible=async()=>assert.deepEqual(await page.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '))),[]);
+  const accessible=async()=>assert.deepEqual(await checked(),[]);
   await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   await accessible();
   // The very first point can be selected too, moved and removed.

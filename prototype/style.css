@@ -36,6 +36,16 @@ i{border-left:1px solid #dddcd9;height:24px;margin:0 5px}
 .dock button[aria-pressed=true]{background:var(--active);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .point{display:flex;gap:8px}
 [hidden]{display:none!important}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The first choice: the map lies empty behind it. */
+#start{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,100% - 32px);padding:22px;display:grid;gap:12px}
+#start h2{margin:0;font-size:20px;letter-spacing:-.4px}
+#start p{margin:0;font-size:13px;line-height:1.45;color:#5a6170}
+#start button{height:50px;font-size:15px}
+#start a{color:#3a45d6}
+#startNew{border:1.5px solid #8a909c}
+body:not(.starting) #start,.starting :is(.summary,.layers,.zoom,#tools){display:none}
+#hint:empty{padding:0;box-shadow:none}
 .leaflet-control-attribution{font-size:10px}
 @media(max-width:720px){
 header{height:58px;padding:0 9px;gap:4px}
@@ -58,7 +68,7 @@ i{margin:0 2px}
 
 /* The same size on every screen, whatever the credits do. */
 .legal a{display:inline-block;font-size:12px;line-height:24px;padding:0 4px}
-@media(max-width:365px){.brand div{position:absolute;clip-path:inset(50%)}header button{padding:0 6px}}
+@media(max-width:365px){.brand div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header button{padding:0 6px}}
 .anchor{display:grid;place-items:center;cursor:grab}
 .anchor:active{cursor:grabbing}
 .anchor::before{content:'';width:12px;height:12px;border:3px solid white;border-radius:50%;background:#d6006e;box-shadow:0 1px 5px #0005}
@@ -82,6 +92,11 @@ i{margin:0 2px}
 /* Save dialog: a sheet at the bottom on phones, a card at the right on wide screens. */
 dialog{border:none;color:inherit;background:white;width:420px;max-width:none;max-height:calc(100dvh - 24px);margin:auto 40px auto auto;padding:22px;border-radius:22px;box-shadow:0 12px 50px #20242f59}
 dialog::backdrop{background:#20242f59}
+dialog,dialog::backdrop{overscroll-behavior:contain}
+#ask{margin:auto}
+dialog #askText{font-size:16px;color:inherit;margin-bottom:18px}
+#askNo{border:1.5px solid #8a909c}
+fieldset{border:none;margin:0;padding:0;min-width:0}
 dialog form,#newTimes{display:grid;gap:14px}
 dialog h2{margin:0;font-size:20px;letter-spacing:-.4px}
 dialog p{margin:0;font-size:13px;line-height:1.45;color:#5a6170}
@@ -113,7 +128,7 @@ dialog p.error{color:#b3261e;font-weight:600}
 .actions{display:grid;grid-template-columns:auto 1fr;gap:10px}
 .actions button{height:48px}
 #cancelSave{border:1.5px solid #d4d5d9;padding:0 18px}
-@media(max-width:720px){dialog{width:100%;margin:auto 0 0;padding:18px;border-radius:22px 22px 0 0}}
+@media(max-width:720px){dialog,#ask{width:100%;margin:auto 0 0;padding:18px;border-radius:22px 22px 0 0}}
 /* A break in the recording. The button closes it. */
 .gap{display:grid;place-items:center;border:none;background:none}
 .gap span{white-space:nowrap;background:white;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:5px 11px;font:700 13px/1.2 inherit;font-family:inherit;box-shadow:0 2px 8px #20242f40}
@@ -135,6 +150,10 @@ main :focus-visible{outline-offset:0;box-shadow:0 0 0 6px white}
 .group{grid-column:1/3}
 .zoom{display:flex;bottom:calc(var(--credit,12px) + 24px)}
 }
+@media(max-height:520px) and (min-width:500px){
+#start{width:min(520px,100% - 32px);padding:16px 20px;grid-template-columns:1fr 1fr;top:calc(50% - var(--credit,12px)/2)}
+#start h2,#start p{grid-column:1/3}
+}
 /* Too small for all of it at once. The page scrolls instead of stacking the controls. */
 @media(max-height:520px) and (max-width:499px){
 body{height:auto}
@@ -145,6 +164,13 @@ main{flex:none;height:500px}
 #cutAt{grid-column:1/3}
 .zoom{display:block;bottom:calc(var(--credit,12px) + 205px)}
 }
-@media(forced-colors:active){.anchor::before,.anchor::after,.handle::before,#facts dt::before{forced-color-adjust:none}}
+/* High contrast: the system drops shadows and backgrounds, so borders and its own marking colour show what is chosen. */
+@media(forced-colors:active){
+.anchor::before,.anchor::after,.handle::before,#facts dt::before{forced-color-adjust:none}
+button,.card,#hint,dialog{border:1px solid ButtonText}
+main button[aria-pressed=true],.pick:has(:checked){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight;box-shadow:none}
+.pick:has(:checked) span{color:inherit}
+button:disabled{opacity:1;color:GrayText;border-color:GrayText}
+}
 /* A file is being dragged over the page. */
 .dropping main::after{content:'GPX-Datei hier ablegen';position:absolute;inset:12px;z-index:2000;display:grid;place-items:center;border:3px dashed #20242f;border-radius:20px;background:#ffffffd9;color:#20242f;font-size:20px;font-weight:700;pointer-events:none}
