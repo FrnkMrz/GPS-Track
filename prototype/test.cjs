@@ -48,7 +48,8 @@ const server=http.createServer((q,r)=>{
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
   let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
-  const terrainPaths=[];
+  const terrainPaths=[],searches=[];
+  let places=null;
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
   // WebKit reports a repeated measurement of the credit line as an error. It is only put off to the next picture.
   page.on('pageerror',e=>{if(!/^ResizeObserver loop completed/.test(e.message))errors.push(e.message)});
@@ -72,12 +73,16 @@ const server=http.createServer((q,r)=>{
       terrainPaths.push(url.pathname+url.search);
       return heightsAllowed==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:terrain});
     }
+    if(url.hostname==='nominatim.openstreetmap.org'&&places){
+      searches.push([url.pathname,Object.fromEntries(url.searchParams),r.request().headers().referer,Date.now()]);
+      return places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
+    }
     if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
     if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
-  // A12: the page may only reach the four services. Whatever the browser blocks for that reason is a mistake.
+  // A12: the page may only reach the five services. Whatever the browser blocks for that reason is a mistake.
   await page.exposeFunction('blocked',text=>errors.push('Von der Sicherheitsregel gesperrt: '+text));
   await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>window.expected?expected.push(e.effectiveDirective):// WebKit also reports what it blocks while an opened file is read. The files with foreign code here are meant to be blocked.
     !(e.effectiveDirective==='style-src-attr'&&/\/gpx\.js$/.test(e.sourceFile))&&blocked(e.effectiveDirective+' '+e.blockedURI)));
@@ -1872,6 +1877,101 @@ const server=http.createServer((q,r)=>{
     for(let n=0;n<100&&expected.length<2;n++)await new Promise(done=>setTimeout(done,20));
     const result=[expected,!!window.foreign];delete window.expected;return result;
   }),[['script-src-elem','connect-src'],false]);
+  // A18: on an empty map to the own place or to a named one. Nothing is asked for before a button is tapped.
+  {
+    const small=page.viewportSize(),shown=()=>page.evaluate(()=>['here','locate','find'].filter(id=>$(id).offsetWidth));
+    const at=(point,zoom)=>page.waitForFunction(([p,z])=>map.distance(map.getCenter(),p)<60&&map.getZoom()===z,[point,zoom]);
+    const empty=()=>page.evaluate(()=>{dirty=false;reset([]);home();render()});
+    // The answer of the browser is simulated: a place with its accuracy, or an error.
+    await page.evaluate(()=>{window.asks=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(done,failed){asks++;const now=window.gps;if(now==='later')window.answer=done;else setTimeout(()=>now.code?failed(now):done({coords:now}))}}})});
+    await page.evaluate(()=>{render()});
+    assert(await page.evaluate(()=>parts.length>0));
+    assert.deepEqual(await shown(),[]);
+    await empty();
+    assert.deepEqual([await shown(),await page.evaluate(()=>asks),searches],[['locate','find'],0,[]]);
+    assert.deepEqual(await checked(),[]);
+    // Refused, not found, and only roughly known.
+    for(const [gps,hint] of [[{code:1},/nicht erlaubt.*„Ort suchen“/],[{code:3},/nicht bestimmen/],[{latitude:49.557,longitude:11.36,accuracy:2500},/nur auf etwa 2,50 km genau/]]){
+      await page.evaluate(gps=>{window.gps=gps},gps);
+      await page.click('#locate');
+      await page.waitForFunction(hint=>new RegExp(hint).test($('hint').textContent),hint.source);
+      assert.deepEqual(await shown(),['locate','find']);
+    }
+    await at([49.557,11.36],14);
+    // Exact enough to begin right there. The first point is on the way beside it.
+    await page.evaluate(()=>{window.gps={latitude:49.554,longitude:11.354,accuracy:12}});
+    await page.click('#locate');
+    await at([49.554,11.354],16);
+    assert.match(await page.textContent('#hint'),/auf etwa 12 m genau/);
+    assert.deepEqual(await shown(),['here','find']);
+    assert.equal(await page.locator('.here-spot').count(),1);
+    assert.deepEqual(await checked(),[]);
+    for(const [w,h] of [[320,256],[320,568],[568,320],[640,400],[812,375],[small.width,small.height]]){
+      await page.setViewportSize({width:w,height:h});
+      await page.waitForFunction(()=>map.getSize().y===$('map').offsetHeight&&map.getSize().x===$('map').offsetWidth);
+      assert.deepEqual(await page.evaluate(()=>{
+        const boxes=[...document.querySelectorAll('header button,main button,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&!e.closest('.leaflet-control-attribution button')&&e.id!=='profile').map(e=>[e.id||e.className,e.getBoundingClientRect()]),bad=[];
+        boxes.forEach(([a,x],i)=>{
+          if(x.left<0||x.right>innerWidth+.5||/^(here|locate|find)$/.test(a)&&x.height<43.9)bad.push(a);
+          for(const [b,y] of boxes.slice(i+1))if(x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1)bad.push(a+' × '+b);
+        });
+        return bad;
+      }),[],w+'x'+h);
+    }
+    await page.click('#here');
+    await page.waitForFunction(()=>parts.length===1);
+    assert(await page.evaluate(()=>distance(parts[0].line[0],[49.554,11.354])<=30));
+    assert.deepEqual([await shown(),await page.locator('.here-spot').count(),await page.evaluate(()=>document.activeElement.id)],[[],0,'map']);
+    // An answer that comes after the first point moves nothing.
+    await empty();
+    await page.evaluate(()=>{window.gps='later'});
+    await page.click('#locate');
+    await page.evaluate(()=>{magnetic=false;map.setView([49.557,11.36],15,{animate:false});return add([49.557,11.36])});
+    await page.evaluate(()=>answer({coords:{latitude:48,longitude:11,accuracy:5}}));
+    await at([49.557,11.36],15);
+    assert.equal(await page.evaluate(()=>parts.length),1);
+    // The search asks only when it is told to, and nothing twice.
+    await empty();
+    const ask=async(text,answer)=>{places=answer;await page.fill('#findText',text);await page.press('#findText','Enter')};
+    const note=text=>page.waitForFunction(text=>$('findNote').textContent===text,text);
+    await page.locator('#find').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'findText');
+    assert.deepEqual(await checked(),[]);
+    const town={lat:'49.557',lon:'11.36',name:'Schnaittach',display_name:'Schnaittach, Landkreis Nürnberger Land, Bayern, Deutschland',boundingbox:['49.55','49.565','11.35','11.37']};
+    const evil={lat:'49.554',lon:'11.354',name:'<img src=x onerror=alert(1)>',display_name:'<b>x</b>',boundingbox:['49.5539','49.5541','11.3539','11.3541']};
+    await ask('ab',[town]);
+    await note('Gib mindestens drei Zeichen ein.');
+    assert.equal(searches.length,0);
+    await ask('Schnaittach',[town,evil]);
+    await note('2 Treffer');
+    assert.deepEqual(searches[0].slice(0,2),['/search',{format:'jsonv2',limit:'5','accept-language':'de',q:'Schnaittach'}]);
+    assert.equal(new URL(searches[0][2]).origin+'/',home);
+    assert.deepEqual(await page.locator('#hits button').allTextContents(),['Schnaittach Landkreis Nürnberger Land, Bayern, Deutschland','<img src=x onerror=alert(1)> <b>x</b>']);
+    assert.equal(await page.locator('#hits img').count(),0);
+    assert.deepEqual(await checked(),[]);
+    await ask('schnaittach',[town]);
+    await note('2 Treffer');
+    assert.equal(searches.length,1);
+    await ask('Nirgendwo',[]);
+    await note('Nichts gefunden. Prüfe die Schreibweise oder nimm den Ort dazu.');
+    await ask('Schnaittach Markt','defekt');
+    await note('Die Suche antwortet nicht. Versuche es später noch einmal oder verschiebe die Karte.');
+    // A failure is not kept, and there is at least a second between two requests.
+    await ask('Schnaittach Markt',[town]);
+    await note('1 Treffer');
+    assert.equal(searches.length,4);
+    assert(searches.slice(1).every((s,i)=>s[3]-searches[i][3]>=900));
+    await page.locator('#hits button').first().press('Enter');
+    await page.waitForFunction(()=>!$('findDialog').open&&map.getZoom()>=14&&map.getZoom()<=16&&map.distance(map.getCenter(),[49.557,11.36])<60);
+    await page.waitForFunction(()=>document.activeElement.id==='map');
+    assert.deepEqual([await page.textContent('#hint'),await shown(),await page.evaluate(()=>document.activeElement.id)],['Schnaittach gefunden. Tippe auf deinen Start.',['locate','find'],'map']);
+    // Cancelled: back on the button, the map stays.
+    await page.locator('#find').press('Enter');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.activeElement.id==='find');
+    places=null;hosts.delete('nominatim.openstreetmap.org');
+    await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
+  }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){
     const box=await page.locator('.legal a',{hasText:name}).boundingBox();

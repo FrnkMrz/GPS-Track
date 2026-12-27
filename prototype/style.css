@@ -39,6 +39,14 @@ i{border-left:1px solid #dddcd9;height:24px;margin:0 5px}
 /* Three buttons on a narrow phone with a wide font: the text takes two lines. */
 .point button{white-space:normal;line-height:1.2}
 [hidden]{display:none!important}
+/* The own place or the one that was looked for. */
+.here-spot::before{content:'';display:block;width:14px;height:14px;margin:2px;border:3px solid white;border-radius:50%;background:#3a45d6;box-shadow:0 0 0 2px #3a45d6,0 1px 5px #0005}
+#hits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#hits:empty,#findNote:empty{display:none}
+#hits button{display:block;width:100%;text-align:left;padding:8px 12px;border:1.5px solid #8a909c;font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#hits span{display:block;font-size:12.5px;font-weight:400;color:#5a6170}
+dialog #findInfo{font-size:12px}
+#findInfo a{color:#3a45d6}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The first choice: the map lies empty behind it. */
 #start{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,100% - 32px);padding:22px;display:grid;gap:22px}

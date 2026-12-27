@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const icons={
   close:'M6 6l12 12M18 6L6 18',plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  locate:'M12 2v4m0 12v4M2 12h4m12 0h4M6 12a6 6 0 1 0 12 0 6 6 0 1 0-12 0',find:'M4 10.5a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15.5 15.5 21 21',
   open:'M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
   pen:'M3 21l5-1L21 7l-4-4L4 16ZM14 6l4 4',route:'M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 8v1a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v1m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
