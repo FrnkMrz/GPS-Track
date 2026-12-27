@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const icons={
-  plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  close:'M6 6l12 12M18 6L6 18',plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   open:'M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
   pen:'M3 21l5-1L21 7l-4-4L4 16ZM14 6l4 4',route:'M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 8v1a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v1m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
@@ -354,6 +354,14 @@ function activeEnd(start=atStart,spot=inGap){
   const j=gapAt(spot);
   return j<0?outerEnd(start):{point:parts[j].line[spot.back?1:0],part:parts[spot.back?j+1:j-1]||{},gap:j};
 }
+// Back to where a tap on the recording means that place again. The keyboard has Escape for it, a phone needs something to tap.
+function unpick(){
+  inGap=null;extending=false;
+  // On a recording the next tap is about the recording again. A planned way goes on where it did.
+  if(replaceable())atStart=false;
+  render(replaceable()?say`Tippe auf die Strecke, um dort ein Stück zu ersetzen, oder auf ein Ende zum Verlängern.`:say`Auswahl aufgehoben.`);
+}
+$('unpick').onclick=()=>{unpick();$('map').focus({preventScroll:true})};
 const outerEnd=start=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
   const refocus=keepFocus();
@@ -379,9 +387,10 @@ function render(message,pick=null){
     }
   }
   let shown=0;
-  const draggable=!viewing();
+  // A recording nobody works on has no marked end.
+  const draggable=!viewing(),calm=!extending&&replaceable();
   parts.forEach((p,i)=>{
-    const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
+    const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):!calm&&(atStart?start:end);
     // The other side of the gap that is being drawn. A tap on it joins the recording again.
     const goal=!!inGap&&i===(inGap.back?gap-1:gap);
     // A rest needs no points to drag. Start, end and points beside an open gap stay reachable.
@@ -398,6 +407,7 @@ function render(message,pick=null){
     }).addTo(drawing);
     onPress(marker,()=>{
       if(goal)return closeGap(gap);
+      if(i===selected)return unpick();
       drawFrom(i);
       render(inGap?say`„Verbinden“ schließt die Lücke gerade. Oder setze Punkte bis zum rosa umrandeten Punkt.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt verlängert hier.`:say`Ende ausgewählt. Der nächste Punkt verlängert hier.`)+(cuttable(i)?' '+say`Zu viel aufgezeichnet? „Kürzen“.`:''):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
@@ -416,6 +426,7 @@ function render(message,pick=null){
     });
   });
   showHandles();
+  $('unpick').hidden=selected===null&&!inGap&&!(extending&&replaceable());
   $('move').hidden=selected===null;
   $('move').ariaPressed='false';
   $('join').hidden=joinable()<0;
@@ -650,7 +661,7 @@ function cuttable(i){
 const trackLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((sum,s)=>s.kind==='gap'?sum:sum+lineLength(s.line),0);
 function openCutPanel(name,done){
   selected=null;
-  for(const id of ['join','move','cut','replace','lay','remove','tools'])$(id).hidden=true;
+  for(const id of ['unpick','join','move','cut','replace','lay','remove','tools'])$(id).hidden=true;
   $('cutPanel').hidden=false;
   $('cutPanel').ariaLabel=name;
   $('cutDone').textContent=done;
@@ -859,8 +870,14 @@ function pickRange(passes){
   showCut();
 }
 const nothingCut=()=>cutting.range||cutting.lay?say`Nichts geändert.`:say`Nichts abgeschnitten.`;
-$('cutCancel').onclick=()=>render(nothingCut());
+function dropCut(){
+  const message=nothingCut();
+  if(cutting.lay)extending=atStart=false;
+  render(message);
+}
+$('cutCancel').onclick=dropCut;
 $('cutDone').onclick=()=>{
+  if(cutting.lay)extending=atStart=false;
   if(cutting.lay)return commitParts(cutting.next,say`Aufzeichnung auf Wege gelegt. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.`);
   if(!cutting.range)return commitCut();
   const {next,less,isNew}=cutting,gap=next.find(isNew);
@@ -871,8 +888,7 @@ $('cutDone').onclick=()=>{
 const commitCut=()=>commitParts(cutting.next,say`${far(cutting.less)} abgeschnitten. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.`);
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||selected===null&&!cutting||document.querySelector('dialog[open]'))return;
-  if(!cutting){inGap=null;extending=false}
-  render(cutting?nothingCut():say`Auswahl aufgehoben.`);
+  if(cutting)dropCut();else unpick();
   $('map').focus({preventScroll:true});
 });
 // Delete removes the chosen point without asking, because undo has a key too. In a dialog or a field the keys keep their usual meaning.

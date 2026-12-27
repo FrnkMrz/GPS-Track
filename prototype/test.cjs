@@ -1465,6 +1465,24 @@ const server=http.createServer((q,r)=>{
       await preview();
       await page.click('#cutDone');
       assert(await page.evaluate(()=>parts.flatMap(p=>p.line).every(p=>snap(p).offset<.1)));
+      // A07: laid on the ways nothing is chosen and no end is marked. A tap on the line begins a break, without a keyboard.
+      {
+        const marked=()=>page.evaluate(()=>[selected,document.querySelectorAll('.anchor.last,.anchor.selected').length,$('unpick').hidden,document.querySelector('.point button:not([hidden])')?.id??null]);
+        const tapLine=()=>page.evaluate(()=>{const n=parts.length,l=parts.find(p=>p.source&&p.line.length>1).line;map.fire('click',{latlng:L.latLng(l[l.length>>1])});const r=[!!cutting?.range,parts.length===n];if(cutting)$('cutCancel').click();return r});
+        assert.deepEqual(await marked(),[null,0,true,null]);
+        assert.deepEqual(await tapLine(),[true,true]);
+        for(const end of ['start','stop'])for(const way of ['button','again']){
+          const anchor=page.locator('.anchor.'+end);
+          await anchor.press('Enter');
+          const chosen=await marked();
+          assert.deepEqual(chosen.slice(1),[1,false,'unpick'],end);
+          assert.deepEqual(await page.evaluate(()=>[$('unpick').offsetWidth,$('unpick').offsetHeight]),[44,44]);
+          if(way==='button')await page.click('#unpick');else await anchor.press('Enter');
+          assert.deepEqual(await marked(),[null,0,true,null],end+' '+way);
+          assert.match(await page.textContent('#hint'),/^Tippe auf die Strecke, um dort ein Stück zu ersetzen/);
+          assert.deepEqual(await tapLine(),[true,true],end+' '+way);
+        }
+      }
       const laid=await saved(),own=laid.filter(p=>whole.some(q=>q.time===p.time));
       assert.deepEqual(own.map(p=>[p.time,p.tags]),whole.map(p=>[p.time,p.tags]));
       assert(own.every((p,i)=>Math.hypot((p.at[0]-whole[i].at[0])*111320,(p.at[1]-whole[i].at[1])*72200)<12));
@@ -2289,8 +2307,8 @@ const server=http.createServer((q,r)=>{
       // The panel ends inside the page, the map keeps some room.
       assert.deepEqual(await page.evaluate(()=>[$('profilePanel').getBoundingClientRect().bottom<=innerHeight+1,$('map').offsetHeight>=90,document.documentElement.scrollWidth<=innerWidth]),[true,true,true],w+'x'+h+' Profil '+await page.evaluate(()=>$('map').offsetHeight));
     }else if(cut)await page.evaluate(id=>{render('',0);if($('replace').hidden)throw Error('Knopf fehlt');if(id!=='Ende')$(id).onclick()},cut);
-    // Fonts differ from phone to phone. The four buttons also fit into two rows with much wider letters.
-    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===4&&new Set(b.map(x=>x.top)).size<=2&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.height<=48)}),w+'x'+h+' breite Schrift');
+    // Fonts differ from phone to phone. The five buttons also fit into two rows with much wider letters.
+    if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===5&&new Set(b.map(x=>x.top)).size<=2&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view'&&e.id!=='profile').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
