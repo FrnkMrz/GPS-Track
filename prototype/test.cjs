@@ -91,7 +91,7 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.querySelector('#km').textContent==='1,91');
   // Edits wait for their ways and keep the order of the taps. Undo and a new track cancel them.
   assert.deepEqual(await page.evaluate(async()=>{
-    const before=parts,forget=()=>{nodes.clear();edges.length=0;loaded.clear();borders.clear()},counts=[];
+    const before=parts,forget=()=>{nodes.clear();edges.clear();loaded.clear();borders.clear()},counts=[];
     forget();
     const a=add([49.554,11.354]);magnetic=false;const b=add([49.5541,11.3545]);magnetic=true;
     counts.push(parts.length);await a;await b;
@@ -104,7 +104,7 @@ const server=http.createServer((q,r)=>{
   // A tap keeps the end it was made for, even if the other end is chosen while its ways load.
   // Taps made before the example is ready replace it.
   assert.deepEqual(await page.evaluate(async()=>{
-    const forget=()=>{nodes.clear();edges.length=0;loaded.clear();borders.clear()};
+    const forget=()=>{nodes.clear();edges.clear();loaded.clear();borders.clear()};
     magnetic=false;await add([49.55,11.35]);await add([49.551,11.351]);magnetic=true;
     const old=JSON.stringify(parts[1]);
     forget();
@@ -354,6 +354,62 @@ const server=http.createServer((q,r)=>{
     return result;
   });
   assert.deepEqual(free,{moved:[49.21,11.01],count:2,free:true});
+  // A04, A05: where a way and a free part meet, removing the point never turns the way into a straight line unasked.
+  {
+    const mixed=follow=>page.evaluate(follow=>{
+      const a=snap([49.554,11.354]),b=snap([49.559,11.365]),line=route(a,b),end=[line.at(-1)[0]+.0001,line.at(-1)[1]+.0009];
+      window.kept??=[parts,past,future,dirty];
+      parts=[{line:[a.point]},{line,free:false},{line:[line.at(-1),end],free:true}];past=[];future=[];magnetic=follow;atStart=false;render();
+      return {near:snap(end).offset<30,way:lineLength(line)};
+    },follow);
+    const now=()=>page.evaluate(()=>({count:parts.length,free:parts[1].free,points:parts[1].line.length,length:lineLength(parts[1].line),hint:$('hint').textContent}));
+    const {near,way}=await mixed(true);
+    assert(near);
+    dialogs=[];
+    await page.evaluate(()=>removeAnchor(1));
+    let result=await now();
+    assert.deepEqual([result.count,result.free,dialogs.length],[2,false,0]);
+    assert(result.points>60&&result.length>way-60,JSON.stringify(result));
+    assert.match(result.hint,/folgt hier jetzt dem Weg/);
+    // Drawing freely, or far from any way, the user decides.
+    for(const far of [false,true]){
+      await mixed(far);
+      if(far)await page.evaluate(()=>{const p=parts.at(-1).line;parts=[...parts.slice(0,-1),{line:[p[0],[49.5556,11.3580]],free:true}];render()});
+      const before=await page.evaluate(()=>JSON.stringify(parts));
+      accept=false;dialogs=[];
+      await page.evaluate(()=>removeAnchor(1));
+      assert.match(dialogs.join(),/^confirm .*gerade Linie/);
+      assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
+      accept=true;
+      await page.evaluate(()=>removeAnchor(1));
+      result=await now();
+      assert.deepEqual([result.count,result.free,result.points],[2,true,2]);
+    }
+    // A free point set on a road by hand is on the road. From there on the line follows it.
+    const back=await page.evaluate(async()=>{
+      const line=route(snap([49.554,11.354]),snap([49.559,11.365])),beside=metres=>{const p=line[30],q=line[31],k=metres/distance(p,q);return [p[0]+(q[1]-p[1])*k*.65,p[1]-(q[0]-p[0])*k/.65]};
+      const run=async(from,to)=>{parts=[{line:[[from[0]+.0004,from[1]]],free:true},{line:[[from[0]+.0004,from[1]],from],free:true}];past=[];magnetic=true;atStart=false;render();const hint=$('hint').textContent;await add(to);return {hint,offset:snap(from).offset,free:parts.at(-1).free,points:parts.at(-1).line.length,starts:parts.at(-1).line[0]===from,message:$('hint').textContent}};
+      return [await run(beside(5),line.at(-1)),await run([49.5556,11.3580],line.at(-1))];
+    });
+    assert(back[0].offset>1&&back[0].offset<=10,back[0].offset);
+    assert(!back[0].free&&back[0].points>20&&back[0].starts,JSON.stringify(back[0]));
+    assert.doesNotMatch(back[0].hint,/freier Abschnitt/);
+    // From the meadow it stays a straight line, and a long one is named.
+    assert(back[1].free&&back[1].points===2,JSON.stringify(back[1]));
+    assert.match(back[1].hint,/freier Abschnitt endet/);
+    assert.match(back[1].message,/0,\d\d km gerade verbunden/);
+    // Drawing freely, a single point goes anywhere. Beside a way the reason is given.
+    const moved=await page.evaluate(async()=>{
+      const a=snap([49.554,11.354]),b=snap([49.559,11.365]),meadow=[49.5556,11.3580];
+      parts=[{line:[a.point]}];past=[];magnetic=true;render();await moveAnchor(0,meadow);const kept=parts[0].line[0]===a.point;
+      magnetic=false;await moveAnchor(0,meadow);const alone=[parts[0].line[0].join(),parts[0].free];
+      parts=[{line:[a.point]},{line:route(a,b)}];render();const before=JSON.stringify(parts);await moveAnchor(1,meadow);
+      return {kept,alone,same:before===JSON.stringify(parts),hint:$('hint').textContent};
+    });
+    assert.deepEqual([moved.kept,moved.alone,moved.same],[true,['49.5556,11.358',true],true]);
+    assert.match(moved.hint,/angrenzende Stück folgt einem Weg/);
+    await page.evaluate(()=>{[parts,past,future,dirty]=window.kept;delete window.kept;magnetic=true;render()});
+  }
   await page.evaluate(async()=>{await insertAnchor(1,[49.2,11])});
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),untouched);
   const anchor=page.locator('.anchor.last');
@@ -478,7 +534,7 @@ const server=http.createServer((q,r)=>{
   assert(stamps.every((t,i)=>!i||t>=stamps[i-1]));
   assert.deepEqual(activity.map(p=>p.at),(await points(bytes)).map(p=>p.at));
   // A tap still waiting for its ways is part of the file. What comes later stays unsaved.
-  await page.evaluate(()=>{window.kept=[parts,past,future];loaded.clear();nodes.clear();edges.length=0;borders.clear();magnetic=true;add([49.5560,11.3600]);$('save').click()});
+  await page.evaluate(()=>{window.kept=[parts,past,future];loaded.clear();nodes.clear();edges.clear();borders.clear();magnetic=true;add([49.5560,11.3600]);$('save').click()});
   await page.waitForFunction(()=>$('saveDialog').open);
   assert.equal(await page.evaluate(()=>track.parts===parts&&!waiting),true);
   await page.evaluate(()=>{magnetic=false;add([49.5565,11.3605])});

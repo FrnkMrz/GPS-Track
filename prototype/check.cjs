@@ -138,7 +138,7 @@ assert.equal(minutes('2026-12-26T23:50:00+01:00', '00:20', 1), 30);
 assert.equal(minutes('2026-12-26T00:10:00+01:00', '23:50', -1), 20);
 assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 console.log('Zeiten und Höhen geprüft');
-const network = () => vm.runInNewContext(read('routing.js') + '\n({snap, route, distance, addTile, tilesAround, nodes, loaded})');
+const network = () => vm.runInNewContext(read('routing.js') + '\n({snap, route, distance, addTile, tilesAround, nodes, loaded, edges})');
 const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + distance(line[i], p), 0);
 
 // A03: ways that meet are joined, ways that cross on two levels are not. One unit is about 20 cm.
@@ -224,6 +224,18 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
   // A03: main roads can be followed, the motorway cannot.
   assert.ok(snap([49.5471301, 11.3435146]).offset < 1, 'St 2236 fehlt');
   assert.ok(snap([49.5672396, 11.3311467]).offset > 30, 'A 9 ist im Wegenetz');
+  // Only the tiles around a point are searched. That finds the same way as searching all of them, up to 400 m away.
+  const all = [...net.edges.values()].flat();
+  for (let i = 0; i < 300; i++) {
+    const p = [49.537 + (i * 37 % 300) / 300 * .035, 11.3 + (i * 91 % 300) / 300 * .08], kx = 111319.49 * Math.cos(p[0] * Math.PI / 180);
+    const nearest = Math.min(...all.map(([a, b]) => {
+      const u = (a.point[1] - p[1]) * kx, v = (a.point[0] - p[0]) * 111319.49, dx = (b.point[1] - a.point[1]) * kx, dy = (b.point[0] - a.point[0]) * 111319.49;
+      const t = Math.max(0, Math.min(1, -(u * dx + v * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(u + t * dx, v + t * dy);
+    }));
+    if (nearest < 400) assert.ok(Math.abs(snap(p).offset - nearest) < 1e-6, 'Einrasten bei ' + p);
+  }
+  assert.ok([...net.edges.get('17416/11176')].length < all.length / 10);
   // Lengths taken from the original OSM data with node IDs. They cross tile borders, bridges and tiny gaps.
   for (const [from, to, expected] of REFERENCE) {
     const found = route(snap(from), snap(to));

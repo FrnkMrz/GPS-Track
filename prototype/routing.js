@@ -1,6 +1,7 @@
 // Footpath graph built from the ways in the map tiles. It grows with every loaded tile.
 const ZOOM=15,EXTENT=4096,WORLD=EXTENT*2**ZOOM;
-const nodes=new Map(),edges=[],loaded=new Set(),borders=new Map();
+// edges: by tile, so that a search looks only around the point.
+const nodes=new Map(),edges=new Map(),loaded=new Set(),borders=new Map();
 // Global grid of the tiles. One unit is about 20 cm.
 const toGrid=([lat,lon])=>{const r=lat*Math.PI/180;return [(lon+180)/360*WORLD,(1-Math.asinh(Math.tan(r))/Math.PI)/2*WORLD]};
 const toPoint=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*y/WORLD)))*180/Math.PI,x/WORLD*360-180];
@@ -18,11 +19,11 @@ function node(key,x,y){
   if(!n)nodes.set(key,n={point:toPoint(x,y),links:new Map()});
   return n;
 }
-function link(a,b){
+function link(a,b,tile){
   if(a===b||a.links.has(b))return;
   const d=distance(a.point,b.point);
   a.links.set(b,d);b.links.set(a,d);
-  if(d)edges.push([a,b]);
+  if(d)edges.get(tile).push([a,b]);
 }
 // The tiles hold drawn lines without node IDs. Where ways meet, a corner may be missing in one of them.
 // Lines on the ground are joined wherever they touch. Bridges and tunnels are joined at their ends only.
@@ -32,6 +33,7 @@ function addTile(tx,ty,features){
   const id=tx+'/'+ty;
   if(loaded.has(id))return;
   loaded.add(id);
+  edges.set(id,[]);
   const segments=[],grid=new Map(),ends=new Map(),CELL=128;
   const at=(x,y)=>x+','+y;
   for(const f of features){
@@ -114,7 +116,7 @@ function addTile(tx,ty,features){
     const chain=[{p:s.a,key:s.ka,t:0},...s.cuts.sort((a,b)=>a.t-b.t),{p:s.b,key:s.kb,t:1}];
     for(let i=1;i<chain.length;i++)piece(chain[i-1],chain[i],s.level);
   }
-  for(const [ka,a,kb,b] of joints)if(inside(a)&&inside(b))link(make(a,ka),make(b,kb));
+  for(const [ka,a,kb,b] of joints)if(inside(a)&&inside(b))link(make(a,ka),make(b,kb),id);
   // The part of a segment inside this tile. Tiles overlap a little, the rest belongs to the neighbour.
   function piece(a,b,level){
     const [x,y]=a.p,dx=b.p[0]-x,dy=b.p[1]-y;
@@ -134,7 +136,7 @@ function addTile(tx,ty,features){
     // A corner exactly on the border also has to find the neighbour's line.
     if(!from&&onBorder(a.p))stitch(a.p,first,level);
     if(to===1&&onBorder(b.p))stitch(b.p,last,level);
-    link(first,last);
+    link(first,last,id);
   }
   function onBorder([x,y]){return x===0||y===0||x===EXTENT||y===EXTENT}
   function stitch([x,y],n,level){
@@ -142,15 +144,16 @@ function addTile(tx,ty,features){
     const place=vertical?'x'+Math.round((X+x)/EXTENT)+'/'+ty:'y'+Math.round((Y+y)/EXTENT)+'/'+tx;
     if(!borders.has(place))borders.set(place,[]);
     const list=borders.get(place),along=vertical?y:x;
-    for(const other of list)if(other.id!==id&&other.level===level&&Math.abs(other.along-along)<=4)link(n,other.n);
+    for(const other of list)if(other.id!==id&&other.level===level&&Math.abs(other.along-along)<=4)link(n,other.n,id);
     list.push({along,n,level,id});
   }
 }
 
+// The nearest way in the tile of the point and the eight around it. That is at least 700 m, no edit needs more than 30.
 function snap(point){
-  const k=scale(point[0]);
+  const k=scale(point[0]),[tx,ty]=toGrid(point).map(v=>Math.floor(v/EXTENT));
   let nearest={offset:Infinity};
-  for(const edge of edges){
+  for(let x=tx-1;x<=tx+1;x++)for(let y=ty-1;y<=ty+1;y++)for(const edge of edges.get(x+'/'+y)||[]){
     const a=edge[0].point,b=edge[1].point;
     const u=(a[1]-point[1])*k,v=(a[0]-point[0])*METER,dx=(b[1]-a[1])*k,dy=(b[0]-a[0])*METER;
     const t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1)));
