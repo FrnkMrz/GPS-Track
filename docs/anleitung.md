@@ -80,6 +80,10 @@ Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts a
 
 MissingMile richtet sich nach der Sprache des Browsers. Zum Umstellen unten auf der Karte neben Datenschutz auf **Deutsch · km** tippen und Deutsch oder Englisch, Kilometer oder Meilen wählen. Der Browser merkt sich die Auswahl.
 
+## Neue Version
+
+Bleibt MissingMile länger offen, etwa als App auf dem Home-Bildschirm, meldet eine Zeile oben **Eine neue Version ist da.** **Neu laden** holt sie. Ist deine Strecke noch nicht gespeichert, fragt MissingMile vorher nach. **Später** blendet die Zeile bis zur nächsten Version aus.
+
 ## Wenn etwas nicht klappt
 
 | Was passiert | Was hilft |

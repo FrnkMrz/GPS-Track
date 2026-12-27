@@ -22,6 +22,13 @@ for(const f of all.filter(f=>f!=='vendor/leaflet.css'&&/\.(html|css|webmanifest)
   }
 }
 if(missing.length){console.error('Fehlt in site/:\n'+missing.join('\n'));process.exit(1)}
+// The page knows its version and compares it with version.json (A19). Same files, same version.
+const sum=require('node:crypto').createHash('sha256');
+for(const f of all.sort()){sum.update(f+'\0');sum.update(fs.readFileSync(path.join(site,f)))}
+const version=sum.digest('hex').slice(0,12),page=path.join(site,'index.html'),empty='<meta name="version" content="">',text=fs.readFileSync(page,'utf8');
+if(text.split(empty).length!==2)throw Error('Versionsangabe fehlt in index.html');
+fs.writeFileSync(page,text.replace(empty,'<meta name="version" content="'+version+'">'));
+fs.writeFileSync(path.join(site,'version.json'),JSON.stringify({version})+'\n');
 fs.writeFileSync(path.join(site,'_headers'),`/*
   X-Robots-Tag: noindex
   X-Content-Type-Options: nosniff
@@ -29,4 +36,4 @@ fs.writeFileSync(path.join(site,'_headers'),`/*
   Content-Security-Policy: frame-ancestors 'none'
   Permissions-Policy: camera=(), geolocation=(self), microphone=()
 `);
-console.log('site/ mit '+(all.length+1)+' Dateien bereit');
+console.log('site/ mit '+(all.length+2)+' Dateien bereit, Version '+version);

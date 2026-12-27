@@ -39,7 +39,7 @@ const aerialCredit=()=>({attribution:'<a href="https://geodaten.bayern.de/openge
 const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
   pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
   ...aerialCredit()
-}).on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar. Die Karte bleibt nutzbar.`});
+}).on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
 function showAerialCredit(){
   const control=map.attributionControl,on=map.hasLayer(aerial);
   if(on)control.removeAttribution(aerial.options.attribution);
@@ -360,7 +360,7 @@ function unpick(){
   inGap=null;extending=false;
   // On a recording the next tap is about the recording again. A planned way goes on where it did.
   if(replaceable())atStart=false;
-  render(replaceable()?say`Tippe auf die Strecke, um dort ein Stück zu ersetzen, oder auf ein Ende zum Verlängern.`:say`Auswahl aufgehoben.`);
+  render(replaceable()?say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`:say`Auswahl aufgehoben.`);
 }
 $('unpick').onclick=()=>{unpick();$('map').focus({preventScroll:true})};
 const outerEnd=start=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
@@ -410,7 +410,7 @@ function render(message,pick=null){
       if(goal)return closeGap(gap);
       if(i===selected)return unpick();
       drawFrom(i);
-      render(inGap?say`„Verbinden“ schließt die Lücke gerade. Oder setze Punkte bis zum rosa umrandeten Punkt.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt verlängert hier.`:say`Ende ausgewählt. Der nächste Punkt verlängert hier.`)+(cuttable(i)?' '+say`Zu viel aufgezeichnet? „Kürzen“.`:''):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
+      render(inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt schließt hier an.`:say`Ende ausgewählt. Der nächste Punkt schließt hier an.`):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.getElement().ariaPressed=String(i===selected);
@@ -444,7 +444,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze weitere Punkte bis zum rosa umrandeten Punkt oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
   refocus();
   document.dispatchEvent(new Event('trackchange'));
 }
@@ -628,6 +628,20 @@ $('map').addEventListener('keydown',e=>{
 });
 // Far away nobody can hit a way. A tap comes closer until ways can be seen.
 const NEAR_ZOOM=14,comeCloser=()=>say`Tippe auf deine Gegend, um sie zu vergrößern.`,setStart=()=>say`Setze deinen Startpunkt auf der Karte.`;
+// A hint leaves the map again once there was time to read it. The next one shows itself, also if it says the same.
+// It stays while something is loading or cut, or a point waits for its new place: then it says what is going on.
+let hintRest=6000,hintTimer=0;
+const reading=text=>hintRest*(1+text.length/75);
+new MutationObserver(()=>{
+  const hint=$('hint');
+  clearTimeout(hintTimer);
+  hint.classList.remove('read');
+  const leave=()=>{
+    if(cutting||moving||waiting||hint.dataset.stay)hintTimer=setTimeout(leave,1000);
+    else hint.classList.add('read');
+  };
+  if(hint.textContent)hintTimer=setTimeout(leave,reading(hint.textContent));
+}).observe($('hint'),{childList:true,characterData:true,subtree:true});
 const firstStep=()=>map.getZoom()<NEAR_ZOOM?comeCloser():setStart();
 map.on('zoomend',()=>{if([comeCloser(),setStart()].includes($('hint').textContent))$('hint').textContent=firstStep()});
 map.on('click',({latlng:p})=>place([p.lat,p.lng]));
@@ -678,7 +692,7 @@ $('cut').onclick=()=>{
   range.max=spots.length-(start?2:1);
   range.value=start?0:spots.length-1;
   showCut();
-  $('hint').textContent=start?say`Schiebe den Regler oder tippe auf der Strecke auf den ersten richtigen Punkt.`:say`Schiebe den Regler oder tippe auf der Strecke auf den letzten richtigen Punkt.`;
+  $('hint').textContent=start?say`Tippe auf den ersten richtigen Punkt oder schiebe den Regler.`:say`Tippe auf den letzten richtigen Punkt oder schiebe den Regler.`;
   range.focus({preventScroll:true});
 };
 // A07: a wrong piece in the middle is taken out between two recorded points. What is left is a gap, closed like any other.
@@ -713,7 +727,7 @@ const joinable=()=>inGap?gapAt(inGap):selected===null?-1:[selected,selected+1].f
 $('join').onclick=()=>{closeGap(joinable(),true);$('map').focus({preventScroll:true})};
 $('replace').onclick=()=>{
   startRange();
-  $('hint').textContent=say`Tippe auf die Strecke, wo das falsche Stück beginnt, oder schiebe die Regler.`;
+  $('hint').textContent=say`Tippe auf den Anfang des falschen Stücks.`;
   $('cutAt').focus({preventScroll:true});
 };
 // The whole recording on the ways it was walked on, as far as there are any. Shown first, changed only when it is confirmed.
@@ -755,7 +769,7 @@ $('lay').onclick=()=>{
     symbol(next.at(-1).line.at(-1),'stop');
     $('km').textContent=km(trackLength(next));
     $('added').hidden=true;
-    $('hint').textContent=say`${share} % liegen jetzt auf Wegen, ${far(trackLength(next))} statt ${far(before)}. Grau ist deine Aufzeichnung.`;
+    $('hint').textContent=say`${share} % auf Wegen, ${far(trackLength(next))} statt ${far(before)}. Grau ist die alte Linie.`;
     $('cutDone').focus({preventScroll:true});
   });
 };
@@ -785,7 +799,7 @@ function showRange(){
   $('cutAt').ariaValueText=timeAt(from)||say`Punkt ${+$('cutAt').value+1}`;
   $('cutTo').ariaValueText=timeAt(to)||say`Punkt ${+$('cutTo').value+1}`;
   const times=[from,to].map(timeAt);
-  $('hint').textContent=set<2?(times[0]?say`Trennstelle gesetzt um ${times[0]}.`:say`Trennstelle gesetzt.`)+' '+say`Tippe auf das andere Ende des Stücks oder schiebe einen Regler dorthin.`:(times[0]&&times[1]?say`Von ${times[0]} bis ${times[1]}, ${far(less)}.`:far(less)+'.')+' '+say`Tippen oder Regler ändern die Auswahl.`;
+  $('hint').textContent=set<2?(times[0]?say`Trennstelle gesetzt um ${times[0]}.`:say`Trennstelle gesetzt.`)+' '+say`Tippe jetzt auf das andere Ende.`:(times[0]&&times[1]?say`Von ${times[0]} bis ${times[1]}, ${far(less)}.`:far(less)+'.')+' '+say`Tippen oder Regler ändern die Auswahl.`;
   $('cutDone').disabled=set<2||less<=0||length<1;
   $('save').disabled=true;
 }
@@ -862,7 +876,7 @@ function pickRange(passes){
     const from=cutting.set===1?[ends[0]]:ends;
     const {i,e}=passes.flatMap(i=>from.map((end,e)=>({i,e,d:Math.abs(i-end)}))).reduce((a,b)=>b.d<a.d?b:a);
     const kept=cutting.set===1?ends[0]:ends[1-e];
-    if(i===kept){$('hint').textContent=say`Dort ist schon eine Trennstelle. Tippe auf das andere Ende des Stücks.`;return}
+    if(i===kept){$('hint').textContent=say`Dort ist schon eine Trennstelle. Tippe jetzt auf das andere Ende.`;return}
     ends.splice(0,2,Math.min(i,kept),Math.max(i,kept));
     cutting.set=2;
   }
@@ -879,14 +893,14 @@ function dropCut(){
 $('cutCancel').onclick=dropCut;
 $('cutDone').onclick=()=>{
   if(cutting.lay)extending=atStart=false;
-  if(cutting.lay)return commitParts(cutting.next,say`Aufzeichnung auf Wege gelegt. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.`);
+  if(cutting.lay)return commitParts(cutting.next,say`Auf Wege gelegt. Rückgängig holt die Aufzeichnung zurück.`);
   if(!cutting.range)return commitCut();
   const {next,less,isNew}=cutting,gap=next.find(isNew);
   // The next taps draw into the gap, from its beginning.
   inGap={other:gap.line[1],back:false};
-  commitParts(next,say`${far(less)} herausgenommen. Tippe auf die Lücke, um sie entlang der Wege zu schließen, oder setze selbst Punkte.`);
+  commitParts(next,say`${far(less)} herausgenommen. Tippe auf die Lücke oder setze Punkte.`);
 };
-const commitCut=()=>commitParts(cutting.next,say`${far(cutting.less)} abgeschnitten. Rückgängig holt sie zurück. Deine Datei bleibt unverändert.`);
+const commitCut=()=>commitParts(cutting.next,say`${far(cutting.less)} abgeschnitten. Rückgängig holt sie zurück.`);
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||selected===null&&!cutting||document.querySelector('dialog[open]'))return;
   if(cutting)dropCut();else unpick();
@@ -921,7 +935,7 @@ $('free').onclick=()=>{
   const dropped=waiting&&magnetic;
   if(dropped)cancelWaiting();
   magnetic=false;
-  render(dropped?say`Die Wege waren noch nicht geladen. Der letzte Schritt entfällt, du zeichnest jetzt frei.`:undefined);
+  render(dropped?say`Letzter Schritt entfällt, die Wege fehlten noch. Du zeichnest jetzt frei.`:undefined);
 };
 $('newTrack').onclick=$('startNew').onclick=()=>reset([]);
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
@@ -949,7 +963,7 @@ async function openTrack(file){
     const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
     if(!await reset(next,[]))return;
     original=root;
-    render(say`Datei geladen.`+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf ein Ende zum Verlängern oder Kürzen, oder auf die Strecke, um ein Stück zu ersetzen.`));
+    render(say`Datei geladen.`+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
   }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
