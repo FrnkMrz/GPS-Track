@@ -17,6 +17,8 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 - **Unterzeile:** `Fix your run. Plan the next one.` im Header (sowie `Forgot to hit Start/Stop?` auf der Einstiegskarte für Reparaturen) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
 - **Bildmarke („Wegpunkt“):** Ein abgerundetes `M` / `Mi` (`viewBox="0 0 100 100"`, `stroke-width="14.5"`, `stroke-linecap="round"`, `stroke-linejoin="round"`), dessen fehlender rechter Scheitelpunkt durch einen freistehenden kreisrunden Punkt ersetzt ist – Sinnbild für die fehlende Strecke und den gesetzten Wegpunkt.
 
+Für Signet, Schriftzug als Grafik und Icons gelten die [Markenhinweise](../MARKE.md). Die Code-Lizenz erteilt keine Erlaubnis zum Einsatz als eigenes Produktlogo.
+
 ### Varianten und Dateien
 
 | Einsatz | Variante | Farben | Datei / Einbindung |
@@ -26,7 +28,8 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 | Browser-Tab (SVG, primär) | Mikro-Signet adaptiv | Hell `#20242f` / `#d6006e`, Dark Mode `#ffffff` / `#ff7fb8`, Strich `16`, Punkt `r=13` | `prototype/favicon.svg` (`prefers-color-scheme: dark`) |
 | Browser-Tab (PNG-Fallback) | Dunkle Kachel (`rx=24`) | Kachel `#20242f`, Linie `#ffffff`, Punkt `#ff7fb8` (kontrastreich auf hellen *und* dunklen Tableisten) | `prototype/favicon-32.png` (`32 × 32 px`) |
 | iOS Homescreen | Randloses Quadrat (`rx=0`) | Fläche `#20242f`, Signet `scale(0.8)` in `#ffffff` / `#ff7fb8` | `prototype/apple-touch-icon.png` (`180 × 180 px`) |
-| PWA / Android Maskable | Sicherheitskreis `r ≤ 40` | Fläche `#20242f`, Signet `translate(17 18.4) scale(0.66)` | `App-Icon-maskable.svg` (bei späterem Web-Manifest) |
+| App-Icon | Randlos wie iOS | Fläche `#20242f`, Signet in Weiß und Pink | `prototype/icons/app-192.png` und `app-512.png` |
+| Android Maskable | Sicherheitskreis `r ≤ 40` | Fläche `#20242f`, Signet `translate(17 18.4) scale(0.66)` | `prototype/icons/maskable-512.png` in `prototype/manifest.webmanifest` |
 
 ### Regeln für den Logo-Einsatz
 

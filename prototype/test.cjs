@@ -26,7 +26,7 @@ const chunk=(name,data)=>{const body=Buffer.concat([Buffer.from(name),data]),out
 const row=Buffer.alloc(769);
 for(let x=0;x<256;x++){row[1+3*x]=(33068+x)>>8;row[2+3*x]=(33068+x)&255}
 const terrain=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.from([0,0,1,0,0,0,1,0,8,2,0,0,0])),chunk('IDAT',require('node:zlib').deflateSync(Buffer.concat(Array(256).fill(row)))),chunk('IEND',Buffer.alloc(0))]);
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
+const types={'.webmanifest':'application/manifest+json','.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
 // Files the page asked for in vain, such as a range of the map's font.
 const lacking=[];
 const server=http.createServer((q,r)=>{
@@ -247,6 +247,15 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
   assert.equal(await page.getAttribute('.brand svg','aria-hidden'),'true');
   assert.match(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),/^image\/svg\+xml\b/);
+  const manifestUrl=await page.getAttribute('link[rel=manifest]','href');
+  assert.equal(manifestUrl,'manifest.webmanifest');
+  const manifestResponse=await page.request.get(home+manifestUrl);
+  assert.match(manifestResponse.headers()['content-type'],/^application\/manifest\+json/);
+  for(const icon of (await manifestResponse.json()).icons){
+    const response=await page.request.get(home+icon.src);
+    assert.equal(response.status(),200);
+    assert.equal(response.headers()['content-type'].split(';')[0],'image/png');
+  }
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
@@ -1472,6 +1481,15 @@ const server=http.createServer((q,r)=>{
     await side.waitForLoadState();
     assert.match(await side.title(),new RegExp('^'+name+' – MissingMile$'));
     assert.match(await side.textContent('main'),/Frank März/);
+    if(name==='Impressum'){
+      for(const file of ['LICENSE','NOTICE','MARKE.md','LICENSES']){
+        const href='../dist/'+file+'.txt';
+        assert.equal(await side.locator('a[href="'+href+'"]').count(),2);
+        const response=await side.request.get(new URL(href,side.url()).href);
+        assert.equal(response.status(),200);
+        if(file==='NOTICE')assert.match(await response.text(),/Frank März/);
+      }
+    }
     if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
     assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='12px'));
     await side.evaluate(axe);

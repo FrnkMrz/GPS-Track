@@ -53,6 +53,10 @@ Die GPX-Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berech
 - [Barrierefreiheit](docs/barrierefreiheit.md) und [Garmin-Test](docs/garmin-test.md) · Was ist geprüft, was ist offen?
 - [Aufgaben in GitHub](https://github.com/FrnkMrz/MissingMile/issues)
 
-## Lizenz
+## Lizenz und Logo
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Übernommene Teile und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests). Karte und Wege: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL.
+Der eigene Quellcode und die eigene Dokumentation stehen unter der [Apache License 2.0](LICENSE). Du darfst den Code auch kommerziell verwenden, ändern und weitergeben. Bei Weitergabe gib die Lizenz mit, kennzeichne geänderte Dateien und erhalte die einschlägigen Hinweise einschließlich der Namensnennung aus [NOTICE](NOTICE) gemäß Abschnitt 4. Ein sichtbarer Vermerk im Seitenkopf ist dafür nicht vorgeschrieben.
+
+**Das Logo und die Icons sind ausgenommen.** Für eigene Produkte beachte die [Hinweise zur Marke](MARKE.md). Frühere [MIT-Fassungen](https://github.com/FrnkMrz/MissingMile/blob/c85adab/LICENSE) bleiben unter ihren bisherigen Bedingungen nutzbar.
+
+Für [übernommene Teile und Daten](prototype/README.md#herkunft-und-tests) gelten die jeweiligen Lizenzen. OpenFireMapV2 steht unter [MIT](prototype/basemap/LICENSE). Karte und Wege stammen von [© OpenStreetMap-Mitwirkenden](https://www.openstreetmap.org/copyright) unter ODbL.
