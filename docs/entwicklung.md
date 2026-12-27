@@ -54,6 +54,8 @@ npm run test:browsers
 
 `npm test` baut die Karte und startet danach drei Prüfungen: `check.cjs` für Berechnungen und 40 Vergleichsrouten, `tests/garmin/pruefen.cjs` für die Garmin-Testdateien und `test.cjs` für die Bedienung in Chromium. `npm run test:browsers` wiederholt die Bedienung in Firefox und WebKit, je einmal schmal und breit. Die Tests laufen ohne echte Netzzugriffe. In GitHub laufen dieselben Prüfungen in sieben parallelen Teilen. `build` fasst sie zusammen und ist nur grün, wenn alle grün sind.
 
+Auf GitHub laufen dieselben Prüfungen in einem fertigen Abbild von Microsoft, das alle drei Browser enthält (`.github/workflows/checks.yml`). Wird `playwright` in `package.json` erneuert, muss dort die Version samt Prüfsumme mitgeändert werden.
+
 ## Etwas ändern
 
 1. Anforderung in [anforderungen.md](anforderungen.md) ergänzen oder anpassen, mit Abnahme.
