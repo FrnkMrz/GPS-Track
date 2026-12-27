@@ -1117,7 +1117,10 @@ const server=http.createServer((q,r)=>{
     // The next points draw into the gap. The measured point on the other side closes it.
     await page.evaluate(()=>{magnetic=false;return add([49.5509,11.3506])});
     assert.equal(await page.evaluate(()=>!!inGap&&parts.filter(p=>p.gap).length===1),true);
-    await page.evaluate(()=>closeGap(gapAt(inGap)));
+    // The place to join the recording again stands out, and a tap on it does.
+    assert.equal(await page.locator('.anchor.goal').count(),1);
+    assert.match(await page.locator('.anchor.goal').getAttribute('aria-label'),/wieder anschließen/);
+    await page.locator('.anchor.goal').click();
     await page.waitForFunction(()=>!parts.some(p=>p.gap));
     await page.click('#save');
     assert(await page.locator('input[value=activity]').isChecked());

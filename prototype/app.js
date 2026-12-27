@@ -352,20 +352,21 @@ function render(message,pick=null){
     shown++;
     const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):atStart?start:end;
     const measured=measuredAt(i);
+    // The other side of the gap that is being drawn. A tap on it joins the recording again.
+    const goal=!!inGap&&i===(inGap.back?gap-1:gap);
     const marker=L.marker(p.line.at(-1),{
       // Start and end lie above their neighbours, they are needed most.
-      zIndexOffset:start||end?400:0,
+      zIndexOffset:goal?600:start||end?400:0,
       draggable:true, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben'+(active&&parts.length>1?', hier geht es weiter':''),
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(i===selected?' selected':''),iconSize:[44,44]})
+      title:(measured?'Messpunkt ':'Punkt ')+(i+1)+(start?' (Start) auswählen oder':end&&i?' (Ende) auswählen oder':'')+' verschieben'+(active&&parts.length>1?', hier geht es weiter':goal?', hier wieder anschließen':''),
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(goal?' goal':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
-      // The other side of the gap that is being drawn: this is where it closes.
-      if(inGap&&i===(inGap.back?gap-1:gap))return closeGap(gap);
+      if(goal)return closeGap(gap);
       inGap=null;
       if(start||end&&i){atStart=start;extending=true}
       else for(const [j,back] of [[i,true],[i+1,false]])if(parts[j]?.gap&&!parts[j].rest)inGap={other:parts[j].line[back?0:1],back};
-      render(inGap?'Hier geht es weiter. Setze Punkte und tippe zum Schluss auf den Messpunkt gegenüber.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
+      render(inGap?'Hier geht es weiter. Zum Anschließen den rosa umrandeten Punkt antippen.':start||end&&i?(start?'Start':'Ende')+' ausgewählt. Der nächste Punkt verlängert hier.'+(cuttable(i)?' Zu viel aufgezeichnet? „Kürzen“.':''):removable(i)?'Punkt '+(i+1)+' ausgewählt. Verschieben oder entfernen.':'Messpunkt der Aufzeichnung. Nur versetzen ist möglich.',i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
     marker.getElement().ariaPressed=String(i===selected);
@@ -389,7 +390,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze den nächsten Punkt oder tippe zum Schließen auf den Messpunkt gegenüber.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?'Setze weitere Punkte. Zum Anschließen den rosa umrandeten Punkt antippen.':magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?'Tippe auf den Weg, an dem dein freier Abschnitt endet.':atStart?'Tippe auf einen Weg, um am Start zu verlängern.':parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?'Tippe auf einen Weg oder zuerst auf das andere Ende.':'Tippe auf einen Weg, um die Strecke zu verlängern.'):'Frei zeichnen · Setze Punkte quer über die Wiese.');
   refocus();
 }
 // This is for runs and hikes, not for tours. Only what was drawn counts, a recording may have any length.

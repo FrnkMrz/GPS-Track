@@ -24,7 +24,7 @@ Zuerst die Aktivität als GPX-Datei exportieren und mit **GPX öffnen** laden od
 **Falsches Stück in der Mitte**
 1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird grau. Mit den beiden Reglern lässt es sich genau einstellen.
 2. **Herausnehmen** wählen.
-3. Die **Lücke** antippen, dann schließt sie sich entlang der Wege. Oder selbst Punkte setzen und zum Schluss den Messpunkt gegenüber antippen.
+3. Die **Lücke** antippen, dann schließt sie sich entlang der Wege. Oder selbst Punkte setzen und zum Schluss den rosa umrandeten Punkt gegenüber antippen, dann ist die Strecke wieder angeschlossen.
 
 Hast du schon ein Ende gewählt oder weitergezeichnet, zuerst einen Messpunkt antippen und dann **Stück ersetzen**. Alles außerhalb behält seine Punkte und Zeiten.
 
