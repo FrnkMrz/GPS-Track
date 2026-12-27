@@ -12,6 +12,22 @@ for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
 assert.match(read('favicon.svg'), /prefers-color-scheme:\s*dark/);
 assert.ok(fs.readFileSync(path.join(__dirname, 'favicon-32.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
 assert.ok(fs.readFileSync(path.join(__dirname, 'apple-touch-icon.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
+// A11 / D5: only local application icons, with a separate safe zone for launchers.
+assert.match(html, /manifest-src 'self'/);
+assert.match(html, /<link rel="manifest" href="manifest.webmanifest">/);
+const manifest = JSON.parse(read('manifest.webmanifest'));
+assert.equal(manifest.name, 'MissingMile');
+assert.equal(manifest.start_url, './');
+assert.deepEqual(manifest.icons.map(i => [i.sizes, i.purpose]), [
+  ['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']
+]);
+for (const icon of manifest.icons) {
+  assert.match(icon.src, /^icons\/[a-z0-9-]+\.png$/);
+  assert.equal(icon.type, 'image/png');
+  const png = fs.readFileSync(path.join(__dirname, icon.src));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icon.sizes);
+}
 // From, to, metres.
 const REFERENCE = [
   [[49.5529811,11.3438671],[49.561275,11.3354391],1415],
