@@ -821,6 +821,11 @@ const server=http.createServer((q,r)=>{
       await page.setViewportSize(size17);
       await page.waitForFunction(()=>!drawing.getLayers().some(l=>l.dragging?.enabled()));
     }
+    // However it is closed, the points can be moved again.
+    await page.click('#profile');
+    assert(await movable()>0);
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
     await page.click('#profileClose');
     assert(await movable()>0);
     await page.evaluate(()=>{dirty=false;reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.55,11.379]],free:true}])});

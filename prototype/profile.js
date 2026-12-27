@@ -153,7 +153,8 @@ if(typeof document!=='undefined')(()=>{
   $('profileChart').addEventListener('pointermove',pointed);
   $('profileAt').onfocus=$('profileAt').oninput=()=>{if(shown?.heights)read()};
   $('profile').onclick=()=>{
-    if(isOpen())return close();
+    // Drawn anew, the points can be moved again.
+    if(isOpen()){close();return render()}
     $('profilePanel').hidden=false;
     document.body.classList.add('profiled');
     fresh=true;used=false;
