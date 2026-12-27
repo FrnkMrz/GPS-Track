@@ -192,6 +192,9 @@ for (let n = 0; n < 512; n++) for (const breaks of [new Set(), new Set([4]), new
   assert.deepEqual(plain(fillHeights([...terrain.keys()], measured, some, breaks)), plain(fillHeights([...terrain.keys()], measured, terrain, breaks)));
 }
 assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, down: 6});
+// What lies between two segments was not walked: two flat ones at different heights have no climb.
+assert.deepEqual(plain(climb([100, 100, 600, 600], new Set([2]))), {up: 0, down: 0});
+assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down: 10});
 // A17: the profile. Missing heights get points in between, a break stays a break, a flat route stays flat.
 {
   const {profilePoints, profileShape, profileAt, milestones} = vm.runInNewContext(read('profile.js') + '\n({profilePoints, profileShape, profileAt, milestones})');

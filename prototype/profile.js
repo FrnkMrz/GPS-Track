@@ -48,10 +48,13 @@ if(typeof document!=='undefined')(()=>{
   // Without a look-up: only if the recording has all its heights.
   const own=()=>{
     if(known.parts===parts)return known.climb;
-    const heights=[];
+    const heights=[],breaks=new Set();
     known={parts,climb:null};
-    for(const p of parts)if(!p.gap)for(const q of p.line){const h=measuredHeight(q);if(h===null)return null;heights.push(h)}
-    return known.climb=heights.length>1?climb(heights):null;
+    for(const p of parts){
+      if(p.gap){breaks.add(heights.length);continue}
+      for(const q of p.line){const h=measuredHeight(q);if(h===null)return null;heights.push(h)}
+    }
+    return known.climb=heights.length>1?climb(heights,breaks):null;
   };
   const label=()=>{
     const {up}=(shown?.parts===parts&&shown.heights?shown.climb:own())||{};
@@ -83,7 +86,7 @@ if(typeof document!=='undefined')(()=>{
     }
     if(mine!==profileRequest)return;
     profile.heights=fillHeights(profile.along,profile.measured,terrain,profile.breaks);
-    profile.climb=climb(profile.heights);
+    profile.climb=climb(profile.heights,profile.breaks);
     profile.calculated=profile.measured.includes(null);
     shown=profile;
     $('profileAt').max=Math.max(1,Math.round(profile.along.at(-1)));

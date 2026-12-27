@@ -15,10 +15,12 @@ function plausibleTimes(points,along,breaks){
     let a=i-1,b=i+1;
     while(a>=0&&!own(a))a--;
     while(b<points.length&&!own(b))b++;
-    if(a<0||b>=points.length)return;
-    for(let k=a+1;k<=b;k++)if(breaks.has(k))return;
+    // The first and the last point have one neighbour. Without its time the point counts as added at that end.
+    const left=a>=0,right=b<points.length;
+    if(!left&&!right)return;
+    for(let k=a+1;k<=Math.min(b,points.length-1);k++)if(breaks.has(k))return;
     const fast=(from,to)=>(along[to]-along[from])*1000>TOO_FAST*(times[to]-times[from]);
-    if(!fast(a,i)&&!fast(i,b))return;
+    if(!(left&&fast(a,i))&&!(right&&fast(i,b)))return;
     for(let k=a+1;k<b;k++)times[k]=null;
   });
   return times;
@@ -185,7 +187,7 @@ function update(){
     }
   }
   if(heights){
-    const {up,down}=climb(heights);
+    const {up,down}=climb(heights,track.breaks);
     facts.push([say`Höhenmeter`,say`${height(up)} bergauf, ${height(down)} bergab`]);
   }
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;

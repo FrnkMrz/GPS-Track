@@ -35,9 +35,11 @@ function fillHeights(along,measured,terrain,breaks=new Set()){
   });
 }
 // Ups and downs below 3 m are noise of the device or the grid.
-function climb(heights){
+// breaks: points that begin a new segment. The way there is unknown.
+function climb(heights,breaks=new Set()){
   let from=heights[0],up=0,down=0;
-  for(const h of heights){
+  for(const [i,h] of heights.entries()){
+    if(breaks.has(i))from=h;
     if(Math.abs(h-from)<3)continue;
     if(h>from)up+=h-from;else down+=from-h;
     from=h;

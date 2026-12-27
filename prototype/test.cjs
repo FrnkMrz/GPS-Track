@@ -2081,6 +2081,31 @@ const server=http.createServer((q,r)=>{
     assert.doesNotMatch(await note(.02),/aufgezeichneten Zeiten bleiben unverändert/);
     assert.match(await note(.02,true),/Das Datum wird geändert.*neu geschätzt/);
     assert.match(await note(.000001),/Die aufgezeichneten Zeiten bleiben unverändert\./);
+    // The first and the last point have a measured neighbour on one side only. Their time is missing then and is asked for.
+    for(const end of [0,-1]){
+      await openRecording(recordedXml);
+      const got=await page.evaluate(end=>{
+        const old=(end?parts.at(-1):parts[0]).line.at(end),point=[old[0]+(end?.02:-.02),old[1]];
+        recorded.set(point,{time:recorded.get(old).time,node:null,displaced:true});
+        for(const p of parts)p.line=p.line.map(q=>q===old?point:q);
+        render();$('save').click();
+        return [track.guessed,track.times.at(end),!$(end?'after':'before').hidden,/neu geschätzt/.test($('saveNote').textContent)];
+      },end);
+      await page.evaluate(()=>{$('saveDialog').close();dirty=false});
+      assert.deepEqual(got,[1,null,true,true],'Rand '+end);
+    }
+    // Two flat pieces at different heights with an open gap between them: no climb, neither closed nor open.
+    await openRecording(recordedXml);
+    await page.evaluate(()=>{
+      const level=h=>(q,i)=>{const p=[49.55+h/1e5,11.35+i/1000];recorded.set(p,{time:1e12+h*1000+i*300000,node:null,height:h});return p};
+      const a=[0,1,2].map(level(100)),b=[0,1,2].map(level(600));
+      dirty=false;reset([{line:a,source:true,measured:a},{line:[a[2],b[0]],gap:true},{line:b,source:true,measured:b}]);
+    });
+    assert.equal(await page.textContent('#profile'),'↑ 0 m');
+    await page.click('#profile');
+    await page.waitForFunction(()=>!$('profileFacts').hidden);
+    assert.match(await page.textContent('#profileFacts'),/^↑ 0 m  ↓ 0 m/);
+    await page.click('#profileClose');
     await openRecording(recordedXml);
   }
   // A15: English and miles, chosen at the lower edge while a track is open. The track stays.
