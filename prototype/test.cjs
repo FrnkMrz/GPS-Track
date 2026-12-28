@@ -2171,6 +2171,14 @@ const server=http.createServer((q,r)=>{
     assert.equal((await seen()).thin,false);
     await page.evaluate(()=>{dirty=false;reset([])});
   }
+  // A02: every background can be enlarged to the same level. Images are asked for up to their own last one only.
+  assert.deepEqual(await page.evaluate(()=>{
+    const own=[aerial.options.maxZoom,aerial.options.maxNativeZoom,map.getMaxZoom()],old=[map.getCenter(),map.getZoom()];
+    map.setView([49.5565,11.3595],20,{animate:false});
+    const at=[map.getZoom(),map.hasLayer(base),!(base instanceof L.TileLayer)||base.options.maxZoom>=20&&base.options.maxNativeZoom===19];
+    map.setView(...old,{animate:false});
+    return [...own,...at];
+  }),[20,18,20,20,true,true]);
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
