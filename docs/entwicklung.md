@@ -21,6 +21,8 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `elevation.js` | Höhen aus Geländekacheln |
 | `profile.js` | Höhenprofil unter der Karte, Marken je Kilometer oder Meile |
 | `sheet.js` | A4-Blatt zeichnen, als PDF oder Bild ausgeben |
+| `link.js` | Strecke als Text für Link und QR-Code, lesen und schreiben (A21) |
+| `share.js` | Link kopieren und öffnen, Größe und Voreinstellung des QR-Codes |
 | `find.js` | Eigener Standort und Ortssuche auf der leeren Karte |
 | `update.js` | Hinweis auf eine neue Version. Die Nummer berechnet `site.cjs` aus dem Inhalt aller Dateien, es ist nichts von Hand zu pflegen |
 | `lay.js` | Aufzeichnung auf die Wege legen |
@@ -30,7 +32,8 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `texts-en.js` | Englische Texte. `check.cjs` meldet fehlende und überflüssige |
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
 | `vendor/`, `fonts/` | Leaflet und Kartenschriften |
-| `build.cjs` | Bündelt die Karte nach `prototype/dist` (nicht im Repo) |
+| `basemap/qr.js` | QR-Code zeichnen mit `qrcode-generator` (MIT). In den Tests liest `jsqr` (Apache 2.0) ihn zurück |
+| `build.cjs` | Bündelt Karte und QR-Code nach `prototype/dist` (nicht im Repo) |
 | `site.cjs` | Stellt die Dateien der Webseite in `site/` zusammen (nicht im Repo) |
 
 Eine Strecke ist eine Liste von Teilen. Jeder Teil ist aufgezeichnet, gezeichnet oder eine offene Lücke. So bleiben Messpunkte beim Bearbeiten erhalten, und die Karte kann Gemessenes und Ergänztes unterschiedlich zeigen.

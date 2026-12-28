@@ -18,9 +18,11 @@
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "fit-file-parser": "7.2.0",
+    "jsqr": "1.4.0",
     "maplibre-gl": "6.23.1",
     "pbf": "5.2.1",
     "playwright": "1.66.1",
-    "pmtiles": "4.5.0"
+    "pmtiles": "4.5.0",
+    "qrcode-generator": "2.0.4"
   }
 }

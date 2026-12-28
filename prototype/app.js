@@ -19,7 +19,9 @@ function home(){
   const land=L.latLngBounds([[45.8,5.7],[55.1,17.2]]);
   map.setView(land.getCenter(),map.getBoundsZoom(land,true),{animate:false});
 }
-const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:18});
+// OpenFireMap is drawn from lines and stays sharp. Images are only enlarged beyond their own last level.
+const MAX_ZOOM=20;
+const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:MAX_ZOOM});
 home();
 // Language and units stand beside the legal links: rarely needed, but always at the same place.
 let osmCredit=null;
@@ -37,7 +39,7 @@ map.createPane('aerial').style.zIndex=150;
 let allSources=false;
 const aerialCredit=()=>({attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© <span class="rest'+(allSources?' open':'')+'">Datenquellen: </span>Bayerische Vermessungsverwaltung</a><span class="rest'+(allSources?' open':'')+'">, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert</span> <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>'});
 const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
-  pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,bounds:[[47.2,8.9],[50.6,13.9]],
+  pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,maxZoom:MAX_ZOOM,bounds:[[47.2,8.9],[50.6,13.9]],
   ...aerialCredit()
 }).on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
 function showAerialCredit(){
@@ -145,7 +147,7 @@ function chooseBackground(){
   const own=!!openFireMap&&L.latLngBounds(openFireMap.bounds).contains(map.getBounds());
   if(base&&own===!(base instanceof L.TileLayer))return;
   // The tile policy requires a referrer.
-  show(own?openFireMap.layer:tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'}));
+  show(own?openFireMap.layer:tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:MAX_ZOOM,className:'standard',referrerPolicy:'strict-origin-when-cross-origin'}));
 }
 // Stays on OSM tiles until the page is reloaded, so the background does not flicker between both.
 function dropOpenFireMap(reason){
@@ -1005,22 +1007,28 @@ $('file').onchange=e=>{
 async function openTrack(file){
   try{
     if(file.size>MAX_BYTES)throw new FileProblem(say`Die Datei ist zu groß. Möglich sind höchstens 5 MB.`);
-    const {root,segments}=await readTrack(await file.arrayBuffer());
-    const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
-      const a=p.getAttribute('lat'),b=p.getAttribute('lon');
-      if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
-      const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
-      recorded.set(point,{time:parseTime(time?.textContent),node:p});
-      return point;
-    }));
-    const count=lines.flat().length;
-    if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
-    if(count<2)throw Error();
-    const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
-    if(!await reset(next,[]))return;
-    original=root;
-    render(say`Datei geladen.`+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
+    await takeTrack(await readTrack(await file.arrayBuffer()),say`Datei geladen.`);
   }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
+}
+// Puts a track that was read in place of the current one, after a question if that is unsaved.
+// known: every break between the segments is an open gap, however short.
+async function takeTrack({root,segments},message,known=false){
+  const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
+    const a=p.getAttribute('lat'),b=p.getAttribute('lon');
+    if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
+    const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
+    recorded.set(point,{time:parseTime(time?.textContent),node:p});
+    return point;
+  }));
+  const count=lines.flat().length;
+  if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
+  if(count<2)throw Error();
+  const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map));
+  if(known)for(const p of next)if(p.gap)p.rest=false;
+  const open=next.filter(p=>p.gap&&!p.rest).length;
+  if(!await reset(next,[]))return;
+  original=root;
+  render(message+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
 for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{
