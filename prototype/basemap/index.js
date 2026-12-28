@@ -8,6 +8,7 @@ import '@maplibre/maplibre-gl-leaflet';
 import {openBasemapArchive} from './basemap-source.js';
 import {buildFireStyle,COLORS} from './basemap-style.js';
 import {rasterizeIcons} from './basemap-icons.js';
+import {drawWays} from './ways.mjs';
 
 // Almost neutral land, so that ways and track stand out.
 Object.assign(COLORS,{forest:'#e0e3d5',green:'#e9ebe0',farmland:'#f1eee4',cemetery:'#e4e6db',wetland:'#dde5e6',path:'#6b5a40',track:'#70511c'});
@@ -31,6 +32,7 @@ function adaptStyle(style){
 }
 
 const HOST='https://pipeline.openfiremap.org';
+const FILE=/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.pmtiles$/i;
 const here=file=>new URL(file,import.meta.url).href;
 
 // One archive for the drawn map and the ways to follow. After a failure the next call starts afresh.
@@ -40,10 +42,22 @@ function openArchive(){
     const response=await fetch(HOST+'/basemap/de.json',{signal:AbortSignal.timeout(30000)});
     if(!response.ok)throw Error('Manifest '+response.status);
     const {file}=await response.json();
-    if(!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.pmtiles$/i.test(file))throw Error('Manifest ungültig');
+    if(!FILE.test(file))throw Error('Manifest ungültig');
     const url=HOST+'/'+file,archive=openBasemapArchive(url),header=await archive.getHeader();
     return {url,archive,bounds:[[header.minLat,header.minLon],[header.maxLat,header.maxLon]]};
   })().catch(e=>{opening=null;throw e});
+}
+// The details of the ways. They only make the map better, so a failure is no error: null, and the next map asks again.
+let details=null;
+function openDetails(){
+  return details??=(async()=>{
+    const response=await fetch(HOST+'/basemap/ways.json',{signal:AbortSignal.timeout(30000)});
+    const {file,coverage}=await response.json();
+    if(!response.ok||!FILE.test(file)||coverage?.type!=='MultiPolygon')throw Error('Wege ungültig');
+    const url=HOST+'/'+file,archive=openBasemapArchive(url);
+    await archive.getHeader();
+    return {url,archive,coverage};
+  })().catch(()=>details=null);
 }
 export const wayBounds=async()=>(await openArchive()).bounds;
 // The ways of one tile at zoom 15, in tile units of 4096. Empty where the map has no tile.
@@ -62,6 +76,7 @@ export async function readWays(x,y,signal){
 // Resolves to {layer, bounds, setLand}. Rejects if the map cannot be reached, so the caller can use another one.
 export async function createOpenFireMap(){
   if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL fehlt');
+  openDetails();
   const [{url,archive,bounds},icons]=await Promise.all([openArchive(),rasterizeIcons(false,ICONS)]);
   document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:here('basemap.css')}));
   maplibregl.setWorkerUrl(here('maplibre-worker.mjs'));
@@ -71,11 +86,11 @@ export async function createOpenFireMap(){
   const style=adaptStyle(buildFireStyle({pmtilesUrl:url,glyphsUrl:here('../fonts/')+'{fontstack}/{range}.pbf',hillshade:false}));
   const fills=style.layers.filter(l=>l.type==='fill').map(l=>[l.id,l.paint['fill-opacity']??1]);
   // Fades all areas so that an image below shows through. Lines and names stay.
-  let land=1,ready=false;
+  let land=1,ready=false,removeWays=null;
   const fade=()=>{
     const gl=layer.getMaplibreMap();
     for(const [id,full] of fills)gl.setPaintProperty(id,'fill-opacity',typeof full==='number'?full*land:full.map((v,i)=>i>3&&i%2===0?v*land:v));
-    for(const id of EDGED)gl.setPaintProperty(id+'-edge','line-opacity',(1-land)*.8);
+    for(const id of removeWays?[...EDGED,'ways']:EDGED)gl.setPaintProperty(id+'-edge','line-opacity',(1-land)*.8);
   };
   const layer=window.L.maplibreGL({
     style,
@@ -85,13 +100,24 @@ export async function createOpenFireMap(){
   layer.on('add',()=>{
     const gl=layer.getMaplibreMap();
     ready=false;
+    removeWays=null;
     // Reported once the failed request has settled. The archive has already retried by then.
-    gl.on('error',e=>{if(e.sourceId)setTimeout(()=>layer.fire('tileerror',{reason:e.error?.message}))});
+    gl.on('error',e=>{
+      // Without the details the map goes on with its own ways.
+      if(e.sourceId==='ways'){removeWays?.();removeWays=null;details=null}
+      else if(e.sourceId)setTimeout(()=>layer.fire('tileerror',{reason:e.error?.message}));
+    });
     // Before the first tile is drawn, so that no sign is missing.
     gl.once('style.load',()=>{
       icons.forEach((icon,id)=>gl.addImage(id,icon.data,{pixelRatio:icon.pixelRatio}));
       ready=true;
       if(land<1)fade();
+      openDetails().then(found=>{
+        if(!found||!ready||gl!==layer.getMaplibreMap())return;
+        protocol.add(found.archive);
+        removeWays=drawWays(gl,found);
+        if(land<1)fade();
+      });
     });
   });
   layer.on('remove',()=>{ready=false});

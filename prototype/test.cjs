@@ -17,7 +17,7 @@ archive[97]=archive[98]=archive[99]=1;archive[101]=15;
 [5,45,18,56].forEach((n,i)=>archive.writeInt32LE(n*1e7,102+4*i));
 archive.write('{}',128);
 // The real ways around Schnaittach, see tests/wege/erzeugen.cjs.
-const ways=fs.readFileSync(path.join(__dirname,'../tests/fixtures/schnaittach.pmtiles'));
+const ways=fs.readFileSync(path.join(__dirname,'../tests/fixtures/schnaittach.pmtiles')),details=fs.readFileSync(path.join(__dirname,'../tests/fixtures/schnaittach-wege.pmtiles'));
 // The empty file with one entry for all tiles. Their data lies behind the header at byte 138 and cannot be loaded.
 const broken=Buffer.concat([archive.subarray(0,127),Buffer.from([1,0,0x80,0xa8,0xd6,0xb9,7,10,1]),Buffer.from('{}')]);
 [127,9,136,2,0,0,138,10].forEach((n,i)=>broken.writeBigUInt64LE(BigInt(n),8+8*i));
@@ -47,7 +47,7 @@ const server=http.createServer((q,r)=>{
   page.setDefaultTimeout(+process.env.WAIT||30000);
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
-  let allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
+  let detailsDown=false,allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
   const terrainPaths=[],searches=[];
   let places=null;
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
@@ -64,6 +64,12 @@ const server=http.createServer((q,r)=>{
       const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'ETag,Content-Range'};
       const file=down?broken:ways;
       if(down&&mode==='OSM als Ersatz')return r.abort();
+      if(url.pathname==='/basemap/ways.json')return detailsDown?r.fulfill({status:404,headers}):r.fulfill({headers,json:{file:'basemap/test-ways.pmtiles',coverage:{type:'MultiPolygon',coordinates:[[[[10,49],[12,49],[12,50],[10,50],[10,49]]]]}}});
+      if(url.pathname==='/basemap/test-ways.pmtiles'){
+        if(detailsDown)return r.fulfill({status:500,headers});
+        const [from,to]=r.request().headers().range.match(/\d+/g).map(Number);
+        return r.fulfill({status:206,headers:{...headers,'Content-Range':'bytes '+from+'-'+Math.min(to,details.length-1)+'/'+details.length},body:details.subarray(from,to+1)});
+      }
       if(url.pathname==='/basemap/de.json')return r.fulfill({headers,json:{file:'basemap/test.pmtiles'}});
       const [,from,to]=(r.request().headers().range||'bytes=0-129').match(/(\d+)-(\d+)/).map(Number);
       if(from>=file.length){lost++;return r.fulfill({status:500,headers})}
@@ -573,6 +579,7 @@ const server=http.createServer((q,r)=>{
   await page.keyboard.press('End');
   assert.equal(await landOpacity(),own?0:.3);
   if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('tracks-edge','line-opacity')),.8);
+  if(own)assert.equal(await page.evaluate(()=>base.getMaplibreMap().getPaintProperty('ways-edge','line-opacity')),.8);
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
   assert(await page.evaluate(()=>{
     const box=s=>document.querySelector(s).getBoundingClientRect(),apart=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
@@ -2606,6 +2613,26 @@ const server=http.createServer((q,r)=>{
   }
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
+  // A23: tracks and paths are drawn by what they are like. Without those details the map keeps its own ways and stays the map.
+  if(own){
+    await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
+    const seen=()=>page.evaluate(()=>{
+      const gl=base.getMaplibreMap(),drawn=layers=>gl.queryRenderedFeatures({layers:layers.filter(id=>gl.getLayer(id))});
+      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).length,own:base===openFireMap.layer};
+    });
+    const before=await seen();
+    assert(before.grades>1,JSON.stringify(before));
+    assert.deepEqual([before.old,before.own],[0,true]);
+    // Underpasses and bridges stay above the roads and rails they cross, open ways below. As in the base map.
+    const order=await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id)),at=id=>order.indexOf(id);
+    assert(at('ways-solid')>0&&at('ways-solid')<at('tunnel-ways-walls'),order.join());
+    for(const place of ['tunnel','bridge'])for(const name of ['dashed','casing','solid'])assert(at('ways-'+place+'-'+name)>at(place+'-paths')&&at('ways-'+place+'-'+name)<=at(place+'-paths')+3,place+name);
+    detailsDown=true;
+    await page.evaluate(()=>base.getMaplibreMap().fire('error',{sourceId:'ways',error:Error('weg')}));
+    await page.waitForFunction(()=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:['tracks','paths']}).length);
+    assert.deepEqual([(await seen()).grades,(await seen()).own],[0,true]);
+    detailsDown=false;
+  }
   // Installed on a phone: the map reaches the lower edge, everything to read or tap stays above the home bar. Only Chromium can pretend to have one.
   if(engine==='chromium'){
     const phone=await page.context().newCDPSession(page),bar=34;

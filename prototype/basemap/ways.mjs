@@ -1,0 +1,92 @@
+// Draws tracks and paths by what they are like underfoot (A23). The base map only knows "track" and "path".
+// The details come from a second file of the same server, see basemap/README.md. Without it the base map's ways stay.
+const MINE='ways';
+const BASE=['paths-edge','paths','tracks-edge','tracks','tunnel-paths','tunnel-tracks','bridge-paths','bridge-tracks'];
+const isTrack=['==',['get','kind'],'track'];
+// An unknown grade looks like grade 3, the middle.
+const LOOK=['case',
+  isTrack,['concat','t',['to-string',['coalesce',['get','grade'],3]]],
+  ['==',['get','kind'],'steps'],'steps',
+  ['==',['get','visibility'],'bad'],'faint',
+  ['==',['get','kind'],'sidewalk'],'side',
+  ['any',['==',['get','kind'],'cycleway'],['==',['get','firm'],true]],'firm',
+  'path'];
+// Width at zoom 12, 14 and 17, then the dashes. The worse the way, the thinner and the more broken the line.
+const LOOKS={
+  t1:[1.5,3.4,8],t2:[1.2,2.7,6.5],t3:[1.1,2.4,5.4,[6,1.1]],t4:[.9,1.8,4,[2.6,1.8]],t5:[.7,1.3,2.8,[1,2.2]],
+  firm:[.6,1.3,2.8],side:[.4,.8,1.8],path:[.6,1.3,2.8,[2.2,1.5]],faint:[.5,1.1,2.4,[.8,3]],steps:[1,2.6,6,[.35,.35]]
+};
+const dashed=Object.keys(LOOKS).filter(k=>LOOKS[k][3]),solid=Object.keys(LOOKS).filter(k=>!LOOKS[k][3]);
+const pick=(value,other)=>['match',LOOK,...Object.keys(LOOKS).flatMap(k=>[k,value(k)]),other];
+const width=extra=>['interpolate',['exponential',1.4],['zoom'],...[12,14,17].flatMap((z,i)=>[z,pick(k=>LOOKS[k][i]+extra,1)])];
+const TRACK='#70511c',PATH='#5b4f66',FIRM='#7a6f86';
+const dark=['case',isTrack,TRACK,PATH],only=list=>['in',LOOK,['literal',list]];
+
+// Open ways lie below the roads. Bridges and underpasses are drawn above what they cross, at the place the base map uses.
+const PLACES={'':'tracks',bridge:'bridge-paths',tunnel:'tunnel-paths'};
+function layers(place){
+  const id=name=>[MINE,place,name].filter(Boolean).join('-'),is=what=>['==',['get',what],true];
+  const here={'':['all',['!',is('bridge')],['!',is('tunnel')]],bridge:['all',is('bridge'),['!',is('tunnel')]],tunnel:is('tunnel')}[place];
+  // Paths appear two steps later than tracks, as in the base map.
+  const layer=(name,list,cap,paint)=>({id:id(name),type:'line',source:MINE,'source-layer':'ways',minzoom:12,
+    filter:['all',here,only(list),['step',['zoom'],isTrack,14,true]],
+    layout:{'line-cap':cap,'line-join':'round'},
+    paint:{'line-opacity':place==='tunnel'?.8:1,...paint}});
+  return [
+    ...place?[]:[layer('edge',Object.keys(LOOKS),'butt',{'line-color':'#ffffff','line-width':width(3),'line-opacity':0})],
+    layer('dashed',dashed,'butt',{'line-color':dark,'line-width':width(0),'line-dasharray':pick(k=>['literal',LOOKS[k][3]??[1,0]],['literal',[1,0]])}),
+    layer('casing',['t1','t2'],'round',{'line-color':TRACK,'line-width':width(1.6)}),
+    layer('solid',solid,'round',{'line-color':['match',LOOK,'t1','#e8c98a','t2','#d9bd86',FIRM],'line-width':width(0)})
+  ];
+}
+
+// Cuts a ring to a box [west, south, east, north], one side after the other.
+export function clipRing(ring,box){
+  for(const [axis,limit,sign] of [[0,box[0],1],[1,box[1],1],[0,box[2],-1],[1,box[3],-1]]){
+    const inside=p=>(p[axis]-limit)*sign>=0,out=[];
+    ring.forEach((p,i)=>{
+      const q=ring[(i||ring.length)-1];
+      if(inside(p)!==inside(q)){const t=(limit-q[axis])/(p[axis]-q[axis]);out.push(axis?[q[0]+(p[0]-q[0])*t,limit]:[limit,q[1]+(p[1]-q[1])*t])}
+      if(inside(p))out.push(p);
+    });
+    ring=out;
+  }
+  return ring;
+}
+const area=ring=>Math.abs(ring.reduce((sum,p,i)=>{const q=ring[(i||ring.length)-1];return sum+q[0]*p[1]-p[0]*q[1]},0)/2);
+
+// Which ways of the base map are still needed in this box: all, none, or those beyond the border.
+export function baseFilter(coverage,box){
+  const full=(box[2]-box[0])*(box[3]-box[1]);
+  const parts=coverage.coordinates.map(([ring])=>clipRing(ring.slice(0,-1),box)).filter(ring=>ring.length>2&&area(ring)>full*1e-9);
+  if(!parts.length)return true;
+  if(parts.some(ring=>area(ring)>full*(1-1e-9)))return false;
+  return ['!',['within',{type:'MultiPolygon',coordinates:parts.map(ring=>[[...ring,ring[0]]])}]];
+}
+
+// Adds the ways to a map whose style is loaded. Returns a function that takes them out again.
+export function drawWays(gl,{url,coverage}){
+  const all=gl.getStyle().layers,after=id=>all[all.findIndex(l=>l.id===id)+1]?.id;
+  const filters=new Map(all.filter(l=>BASE.includes(l.id)).map(l=>[l.id,l.filter]));
+  gl.addSource(MINE,{type:'vector',url:'pmtiles://'+url});
+  for(const [place,above] of Object.entries(PLACES))for(const layer of layers(place))gl.addLayer(layer,after(above));
+  let box=null;
+  const look=()=>{
+    // From afar there are no ways to draw, and the box would be far too large.
+    if(gl.getZoom()<11)return;
+    const b=gl.getBounds(),[west,south,east,north]=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+    if(box&&west>=box[0]&&south>=box[1]&&east<=box[2]&&north<=box[3])return;
+    // Room on all sides, so that this is rarely needed again.
+    box=[west-(east-west)-.2,south-(north-south)-.2,east+(east-west)+.2,north+(north-south)+.2];
+    const filter=baseFilter(coverage,box);
+    for(const [id,own] of filters)gl.setFilter(id,filter===true?own:filter===false?false:['all',own,filter]);
+  };
+  look();
+  gl.on('moveend',look);
+  return ()=>{
+    gl.off('moveend',look);
+    for(const layer of Object.keys(PLACES).flatMap(layers))gl.removeLayer(layer.id);
+    gl.removeSource(MINE);
+    for(const [id,own] of filters)gl.setFilter(id,own);
+  };
+}
