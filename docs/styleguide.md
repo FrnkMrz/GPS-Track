@@ -40,7 +40,7 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 
 ## 3. Farbsystem und Kontraste
 
-Wege unterscheiden sich nach Zustand durch Breite und Strichmuster (`prototype/basemap/ways.mjs`, A23), Feldwege immer gestrichelt in `#70511c`, weil eine geschlossene Linie nach Straße aussieht, Pfade in `#5b4f66`, befestigte Fuß- und Radwege durchgezogen und schmal in `#7a6f86`, damit sie Städte nicht zudecken. Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne (Wald `#e0e3d5`, Wiese `#e9ebe0`, Acker `#f1eee4`, Pfade `#6b5a40`, Feldwege `#70511c`) und **kein Rot**, damit Track und Symbole jederzeit deutlich hervortreten.
+Wege unterscheiden sich nach Zustand durch Breite und Strichmuster (`prototype/basemap/ways.mjs`, A23), Feldwege gestrichelt in `#70511c`, weil eine geschlossene Linie nach Straße aussieht. Nur mit geschlossener Decke (`sealed`) gleichen sie den Zufahrtsstraßen der Grundkarte, Pfade in `#5b4f66`, befestigte Fuß- und Radwege durchgezogen und schmal in `#7a6f86`, damit sie Städte nicht zudecken. Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne (Wald `#e0e3d5`, Wiese `#e9ebe0`, Acker `#f1eee4`, Pfade `#6b5a40`, Feldwege `#70511c`) und **kein Rot**, damit Track und Symbole jederzeit deutlich hervortreten.
 
 | Rolle | Hex / Token | Einsatz | Kontrast | Zweites Merkmal |
 | --- | --- | --- | --- | --- |
