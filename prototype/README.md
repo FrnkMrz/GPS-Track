@@ -28,7 +28,31 @@ Als Aktivität bleiben aufgezeichnete Zeiten, Höhen und Sensorwerte erhalten. W
 - Schrift Noto Sans: [SIL Open Font License 1.1](fonts/OFL.txt).
 - Impressum, Datenschutzerklärung und legal.css nach OpenFireMapV2, Stand cb9899f, MIT. Texte auf MissingMile gekürzt und angepasst.
 - Ersatzhintergrund © OpenStreetMap-Mitwirkende, Abruf zur Laufzeit von tile.openstreetmap.org nach der [Kachelrichtlinie](https://operations.osmfoundation.org/policies/tiles/). Nur für geringe Nutzung.
-- Luftbild: Bayerische Vermessungsverwaltung, WMTS by_dop, [CC BY 4.0](https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html). Die [Nutzungshinweise](https://geodaten.bayern.de/odd/m/3/pdf/WMTS_Nutzungshinweise.pdf) (Stand 27.10.2023) erlauben die Einbindung in Apps und verlangen die Quellenangabe bei jeder Darstellung. Keine zugesicherte Verfügbarkeit. Geprüft am 26.12.2026.
+- Luftbild in Bayern: Bayerische Vermessungsverwaltung, WMTS by_dop, [CC BY 4.0](https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html). Die [Nutzungshinweise](https://geodaten.bayern.de/odd/m/3/pdf/WMTS_Nutzungshinweise.pdf) (Stand 27.10.2023) erlauben die Einbindung in Apps und verlangen die Quellenangabe bei jeder Darstellung. Keine zugesicherte Verfügbarkeit. Geprüft am 26.12.2026.
+- Regionale Luftbilder: Auswahl nach Kartenmitte, Dienste und Quellenangaben nach OpenFireMapV2, Stand ac6ce88, src/js/config.js, src/js/aerial-regions.js und [docs/DATENQUELLEN.md](https://github.com/FrnkMrz/OpenFireMapV2/blob/ac6ce8808ea56267db243a67f87e9343c0280617/docs/DATENQUELLEN.md#regionale-luftbilder) (MIT), für Leaflet neu geschrieben. Hessen und Liechtenstein sind neu. Je Gebiet:
+
+  | Gebiet | Dienst | Nutzung laut Anbieter |
+  | --- | --- | --- |
+  | Baden-Württemberg | owsproxy.lgl-bw.de, IMAGES_DOP_20_RGB | dl-de/by-2-0, Jahr des Datenbezugs nennen |
+  | Berlin, Brandenburg | isk.geobasis-bb.de, bebb_dop20c | dl-de/by-2-0, beide Quellen nennen |
+  | Bremen, Bremerhaven | geodienste.bremen.de, dop10_2025_HB und dop10_2025_BHV | CC BY 4.0 |
+  | Hamburg | geodienste.hamburg.de, dop_zeitreihe_unbelaubt, nur TIME=2026 | dl-de/by-2-0. Für 2023 gelten andere Rechte |
+  | Hessen | www.gds-srv.hessen.de, he_dop20_rgb, Bilder ab Stufe 16 | frei ohne Bedingungen (§ 24 HVGG) |
+  | Mecklenburg-Vorpommern | www.geodaten-mv.de, mv_dop | CC BY 4.0, mit Jahr |
+  | Niedersachsen | opendata.lgln.niedersachsen.de, ni_dop20 | CC BY 4.0, mit Jahr |
+  | Nordrhein-Westfalen | www.wms.nrw.de, nw_dop_rgb | dl-de/zero-2-0 |
+  | Rheinland-Pfalz | geo4.service24.rlp.de, rp_dop20 | dl-de/by-2-0, mit Jahr |
+  | Saarland | geoportal.saarland.de, sl_dop20_rgb | dl-de/by-2-0 laut OpenFireMapV2, mit Jahr. Der Dienst selbst nennt nur „noLimitations“, ein direkter Beleg beim Anbieter fehlt noch |
+  | Sachsen | geodienste.sachsen.de, sn_dop_020 | dl-de/by-2-0 laut OpenFireMapV2, der Dienst verweist auf geoportal.sachsen.de |
+  | Sachsen-Anhalt | www.geodatenportal.sachsen-anhalt.de, lsa_lvermgeo_dop20_2 | dl-de/by-2-0 laut OpenFireMapV2, ein direkter Beleg beim Anbieter fehlt noch |
+  | Schleswig-Holstein | dienste.gdi-sh.de, sh_dop20_rgb | CC BY 4.0 |
+  | Thüringen | www.geoproxy.geoportal-th.de, th_dop | CC BY 4.0 |
+  | Österreich | maps.wien.gv.at, bmaporthofoto30cm (basemap.at) | CC BY 4.0 laut OpenFireMapV2 |
+  | Schweiz | wmts.geo.admin.ch, SWISSIMAGE | [Nutzungsbedingungen](https://www.geo.admin.ch/en/general-terms-of-use-fsdi) der Bundesgeodaten-Infrastruktur, laut OpenFireMapV2 |
+  | Liechtenstein | service.geo.llv.li, li.abi.orthophoto2022 | [Bedingungen vom 20.11.2026](https://service.geo.llv.li/download/WMS.pdf): gebührenfrei für nicht kommerzielle Nutzung, fester Quellenvermerk. Bei übermäßiger Nutzung kann der Zugang gesperrt werden |
+
+  Am 28.12.2026 wurde jedes Gebiet mit echten Bildern in der Seite geprüft. Die Bedingungen stammen, wo nicht anders genannt, aus der Selbstauskunft der Dienste vom selben Tag. Luxemburg fehlt: Der Dienst von geoportail.lu antwortete weder hier noch bei der Prüfung für OpenFireMapV2. Kein Anbieter sichert die Verfügbarkeit zu.
+- Gebietsgrenzen in aerial.json: aus OpenFireMapV2, Stand ac6ce88, src/js/coverage/aerial.json, mit Douglas-Peucker auf rund 150 m weiter vereinfacht und auf 1/10000 Grad gerundet. Ursprung ist [geoBoundaries gbOpen](https://www.geoboundaries.org/). Deutschland: DEU-ADM1-10402087, Bundesamt für Kartographie und Geodäsie, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0). Schweiz: CHE-ADM0-87024499, © swisstopo. Österreich: AUT-ADM0-79767133, Bundesamt für Eich- und Vermessungswesen, auch dieser vereinfachte Umriss steht unter [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Hessen und Liechtenstein brauchen keinen Umriss, sie sind der Rest zwischen ihren Nachbarn.
 - Höhen: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) im Terrarium-Format. Quellen: „Produced using Copernicus data and information funded by the European Union - EU-DEM layers.“ · „© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich.“ (CC BY 3.0 AT) · „SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.“ Quelle und Umrechnung nach [OpenFireMapV2, Stand 5f2a3ec](https://github.com/FrnkMrz/OpenFireMapV2/blob/5f2a3ec/src/js/water-supply/elevation.js) (MIT). Neu: Mittelung zwischen Rasterpunkten und Angleichung an gemessene Höhen.
 - Wege zur Laufzeit aus denselben Kacheln wie die Karte, © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [tests/fixtures/schnaittach.pmtiles](../tests/fixtures/schnaittach.pmtiles) enthält einen Auszug für die Tests, erzeugt mit `node tests/wege/erzeugen.cjs`. Die Vergleichslängen in check.cjs stammen aus einem Overpass-Abruf vom 26.12.2026.
 - `npm ci`, einmalig `npx playwright install chromium`, dann `npm test`. Der Test ersetzt OpenFireMap durch den Auszug um Schnaittach und Kacheln durch ein Testbild und bricht bei jedem anderen Netzzugriff ab. Optional CHROMIUM auf eine vorhandene Browserdatei setzen. Geprüft in Chromium bei 320, 375 und 1200 Pixeln Breite mit simulierten Mausklicks. `npm run test:browsers` wiederholt den Ablauf bei 375 und 1200 Pixeln in Firefox und WebKit. Echte Touchgeräte und Garmin sind offen.

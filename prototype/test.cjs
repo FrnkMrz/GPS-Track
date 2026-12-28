@@ -51,6 +51,7 @@ const server=http.createServer((q,r)=>{
   const errors=[],hosts=new Set();
   let down=!own&&mode!=='OSM ohne WebGL';
   let detailsDown=false,allowOsm=false,lost=0,heightsAllowed=false,imageryReferrer='keine Anfrage';
+  const regional=[];
   const terrainPaths=[],searches=[];
   let places=null;
   if(mode==='OSM ohne WebGL')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=(get=>function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest)})(HTMLCanvasElement.prototype.getContext)});
@@ -89,6 +90,11 @@ const server=http.createServer((q,r)=>{
     }
     if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
     if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
+    if(/\/(wms|wms_|dop|ogc|DOP|WMS|adv_dop|truedop|guest|basemap|1\.0\.0)/.test(url.pathname)&&(url.searchParams.get('REQUEST')==='GetMap'||/orthofoto|swissimage/.test(url.pathname))){
+      hosts.delete(url.hostname);
+      regional.push([url.hostname,r.request().headers().referer]);
+      return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
+    }
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
@@ -590,9 +596,47 @@ const server=http.createServer((q,r)=>{
     const credit=box('.leaflet-control-attribution');
     return ['.dock','.zoom'].every(s=>apart(box(s),credit))&&apart(box('.layers'),box('.summary'))&&apart(box('.zoom'),box('.dock'))&&apart(box('.zoom'),box('.layers'))&&document.documentElement.scrollWidth<=innerWidth;
   }),'Quellenangabe verdeckt nichts');
+  // One place in each of the 19 areas. The centre decides which service is asked and named, the track stays.
+  {
+    const old=await page.evaluate(()=>[map.getCenter(),map.getZoom()]),credit=()=>page.textContent('.leaflet-control-attribution');
+    const go=(lat,lon,zoom)=>page.evaluate(([lat,lon,zoom])=>{$('hint').textContent='';map.setView([lat,lon],zoom,{animate:false})},[lat,lon,zoom]);
+    const wide=allowOsm;
+    allowOsm=true;
+    for(const [area,lat,lon,name] of [['BW',48.776,9.183,'LGL-BW ('],['BB',52.52,13.405,'Geoportal Berlin'],['BB',52.4,13.06,'GeoBasis-DE/LGB'],['MV',53.63,11.41,'GeoBasis-DE/M-V'],['NW',51.228,6.774,'Geobasis NRW'],['RP',49.99,8.25,'LVermGeoRP ('],['SN',51.05,13.74,'GeoSN'],['TH',50.98,11.03,'GDI-Th'],['HB',53.076,8.807,'Landesamt GeoInformation Bremen'],['BHV',53.54,8.58,'Landesamt GeoInformation Bremen'],['HH',53.55,9.99,'Freie und Hansestadt Hamburg'],['NI',52.37,9.74,'LGLN ('],['SL',49.234,6.996,'LVGL-SL'],['ST',52.13,11.63,'LVermGeo ST'],['SH',54.32,10.14,'LVermGeo SH'],['HE',50.11,8.68,'Hessische Verwaltung für Bodenmanagement'],['AUT',48.208,16.374,'Datenquelle: basemap.at'],['CHE',46.948,7.447,'© swisstopo'],['LI',47.14,9.52,'Plangrundlage: © Liechtensteinische Landesverwaltung'],['BY',48.137,11.575,'Bayerische Vermessungsverwaltung']]){
+      regional.length=0;
+      await go(lat,lon,16);
+      await page.waitForFunction(()=>document.querySelector('.aerial .leaflet-tile-loaded'));
+      const [found,host]=await page.evaluate(()=>[aerialArea,new URL(aerialTile(aerialArea,16,0,0)).hostname]);
+      assert.equal(found,area);
+      assert(area==='BY'?!regional.length:regional.length>0,area);
+      assert.deepEqual([...new Set(regional.map(String))],area==='BY'?[]:[host+','],area);
+      const text=await credit();
+      assert(text.includes(name)&&/OpenStreetMap/.test(text)&&/Farben verändert/.test(text),area+': '+text);
+      assert.equal(await page.locator('#sources').count(),1);
+      assert.equal(await landOpacity(),own?0:.3,area);
+    }
+    // No image: beyond the areas, too far out, and in Hesse a little earlier. The map comes back in full, and the reason is named.
+    for(const [lat,lon,zoom,hint] of [[50.11,8.68,14,/Vergrößere die Karte/],[49.61,6.13,16,/gibt es kein Luftbild/],[52.52,13.405,10,/Vergrößere die Karte/]]){
+      regional.length=0;
+      await go(lat,lon,zoom);
+      await page.waitForFunction(()=>aerial===null);
+      assert.match(await page.textContent('#hint'),hint);
+      assert.deepEqual([await page.locator('.aerial').count(),await page.locator('#sources').count(),await landOpacity(),regional.length],[0,0,1,0]);
+    }
+    // The hint goes when the image comes.
+    await page.evaluate(()=>map.setView([52.52,13.405],15,{animate:false}));
+    await page.waitForFunction(()=>aerialArea==='BB');
+    assert.doesNotMatch(await page.textContent('#hint'),/Luftbild/);
+    await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),old);
+    await page.waitForFunction(()=>aerialArea==='BY');
+    allowOsm=wide;
+    if(own&&!allowOsm)hosts.delete('tile.openstreetmap.org');
+  }
   await page.click('#aerial');
+  regional.length=0;
   assert.equal(await landOpacity(),1);
   assert.equal(await page.locator('.aerial').count(),0);
+  assert.deepEqual(regional,[]);
   assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
   await page.click('#newTrack');await answered();
   assert.equal(await page.evaluate(()=>parts.length),0);
@@ -2258,13 +2302,14 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
   }
   // A02: every background can be enlarged to the same level. Images are asked for up to their own last one only.
-  assert.deepEqual(await page.evaluate(()=>{
-    const own=[aerial.options.maxZoom,aerial.options.maxNativeZoom,map.getMaxZoom()],old=[map.getCenter(),map.getZoom()];
+  assert.deepEqual(await page.evaluate(async()=>{
+    await loadBorders();
+    const own=[['BY','BB','HE'].map(area=>{const o=aerialLayer(area).options;return [o.minNativeZoom,o.maxNativeZoom,o.maxZoom].join('-')}).join(' '),map.getMaxZoom()],old=[map.getCenter(),map.getZoom()];
     map.setView([49.5565,11.3595],20,{animate:false});
     const at=[map.getZoom(),map.hasLayer(base),!(base instanceof L.TileLayer)||base.options.maxZoom>=20&&base.options.maxNativeZoom===19];
     map.setView(...old,{animate:false});
     return [...own,...at];
-  }),[20,18,20,20,true,true]);
+  }),['0-18-20 0-19-20 16-19-20',20,20,true,true]);
   // A02: on wide screens the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
   {
     const old=page.viewportSize();
@@ -2956,13 +3001,32 @@ const server=http.createServer((q,r)=>{
     // The aerial image comes with its credit. White images show nothing, so there is no credit either.
     assert.deepEqual(await page.evaluate(async()=>{
       const text=async()=>{const {canvas,text}=await drawSheet({track,times:null,name:'x',aerial:{strength:50}});freeCanvas(canvas);return /Luftbild: © .*CC BY 4\.0, Farben verändert/.test(text)};
-      const seen=await text(),url=AERIAL_TILES.address,white=Object.assign(document.createElement('canvas'),{width:1,height:1}),c=white.getContext('2d');
+      const seen=await text(),real=aerialTile,white=Object.assign(document.createElement('canvas'),{width:1,height:1}),c=white.getContext('2d');
       c.fillStyle='white';c.fillRect(0,0,1,1);
-      AERIAL_TILES.address=()=>white.toDataURL();
+      aerialTile=()=>white.toDataURL();
       const blank=await text();
-      AERIAL_TILES.address=url;
+      aerialTile=real;
       return [seen,blank];
     }),[true,false]);
+    // The sheet asks the service of its own middle, whatever the map shows. A way across half a country gets no image.
+    regional.length=0;
+    const wide=allowOsm;
+    allowOsm=true;
+    assert.deepEqual(await page.evaluate(async()=>{
+      const out=[],kept=parts;
+      for(const line of [[[51.05,13.74],[51.055,13.75]],[[49.61,6.13],[49.615,6.14]],[[48.5,9],[52.5,13]]]){
+        parts=[{line:[line[0]]},{line}];
+        const track=collect();
+        parts=kept;
+        const {canvas,text}=await drawSheet({track,times:null,name:'x',aerial:{strength:50}});
+        freeCanvas(canvas);
+        out.push(text.match(/Luftbild: .*?Farben verändert/s)?.[0].replace(/\s+/g,' ')||'');
+      }
+      return out;
+    }),['Luftbild: © GeoSN, dl-de/by-2-0, Farben verändert','','']);
+    assert.deepEqual([...new Set(regional.map(String))],['geodienste.sachsen.de,']);
+    allowOsm=wide;
+    if(own&&!allowOsm)hosts.delete('tile.openstreetmap.org');
     assert.equal(await maps(),before);
     // Many pages in one visit. Browsers allow 16 maps with WebGL and then take the oldest away, which is the one on the screen.
     if(own&&width===1200){

@@ -71,7 +71,7 @@ Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Z
 | **Punkt versetzen**, **Punkt entfernen** | Erscheinen, wenn ein passender Punkt ausgewählt ist |
 | Pfeile | Rückgängig und Wiederholen |
 | Taste Entfernen | Löscht den gewählten Punkt sofort, Strg+Z oder Cmd+Z holt ihn zurück |
-| **Luftbild** | Luftbild unter der Karte, nur in Bayern |
+| **Luftbild** | Luftbild unter der Karte, in Deutschland, Österreich, der Schweiz und Liechtenstein |
 
 Die Karte zeigt, wie gut ein Weg ist. In Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein gilt:
 
