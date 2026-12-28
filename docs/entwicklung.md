@@ -84,6 +84,17 @@ Nur nach ausdrücklicher Freigabe des Nutzers, immer von einem sauberen, geprüf
 
 Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Der Kartenserver hat die Adresse am 27.12.2026 freigegeben (CORS). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
 
+## Testversion
+
+Dieselben Dateien unter `test.missingmile.de`, erkennbar am Wort „Test“, am Strich unter der Kopfzeile und am dunklen Icon ([Plan](plan-domain.md)). Die Adresse gibt es erst, wenn die Domain bei Cloudflare aktiv ist und der Kartenserver sie freigibt.
+
+1. `npm ci && npm run site:test` stellt die Dateien in `site-test/` zusammen. `site.cjs` setzt nur die Kennzeichnung ein, sonst sind es die Dateien der Webseite.
+2. `npx wrangler@4.177.0 deploy --env test --dry-run`, danach ohne `--dry-run`.
+
+Der Nutzer hat am 28.12.2026 festgelegt: Die Testversion zeigt immer, was gerade nach `main` gemergt wurde, dafür ist keine weitere Freigabe nötig. Die Hauptdomain wird nur neu veröffentlicht, wenn er ein Release ansagt. Ein Merge allein ist keine Release-Freigabe.
+
+**Achtung:** Ohne `--env test` geht der Befehl an die echte Webseite.
+
 ## Noch offen vor einer angekündigten Webseite
 
 - [Garmin-Import testen](garmin-test.md)

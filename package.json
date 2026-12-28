@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node prototype/build.cjs",
     "site": "npm run build && node prototype/site.cjs",
+    "site:test": "npm run build && node prototype/site.cjs test",
     "start": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1 --directory prototype",
     "test": "npm run build && node prototype/check.cjs && node tests/garmin/pruefen.cjs && node prototype/test.cjs",
     "test:browsers": "npm run build && ENGINE=firefox node prototype/test.cjs && ENGINE=webkit node prototype/test.cjs"
