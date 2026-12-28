@@ -101,11 +101,11 @@ Nur nach ausdrücklicher Freigabe des Nutzers, immer von einem sauberen, geprüf
 3. `npx wrangler@4.177.0 deploy` veröffentlicht. Die Anmeldung bei Cloudflare macht der Nutzer selbst, Schlüssel gehören nicht ins Repo.
 4. Danach Karte, Datei öffnen und Speichern auf der Seite mit Testdaten ausprobieren. Zurück geht es mit `npx wrangler@4.177.0 rollback`.
 
-Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Der Kartenserver hat die Adresse am 27.12.2026 freigegeben (CORS). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
+Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Der Kartenserver gibt `missingmile.de`, `test.missingmile.de` und die alte Adresse `missingmile.openfiremap.org` frei (CORS, geprüft am 28.12.2026). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
 
 ## Testversion
 
-Dieselben Dateien unter `test.missingmile.de`, erkennbar am Wort „Test“, am Strich unter der Kopfzeile und am dunklen Icon ([Plan](plan-domain.md)). Die Adresse gibt es erst, wenn die Domain bei Cloudflare aktiv ist und der Kartenserver sie freigibt.
+Dieselben Dateien unter `test.missingmile.de`, erkennbar am Wort „Test“, am Strich unter der Kopfzeile und am dunklen Icon ([Plan](plan-domain.md)).
 
 1. `npm ci && npm run site:test` stellt die Dateien in `site-test/` zusammen. `site.cjs` setzt nur die Kennzeichnung ein, sonst sind es die Dateien der Webseite.
 2. `npx wrangler@4.177.0 deploy --env test --dry-run`, danach ohne `--dry-run`.

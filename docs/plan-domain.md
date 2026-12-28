@@ -1,6 +1,6 @@
 # Plan: missingmile.de und eine Testversion
 
-Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/9). Der Nutzer hat den Plan am 28.12.2026 übernommen. Schritt 4 ist vorbereitet, umgestellt ist noch nichts.
+Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/9). Der Nutzer hat den Plan am 28.12.2026 übernommen. Die Schritte 1 bis 5 sind erledigt. Schritt 6 ist in `wrangler.jsonc` vorbereitet und kommt mit Version 26.12.4, sobald der Nutzer das Release ansagt.
 
 ## Ziel
 
@@ -11,7 +11,7 @@ Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/
 | `test.missingmile.de` | den aktuellen Stand von `main`, auf Wunsch einen offenen Pull Request | nach jedem Merge, ohne Rückfrage |
 | `missingmile.openfiremap.org` | leitet auf `missingmile.de` weiter, erst wenn dort alles läuft | |
 
-## Ausgangslage, geprüft am 28.12.2026
+## Ausgangslage am Morgen des 28.12.2026
 
 - Der Nutzer hat die Domain bei United Domains bestellt. Im DNS gibt es sie noch nicht (`NXDOMAIN`).
 - Die Webseite liegt als statische Dateien bei Cloudflare (`wrangler.jsonc`). Eine eigene Adresse dort setzt voraus, dass die Domain bei Cloudflare als aktive Zone verwaltet wird ([Quelle](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). Eine einfache Weiterleitung bei United Domains reicht deshalb nicht. Die Domain selbst bleibt bei United Domains.
@@ -31,6 +31,20 @@ Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/
 | 8 | Nutzer | DNSSEC bei Cloudflare einschalten und den angezeigten DS-Eintrag bei United Domains hinterlegen |
 
 Schritt 4 ist unabhängig und kann schon laufen, während die Domain umzieht. Zurück geht es bis Schritt 6 jederzeit, weil die alte Adresse unverändert weiterläuft.
+
+### Werte für Schritt 7
+
+Erst eintragen, wenn `missingmile.de` läuft und geprüft ist. Beide Regeln stehen bei Cloudflare unter **Rules → Redirect Rules**, jeweils in der genannten Domain. Zuerst mit 302 (vorübergehend) anlegen. Passt alles, auf 301 (dauerhaft) stellen, denn Browser merken sich 301.
+
+| | Alte Adresse | www |
+| --- | --- | --- |
+| Domain bei Cloudflare | `openfiremap.org` | `missingmile.de` |
+| Bedingung | Hostname gleich `missingmile.openfiremap.org` | Hostname gleich `www.missingmile.de` |
+| Ziel, dynamisch | `concat("https://missingmile.de", http.request.uri.path)` | `concat("https://missingmile.de", http.request.uri.path)` |
+| Query-String behalten | ja | ja |
+| DNS | bleibt, wie es ist | neuer Eintrag `AAAA`, Name `www`, Wert `100::`, Proxy an |
+
+Die Bedingung muss den vollen Hostnamen enthalten. Sonst leitet die Regel auch OpenFireMap um.
 
 ## Testversion erkennbar machen
 

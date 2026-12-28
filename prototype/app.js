@@ -218,6 +218,8 @@ function keepFocus(){
   const focused=document.activeElement;
   return ()=>{if(focused&&focused!==document.body&&(!focused.isConnected||focused.disabled||!focused.getClientRects().length))$('map').focus({preventScroll:true})};
 }
+// When a point was let go. Its marker is drawn anew then, and Firefox counts the release as a click on the map.
+let letGo=-1000;
 // A handle in the middle of every added part inserts a point there. Recorded parts have none.
 const handles=L.layerGroup().addTo(map);
 function showHandles(){
@@ -238,6 +240,7 @@ function showHandles(){
     }).addTo(handles);
     onPress(marker,()=>insertAnchor(j));
     marker.on('dragend',()=>{
+      letGo=performance.now();
       const {lat,lng}=marker.getLatLng();
       insertAnchor(j,[lat,lng]);
     });
@@ -357,7 +360,8 @@ $('unpick').onclick=()=>{unpick();$('map').focus({preventScroll:true})};
 const outerEnd=start=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
 function render(message,pick=null){
   const refocus=keepFocus();
-  if(parts.length<2)atStart=false;
+  const loop=looped();
+  if(parts.length<2||loop)atStart=false;
   const gap=gapAt(inGap);
   if(gap<0)inGap=null;
   selected=pick;
@@ -379,9 +383,12 @@ function render(message,pick=null){
     }
   }
   let shown=0;
+  const markers=[];
   // A recording nobody works on has no marked end.
   const draggable=!viewing(),calm=!extending&&replaceable();
   parts.forEach((p,i)=>{
+    // Start and finish of a closed round are drawn once, at the finish.
+    if(loop&&!i)return;
     const start=!i&&parts.length>1,end=i===parts.length-1,active=inGap?i===(inGap.back?gap:gap-1):!calm&&(atStart?start:end);
     // The other side of the gap that is being drawn. A tap on it joins the recording again.
     const goal=!!inGap&&i===(inGap.back?gap-1:gap);
@@ -394,26 +401,33 @@ function render(message,pick=null){
       // Start and end lie above their neighbours, they are needed most.
       zIndexOffset:goal?600:start||end?400:0,
       draggable, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:(start?closable(pick)?say`${name} (Start), hier die Runde schließen`:say`${name} (Start) auswählen oder verschieben`:end&&i?say`${name} (Ende) auswählen oder verschieben`:say`${name} verschieben`)+(active&&parts.length>1?say`, hier geht es weiter`:goal?say`, hier wieder anschließen`:''),
-      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(goal?' goal':'')+(i===selected?' selected':''),iconSize:[44,44]})
+      title:(loop&&end?say`Start und Ziel der Runde, auswählen oder verschieben`:start?closable(pick)?say`${name} (Start), hier die Runde schließen`:say`${name} (Start) auswählen oder verschieben`:end&&i?say`${name} (Ende) auswählen oder verschieben`:say`${name} verschieben`)+(active&&parts.length>1?say`, hier geht es weiter`:goal?say`, hier wieder anschließen`:''),
+      icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(loop&&end?' start loop':'')+(start&&closable(pick)?' closes':'')+(active?' last':'')+(goal?' goal':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
       if(goal)return closeGap(gap);
+      if(moving&&meets(selected)===i)return moveAnchor(selected,p.line.at(-1),true);
       if(start&&closable(selected))return closeRound();
       if(i===selected)return unpick();
       drawFrom(i);
-      render(inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt schließt hier an.`:say`Ende ausgewählt. Der nächste Punkt schließt hier an.`):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
+      render(inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:loop&&end?say`Start und Ziel ausgewählt. Verschieben, entfernen oder von hier weiterzeichnen.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt schließt hier an.`:say`Ende ausgewählt. Der nächste Punkt schließt hier an.`):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
       $(removable(i)?'remove':'move').focus({preventScroll:true});
     });
+    markers[i]=marker;
     marker.getElement().ariaPressed=String(i===selected);
+    // Dropped on the other end, a planned way becomes a round.
+    const other=meets(i),meeting=()=>other>=0&&map.latLngToContainerPoint(marker.getLatLng()).distanceTo(map.latLngToContainerPoint(parts[other].line.at(-1)))<22;
+    if(other>=0)marker.on('drag',()=>markers[other].getElement().classList.toggle('near',meeting()));
     marker.on('dragend',()=>{
+      letGo=performance.now();
       const {lat,lng}=marker.getLatLng();
+      if(meeting())return moveAnchor(i,parts[other].line.at(-1),true);
       // A recorded end stays where it was measured. Pulling at it draws on from there.
       if(parts.length>1&&measuredAt(i)&&drawFrom(i)){
-        const pulled=map.latLngToContainerPoint(marker.getLatLng()),near=at=>pulled.distanceTo(map.latLngToContainerPoint(at))<22,other=inGap?.other;
+        const pulled=map.latLngToContainerPoint(marker.getLatLng()),near=at=>pulled.distanceTo(map.latLngToContainerPoint(at))<22,beyond=inGap?.other;
         render(undefined,near(p.line.at(-1))?i:null);
         if(near(p.line.at(-1)))return;
-        return other&&near(other)?closeGap(gapAt(inGap)):add([lat,lng]);
+        return beyond&&near(beyond)?closeGap(gapAt(inGap)):add([lat,lng]);
       }
       moveAnchor(i,[lat,lng]);
     });
@@ -436,7 +450,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
+  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:closable(null)?say`Tippe auf einen Weg. Ein Tipp auf den Start schließt die Runde.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
   refocus();
   document.dispatchEvent(new Event('trackchange'));
 }
@@ -492,22 +506,42 @@ let original=null;
 const ON_WAY=10;
 const offWay=point=>snap(point).offset>ON_WAY;
 const routed=p=>p&&!p.free&&!p.source&&!p.gap;
-function moveAnchor(i,point){
+// With "closing" the point lands exactly on the other end.
+function moveAnchor(i,point,closing){
+  if(looped()&&i===parts.length-1)return moveLoop(point);
   const incoming=parts[i],outgoing=parts[i+1],groups=[];
   if(i>0&&routed(incoming))groups.push([incoming.line[0],point]);
   if(routed(outgoing))groups.push([point,outgoing.line.at(-1)]);
   if(parts.length===1&&!incoming.free&&magnetic)groups.push([point]);
-  return editWithWays(groups,()=>moveNow(i,point));
+  return editWithWays(groups,()=>moveNow(i,point,false,closing));
+}
+// Start and finish of a closed round move as one point, so the round stays closed.
+function moveLoop(point){
+  const first=parts[1],last=parts.at(-1),follows=routed(first)||routed(last);
+  return editWithWays([routed(last)&&[last.line[0],point],routed(first)&&[point,first.line.at(-1)]].filter(Boolean),()=>{
+    if(follows){
+      const target=snap(point);
+      if(target.offset>30)return render(magnetic?say`Kein Weg in der Nähe. Punkt bleibt unverändert.`:say`Das angrenzende Stück folgt einem Weg, hier ist keiner in ${near(30)}. Entferne den Punkt und zeichne frei weiter.`);
+      point=target.point;
+    }
+    point=[...point];
+    if(distance(point,last.line.at(-1))<.5)return render();
+    if(Math.min(distance(point,first.line.at(-1)),distance(point,last.line[0]))<.5)return render(say`Punkte liegen zu nah zusammen.`);
+    const out=routed(first)?connect(point,first.line.at(-1)):[point,first.line.at(-1)],back=routed(last)?connect(last.line[0],point):[last.line[0],point];
+    if(!out||!back)return render(say`Keine Verbindung. Punkt bleibt unverändert.`);
+    out[0]=point;back[back.length-1]=point;
+    return commitParts([{...parts[0],line:[point]},{...first,line:out},...parts.slice(2,-1),{...last,line:back}],say`Start und Ziel verschoben.`);
+  });
 }
 // Between two recorded points a short break is a rest, a longer one is a missing way.
 const gapBetween=(gap,line)=>({...gap,line,rest:line.every(p=>recorded.has(p))&&map.distance(...line)<REST});
-function moveNow(i,point,sure){
+function moveNow(i,point,sure,closing){
   const next=parts.slice();
   const incoming=parts[i], outgoing=parts[i+1],alone=parts.length===1,beside=i>0&&routed(incoming)||routed(outgoing);
   if(beside||alone&&!incoming.free&&magnetic){
     const target=snap(point);
     if(target.offset>30)return render(beside&&!magnetic?say`Das angrenzende Stück folgt einem Weg, hier ist keiner in ${near(30)}. Entferne den Punkt und zeichne frei weiter.`:say`Kein Weg in der Nähe. Punkt bleibt unverändert.`);
-    point=target.point;
+    if(!closing)point=target.point;
   }
   if(distance(point,incoming.line.at(-1))<0.5)return render();
   if(measuredAt(i)&&!sure)return ask(say`Gemessenen Punkt verschieben? Die Aufzeichnung wird an dieser Stelle verändert. Das Original bleibt erhalten.`,say`Verschieben`,parts)
@@ -530,7 +564,7 @@ function moveNow(i,point,sure){
     line[line.length-1]=end;
     next[j]=part.gap?gapBetween(part,line):{...part,line};
   }
-  return commitParts(next);
+  return commitParts(next,closing?say`Runde geschlossen.`:undefined);
 }
 // Adds a part running from the active end outwards. At the start it is stored in walking direction.
 function extend(line,free,message){
@@ -595,8 +629,12 @@ function addNow(point,follow){
   return extend(line,!follow);
 }
 // A05: in a planned way with three points or more, a tap on the start leads from the end back to it. A recording keeps its start for what was forgotten.
-// While a point is chosen the tap chooses the start instead, as for every other point.
-const closable=pick=>pick===null&&!atStart&&!inGap&&parts.length>2&&!parts.some(p=>p.source||p.gap)&&distance(parts[0].line[0],parts.at(-1).line.at(-1))>=.5;
+// While a point in between is chosen the tap chooses the start instead, as for every other point.
+const roundable=()=>parts.length>2&&!parts.some(p=>p.source||p.gap);
+const looped=()=>roundable()&&distance(parts[0].line[0],parts.at(-1).line.at(-1))<.5;
+const closable=pick=>(pick===null||pick===parts.length-1)&&!atStart&&!inGap&&roundable()&&!looped();
+// The end that point i can be put on to close the round, or -1.
+const meets=i=>!roundable()||looped()?-1:i===parts.length-1?0:i===0?parts.length-1:-1;
 function closeRound(){
   const follow=magnetic,ends=()=>[parts.at(-1)?.line.at(-1),parts[0]?.line[0]];
   // Points still waiting for their ways come first, so the ends are looked up again.
@@ -652,7 +690,7 @@ new MutationObserver(()=>{
 }).observe($('hint'),{childList:true,characterData:true,subtree:true});
 const firstStep=()=>map.getZoom()<NEAR_ZOOM?comeCloser():setStart();
 map.on('zoomend',()=>{if([comeCloser(),setStart()].includes($('hint').textContent))$('hint').textContent=firstStep()});
-map.on('click',({latlng:p})=>place([p.lat,p.lng]));
+map.on('click',({latlng:p,originalEvent:e})=>{if(!(Math.abs(e?.timeStamp-letGo)<50))place([p.lat,p.lng])});
 // The same as dragging, for everyone who cannot drag.
 function place(point){
   if(cutting)return pickCut(point);

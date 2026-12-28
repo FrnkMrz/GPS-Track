@@ -110,9 +110,15 @@ i{margin:0 2px}
 .anchor.stop::before{background:#b3261e}
 .anchor.start::after,.anchor.stop::after{content:'';width:10px;height:10px;background:white;z-index:1}
 .anchor.start::after{clip-path:polygon(12% 0,100% 50%,12% 100%)}
+/* A closed round has one point for both: half start, half finish. */
+.anchor.loop::before{width:28px;height:28px;background:linear-gradient(90deg,#1d6b4f 47%,white 47% 53%,#b3261e 53%)}
+.anchor.loop::after{width:20px;height:9px;clip-path:polygon(4% 0,40% 50%,4% 100%,4% 0,62% 0,96% 0,96% 100%,62% 100%,62% 0)}
 /* Where a gap closes: larger and ringed, so that nobody has to guess. */
 .anchor.goal::before{width:18px;height:18px;box-shadow:0 0 0 4px #d6006e,0 0 0 7px white}
 .anchor.last::before{box-shadow:0 0 0 4px #20242f}
+/* A click here closes the round, so the pointer does not promise dragging. */
+.anchor.closes:not(:active){cursor:pointer}
+.anchor.closes:is(:hover,:focus-visible)::before,.anchor.near::before{box-shadow:0 0 0 4px #d6006e,0 0 0 7px white}
 #map:focus-visible::after{content:"";position:absolute;z-index:600;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:2px solid #20242f;box-shadow:0 0 0 2px white,inset 0 0 0 2px white;border-radius:50%;pointer-events:none}
 .leaflet-layer.standard{filter:saturate(.55) brightness(1.06) contrast(.85)}
 .leaflet-layer.aerial{filter:saturate(.45) brightness(1.12) contrast(.8)}
