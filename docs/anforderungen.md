@@ -47,6 +47,8 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
   **Abnahmetest** – Die untere Lizenzzeile enthält keinen Link zu OpenFireMap mehr. Die verbleibenden Hinweise mit den Lizenzvorgaben der verwendeten Quellen abgleichen und auf Vollständigkeit prüfen.
 - [ ] **A12 · MissingMile-Logo in beiden Rechtstexten zeigen.** Das Logo im Impressum und in der Datenschutzerklärung deutlich sichtbar einfügen.
   **Abnahmetest** – Impressum und Datenschutzerklärung jeweils auf einem kleinen und einem breiten Bildschirm öffnen. In beiden Ansichten ist das MissingMile-Logo vollständig zu sehen, gut erkennbar und verdeckt keinen Text.
+- [ ] **A02 · Regionale Luftbilder erweitern.** Das bisher auf Bayern beschränkte Luftbild für alle 16 deutschen Bundesländer sowie Österreich, die Schweiz, Liechtenstein und Luxemburg anbieten. Wie in [OpenFireMapV2](https://github.com/FrnkMrz/OpenFireMapV2/blob/ac6ce8808ea56267db243a67f87e9343c0280617/docs/DATENQUELLEN.md#regionale-luftbilder) soll die Kartenmitte die Quelle bestimmen. Abdeckung, Nutzungsbedingungen und erforderliche Quellenangaben je Gebiet prüfen.
+  **Abnahmetest** – Bei eingeschaltetem Luftbild je einen Testort in allen 20 Gebieten aufrufen. Luftbild und lesbarer Quellennachweis passen jeweils zur Kartenmitte. Beim Verschieben über eine Gebietsgrenze wechseln beide automatisch, der Track bleibt unverändert. Bei ausgeschaltetem Luftbild wird kein Luftbilddienst angefragt.
 
 ## Vier Reparaturen als Testfälle
 
