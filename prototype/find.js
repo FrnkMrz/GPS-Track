@@ -1,11 +1,11 @@
 // A18: to the own place or to a named one, as long as nothing is drawn. Both only move the map, after a tap on their button.
 const PLACES='https://nominatim.openstreetmap.org/search';
-let found=null,mark=null,locating=0,lookups=0,running=null,ready=Promise.resolve();
+let found=null,mark=null,locating=0,watch=null,searchEnd=0,lookups=0,running=null,ready=Promise.resolve();
 const answers=new Map();
 function showFind(){
   const free=!starting&&!parts.length;
   if(!free){
-    found=null;locating++;
+    found=null;stopLocating();
     delete $('hint').dataset.stay;
     mark?.remove();
   }
@@ -18,6 +18,12 @@ function showFind(){
   if(left&&$('locate').hidden)$(found?'here':'map').focus({preventScroll:true});
 }
 document.addEventListener('trackchange',showFind);
+function stopLocating(){
+  locating++;
+  clearTimeout(searchEnd);
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=null;
+}
 function goTo(point,zoom,message,start){
   map.setView(point,zoom,{animate:false});
   mark?.remove();
@@ -25,18 +31,45 @@ function goTo(point,zoom,message,start){
   found=start?point:null;
   render(message);
 }
+// The first answer right after the permission is often rough or missing, above all on a computer without GPS.
+// So the search goes on for a moment instead of asking for a second tap.
+const SEARCH_ON=10000;
 $('locate').onclick=()=>{
-  const run=++locating;
-  // Whoever has set a point or looked for a place in the meantime stays there.
-  const current=go=>value=>{if(run!==locating)return;delete $('hint').dataset.stay;if(!waiting)go(value)};
+  stopLocating();
+  const run=locating;
+  let best=Infinity,shown=null,trouble=null;
   $('hint').dataset.stay='1';
   $('hint').textContent=say`Dein Standort wird gesucht …`;
-  const failed=error=>render(error?.code===1?say`Dein Standort ist für diese Seite nicht erlaubt. Gib ihn im Browser frei oder wähle „Ort suchen“.`:say`Dein Standort ließ sich nicht bestimmen. Wähle „Ort suchen“ oder verschiebe die Karte.`);
-  if(!navigator.geolocation)return current(failed)();
-  navigator.geolocation.getCurrentPosition(current(({coords})=>{
+  const failed=error=>{
+    stopLocating();
+    delete $('hint').dataset.stay;
+    if(!waiting)render(error?.code===1?say`Dein Standort ist für diese Seite nicht erlaubt. Gib ihn im Browser frei oder wähle „Ort suchen“.`:say`Dein Standort ließ sich nicht bestimmen. Wähle „Ort suchen“ oder verschiebe die Karte.`);
+  };
+  if(!navigator.geolocation)return failed();
+  const goOn=()=>{searchEnd||=setTimeout(()=>shown?stopLocating():failed(trouble),SEARCH_ON)};
+  searchEnd=0;
+  const id=navigator.geolocation.watchPosition(({coords})=>{
+    // Whoever has set a point or looked for a place in the meantime stays there.
+    if(run!==locating||waiting)return;
+    // The same for a map moved by hand since the first, rough answer.
+    if(shown&&(map.getZoom()!==shown.zoom||map.distance(map.getCenter(),shown.point)>50))return stopLocating();
     const point=[coords.latitude,coords.longitude],exact=coords.accuracy<=100;
+    if(!exact){
+      goOn();
+      if(coords.accuracy>best/2)return;
+    }
+    best=coords.accuracy;
+    delete $('hint').dataset.stay;
+    if(exact)stopLocating();
     goTo(point,exact?16:14,exact?say`Dein Standort, auf etwa ${near(coords.accuracy)} genau. Tippe auf deinen Start.`:say`Dein Standort ist nur auf etwa ${far(coords.accuracy)} genau. Tippe auf deinen Start.`,exact);
-  }),current(failed),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    shown={point:map.getCenter(),zoom:map.getZoom()};
+  },error=>{
+    if(run!==locating)return;
+    if(error.code===1)return failed(error);
+    trouble=error;
+    goOn();
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  if(run===locating)watch=id;else navigator.geolocation.clearWatch(id);
 };
 $('here').onclick=()=>{
   const point=found;
@@ -44,7 +77,7 @@ $('here').onclick=()=>{
   place(point);
 };
 $('find').onclick=()=>{
-  locating++;
+  stopLocating();
   delete $('hint').dataset.stay;
   render();
   $('findNote').textContent='';

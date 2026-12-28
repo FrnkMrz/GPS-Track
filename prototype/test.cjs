@@ -130,14 +130,44 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz Deutsch · km.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
   for(const id of ['#tools','.summary','.zoom','.layers'])assert(await page.isHidden(id),id);
   assert(await page.evaluate(()=>{const b=$('start').getBoundingClientRect(),m=$('map').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=m.top&&b.bottom<=innerHeight+.01}));
   // D5: repairing and planning stand side by side with the same weight.
-  assert.deepEqual(await page.locator('#start h3').allTextContents(),['Forgot to hit Start/Stop?','Neue Strecke planen']);
+  assert.deepEqual(await page.locator('#start h3').allTextContents(),['Vergessen, Start oder Stopp zu drücken?','Neue Strecke planen']);
+  // A01/A15: the start page follows the chosen language, at once and after loading again. Only the slogan stays English.
+  assert.deepEqual(await page.evaluate(()=>{
+    const texts=()=>[...document.querySelectorAll('#start h2,#start h3,#start p,#start button')].map(e=>e.textContent),was=language,first=texts();
+    language='en';translatePage();const english=texts();language=was;translatePage();
+    return [english.filter((t,i)=>t===first[i]),english.includes('Forgot to hit Start/Stop?'),texts().join()===first.join()];
+  }),[[],true,true]);
+  // A01: the logo explains what MissingMile is for. The large logo stays while the text scrolls.
+  {
+    const size=page.viewportSize();
+    for(const [w,h] of [[320,256],[568,320],[375,667],[size.width,size.height]]){
+      await page.setViewportSize({width:w,height:h});
+      if(w===375)await page.locator('#about').press('Enter');else await page.click('#about');
+      const look=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),d=box($('aboutDialog')),l=box($('aboutDialog').querySelector('svg')),t=$('aboutText'),b=box($('aboutDialog').querySelector('button'));
+        return {open:$('aboutDialog').open,top:l.top,logo:l.width>=48&&l.top>=0&&l.bottom<=box(t).top,button:b.bottom<=innerHeight&&b.height>=44,room:t.clientHeight>=60,wide:d.left>=0&&d.right<=innerWidth&&t.scrollWidth<=t.clientWidth,end:t.scrollTop+t.clientHeight>=t.scrollHeight-1}});
+      const before=await look();
+      assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);
+      await page.evaluate(()=>{$('aboutText').scrollTop=99999});
+      const after=await look();
+      assert.deepEqual([after.top,after.logo,after.end],[before.top,true,true],w+'x'+h);
+      await page.evaluate(axe);
+      assert.deepEqual(await page.evaluate(async()=>(await axe.run('#aboutDialog')).violations.map(v=>v.id)),[]);
+      if(w===375)await page.keyboard.press('Escape');else await page.click('#aboutDialog button');
+      assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'about']);
+    }
+    assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
+    const box=await page.locator('#about').boundingBox();
+    assert(box.width>=44&&box.height>=44);
+    const logo=await page.locator('#about svg').boundingBox();
+    assert(logo&&logo.width>=27&&logo.x>=8,JSON.stringify(logo));
+  }
   assert(await page.evaluate(()=>{const [a,b]=['startOpen','startNew'].map(id=>$(id)),s=e=>getComputedStyle(e).backgroundColor;return s(a)===s(b)&&Math.abs(a.offsetWidth-b.offsetWidth)<2&&a.offsetHeight===b.offsetHeight}));
   assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
@@ -1922,7 +1952,7 @@ const server=http.createServer((q,r)=>{
     const at=(point,zoom)=>page.waitForFunction(([p,z])=>map.distance(map.getCenter(),p)<60&&map.getZoom()===z,[point,zoom]);
     const empty=()=>page.evaluate(()=>{dirty=false;reset([]);home();render()});
     // The answer of the browser is simulated: a place with its accuracy, or an error.
-    await page.evaluate(()=>{window.asks=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(done,failed){asks++;const now=window.gps;if(now==='later')window.answer=done;else setTimeout(()=>now.code?failed(now):done({coords:now}))}}})});
+    await page.evaluate(()=>{window.asks=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(done,failed){asks++;const now=window.gps;window.answer=done;window.trouble=failed;if(now!=='later')setTimeout(()=>now.code?failed(now):done({coords:now}));return asks},clearWatch(id){window.cleared=id}}})});
     await page.evaluate(()=>{render()});
     assert(await page.evaluate(()=>parts.length>0));
     assert.deepEqual(await shown(),[]);
@@ -1937,6 +1967,26 @@ const server=http.createServer((q,r)=>{
       assert.deepEqual(await shown(),['locate','find']);
     }
     await at([49.557,11.36],14);
+    // A rough or missing first answer after the permission needs no second tap. The better one that follows counts.
+    for(const first of [{latitude:49.6,longitude:11.4,accuracy:2500},{code:2},{code:3}]){
+      await empty();
+      await page.evaluate(gps=>{found=null;mark?.remove();showFind();window.gps=gps;window.was=asks},first);
+      await page.click('#locate');
+      if(first.code)await page.waitForTimeout(100);else await at([49.6,11.4],14);
+      assert.deepEqual([await shown(),await page.evaluate(()=>/gesucht/.test($('hint').textContent))],[['locate','find'],!!first.code]);
+      await page.evaluate(()=>answer({coords:{latitude:49.554,longitude:11.354,accuracy:20}}));
+      await at([49.554,11.354],16);
+      assert.deepEqual([await shown(),await page.evaluate(()=>[asks-was,cleared===asks])],[['here','find'],[1,true]]);
+    }
+    // A map moved by hand after the rough answer stays where it is.
+    await empty();
+    await page.evaluate(()=>{found=null;mark?.remove();showFind();window.gps={latitude:49.6,longitude:11.4,accuracy:2500}});
+    await page.click('#locate');
+    await at([49.6,11.4],14);
+    await page.evaluate(()=>{map.setView([49.557,11.36],15,{animate:false});answer({coords:{latitude:48,longitude:11,accuracy:5}})});
+    await at([49.557,11.36],15);
+    assert(await page.evaluate(()=>cleared===asks));
+    await empty();
     // Exact enough to begin right there. The first point is on the way beside it.
     await page.evaluate(()=>{window.gps={latitude:49.554,longitude:11.354,accuracy:12}});
     await page.locator('#locate').press('Enter');
@@ -2524,6 +2574,8 @@ const server=http.createServer((q,r)=>{
     await side.waitForLoadState();
     assert.match(await side.title(),new RegExp('^'+name+' – MissingMile$'));
     assert.match(await side.textContent('main'),/Frank März/);
+    // The logo stands above the text on every screen.
+    assert(await side.evaluate(()=>{const l=document.querySelector('.logo img'),b=l.getBoundingClientRect();return l.complete&&l.naturalWidth>0&&b.width>=72&&b.left>=0&&b.right<=innerWidth&&b.bottom<=document.querySelector('h1').getBoundingClientRect().top}));
     if(name==='Impressum'){
       for(const file of ['LICENSE','TRADEMARKS.md','LICENSES']){
         const href='../dist/'+file+'.txt';
@@ -2866,7 +2918,7 @@ const server=http.createServer((q,r)=>{
   await page.locator('#viewForm input[value=mi]').press('Enter');
   await page.waitForFunction(()=>document.activeElement.id==='view');
   assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
-  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','Mapzen Terrain Tiles']);
+  assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','MissingMile','info@missingmile.de','Mapzen Terrain Tiles']);
   assert.match(await page.textContent('.summary'),/ROUTE\s*t\.gpx\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
