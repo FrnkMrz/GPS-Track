@@ -1,6 +1,6 @@
 # Plan: Speichern in allen Formaten, als PDF und als Bild
 
-Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Nur ein Plan, noch nichts davon ist gebaut.**
+Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Schritte 1 und 2 sind gebaut. Für Schritt 3 liegen Dateien und [Ablauf](import-test.md) bereit, die Kontotests stehen aus.**
 
 ## Ziel
 
@@ -146,7 +146,7 @@ Schritt 4 und 5 hängen nicht von den Kontotests ab und können währenddessen w
 
 **Von Hand, mit neuen Testkonten**
 
-Der Nutzer legt die Konten selbst an und importiert selbst. Nur erfundene Läufe verwenden. Vorher prüfen, was kostenlos ist.
+Dateien, Ablauf und Protokoll stehen im [Import-Test](import-test.md). Der Nutzer legt die Konten selbst an und importiert selbst. Nur erfundene Läufe verwenden. Vorher prüfen, was kostenlos ist.
 
 | Ziel | Dateien | Worauf achten |
 | --- | --- | --- |
