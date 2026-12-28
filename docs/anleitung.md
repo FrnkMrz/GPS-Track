@@ -56,7 +56,9 @@ Mit einer geöffneten Aufzeichnung geht das genauso: das Ende antippen, bei Beda
 
 **Richtung:** Kleine Pfeile in der Linie zeigen, wohin es geht. Läufst du denselben Weg hin und zurück, liegen dort zwei schmale Linien nebeneinander. Das ist nur die Darstellung, die Strecke selbst ändert sich nicht.
 
-**Höhenprofil** im Kasten mit der Länge zeigt Auf- und Abstieg unter der Karte. Mit Maus oder Finger darüberfahren, dann zeigt ein Punkt auf der Karte die Stelle. Die Zahlen auf der Karte sind die Kilometer. Sie stehen immer da, auch ohne Höhenprofil. Weit herausgezoomt entfallen einige, damit sie lesbar bleiben. Fehlen Höhen, lädt die App sie beim Öffnen aus Geländedaten. Diese Werte sind ungefähr und stehen mit „ca.“ da. In die Datei kommen sie nur mit **Höhen ergänzen** beim Speichern. Am Handy das Profil zum Weiterzeichnen schließen.
+Der **Name der geöffneten Datei** steht über der Länge. Auf dem Handy verschwindet er nach ein paar Sekunden, ein Tipp auf den Kasten zeigt ihn noch einmal.
+
+**Höhenprofil** neben der Länge zeigt Auf- und Abstieg unter der Karte. Mit Maus oder Finger darüberfahren, dann zeigt ein Punkt auf der Karte die Stelle. Die Zahlen auf der Karte sind die Kilometer. Sie stehen immer da, auch ohne Höhenprofil. Weit herausgezoomt entfallen einige, damit sie lesbar bleiben. Fehlen Höhen, lädt die App sie beim Öffnen aus Geländedaten. Diese Werte sind ungefähr und stehen mit „ca.“ da. In die Datei kommen sie nur mit **Höhen ergänzen** beim Speichern. Am Handy das Profil zum Weiterzeichnen schließen.
 
 Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Zürich, Wien und Prag. Weiter weg, zum Beispiel in Malmö, werden die Punkte gerade verbunden.
 

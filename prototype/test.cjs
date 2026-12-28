@@ -2247,6 +2247,57 @@ const server=http.createServer((q,r)=>{
     map.setView(...old,{animate:false});
     return [...own,...at];
   }),[20,18,20,20,true,true]);
+  // A02: on wide screens the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
+  {
+    const old=page.viewportSize();
+    for(const [w,h,inside] of [[1240,700,true],[1600,900,true],[1239,700,false],[1300,620,false],[320,568,false],[667,375,false]])for(const update of [false,true]){
+      await page.setViewportSize({width:w,height:h});
+      const got=await page.evaluate(update=>{
+        dirty=false;reset([]);
+        commitParts([{line:[[49.555,11.35]],free:true},{line:[[49.555,11.35],[49.555,11.36]],free:true}]);
+        const keep=['km','points','added'].map(id=>[id,$(id).textContent,$(id).hidden]);
+        $('km').textContent='188,88';$('points').textContent='188 Punkte';$('added').textContent='davon ergänzt 88,88 km';$('added').hidden=false;$('profile').hidden=false;$('update').hidden=!update;nameFile('Ein sehr langer Dateiname vom Sonntagslauf durch den Wald und wieder zurück.gpx');
+        const box=e=>e.getBoundingClientRect(),own=[...document.querySelectorAll('.summary>:not(small)')].filter(e=>e.offsetWidth),head=box(document.querySelector('header'));
+        const others=[...document.querySelectorAll('.brand,header>button,header .group,#update,.layers')].filter(e=>e.offsetWidth),apart=(a,b)=>a.right+8<=b.left||a.left>=b.right+8||a.bottom<=b.top||a.top>=b.bottom;
+        const touching=own.flatMap(a=>others.filter(b=>!apart(box(a),box(b))).map(b=>[a,b].map(e=>(e.id||e.className)+' '+Object.values(box(e).toJSON()).map(Math.round)).join(' / '))),within=own.every(a=>box(a).top>=head.top&&box(a).bottom<=head.bottom);
+        const hit=box($('profile')),reached=document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)?.closest('button')?.id;
+        for(const [id,text,hidden] of keep){$(id).textContent=text;$(id).hidden=hidden}
+        $('update').hidden=true;nameFile('');
+        return [within,touching,reached,hit.height>=44];
+      },update);
+      assert.deepEqual(got,[inside,[],'profile',true],[w,h,update].join());
+    }
+    await page.setViewportSize(old);
+    // A06: the name of the opened file stands beside the length. It stays if another file cannot be read, and goes with a new track.
+    const xml='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="49.555" lon="11.35"/><trkpt lat="49.556" lon="11.351"/></trkseg></trk></gpx>';
+    const named=()=>page.evaluate(()=>[$('fileName').textContent,$('fileName').title,!!$('fileName').offsetWidth]),name='Lauf <b>am</b> Bärensee.gpx';
+    await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await named(),['','',false]);
+    await page.setInputFiles('#file',{name,mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
+    await page.waitForFunction(()=>parts.length>1);
+    assert.deepEqual(await named(),[name,name,true]);
+    // On a phone it leaves after a moment and comes back with a tap on the box. On a wide screen it stays.
+    const seen=()=>page.evaluate(()=>[$('fileName').offsetWidth>1,!!document.querySelector('.summary small').offsetWidth]);
+    const gone=()=>page.waitForFunction(()=>!document.querySelector('.summary').classList.contains('naming'),null,{timeout:9000});
+    await page.setViewportSize({width:375,height:760});
+    await page.mouse.move(5,5);
+    await page.evaluate(()=>showName());
+    assert.deepEqual(await seen(),[true,false]);
+    await gone();
+    assert.deepEqual(await seen(),[false,true]);
+    await page.click('#km');
+    assert.deepEqual(await seen(),[true,false]);
+    await page.setViewportSize({width:1240,height:700});
+    await gone();
+    assert.deepEqual(await seen(),[true,false]);
+    await page.setViewportSize(old);
+    await page.evaluate(()=>showName());
+    await page.setInputFiles('#file',{name:'kaputt.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx')});
+    await page.waitForFunction(()=>!/Datei geladen/.test($('hint').textContent));
+    assert.deepEqual(await named(),[name,name,true]);
+    await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await named(),['','',false]);
+  }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
@@ -2798,7 +2849,7 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.activeElement.id==='view');
   assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
   assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','Mapzen Terrain Tiles']);
-  assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
+  assert.match(await page.textContent('.summary'),/ROUTE\s*t\.gpx\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
   assert.match(await page.textContent('#hint'),/^Finish selected\. Draw on, or tap the start to close the loop\.$/);
@@ -2895,6 +2946,34 @@ const server=http.createServer((q,r)=>{
       return [seen,blank];
     }),[true,false]);
     assert.equal(await maps(),before);
+    // Many pages in one visit. Browsers allow 16 maps with WebGL and then take the oldest away, which is the one on the screen.
+    if(own&&width===1200){
+      const many=await page.evaluate(async()=>{
+        const gl=base.getMaplibreMap(),view=()=>[gl.getCenter().toArray(),gl.getZoom(),gl.getCanvas().width].join(),was=view(),{drawOpenFireMap}=await module();
+        let lost=0;
+        gl.on('webglcontextlost',()=>lost++);
+        const draw=async(center,land,width=300)=>{
+          const canvas=await drawOpenFireMap({center,size:256*2**15,width,height:200,land,ratio:1}),d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+          const out={size:[canvas.width,canvas.height].join(),d,colours:new Set(new Uint32Array(d.buffer)).size};
+          freeCanvas(canvas);
+          return out;
+        };
+        const far=(a,b)=>a.size===b.size?a.d.reduce((n,v,i)=>n+(Math.abs(v-b.d[i])>8),0)/a.d.length:1;
+        const here=[49.55,11.35],there=[49.56,11.33],first=await draw(here,1),other=await draw(there,.3,240);
+        // Two at once, as after cancelling one page and asking for the next. Each gets its own.
+        const [again,beside]=await Promise.all([draw(here,1),draw(there,.3,240)]);
+        for(let i=0;i<16;i++)await draw([49.55+i*.0005,11.34],i%2?1:.5,250+i);
+        const last=await draw(here,1);
+        // One that fails leaves nothing behind for the next.
+        const failed=await draw([NaN,0],1).then(()=>false,()=>true),after=await draw(here,1);
+        return {colours:[first,other].every(p=>p.colours>50),sizes:[first.size,other.size],differ:far(first,{...other,size:first.size})>.05,
+          same:[far(first,again),far(other,beside),far(first,last),far(first,after)].map(v=>v<.01),failed,lost,gone:gl.painter.context.gl.isContextLost(),still:view()===was};
+      });
+      assert.deepEqual(many,{colours:true,sizes:['300,200','240,200'],differ:true,same:[true,true,true,true],failed:true,lost:0,gone:false,still:true});
+      // And a whole page after all of them.
+      assert.match(await page.evaluate(async()=>{const {canvas,text}=await drawSheet({track,times:null,name:'x'});freeCanvas(canvas);return text}),/OpenFireMap/);
+      assert.equal(await maps(),before);
+    }
     // Without a map there is no page, and the menu stays open with a reason.
     await page.click('#save');
     await page.evaluate(()=>{window.realSheet=drawSheet;drawSheet=async()=>{throw Error('Test')}});
@@ -2992,7 +3071,7 @@ const server=http.createServer((q,r)=>{
     if(width===1200){
     const pages=await page.evaluate(async()=>{
       const before=parts,out={},url=OSM_TILES.address,grey=Object.assign(document.createElement('canvas'),{width:1,height:1}),paint=grey.getContext('2d');
-      // Safari allows 16 maps with WebGL in one visit and then takes the oldest away. So only one page is drawn on the own map, the others on plain grey.
+      // The map adds nothing to what is checked here. So only one page is drawn on the own map, the others on plain grey, which is faster.
       paint.fillStyle='#ddd';paint.fillRect(0,0,1,1);
       OSM_TILES.address=()=>grey.toDataURL();
       const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null,measure=false,ownMap=false}={})=>{

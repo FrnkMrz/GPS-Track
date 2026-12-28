@@ -81,32 +81,63 @@ function fadeLand(gl,fills,land,ways){
 }
 // One picture of the map for the page to print (A20), as a canvas. Only after createOpenFireMap, which prepares worker and archive.
 // size: pixels of the whole world, ratio: how much finer than the screen. A map of its own, so the one on the screen stays as it is.
-export async function drawOpenFireMap({center:[lat,lon],size,width,height,land,ratio}){
+// It is kept for the next page: browsers allow 16 maps with WebGL and then take the oldest away, the one on the screen.
+// Safari goes on counting a map that was removed, although MapLibre gives its context back (WEBGL_lose_context).
+let sheetMap=null,drawing=Promise.resolve();
+export function drawOpenFireMap(view){
+  // One after the other. A cancelled page may still be drawn when the next one is asked for.
+  const picture=drawing.then(()=>drawPicture(view));
+  drawing=picture.catch(()=>{});
+  return picture;
+}
+async function drawPicture({center:[lat,lon],size,width,height,land,ratio}){
   const [{url},icons,found]=await Promise.all([openArchive(),rasterizeIcons(false,ICONS),openDetails()]);
-  const box=document.createElement('div'),style=styleFor(url);
+  const style=styleFor(url),lost=()=>sheetMap.gl.painter.context.gl.isContextLost();
+  // A phone may take the map away while the page is in the background.
+  if(sheetMap&&lost()){sheetMap.gl.remove();sheetMap=null}
+  const box=sheetMap?.box||document.createElement('div');
   Object.assign(box.style,{position:'fixed',left:'-9999px',top:'0',width:width+'px',height:height+'px'});
   document.body.append(box);
-  let gl=null;
+  let removeWays=null,timer,listeners=[];
   try{
-    gl=new maplibregl.Map({container:box,style,center:[lon,lat],zoom:Math.log2(size/512),pixelRatio:ratio,interactive:false,attributionControl:false,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:true}});
+    sheetMap??={box,gl:new maplibregl.Map({container:box,interactive:false,trackResize:false,attributionControl:false,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:true}})};
+    const {gl}=sheetMap;
+    // Also takes over the new size of the box.
+    gl.setPixelRatio(ratio);
+    gl.jumpTo({center:[lon,lat],zoom:Math.log2(size/512)});
     await new Promise((done,fail)=>{
-      setTimeout(()=>fail(Error('Zeit abgelaufen')),45000);
-      let removeWays=null;
-      gl.on('error',e=>{
+      const on=(type,act)=>listeners.push(gl.on(type,act));
+      timer=setTimeout(()=>fail(Error('Zeit abgelaufen')),45000);
+      on('error',e=>{
         if(e.sourceId==='ways'){removeWays?.();removeWays=null}
         else fail(e.error||Error('Karte'));
       });
-      gl.once('style.load',()=>{
+      on('webglcontextlost',()=>fail(Error('WebGL verloren')));
+      on('style.load',()=>{
         icons.forEach((icon,id)=>gl.addImage(id,icon.data,{pixelRatio:icon.pixelRatio}));
         if(found){protocolOf(found.archive);removeWays=drawWays(gl,found)}
         if(land<1)fadeLand(gl,fillsOf(style),land,!!removeWays);
-        gl.once('idle',done);
+        on('idle',done);
       });
+      // Everything of the page before is gone, so that nothing of it can show.
+      gl.setStyle(style,{diff:false});
     });
     const picture=Object.assign(document.createElement('canvas'),{width:gl.getCanvas().width,height:gl.getCanvas().height});
     picture.getContext('2d').drawImage(gl.getCanvas(),0,0);
     return picture;
-  }finally{gl?.remove();box.remove()}
+  }finally{
+    clearTimeout(timer);
+    listeners.forEach(l=>l.unsubscribe());
+    if(sheetMap&&lost()){sheetMap.gl.remove();sheetMap=null}
+    else if(sheetMap){
+      // Only a tiny empty map stays, as a phone has little memory.
+      removeWays?.();
+      sheetMap.gl.setStyle(null);
+      Object.assign(box.style,{width:'1px',height:'1px'});
+      sheetMap.gl.setPixelRatio(1);
+    }
+    box.remove();
+  }
 }
 // The archives MapLibre may read. One protocol for every map on the page.
 let protocol=null;
