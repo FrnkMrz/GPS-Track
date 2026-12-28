@@ -45,7 +45,7 @@ Schritt 4 ist unabhängig und kann schon laufen, während die Domain umzieht. Zu
 - **App auf dem Homescreen:** Sie gehört fest zur alten Adresse. Nach dem Umzug einmal löschen und von `missingmile.de` neu hinzufügen, dann stimmt auch das weiße Icon.
 - **Gemerkte Einstellungen** (Sprache, Einheit) gelten je Adresse und starten neu. Strecken liegen nur in den gespeicherten Dateien und sind nicht betroffen.
 - **Fest im Code:** Die Kennung `https://missingmile.openfiremap.org/gpx/ohne-namensraum` in `gpx.js` bleibt. Sie ist ein Name, keine aufgerufene Adresse.
-- **E-Mail:** Kontakt bleibt `info@openfiremap.org`. Für `missingmile.de` ist kein Postfach geplant. Ein SPF- und ein DMARC-Eintrag verhindern dann, dass andere leicht in ihrem Namen schreiben.
+- **E-Mail:** Kontakt wird `info@missingmile.de` (Nutzer, 28.12.2026). Cloudflare leitet alle Adressen der Domain weiter wie bei OpenFireMap, ein Postfach gibt es nicht. Vor der Veröffentlichung mit einer Testmail prüfen. Die Weiterleitung bringt MX- und SPF-Eintrag mit, ein DMARC-Eintrag kommt dazu, damit andere nicht leicht in ihrem Namen schreiben.
 - **QR-Codes** (Plan-Export, Schritt 5) sollten erst mit `missingmile.de` starten, damit gedruckte Blätter die endgültige Adresse tragen.
 
 ## Kosten
