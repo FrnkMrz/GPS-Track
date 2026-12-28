@@ -6,5 +6,12 @@
   "preview_urls": false,
   "send_metrics": false,
   "routes": [{"pattern": "missingmile.openfiremap.org", "custom_domain": true}],
-  "assets": {"directory": "./site/"}
+  "assets": {"directory": "./site/"},
+  // Testversion, eigener Worker „missingmile-test“: npx wrangler deploy --env test
+  "env": {
+    "test": {
+      "routes": [{"pattern": "test.missingmile.de", "custom_domain": true}],
+      "assets": {"directory": "./site-test/"}
+    }
+  }
 }
