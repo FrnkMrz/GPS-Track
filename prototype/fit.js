@@ -78,3 +78,48 @@ function readMessages(view,at,end,result){
     }
   }
 }
+// Writing. type: number of the type, size, how to write it, smallest and largest value, and the value that means nothing.
+const FIT_WRITE={enum:[0,1,'setUint8',0,0xfe,0xff],sint8:[1,1,'setInt8',-0x7f,0x7e,0x7f],uint8:[2,1,'setUint8',0,0xfe,0xff],uint16:[0x84,2,'setUint16',0,0xfffe,0xffff],
+  sint32:[0x85,4,'setInt32',-0x80000000,0x7ffffffe,0x7fffffff],uint32:[0x86,4,'setUint32',0,0xfffffffe,0xffffffff],uint32z:[0x8c,4,'setUint32',1,0xffffffff,0]};
+// Text ends with a zero and must fit into one byte of length. No letter is cut in half.
+function fitText(text){
+  const letters=[...text],bytes=()=>new TextEncoder().encode(letters.join(''));
+  while(bytes().length>253)letters.pop();
+  return [...bytes(),0];
+}
+// messages: [number, [[field, type, value], ...]]. A value that is missing or out of range becomes "nothing".
+function writeFit(messages){
+  const parts=[],known=new Map();
+  for(const [number,fields] of messages){
+    const texts=fields.map(([,type,value])=>type==='string'?fitText(value):null);
+    const sizes=fields.map(([,type],i)=>texts[i]?.length??FIT_WRITE[type][1]);
+    const layout=[0,0,number&255,number>>8,fields.length,...fields.flatMap(([id,type],i)=>[id,sizes[i],texts[i]?7:FIT_WRITE[type][0]])],key=layout.join();
+    if(!known.has(key)){
+      if(known.size===16)throw Error('FIT: zu viele Arten');
+      known.set(key,known.size);
+      parts.push(Uint8Array.from([0x40|known.get(key),...layout]));
+    }
+    const data=new Uint8Array(1+sizes.reduce((a,b)=>a+b,0)),view=new DataView(data.buffer);
+    data[0]=known.get(key);
+    let at=1;
+    fields.forEach(([,type,value],i)=>{
+      if(texts[i])data.set(texts[i],at);
+      else{
+        const [,,write,min,max,none]=FIT_WRITE[type],v=value===null?NaN:Math.round(value);
+        view[write](at,v>=min&&v<=max?v:none,true);
+      }
+      at+=sizes[i];
+    });
+    parts.push(data);
+  }
+  const size=parts.reduce((n,p)=>n+p.length,0),file=new Uint8Array(14+size+2),view=new DataView(file.buffer);
+  // Protocol 1.0, profile 21.32, then the length of the content.
+  file.set([14,0x10,2132&255,2132>>8]);
+  view.setUint32(4,size,true);
+  file.set([46,70,73,84],8);
+  view.setUint16(12,fitCrc(file.subarray(0,12)),true);
+  let at=14;
+  for(const p of parts){file.set(p,at);at+=p.length}
+  view.setUint16(at,fitCrc(file.subarray(0,at)),true);
+  return file;
+}

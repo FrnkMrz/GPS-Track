@@ -53,7 +53,7 @@ Runden gehen schon heute beim Öffnen verloren und werden dabei genannt. Sie sin
 
 | Ziel | Strecke | Aktivität | Quelle, Stand |
 | --- | --- | --- | --- |
-| Garmin Connect | GPX, TCX, FIT | GPX, TCX, FIT | Nur Nutzerberichte. Im Juli 2026 wurden [per FIT importierte Strecken auf einem Edge als ungültig gemeldet](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/439629/bug-report-garmin-connect-fit-course-import-creates-corrupt-courses-invalid-course-on-device), TCX ging. Ob das behoben ist, zeigt der Test. |
+| Garmin Connect | GPX, TCX, FIT | GPX, TCX, FIT | Nur Nutzerberichte. Im Juli 2026 wurden [per FIT importierte Strecken auf einem Edge als ungültig gemeldet](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/439629/bug-report-garmin-connect-fit-course-import-creates-corrupt-courses-invalid-course-on-device), TCX ging. Auf einem Forerunner 265S soll die Uhr beim Öffnen abstürzen. Betroffen ist auch Garmins eigene Exportdatei. **FIT-Strecken deshalb nicht auf die Uhr übertragen**, bis das geklärt ist. |
 | Komoot | GPX, TCX, FIT | GPX, TCX, FIT | [Komoot-Hilfe](https://support.komoot.com/hc/articles/10115477099674). KML wird nicht angenommen. |
 | Strava | GPX, nur auf der Webseite | GPX, TCX, FIT bis 25 MB | [Strecken](https://support.strava.com/en-us/articles/15402061-how-do-i-create-a-route-from-a-gpx-file), [Aktivitäten](https://developers.strava.com/docs/uploads/) |
 | Google My Maps | KML, KMZ | nicht vorgesehen | [Google-Hilfe](https://support.google.com/mymaps/answer/3024836?hl=en) nennt KML. Größenlimit und GPX sind dort nicht bestätigt. |
@@ -150,7 +150,7 @@ Der Nutzer legt die Konten selbst an und importiert selbst. Nur erfundene Läufe
 
 | Ziel | Dateien | Worauf achten |
 | --- | --- | --- |
-| Garmin Connect | je eine Strecke und ein Lauf als GPX, TCX, FIT | angenommen? Länge, Höhenmeter, Uhrzeit, Puls, Lücke. Strecke auf die Uhr übertragen und dort öffnen |
+| Garmin Connect | je eine Strecke und ein Lauf als GPX, TCX, FIT | angenommen? Länge, Höhenmeter, Uhrzeit, Puls, Lücke. Strecke auf die Uhr übertragen und dort öffnen, **aber nicht die aus FIT** (Absturz gemeldet) |
 | Komoot | dieselben sechs | geplant und gemacht, Abweichung durch „An bekannte Wege anpassen“ |
 | Google My Maps | KML, KMZ | Linie vollständig, Name, Sichtbarkeit in der Google-Maps-App |
 | Strava, falls gewünscht | GPX, TCX, FIT | wie Garmin |

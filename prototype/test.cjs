@@ -2034,6 +2034,16 @@ const server=http.createServer((q,r)=>{
       const note=await page.textContent('#saveNote'),facts=await page.textContent('#facts');
       return {note,facts,...await download()};
     };
+    const near=(back,first)=>{
+      // FIT counts whole seconds and fifths of a metre.
+      const a=back.flatMap(p=>p.line),b=first.flatMap(p=>p.line);
+      assert.equal(a.length,b.length);
+      a.forEach((q,i)=>{assert(Math.abs(q.time-b[i].time)<=500&&Math.abs(q.height-b[i].height)<.101);q.time=b[i].time;q.height=b[i].height});
+    };
+    const readBack=async bytes=>{
+      const parser=new (await import('fit-file-parser')).default({force:false,lengthUnit:'m',speedUnit:'m/s',mode:'list'});
+      return new Promise((done,failed)=>parser.parse(bytes,(e,data)=>e?failed(Error(e)):done(data)));
+    };
     const without=(state,...keys)=>state.map(p=>({...p,line:p.line.map(q=>({...q,...Object.fromEntries(keys.map(k=>[k,null]))}))}));
     await open('lauf.gpx',Buffer.from(run));
     const first=await state();
@@ -2045,7 +2055,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await checked(),[]);
     await page.click('#cancelSave');
     const sensors=['pulse','steps','power','temperature'];
-    for(const [format,lost,says] of [['gpx',[],null],['tcx',['temperature'],/TCX speichert nicht: Temperatur, 1 Wegpunkt\. Beschreibungen/],['geojson',sensors,/GeoJSON speichert nicht: Puls, Schrittfrequenz, Leistung, Temperatur, 1 Wegpunkt\./]]){
+    for(const [format,lost,says] of [['gpx',[],null],['fit',[],/FIT speichert nicht: 1 Wegpunkt\. Beschreibungen/],['tcx',['temperature'],/TCX speichert nicht: Temperatur, 1 Wegpunkt\. Beschreibungen/],['geojson',sensors,/GeoJSON speichert nicht: Puls, Schrittfrequenz, Leistung, Temperatur, 1 Wegpunkt\./]]){
       await open('lauf.gpx',Buffer.from(run));
       const file=await save(format);
       assert.equal(file.name,'Müßiggang Söhne am Bach.'+format);
@@ -2058,9 +2068,28 @@ const server=http.createServer((q,r)=>{
         assert.match(text,/<Trackpoint><Time>2026-12-26T22:59:37.500Z<\/Time><Position><LatitudeDegrees>49.5502<\/LatitudeDegrees><LongitudeDegrees>11.350001<\/LongitudeDegrees><\/Position><AltitudeMeters>350.25<\/AltitudeMeters><DistanceMeters>22\.\d+<\/DistanceMeters><HeartRateBpm><Value>141<\/Value><\/HeartRateBpm><Extensions><TPX xmlns="http:\/\/www.garmin.com\/xmlschemas\/ActivityExtension\/v2"><RunCadence>81<\/RunCadence><Watts>201<\/Watts><\/TPX><\/Extensions><\/Trackpoint>/);
         assert.equal(text.match(/<Track>/g).length,2);
       }
+      if(format==='fit'){
+        // Read by a program that was not written here.
+        const data=await readBack(file.bytes),[session]=data.sessions,[lap]=data.laps;
+        assert.deepEqual([data.file_ids[0].type,data.records.length,data.laps.length,data.sessions.length],['activity',24,1,1]);
+        assert.deepEqual([session.sport,session.total_timer_time,session.total_elapsed_time,session.avg_heart_rate,session.max_heart_rate],['running',165,382.5,146,151]);
+        assert.deepEqual([lap.total_timer_time,lap.total_elapsed_time,lap.max_heart_rate],[165,382.5,151]);
+        assert(Math.abs(session.total_distance-489.26)<.02&&Math.abs(data.records.at(-1).distance-489.26)<.02);
+        assert.deepEqual(data.events.map(e=>e.event_type),['start','stop_all','start','stop_all']);
+        assert.equal(new Date(session.start_time).toISOString(),'2026-12-26T22:59:30.000Z');
+        const {heart_rate,cadence,power,temperature}=data.records[1];
+        assert.deepEqual([heart_rate,cadence,power,temperature],[141,81,201,4]);
+      }
       await open('zurück.'+format,file.bytes);
-      assert.deepEqual(await state(),without(first,...lost),format);
+      const back=await state();
+      if(format==='fit')near(back,first);
+      assert.deepEqual(back,without(first,...lost),format);
     }
+    // Points on the date line stay, from both sides.
+    assert.deepEqual(await page.evaluate(()=>{
+      const point=lon=>({lat:-17,lon,height:null,time:null,pulse:null,steps:null,power:null,temperature:null});
+      return readFit(toFit({name:'x',sport:'',lines:[[point(-180),point(180),point(-179.9999)]]},false)).points.map(p=>+p.lon.toFixed(4));
+    }),[-180,-180,-179.9999]);
     // Without times there is only a course. The choice comes back with the next format.
     for(const format of ['kml','kmz']){
       await open('lauf.gpx',Buffer.from(run));
@@ -2082,12 +2111,19 @@ const server=http.createServer((q,r)=>{
     }
     // A planned course: no times come back, also not those that TCX insists on.
     const line=[[49.55,11.35],[49.552,11.352],[49.554,11.35]];
-    for(const format of ['gpx','tcx','kml','kmz','geojson']){
+    for(const format of ['gpx','fit','tcx','kml','kmz','geojson']){
       await page.evaluate(line=>{dirty=false;reset([{line:[line[0]]},{line:line.slice(0,2),free:true},{line:line.slice(1),free:true}])},line);
       await page.click('#save');
       await page.fill('#trackName','Über den Berg & durch das Tal');
       await page.click('#cancelSave');
       const file=await save(format);
+      if(format==='fit'){
+        assert.match(file.note,/^Für Garmin Connect lieber GPX oder TCX: .* FIT verlangt Zeiten\./);
+        const data=await readBack(file.bytes),times=data.records.map(p=>+new Date(p.timestamp));
+        assert.equal(data.file_ids[0].type,'course');
+        assert(times.length===3&&times.every((t,i)=>!i||t>times[i-1]));
+        assert.deepEqual(data.events.map(e=>e.event_type),['start','stop_all']);
+      }
       if(format==='tcx'){
         assert.match(file.note,/^TCX verlangt Zeiten\. Eingetragen wird ein gleichmäßiges Tempo von 6:00 min\/km\.$/);
         const text=file.bytes.toString(),name=/<Course><Name>(.*?)<\/Name><Lap><TotalTimeSeconds>([\d.]+)<\/TotalTimeSeconds><DistanceMeters>([\d.]+)<\/DistanceMeters><Intensity>/.exec(text);
