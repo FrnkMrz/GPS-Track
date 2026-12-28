@@ -2618,7 +2618,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
     const seen=()=>page.evaluate(()=>{
       const gl=base.getMaplibreMap(),drawn=layers=>gl.queryRenderedFeatures({layers:layers.filter(id=>gl.getLayer(id))});
-      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).length,own:base===openFireMap.layer};
+      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).filter(f=>!/pedestrian|living_street|corridor|platform/.test(f.properties.kind_detail)).length,own:base===openFireMap.layer};
     });
     const before=await seen();
     assert(before.grades>1,JSON.stringify(before));
@@ -2640,6 +2640,20 @@ const server=http.createServer((q,r)=>{
       return [drawn.length>0,drawn.every(f=>f.properties.kind==='track'&&f.properties.sealed===true),broken.some(f=>f.properties.kind==='track'&&f.properties.sealed),
         ['road','bridge','tunnel'].every(p=>['casing','fill'].every(q=>look('ways-'+p+'-'+q)===look(p+'-'+q+'-service')&&at('ways-'+p+'-'+q)===at(p+'-'+q+'-service')+1)),at('ways-road-fill')<at('road-fill-tertiary')];
     }),[true,true,false,true,true]);
+    // On a bridge nothing of the base map's own way bridge shows around it. Other tracks and paths keep theirs.
+    const visit=async(at,layer)=>{
+      await page.evaluate(at=>map.setView(at,17,{animate:false}),at);
+      await page.waitForFunction(layer=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:[layer]}).length,layer);
+      return page.evaluate(()=>base.getMaplibreMap().queryRenderedFeatures().map(f=>[f.layer.id,f.properties.kind_detail||f.properties.kind,!!f.properties.sealed]));
+    };
+    const onBridge=await visit([49.55995,11.32584],'ways-bridge-fill');
+    // The base map has that bridge as well, or this would prove nothing.
+    assert(await page.evaluate(()=>{const gl=base.getMaplibreMap(),layer=gl.getStyle().layers.find(l=>l.id==='bridge-paths-fill');return gl.querySourceFeatures(layer.source,{sourceLayer:'roads',filter:['all',['==',['get','kind_detail'],'track'],['==',['get','is_bridge'],true]]}).length>0}));
+    assert.deepEqual(onBridge.filter(([id,kind,sealed])=>/^(ways-)?bridge-paths-(casing|fill)$/.test(id)&&(sealed||kind==='track'&&!id.startsWith('ways-'))),[]);
+    const open=await visit([49.55304,11.34412],'ways-bridge-paths-fill');
+    assert(open.some(([id])=>id==='ways-bridge-paths-casing')&&open.some(([id])=>id==='ways-bridge-dashed'),'Brücke eines Feldwegs');
+    // Living streets and pedestrian zones are not in the second file. The base map still draws them.
+    assert((await visit([49.54157,11.33622],'paths')).some(([id,kind])=>id==='paths'&&kind==='living_street'),'Spielstraße');
     await page.evaluate(([at,zoom])=>map.setView(at,zoom,{animate:false}),shown);
     await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     // Underpasses and bridges stay above the roads and rails they cross, open ways below. As in the base map.

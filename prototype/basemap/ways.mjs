@@ -2,6 +2,8 @@
 // The details come from a second file of the same server, see basemap/README.md. Without it the base map's ways stay.
 const MINE='ways';
 const BASE=['paths-edge','paths','tracks-edge','tracks','tunnel-paths','tunnel-tracks','bridge-paths','bridge-tracks'];
+// The base map draws these as paths too, but the second file does not have them. They stay.
+const kept=['in',['get','kind_detail'],['literal',['pedestrian','living_street','corridor','platform']]];
 const isTrack=['==',['get','kind'],'track'],sealed=['==',['get','sealed'],true];
 // An unknown grade looks like grade 3, the middle.
 const LOOK=['case',
@@ -32,6 +34,10 @@ const is=what=>['==',['get',what],true];
 const WHERE={'':['all',['!',is('bridge')],['!',is('tunnel')]],bridge:['all',is('bridge'),['!',is('tunnel')]],tunnel:is('tunnel')};
 // Sealed tracks take over the service roads of the base map as they are, layer by layer. Both stay alike at every zoom.
 const ROADS=[['','road'],['bridge','bridge'],['tunnel','tunnel']].flatMap(([place,name])=>['casing','fill'].map(part=>({place,from:name+'-'+part+'-service',id:MINE+'-'+name+'-'+part})));
+// What the base map lays under every way on a bridge or in an underpass. Service roads have none of it, so sealed tracks must not either.
+// The base map cannot tell which tracks are sealed. It keeps this for paths, for the other tracks it is drawn from the second file.
+const UNDER=[['bridge','bridge-paths-casing'],['bridge','bridge-paths-fill'],['tunnel','tunnel-ways-walls']].map(([place,from])=>({place,from,id:MINE+'-'+from}));
+const notTrack=['!=',['get','kind_detail'],'track'];
 function layers(place){
   const id=name=>[MINE,place,name].filter(Boolean).join('-'),here=WHERE[place];
   // Paths appear two steps later than tracks, as in the base map.
@@ -73,13 +79,12 @@ export function baseFilter(coverage,box){
 // Adds the ways to a map whose style is loaded. Returns a function that takes them out again.
 export function drawWays(gl,{url,coverage}){
   const all=gl.getStyle().layers,after=id=>all[all.findIndex(l=>l.id===id)+1]?.id;
-  const filters=new Map(all.filter(l=>BASE.includes(l.id)).map(l=>[l.id,l.filter]));
+  const filters=new Map(all.filter(l=>BASE.includes(l.id)||UNDER.some(u=>u.from===l.id)).map(l=>[l.id,l.filter]));
   gl.addSource(MINE,{type:'vector',url:'pmtiles://'+url});
   for(const [place,above] of Object.entries(PLACES))for(const layer of layers(place))gl.addLayer(layer,after(above));
-  for(const {place,from,id} of ROADS){
-    const road=all.find(l=>l.id===from);
-    gl.addLayer({...road,id,source:MINE,'source-layer':'ways',minzoom:12,filter:['all',WHERE[place],only(['road'])]},after(from));
-  }
+  const copy=({place,from,id},filter,more)=>gl.addLayer({...all.find(l=>l.id===from),id,source:MINE,'source-layer':'ways',...more,filter:['all',WHERE[place],filter]},after(from));
+  for(const road of ROADS)copy(road,only(['road']),{minzoom:12});
+  for(const under of UNDER)copy(under,['all',isTrack,['!',sealed]]);
   let box=null;
   const look=()=>{
     // From afar there are no ways to draw, and the box would be far too large.
@@ -89,13 +94,16 @@ export function drawWays(gl,{url,coverage}){
     // Room on all sides, so that this is rarely needed again.
     box=[west-(east-west)-.2,south-(north-south)-.2,east+(east-west)+.2,north+(north-south)+.2];
     const filter=baseFilter(coverage,box);
-    for(const [id,own] of filters)gl.setFilter(id,filter===true?own:filter===false?false:['all',own,filter]);
+    for(const [id,own] of filters){
+      const stays=BASE.includes(id)?kept:notTrack;
+      gl.setFilter(id,filter===true?own:['all',own,filter===false?stays:['any',stays,filter]]);
+    }
   };
   look();
   gl.on('moveend',look);
   return ()=>{
     gl.off('moveend',look);
-    for(const {id} of [...Object.keys(PLACES).flatMap(layers),...ROADS])gl.removeLayer(id);
+    for(const {id} of [...Object.keys(PLACES).flatMap(layers),...ROADS,...UNDER])gl.removeLayer(id);
     gl.removeSource(MINE);
     for(const [id,own] of filters)gl.setFilter(id,own);
   };
