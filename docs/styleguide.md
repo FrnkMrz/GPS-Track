@@ -14,7 +14,7 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 ## 2. Marke und Logo (`D5`)
 
 - **Name:** `MissingMile` (ein Wort, Binnenmajuskel `M`).
-- **Unterzeile:** `Fix your run. Plan the next one.` im Header (sowie `Forgot to hit Start/Stop?` auf der Einstiegskarte für Reparaturen) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
+- **Unterzeile:** `Fix your run. Plan the next one.` im Header (die Frage auf der Einstiegskarte ist übersetzt: „Vergessen, Start oder Stopp zu drücken?“, englisch `Forgot to hit Start/Stop?`) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
 - **Bildmarke („Wegpunkt“):** Ein abgerundetes `M` / `Mi` (`viewBox="0 0 100 100"`, `stroke-width="14.5"`, `stroke-linecap="round"`, `stroke-linejoin="round"`), dessen fehlender rechter Scheitelpunkt durch einen freistehenden kreisrunden Punkt ersetzt ist – Sinnbild für die fehlende Strecke und den gesetzten Wegpunkt.
 
 ### Varianten und Dateien
