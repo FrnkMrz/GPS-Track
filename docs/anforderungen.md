@@ -31,6 +31,19 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
 | A23 | Wege auf der Karte nach ihrem Zustand unterscheiden (Nutzerwunsch vom 28.12.2026): Feldwege Grad 1 bis 5, befestigte Fuß- und Radwege, Pfade, kaum sichtbare Pfade und Treppen. | Je schlechter der Weg, desto dünner und stärker unterbrochen die Linie, nie allein durch Farbe. Feldwege mit geschlossener Decke sehen aus wie Zufahrtsstraßen, alle anderen sind gestrichelt. Der Übergang von Grad zu Grad ist gleichmäßig (Nutzer, 28.12.2026). Ein unbekannter Grad sieht aus wie Grad 3. Fußgängerzonen, Spielstraßen, Stege und Busspuren stehen nicht in der Zusatzdatei und erscheinen weiter wie in der Grundkarte. Außerhalb der fünf Länder und ohne die Zusatzdatei bleiben die bisherigen Wege. Einrasten und Streckenlänge ändern sich nicht. |
 | A24 | Laufrichtung erkennen (Nutzerwunsch vom 28.12.2026, Variante A aus dem Entwurf): Kleine, seltene Pfeile in der Linie zeigen die Richtung. Liegen Hin- und Rückweg auf demselben Weg, laufen zwei schmale Linien nebeneinander, jede in Laufrichtung rechts und mit eigenen Pfeilen. Kein Farbverlauf. | Beide Linien zusammen sind etwa so breit wie eine einzelne. Eine bloße Kreuzung wird nicht getrennt. Punkte, Länge und gespeicherte Datei ändern sich nicht. Die Darstellung passt sich beim Zoomen und Verschieben an. |
 
+## Offene Aufgaben für Einstieg und Streckenplanung
+
+[Issue #108](https://github.com/FrnkMrz/MissingMile/issues/108)
+
+- [ ] **A01 · Infodialog öffnen.** Ein Klick auf das obere Symbol öffnet einen Dialog, der kurz erklärt, wozu MissingMile dient und welche Funktionen es bietet.
+  **Abnahmetest** – Symbol anklicken und den gesamten Text lesen. Das große Logo bleibt vom Öffnen bis zum Schließen des Dialogs sichtbar, auch beim Scrollen.
+- [ ] **A18 · Nach der ersten Standortfreigabe weiterplanen.** Gemeldeter Fehler bei einer neuen Strecke – nach dem ersten Klick auf „Locate me“ und der Standortfreigabe beginnt der Ablauf von vorn. Erst der zweite Versuch gelingt.
+  **Abnahmetest** – Ohne bestehende Standortfreigabe eine neue Strecke planen, einmal „Locate me“ wählen und den Zugriff erlauben. Sobald der Standort vorliegt, zeigt die Karte ihn an. Die Planung lässt sich dort im selben Vorgang ohne erneuten Klick auf „Locate me“ fortsetzen.
+- [ ] **A15 · Umschalter am unteren Seitenrand überarbeiten.** Die Gestaltung der Umschalter für Sprache und für Kilometer/Meilen an kleine und breite Bildschirme anpassen.
+  **Abnahmetest** – Bei 320 px Breite und in einer breiten Desktopansicht beide Einstellungen wechseln. Die aktive Auswahl ist jeweils klar erkennbar. Beide Umschalter sind vollständig lesbar, überlappen sich nicht und lassen sich per Touch, Maus und Tastatur bedienen.
+- [ ] **A01/A15 · Startseite vollständig übersetzen.** Die Frage nach Start oder Stopp und alle übrigen Texte der Startseite folgen der gewählten Sprache. Als deutsche Formulierung ist „Vergessen, Start oder Stopp zu drücken?“ vorgeschlagen.
+  **Abnahmetest** – Auf der Startseite von Deutsch auf Englisch und zurück wechseln. Nach jedem Wechsel und nach dem Neuladen erscheinen die Frage und alle übrigen Texte ausschließlich in der gewählten Sprache.
+
 ## Vier Reparaturen als Testfälle
 
 1. **Start vergessen.** Der erste Messpunkt liegt um 08:10 Uhr am Waldrand. „Anfang ergänzen“ wählen, tatsächlichen Start um 08:00 Uhr markieren. Der Weg läuft chronologisch zum Waldrand. Die Uhrzeit dort bleibt 08:10 Uhr.
