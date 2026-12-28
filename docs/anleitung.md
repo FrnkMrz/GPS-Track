@@ -50,6 +50,8 @@ Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt 
 
 **Strecke planen** wählen, später **Neu**. **Mein Standort** oder **Ort suchen** bringt die Karte in deine Gegend, oder du tippst darauf, bis die Wege zu sehen sind. Mit **Hier starten** beginnt die Strecke gleich an deinem Standort. Dann Start und Ziel antippen. Führt die Linie woanders entlang, den Griff in der Mitte ziehen oder weitere Punkte setzen.
 
+**Runde schließen:** Ab drei Punkten genügt ein Tipp auf den grünen Start, dann führt die Strecke von selbst dorthin zurück. Um den Start stattdessen auszuwählen, zuerst einen anderen Punkt antippen, dann den Start.
+
 **Höhenprofil** im Kasten mit der Länge zeigt Auf- und Abstieg unter der Karte. Mit Maus oder Finger darüberfahren, dann zeigt ein Punkt auf der Karte die Stelle. Die Zahlen auf der Karte sind die Kilometer. Sie stehen immer da, auch ohne Höhenprofil. Weit herausgezoomt entfallen einige, damit sie lesbar bleiben. Fehlen Höhen, lädt die App sie beim Öffnen aus Geländedaten. Diese Werte sind ungefähr und stehen mit „ca.“ da. In die Datei kommen sie nur mit **Höhen ergänzen** beim Speichern. Am Handy das Profil zum Weiterzeichnen schließen.
 
 Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Zürich, Wien und Prag. Weiter weg, zum Beispiel in Malmö, werden die Punkte gerade verbunden.
