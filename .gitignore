@@ -12,3 +12,10 @@ dist/
 !tests/fixtures/*.gpx
 !tests/fixtures/*.fit
 !tests/fixtures/*.tcx
+# Erfundene Dateien für den Import-Test, siehe docs/import-test.md
+!/tests/import/dateien/strecke-gpx.gpx
+!/tests/import/dateien/strecke-fit.fit
+!/tests/import/dateien/strecke-tcx.tcx
+!/tests/import/dateien/lauf-gpx.gpx
+!/tests/import/dateien/lauf-fit.fit
+!/tests/import/dateien/lauf-tcx.tcx
