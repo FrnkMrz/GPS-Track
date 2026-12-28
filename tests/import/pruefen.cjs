@@ -46,6 +46,8 @@ async function fit(bytes){
     const [kind,format]=f.split(/[-.]/),run=kind==='lauf',first=all[kind+'-gpx.gpx'].lines.flat(),flat=file.lines.flat();
     assert.deepEqual(file.lines.map(l=>l.length),run?[85,145]:[361],f);
     near(length(file.lines),run?3166.67:5000,8,f);
+    // The way ends before it is back at the start, as the guide says.
+    if(!run)near(meters(flat[0],flat.at(-1)),342,2,f);
     // The FIT format has no name for an activity.
     if(!(run&&format==='fit'))assert.equal(file.name,(run?'MM Lauf ':'MM Strecke ')+format.toUpperCase()+' Prüfrunde',f);
     if(file.kind)assert.equal(file.kind,run?'activity':'course',f);
