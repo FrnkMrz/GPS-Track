@@ -50,7 +50,7 @@ Die Datei wird nur im Browser gelesen und nicht hochgeladen. Die Wege berechnet 
 - [Styleguide](docs/styleguide.md) · Marke, Logo, Farben, Layout und verbindliche UI-Regeln für Agents
 - [Ideen für die erweiterte Version](docs/plan.md#erweiterte-version)
 - [Lastenheft](docs/anforderungen.md), [Bedienkonzept](docs/design.md), [technischer Entwurf](docs/technik.md) und [Projektplan](docs/plan.md)
-- [Barrierefreiheit](docs/barrierefreiheit.md) und [Garmin-Test](docs/garmin-test.md) · Was ist geprüft, was ist offen?
+- [Barrierefreiheit](docs/barrierefreiheit.md), [Garmin-Test](docs/garmin-test.md) und [Import-Test](docs/import-test.md) · Was ist geprüft, was ist offen?
 - [Aufgaben in GitHub](https://github.com/FrnkMrz/MissingMile/issues)
 
 ## Lizenz und Markenschutz
