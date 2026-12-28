@@ -163,6 +163,12 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
   // Two files joined to one, a planned course, and time counted from switching on the watch.
   const joined = readFit(new Uint8Array(Buffer.concat([file, file])));
   assert.deepEqual([joined.points.length, joined.tracks, got.tracks], [6, 2, 1]);
+  // A10: what is written can be read. Missing and impossible values stay empty, long names end at a whole letter.
+  const {writeFit} = vm.runInNewContext(read('fit.js') + '\n({writeFit})', {TextEncoder, TextDecoder});
+  const own = readFit(writeFit([[0, [[0, 'enum', 4]]], [31, [[5, 'string', 'ä'.repeat(200)]]], ...[[300, -5, null], [140, 12, -128]].map(([pulse, warm, power], i) =>
+    [20, [[253, 'uint32', 1e9 + i], [0, 'sint32', semi(-33.5)], [1, 'sint32', semi(-70.25)], [3, 'uint8', pulse], [13, 'sint8', warm], [7, 'uint16', power]]])]));
+  assert.equal(own.name, 'ä'.repeat(126));
+  assert.deepEqual(plain(own.points.map(p => [p.pulse, p.temperature, p.power, +p.lat.toFixed(6), +p.lon.toFixed(6)])), [[null, -5, null, -33.5, -70.25], [140, 12, null, -33.5, -70.25]]);
   const course = readFit(new Uint8Array(fit([[0, {0: ['enum', 6]}], [31, {5: ['string', 'Runde']}], [20, {253: ['uint32', 77], 0: ['sint32', 1], 1: ['sint32', 1]}]])));
   assert.deepEqual([course.course, course.name, course.points[0].time], [true, 'Runde', null]);
   // Every cut and every changed byte is noticed, and nothing runs for ever.

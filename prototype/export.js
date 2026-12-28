@@ -2,6 +2,7 @@
 // holds: what an activity keeps besides way and heights. Without times there is only a course.
 const FORMATS={
   gpx:{label:'GPX',type:'application/gpx+xml',holds:['time','pulse','steps','power','temperature']},
+  fit:{label:'FIT',type:'application/vnd.ant.fit',holds:['time','pulse','steps','power','temperature']},
   tcx:{label:'TCX',type:'application/vnd.garmin.tcx+xml',holds:['time','pulse','steps','power']},
   kml:{label:'KML',type:'application/vnd.google-earth.kml+xml',holds:[]},
   kmz:{label:'KMZ',type:'application/vnd.google-earth.kmz',holds:[]},
@@ -62,6 +63,49 @@ function toTcx({name,sport,remark,lines},activity,now=Date.now()){
     :'<Courses><Course><Name>'+xmlText([...name].slice(0,15).join('').trim())+'</Name><Lap>'+totals+'<Intensity>Active</Intensity></Lap>\n'+tracks+'\n'+notes+'</Course></Courses>';
   return XML+'<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">'+body+'</TrainingCenterDatabase>\n';
 }
+// FIT as Garmin describes it: a course has its summary first, an activity last. Both need a time at every point, in whole seconds.
+const FIT_SPORTS={running:1,cycling:2,biking:2,walking:11,hiking:17};
+function toFit({name,sport,lines},activity,now=Date.now()){
+  const stamp=ms=>Math.round((ms-FIT_EPOCH)/1000),turn=v=>v*2**31/180,all=lines.flat();
+  const begin=stamp(activity?Date.parse(all[0].time):now),values=key=>all.map(p=>p[key]).filter(v=>v!==null);
+  let metres=0,moving=0,time=begin;
+  const has=Object.fromEntries(['height',...Object.keys(SENSORS)].map(k=>[k,values(k).length>0]));
+  const timer=what=>[21,[[253,'uint32',time],[0,'enum',0],[1,'enum',what]]],steps=[];
+  for(const line of lines){
+    let from;
+    line.forEach((p,i)=>{
+      if(i)metres+=map.distance([line[i-1].lat,line[i-1].lon],[p.lat,p.lon]);
+      // Points of a course are in order by their time, so no two share a second.
+      if(activity)time=stamp(Date.parse(p.time));
+      else if(steps.length)time=Math.max(time+(i?1:0),begin+Math.round(metres*COURSE_PACE/1000));
+      if(!i){from=time;steps.push(timer(0))}
+      steps.push([20,[[253,'uint32',time],[0,'sint32',turn(p.lat)],[1,'sint32',turn(p.lon)],[5,'uint32',metres*100],...(has.height?[[2,'uint16',p.height===null?null:(p.height+500)*5]]:[]),
+        ...(has.pulse?[[3,'uint8',p.pulse||null]]:[]),...(has.steps?[[4,'uint8',p.steps]]:[]),...(has.power?[[7,'uint16',p.power]]:[]),...(has.temperature?[[13,'sint8',p.temperature]]:[])]]);
+    });
+    moving+=time-from;
+    // Stopped here. What is missing until the next line was not recorded.
+    steps.push(timer(4));
+  }
+  const first=all[0],last=all.at(-1),kind=FIT_SPORTS[sport]||0,pulse=values('pulse').filter(v=>v>0);
+  // The same summary for lap and session, each with its own numbers for the fields.
+  const totals=[[253,'uint32',time],[2,'uint32',begin],[3,'sint32',turn(first.lat)],[4,'sint32',turn(first.lon)],[7,'uint32',(time-begin)*1000],[8,'uint32',moving*1000],[9,'uint32',metres*100]];
+  const extra=(beat,most,up,down)=>{
+    const fields=pulse.length?[[beat,'uint8',pulse.reduce((a,b)=>a+b,0)/pulse.length],[most,'uint8',pulse.reduce((a,b)=>Math.max(a,b))]]:[];
+    if(all.some(p=>p.height===null))return fields;
+    const starts=new Set();
+    lines.reduce((n,l)=>{starts.add(n);return n+l.length},0);
+    const rise=climb(all.map(p=>p.height),starts);
+    return [...fields,[up,'uint16',rise.up],[down,'uint16',rise.down]];
+  };
+  const lap=[19,[...totals,[5,'sint32',turn(last.lat)],[6,'sint32',turn(last.lon)],...(activity?[[254,'uint16',0],[0,'enum',9],[1,'enum',1],[24,'enum',7],[25,'enum',kind]]:[]),...extra(15,16,21,22)]];
+  // 255 stands for programs without a number of their own. Type, maker and serial number together must be unique on a watch.
+  const id=[0,[[0,'enum',activity?4:6],[1,'uint16',255],[2,'uint16',0],[3,'uint32z',stamp(now)],[4,'uint32',begin],[8,'string','MissingMile']]];
+  if(!activity)return writeFit([id,[31,[[5,'string',name],...(kind?[[4,'enum',kind]]:[])]],lap,...steps]);
+  const session=[18,[...totals,[254,'uint16',0],[0,'enum',8],[1,'enum',1],[5,'enum',kind],[6,'enum',0],[25,'uint16',0],[26,'uint16',1],[28,'enum',0],...extra(16,17,22,23)]];
+  // The local time tells the time zone.
+  const local=time-new Date(time*1000+FIT_EPOCH).getTimezoneOffset()*60;
+  return writeFit([id,...steps,lap,session,[34,[[253,'uint32',time],[0,'uint32',moving*1000],[1,'uint16',1],[2,'enum',0],[3,'enum',26],[4,'enum',1],[5,'uint32',local]]]]);
+}
 // A line needs two points. A single recorded one stands twice.
 const drawable=line=>line.length>1?line:[line[0],line[0]];
 // Without a height mode Google Earth lays the line on the ground, and the heights stay in the file.
@@ -99,6 +143,6 @@ async function toZip(title,text){
 async function writeFile(format,doc,activity){
   if(format==='gpx')return new Blob([XML+new XMLSerializer().serializeToString(doc)],{type:FORMATS.gpx.type});
   const data=readGpx(doc);
-  const content=format==='tcx'?[toTcx(data,activity)]:format==='kml'?[toKml(data)]:format==='kmz'?await toZip('doc.kml',toKml(data)):[toGeoJson(data,activity)];
+  const content=format==='fit'?[toFit(data,activity)]:format==='tcx'?[toTcx(data,activity)]:format==='kml'?[toKml(data)]:format==='kmz'?await toZip('doc.kml',toKml(data)):[toGeoJson(data,activity)];
   return new Blob(content,{type:FORMATS[format].type});
 }

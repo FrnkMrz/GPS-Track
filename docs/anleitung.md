@@ -74,6 +74,7 @@ Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Z
 - Wegpunkte, Routen und Beschreibungen aus deiner Datei bleiben als GPX in beiden Fällen erhalten. Was wegfällt, steht vor dem Speichern im Menü.
 - **Dateiformat** bestimmt, wohin die Datei passt. Ohne Änderung ist es GPX.
   - **GPX** nehmen fast alle Programme an. Nur hier bleiben alle Angaben deiner Datei erhalten.
+  - **FIT** ist das Format von Garmin und anderen Sportuhren, gedacht für Aktivitäten. **Strecken** für Garmin Connect lieber als GPX oder TCX speichern: Nutzer berichten seit Juli 2026, dass aus FIT importierte Strecken dort ungültig werden und Uhren abstürzen.
   - **TCX** ist das ältere Format von Garmin.
   - **KML** und **KMZ** sind für Google My Maps und Google Earth gedacht. Sie enthalten den Weg ohne Zeiten, Höhen nur mit **Höhen ergänzen**.
   - **GeoJSON** ist für Kartenprogramme gedacht.

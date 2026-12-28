@@ -94,7 +94,9 @@ function dropped(activity){
   if(format()==='gpx')return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
-  return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
+  // Reported since July 2026, also for files that Garmin Connect itself has written.
+  const risk=format()==='fit'&&!activity&&say`Für Garmin Connect nimm bei Strecken lieber GPX oder TCX. Aus FIT importierte Strecken ließen dort laut Nutzerberichten Uhren abstürzen.`;
+  return [risk,list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
 }
 // Start and end of a new activity in local time. An end before the start is on the next day.
 function newRange(){
@@ -155,7 +157,7 @@ function update(){
   if(!activity){
     facts.push([say`Länge`,far(along.at(-1))]);
     note=original?(heights?say`Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.`:say`Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.`)+' '+say`Deine geöffnete Datei bleibt unverändert.`:say`Die Datei enthält keine Zeiten.`;
-    if(format()==='tcx')note=(original?note+' ':'')+say`TCX verlangt Zeiten. Eingetragen wird ein gleichmäßiges Tempo von ${pace(COURSE_PACE*1000,1000)}.`;
+    if(['fit','tcx'].includes(format()))note=(original?note+' ':'')+say`${FORMATS[format()].label} verlangt Zeiten. Eingetragen wird ein gleichmäßiges Tempo von ${pace(COURSE_PACE*1000,1000)}.`;
   }else if(timed){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
     const end=(own,without,added,m)=>facts.push([own?without:added,far(m),own?'recorded':'added']);

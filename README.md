@@ -32,7 +32,7 @@ Danach http://localhost:8000 im Browser öffnen. Für Karte und Wege ist Interne
 ## Gut zu wissen
 
 - **Garmin ist noch nicht geprüft.** Ob Garmin Connect die korrigierte Datei annimmt, vor allem neben der alten Aktivität, ist offen. Das Original in Garmin Connect deshalb behalten.
-- Gedacht für Laufen und Wandern. Öffnen lassen sich GPX, FIT, TCX, KML, KMZ und GeoJSON, auch das ZIP-Archiv von Garmin Connect. Gespeichert wird als GPX, TCX, KML, KMZ oder GeoJSON. Ob Garmin, Komoot und Google die neuen Formate annehmen, ist noch nicht geprüft. FIT, TCX und das ZIP-Archiv sind mit echten Garmin-Dateien geprüft, KML, KMZ und GeoJSON bisher nur mit selbst erzeugten.
+- Gedacht für Laufen und Wandern. Öffnen lassen sich GPX, FIT, TCX, KML, KMZ und GeoJSON, auch das ZIP-Archiv von Garmin Connect. Gespeichert wird als GPX, FIT, TCX, KML, KMZ oder GeoJSON. Ob Garmin, Komoot und Google die neuen Formate annehmen, ist noch nicht geprüft. FIT, TCX und das ZIP-Archiv sind mit echten Garmin-Dateien geprüft, KML, KMZ und GeoJSON bisher nur mit selbst erzeugten.
 - Wegen folgen geht in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. Frei zeichnen geht überall.
 - Ergänzte Wege und Zeiten sind Schätzungen. Puls wird nicht erfunden.
 - Getestet wird automatisch in Chromium, Firefox und WebKit, der Technik hinter Safari. Safari auf dem Mac ist von Hand ausprobiert. Auf einem echten Handy ist noch nichts geprüft.
