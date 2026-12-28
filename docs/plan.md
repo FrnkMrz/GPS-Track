@@ -59,6 +59,7 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 
 Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, eine Aufzeichnung zu reparieren, wenn Start oder Stopp vergessen wurde. Weitere Funktionen kommen später in eine erweiterte Version. Noch nichts davon ist beauftragt oder geschätzt.
 
+- Speichern in allen Formaten, als PDF und Bild, mit QR-Code: [Plan vom 28.12.2026](plan-export.md), wartet auf Freigabe.
 - Weitere Formate nach D2: KML/KMZ, TCX und FIT speichern. Öffnen lassen sie sich seit dem 27.12.2026. Dateien mit mehreren Tracks (A06).
 - Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
 - Eine eigene Wegekarte für weitere Länder.
