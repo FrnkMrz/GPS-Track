@@ -208,7 +208,7 @@ function update(){
     facts.push([say`Höhenmeter`,say`${height(up)} bergauf, ${height(down)} bergab`]);
   }
   if(onSheet()&&!error)note=(heights||!track.points.some(p=>measuredHeight(p)===null)?say`Ein Blatt in A4 mit Karte, Eckdaten und Höhenprofil.`:say`Ein Blatt in A4 mit Karte und Eckdaten. Mit „Höhen ergänzen“ kommt das Höhenprofil dazu.`)+' '+say`Zum Weiterbearbeiten zusätzlich als GPX speichern.`;
-  if(asLink())note=say`Der Link enthält den Weg, auf höchstens 10 m vereinfacht, dazu Lücken und Namen. Zeiten, Puls und Höhen sind nicht dabei. Wer ihn bekommt, kennt den genauen Weg, oft auch deinen Wohnort.`;
+  if(asLink())note=say`Der Link enthält den Weg leicht vereinfacht, dazu Lücken und Namen. Zeiten, Puls und Höhen sind nicht dabei. Wer ihn bekommt, kennt den genauen Weg, oft auch deinen Wohnort.`;
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
   if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
   if(kept&&format()==='gpx')facts.push([say`Bleibt erhalten`,kept]);

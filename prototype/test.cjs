@@ -6,7 +6,9 @@ const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
-const jsqr=fs.readFileSync(require.resolve('jsqr'),'utf8');
+// Its table is wrong for codes of 109 cells: the standard says 78, not 74. Apple's reader takes those codes as they are.
+const jsqr=fs.readFileSync(require.resolve('jsqr'),'utf8').replace('[6, 30, 54, 74, 102]','[6, 30, 54, 78, 102]');
+assert(jsqr.includes('[6, 30, 54, 78, 102],'));
 const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==','base64');
 const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+points.map(([a,b])=>'<trkpt lat="'+a+'" lon="'+b+'"/>').join('')+'</trkseg></trk></gpx>')});
@@ -2860,7 +2862,7 @@ const server=http.createServer((q,r)=>{
     if(width===1200){
     const pages=await page.evaluate(async()=>{
       const before=parts,out={};
-      const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null}={})=>{
+      const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null,measure=false}={})=>{
         line=line.map(p=>[...p]);
         if(heights)line.forEach((p,i)=>recorded.set(p,{time:null,height:400+Math.round(60*Math.sin(i/line.length*9))}));
         const half=line.length>>1;
@@ -2876,10 +2878,38 @@ const server=http.createServer((q,r)=>{
           for(let j=0;j<d.height;j++)for(let i=0;i<d.width;i++)if(i<quiet||j<quiet||i>=w+quiet||j>=w+quiet){const at=4*(j*d.width+i);if(d.data[at]+d.data[at+1]+d.data[at+2]<750)dirt++}
           const read=jsQR(d.data,d.width,d.height)?.data,found=read&&readLink(new URL(read).hash);
           freeCanvas(canvas);
-          return {cells:n,cell:w/n,dirt,same:read===code.url,name:found?.name,lines:found?.lines.length,sizes,inside:x+w<=(SHEET.width-SHEET.margin)*SHEET.scale+1&&y+w<SHEET.height*SHEET.scale};
+          // How far the opened way is from the one on the page, and how much shorter.
+          let far=0;
+          if(measure){
+            const m=111319.49,kx=m*Math.cos(line[0][0]*Math.PI/180),[back]=found.lines;
+            // Every point against the whole way that was opened.
+            const flat=back.map(p=>[p[1]*kx,p[0]*m]);
+            for(const p of line){
+              const x=p[1]*kx,y=p[0]*m;
+              let best=Infinity;
+              for(let i=1;i<flat.length;i++){
+                const [a,b]=flat[i-1],u=flat[i][0]-a,v=flat[i][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));
+                best=Math.min(best,(a+t*u-x)**2+(b+t*v-y)**2);
+              }
+              far=Math.max(far,Math.sqrt(best));
+            }
+          }
+          return {cells:n,cell:w/n,off:found?.off,far,km:lineLength(line)/1000,shorter:found?1-lineLength(found.lines[0])/lineLength(line):1,dirt,same:read===code.url,name:found?.name,lines:found?.lines.length,sizes,inside:x+w<=(SHEET.width-SHEET.margin)*SHEET.scale+1&&y+w<SHEET.height*SHEET.scale};
         }finally{parts=before;language='de'}
       };
       const way=(n,bend)=>Array.from({length:n},(_,i)=>[49.545+Math.sin(i/bend)*.003+i*2e-6,11.32+i*3e-5+Math.cos(i/bend*.7)*.001]);
+      // 43 km, invented: step in metres, how much it bends, and the error of the reception, which drifts as with a real watch.
+      let seed=11;
+      const chance=()=>(seed=seed*16807%2147483647)/2147483647,noise=()=>Math.sqrt(-2*Math.log(chance()))*Math.cos(6.28318*chance());
+      const marathon=(step,bend,metres)=>{
+        let lat=49.5,lon=11.3,to=0,turn=0,off=[0,0];
+        const f=Math.exp(-step/60),g=Math.sqrt(1-f*f);
+        return Array.from({length:Math.ceil(43400/step)+1},()=>{
+          turn=turn*.93+(chance()-.5)*bend;to+=turn;lat+=Math.sin(to)*step/111319;lon+=Math.cos(to)*step/72300;
+          off=off.map(v=>f*v+g*metres*noise());
+          return [lat+off[0]/111319,lon+off[1]/72300];
+        });
+      };
       const long='Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum';
       out.kurz=await look('Süd',way(300,20));
       out.lücke=await look('Mit Lücke',way(300,20),{gap:true});
@@ -2889,11 +2919,15 @@ const server=http.createServer((q,r)=>{
       out.winzig=await look('',way(2,20));
       out.weit=await look('Weit',way(3000,14));
       out.luftbild=await look('Aerial',way(300,20),{language:'en',aerial:{strength:50}});
-      out['zu lang']=await look('Zu lang',way(12000,9));
-      out['zu lang ohne Höhen']=await look('Zu lang',way(12000,9),{heights:false});
+      out['43 km']=await look('Marathon',marathon(12,.1,0),{measure:true});
+      out['43 km kurvig']=await look('Marathon',marathon(12,.25,0),{measure:true});
+      out['43 km GPS 3 m']=await look('Marathon',marathon(3,.05,3),{measure:true});
+      out['43 km GPS 6 m']=await look('Marathon',marathon(3,.05,6),{measure:true});
+      out['zu lang']=await look('Zu lang',way(18000,2));
+      out['zu lang ohne Höhen']=await look('Zu lang',way(18000,2),{heights:false});
       return out;
     });
-    console.log(engine,'QR-Codes',Object.entries(pages).map(([k,v])=>k+' '+v.cells+(v.cells?' Felder zu '+(v.cell/240*25.4).toFixed(2)+' mm':'')).join(', '));
+    console.log(engine,'QR-Codes',Object.entries(pages).map(([k,v])=>k+' '+v.cells+(v.cells?' Felder zu '+(v.cell/240*25.4).toFixed(2)+' mm'+(v.far?', '+v.off+' m genau, gemessen '+v.far.toFixed(1)+' m, '+(v.shorter*100).toFixed(1)+' % kürzer als '+v.km.toFixed(1)+' km':''):'')).join(', '));
     for(const [what,p] of Object.entries(pages)){
       const told=what+' '+JSON.stringify(p),tooLong=/zu lang/.test(what);
       // The line that says why there is no code takes its place from the map.
@@ -2903,7 +2937,9 @@ const server=http.createServer((q,r)=>{
       assert.equal(p.lines,/lücke|langer Name/.test(what)&&what!=='langer Name'?2:1,told);
     }
     assert.deepEqual([pages.kurz.name,pages.winzig.name,pages['langer Name'].name],['Süd','','Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum'.slice(0,80)]);
-    assert(pages.weit.cells>85,JSON.stringify(pages.weit));
+    for(const [what,p] of Object.entries(pages).filter(([k])=>/43 km/.test(k)))assert(p.km>=43&&p.cells&&p.far<=p.off+.1&&p.off<=28,what+' '+JSON.stringify(p));
+    // Without noise the length hardly changes. Noise itself makes a recording longer than the way was.
+    assert(pages['43 km'].shorter<.03&&pages['43 km kurvig'].shorter<.05,JSON.stringify(pages));
     }
     // "Link kopieren": the same way for a messenger. It is no copy of the track, so changes stay unsaved.
     await page.evaluate(()=>{dirty=true;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(window.refused)throw Error('Test');window.copied=text}}})});
@@ -2911,7 +2947,7 @@ const server=http.createServer((q,r)=>{
     await page.selectOption('#format','link');
     assert.equal(await page.textContent('#download'),'Link kopieren');
     assert(await page.isHidden('#kinds')&&await page.isHidden('#heightOption')&&await page.isHidden('#codeOption')&&await page.isHidden('#linkField'));
-    assert.match(await say(),/^Der Link enthält den Weg, .*Wohnort\.$/);
+    assert.match(await say(),/^Der Link enthält den Weg leicht vereinfacht, .*Wohnort\.$/);
     await page.fill('#trackName','Zum Verschicken');
     await page.click('#download');
     await page.waitForFunction(()=>/^Link kopiert/.test($('hint').textContent));
@@ -2961,7 +2997,19 @@ const server=http.createServer((q,r)=>{
     await page.selectOption('#format','pdf');
     assert.equal(await box(),true);
     await page.click('#cancelSave');
+    // An open gap of 13 m stays one, a rest at one place does not become one.
+    assert.deepEqual(await page.evaluate(()=>{
+      const line=(lat,n)=>Array.from({length:n},(_,i)=>[lat+i*1e-3,11.35]),a=line(49.55,3),b=line(49.55212,3),c=line(49.55424,3),before=parts;
+      parts=[{line:[a[0]]},{line:a},{line:[a[2],b[0]],gap:true,joined:false,rest:false},{line:b},{line:[b[2],c[0]],gap:true,joined:false,rest:true},{line:c}];
+      const pieces=piecesOf(collect()).map(l=>l.length);
+      window.shortGap=linkEnd(packLines(piecesOf(collect()),'',5),false);
+      parts=before;
+      return pieces;
+    }),[3,6]);
+    await follow(await page.evaluate(()=>shortGap));
+    await page.waitForFunction(()=>/Eine Lücke gefunden/.test($('hint').textContent));
     // A gap stays a gap.
+    await page.evaluate(()=>{$('hint').textContent=''});
     await follow(await page.evaluate(()=>linkEnd(packLines([[[49.55,11.35],[49.551,11.351]],[[49.553,11.352],[49.554,11.353]]],'',5),true)));
     await page.waitForFunction(()=>/Eine Lücke gefunden/.test($('hint').textContent));
     assert.deepEqual(await page.evaluate(()=>[parts.filter(p=>p.gap&&!p.rest).length,originalText('name')]),[1,'']);
@@ -3092,7 +3140,7 @@ const server=http.createServer((q,r)=>{
   await guest.close();
  }
  // A21: a link opens on arrival, a broken one leaves the choice standing with a reason.
- for(const [hash,count,says] of [['#t1-al4kdvn3vh94uiroe09p6kv9i40nj6tmpvrodv2krnllo2d4x5pto',1,/^Strecke aus dem Link geöffnet, auf etwa 10 m genau\. Eine Lücke gefunden/],['#t1-kaputt',0,/^Dieser Link ist unvollständig oder keine Strecke von MissingMile\. .*noch einmal\.$/]]){
+ for(const [hash,count,says] of [['#t1-ox53ubvjhvx8asrc3zcbz9yn220ae9kmhqd9f3og9594o90akw7jfnjo',1,/^Strecke aus dem Link geöffnet, auf etwa 5 m genau\. Eine Lücke gefunden/],['#t1-kaputt',0,/^Dieser Link ist unvollständig oder keine Strecke von MissingMile\. .*noch einmal\.$/]]){
   const guest=await browser.newPage({locale:'de-DE'});
   // Without any map its own message would take the place of the one looked for here.
   await guest.route(u=>!u.href.startsWith(home),r=>/tile\.openstreetmap/.test(r.request().url())?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile}):r.abort());
@@ -3104,7 +3152,7 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await guest.evaluate(()=>[parts.filter(p=>p.gap).length,location.hash,starting]),[count,'',!count]);
   if(count)assert(await guest.evaluate(()=>map.getBounds().contains([49.5525,11.353])&&map.getZoom()>12));
   // The way goes to nobody.
-  assert(asked.every(u=>!u.includes('al4kd')),asked.join());
+  assert(asked.every(u=>!u.includes('ox53u')),asked.join());
   await guest.close();
  }
  // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.

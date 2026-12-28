@@ -3,17 +3,19 @@
 const PRINTED='https://missingmile.de/';
 // Up to this length messengers and browsers take a link without trouble, about 60 to 100 km.
 const LINK_LENGTH=4000;
-// The code on paper: at most 4 cm, that is 378 pixels of the page. With 117 cells each still has three of them, or 0.32 mm.
-const CODE_PIXELS=378,CODE_CELLS=117;
+// The code on paper: at most 4 cm, that is 378 pixels of the page. Up to 93 cells each has four of them, or 0.42 mm. Up to 117 it has three, or 0.32 mm.
+// Large cells matter more than a fine way: 20 m come first, only then smaller cells. A marathon has to fit in any case (user, 28.12.2026).
+const CODE_PIXELS=378,CODE_TRIES=[...[5,7,10,14,20].map(most=>[most,93]),...[14,20,28,40].map(most=>[most,117])];
 // Tracks that came out of a link, and whether somebody has decided about the code for this track.
 const linked=new WeakSet();
 let codeDecided=false;
 // A route planned here shows no more than the page does. A recording often starts at the own front door, and a file may be one.
 const planned=()=>chosen()==='course'&&(!original||linked.has(original));
 $('code').oninput=()=>{codeDecided=true};
-function piecesOf({points,breaks}){
-  const lines=[];
-  points.forEach((p,i)=>{if(!i||breaks.has(i))lines.push([]);lines.at(-1).push(p)});
+// The way between open gaps. A rest at one place is no gap, there the way goes on.
+function piecesOf({points,breaks,parts}){
+  const lines=[],rests=new Map(parts.filter(p=>p.gap&&p.rest).map(p=>[p.line[1],p.line[0]]));
+  points.forEach((p,i)=>{if(!i||breaks.has(i)&&rests.get(p)!==points[i-1])lines.push([]);lines.at(-1).push(p)});
   return lines;
 }
 // The name nobody has changed says nothing and would only take room.
@@ -26,13 +28,15 @@ function trackLink(track,name){
   }
   return null;
 }
-// The code with the finest way that still has large cells. cells is null for a track that is too long.
+// The code for the page, off is its accuracy in metres. cells is null for a track that is too long.
 async function trackCode(track,name){
   const {qrCells}=await import('./dist/qr.js');
-  for(const most of LINK_LEVELS){
-    const end=linkEnd(packLines(piecesOf(track),linkName(name),most),true),dot=end.indexOf('.')+1;
-    const cells=qrCells(PRINTED+end.slice(0,dot),end.slice(dot),CODE_CELLS);
-    if(cells)return {url:PRINTED+end,cells};
+  const packed=new Map(),pieces=piecesOf(track);
+  for(const [most,cellsMost] of CODE_TRIES){
+    if(!packed.has(most))packed.set(most,packLines(pieces,linkName(name),most));
+    const end=linkEnd(packed.get(most),true),dot=end.indexOf('.')+1;
+    const cells=qrCells(PRINTED+end.slice(0,dot),end.slice(dot),cellsMost);
+    if(cells)return {url:PRINTED+end,cells,off:most};
   }
   return {url:'',cells:null};
 }
@@ -75,7 +79,7 @@ async function openLink(){
   for(const box of document.querySelectorAll('dialog[open]:not(#ask)'))box.close();
   const file=toGpx({name:found.name,lines:found.lines.map(line=>line.map(([lat,lon])=>({lat,lon}))),lost:()=>say`Die Strecke kommt aus einem Link und ist deshalb leicht vereinfacht.`});
   linked.add(file.root);
-  await takeTrack(file,say`Strecke aus dem Link geöffnet, auf etwa 10 m genau.`);
+  await takeTrack(file,say`Strecke aus dem Link geöffnet, auf etwa ${near(found.off)} genau.`,true);
 }
 addEventListener('hashchange',openLink);
 openLink();

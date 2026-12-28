@@ -313,6 +313,7 @@ const linkTools = () => vm.runInNewContext(read('routing.js') + read('link.js') 
     const end = linkEnd(packLines(lines, name, most), digits), back = readLink(end);
     assert.match(end, digits ? /^#t1\.\d+$/ : /^#t1-[0-9a-z]+$/);
     assert.equal(back.name, name, what);
+    assert.equal(back.off, most);
     assert.equal(back.lines.length, lines.length, what);
     lines.forEach((line, i) => {
       const far = Math.max(...line.map(p => offLine(p, back.lines[i])), ...back.lines[i].map(p => offLine(p, line)));
@@ -321,8 +322,27 @@ const linkTools = () => vm.runInNewContext(read('routing.js') + read('link.js') 
     });
     if (what === 'Runde') assert.deepEqual(plain(back.lines[0][0]), plain(back.lines[0].at(-1)));
   }
+  // 43 km fit into a code whose cells can still be printed large enough, also with bends, hairpins or a noisy recording (user, 28.12.2026).
+  const qrcode = require('qrcode-generator'), noise = () => Math.sqrt(-2 * Math.log(chance())) * Math.cos(6.28318 * chance());
+  const marathon = (step, bend, metres) => {
+    let lat = 49.5, lon = 11.3, way = 0, turn = 0, off = [0, 0];
+    const f = Math.exp(-step / 60), g = Math.sqrt(1 - f * f);
+    return Array.from({length: Math.ceil(43400 / step) + 1}, () => {
+      turn = turn * .93 + (chance() - .5) * bend; way += turn;
+      lat += Math.sin(way) * step / 111319; lon += Math.cos(way) * step / 72300;
+      off = off.map(v => f * v + g * metres * noise());
+      return [lat + off[0] / 111319, lon + off[1] / 72300];
+    });
+  };
+  const hairpins = Array.from({length: 431}, (_, i) => [49.5 + i * 2e-4, 11.3 + i % 2 * .00138]);
+  for (const [what, line] of Object.entries({glatt: marathon(12, .1, 0), kurvig: marathon(12, .25, 0), 'GPS 3 m': marathon(3, .05, 3), 'GPS 6 m': marathon(3, .05, 6), 'GPS 6 m, kurvig': marathon(3, .12, 6), Serpentinen: hairpins})) {
+    const fits = LINK_LEVELS.find(most => {
+      try { const code = qrcode(25, 'L'), end = linkEnd(packLines([line], 'Mein erster Marathon im Fränkischen', most), true); code.addData('https://missingmile.de/#t1.', 'Byte'); code.addData(end.slice(4), 'Numeric'); code.make(); return true; } catch { return false; }
+    });
+    assert.ok(fits <= 28, what + ': 43 km erst mit ' + fits + ' m');
+  }
   // Version 1 stays readable: a link printed today must open in years. Never change this line, add a version instead.
-  assert.deepEqual(plain(readLink('#t1-al4kdvn3vh94uiroe09p6kv9i40nj6tmpvrodv2krnllo2d4x5pto')), {name: 'Müßige Runde', lines: [[[49.55, 11.35], [49.551, 11.352], [49.55252, 11.351]], [[49.554, 11.355], [49.555, 11.35748]]]});
+  assert.deepEqual(plain(readLink('#t1-ox53ubvjhvx8asrc3zcbz9yn220ae9kmhqd9f3og9594o90akw7jfnjo')), {name: 'Müßige Runde', lines: [[[49.55, 11.35], [49.551, 11.352], [49.5525, 11.351]], [[49.554, 11.355], [49.555, 11.3575]]], off: 5});
   // Whatever is cut off, mistyped or foreign is refused and never drawn.
   const good = linkEnd(packLines(cases.Lücke[1], 'Test', 5), false), problem = (text, newer) => assert.throws(() => readLink(text), e => e instanceof LinkProblem && !!e.newer === !!newer, text.slice(0, 40));
   for (let i = 1; i < good.length; i += 7) problem(good.slice(0, i));

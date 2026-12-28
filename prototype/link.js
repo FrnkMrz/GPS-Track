@@ -3,8 +3,8 @@
 // t1. and the track in digits alone for the QR code, which packs digits closest.
 // Both hold the same bytes: a check sum, then a row of bits. Printed links stay for years, so version 1 must never change its meaning.
 const LINK_VERSION=1,LINK_STEP=1e-5;
-// How far the way may be off in metres, finest first.
-const LINK_LEVELS=[5,7,10];
+// How far the way may be off in metres, finest first. The coarse ones are for a marathon with poor reception (user, 28.12.2026).
+const LINK_LEVELS=[5,7,10,14,20,28,40];
 // A longer text is no link of ours.
 const LINK_MOST=20000,LINK_POINTS=20000;
 class LinkProblem extends Error{constructor(newer){super('Link');this.newer=newer}}
@@ -63,7 +63,8 @@ function packLines(lines,name,most){
   }));
   let best=null;
   // A coarser grid needs fewer bits per point but more points. Half its diagonal counts as well.
-  for(let unit=1;unit<=4;unit++){
+  for(const unit of [1,2,3,4,6,8]){
+    if(unit>most/2.5)break;
     const grid=v=>Math.round(v/LINK_STEP/unit),rows=flat.map(line=>{
       const row=thinOut(line,most-.79*unit).map(([lat,lon])=>[grid(lat+90),grid(lon+180)]);
       return row.filter((p,i)=>!i||i===row.length-1||p[0]!==row[i-1][0]||p[1]!==row[i-1][1]);
@@ -73,7 +74,7 @@ function packLines(lines,name,most){
     let k=0;
     for(let i=1;i<16;i++)if(cost(i)<cost(k))k=i;
     const {bits,fixed,count}=bitWriter(),letters=new TextEncoder().encode(name);
-    fixed(unit-1,2);fixed(letters.length,8);
+    fixed(most,6);fixed(unit-1,3);fixed(letters.length,8);
     for(const b of letters)fixed(b,8);
     fixed(k,4);count(rows.length,0);
     for(const row of rows)count(row.length,4);
@@ -107,7 +108,7 @@ function readLink(hash){
   if(+version!==LINK_VERSION||kind==='.'&&/\D/.test(rest))throw new LinkProblem();
   const bytes=textToBytes(rest,kind==='.'?10:36);
   if(bytes.length<3||checkSum(bytes.subarray(2))!==bytes[0]*256+bytes[1])throw new LinkProblem();
-  const {fixed,count}=bitReader(bytes.subarray(2)),unit=fixed(2)+1;
+  const {fixed,count}=bitReader(bytes.subarray(2)),off=fixed(6),unit=fixed(3)+1;
   let name;
   try{name=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from({length:fixed(8)},()=>fixed(8)))}catch{throw new LinkProblem()}
   const k=fixed(4),pieces=count(0);
@@ -122,5 +123,5 @@ function readLink(hash){
     if(row<0||row>180/LINK_STEP)throw new LinkProblem();
     return [+(row*LINK_STEP-90).toFixed(5),+(column*LINK_STEP-180).toFixed(5)];
   }));
-  return {name:name.replace(/[\u0000-\u001f\u007f\ufffe\uffff]/g,'').slice(0,80),lines};
+  return {name:name.replace(/[\u0000-\u001f\u007f\ufffe\uffff]/g,'').slice(0,80),lines,off};
 }

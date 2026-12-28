@@ -3,7 +3,6 @@
 import qrcode from 'qrcode-generator';
 // Rows of dark (true) and light cells, or null if more than "most" cells per side were needed.
 export function qrCells(address,digits,most){
-  let type=0;
   const make=(level,wanted)=>{
     const code=qrcode(wanted,level);
     code.addData(address,'Byte');code.addData(digits,'Numeric');
@@ -11,10 +10,9 @@ export function qrCells(address,digits,most){
     return code;
   };
   let code;
-  try{code=make('L',0)}catch{return null}
-  const size=code.getModuleCount();
-  if(size>most)return null;
-  type=(size-17)/4;
+  // The largest size allowed fails at once if it is too small. Looking for the right one takes longer.
+  try{make('L',(most-17)/4);code=make('L',0)}catch{return null}
+  const size=code.getModuleCount(),type=(size-17)/4;
   // Where cells are left over, the same size bears more damage.
   for(const level of ['H','Q','M'])try{code=make(level,type);break}catch{}
   return Array.from({length:size},(_,y)=>Array.from({length:size},(_,x)=>code.isDark(y,x)));

@@ -1008,7 +1008,8 @@ async function openTrack(file){
   }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
 }
 // Puts a track that was read in place of the current one, after a question if that is unsaved.
-async function takeTrack({root,segments},message){
+// known: every break between the segments is an open gap, however short.
+async function takeTrack({root,segments},message,known=false){
   const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
     const a=p.getAttribute('lat'),b=p.getAttribute('lon');
     if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
@@ -1019,7 +1020,9 @@ async function takeTrack({root,segments},message){
   const count=lines.flat().length;
   if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
   if(count<2)throw Error();
-  const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
+  const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map));
+  if(known)for(const p of next)if(p.gap)p.rest=false;
+  const open=next.filter(p=>p.gap&&!p.rest).length;
   if(!await reset(next,[]))return;
   original=root;
   render(message+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
