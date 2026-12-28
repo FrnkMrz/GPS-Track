@@ -8,17 +8,18 @@ const LOOK=['case',
   isTrack,['concat','t',['to-string',['coalesce',['get','grade'],3]]],
   ['==',['get','kind'],'steps'],'steps',
   ['==',['get','visibility'],'bad'],'faint',
-  ['any',['in',['get','kind'],['literal',['cycleway','sidewalk']]],['==',['get','firm'],true]],'firm',
+  ['==',['get','kind'],'sidewalk'],'side',
+  ['any',['==',['get','kind'],'cycleway'],['==',['get','firm'],true]],'firm',
   'path'];
 // Width at zoom 12, 14 and 17, then the dashes. The worse the way, the thinner and the more broken the line.
 const LOOKS={
   t1:[1.5,3.4,8],t2:[1.2,2.7,6.5],t3:[1.1,2.4,5.4,[6,1.1]],t4:[.9,1.8,4,[2.6,1.8]],t5:[.7,1.3,2.8,[1,2.2]],
-  firm:[.7,1.6,4],path:[.6,1.3,2.8,[2.2,1.5]],faint:[.5,1.1,2.4,[.8,3]],steps:[1,2.6,6,[.35,.35]]
+  firm:[.6,1.3,2.8],side:[.4,.8,1.8],path:[.6,1.3,2.8,[2.2,1.5]],faint:[.5,1.1,2.4,[.8,3]],steps:[1,2.6,6,[.35,.35]]
 };
 const dashed=Object.keys(LOOKS).filter(k=>LOOKS[k][3]),solid=Object.keys(LOOKS).filter(k=>!LOOKS[k][3]);
 const pick=(value,other)=>['match',LOOK,...Object.keys(LOOKS).flatMap(k=>[k,value(k)]),other];
 const width=extra=>['interpolate',['exponential',1.4],['zoom'],...[12,14,17].flatMap((z,i)=>[z,pick(k=>LOOKS[k][i]+extra,1)])];
-const TRACK='#70511c',PATH='#5b4f66';
+const TRACK='#70511c',PATH='#5b4f66',FIRM='#7a6f86';
 const dark=['case',isTrack,TRACK,PATH],only=list=>['in',LOOK,['literal',list]];
 
 function layers(bridge){
@@ -32,7 +33,7 @@ function layers(bridge){
     ...bridge?[]:[layer('edge',Object.keys(LOOKS),'butt',{'line-color':'#ffffff','line-width':width(3),'line-opacity':0})],
     layer('dashed',dashed,'butt',{'line-color':dark,'line-width':width(0),'line-dasharray':pick(k=>['literal',LOOKS[k][3]??[1,0]],['literal',[1,0]])}),
     layer('casing',['t1','t2'],'round',{'line-color':TRACK,'line-width':width(1.6)}),
-    layer('solid',solid,'round',{'line-color':['match',LOOK,'t1','#e8c98a','t2','#d9bd86',PATH],'line-width':width(0)})
+    layer('solid',solid,'round',{'line-color':['match',LOOK,'t1','#e8c98a','t2','#d9bd86',FIRM],'line-width':width(0)})
   ];
 }
 
