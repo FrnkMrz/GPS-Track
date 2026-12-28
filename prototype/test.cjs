@@ -2085,6 +2085,11 @@ const server=http.createServer((q,r)=>{
       if(format==='fit')near(back,first);
       assert.deepEqual(back,without(first,...lost),format);
     }
+    // Points on the date line stay, from both sides.
+    assert.deepEqual(await page.evaluate(()=>{
+      const point=lon=>({lat:-17,lon,height:null,time:null,pulse:null,steps:null,power:null,temperature:null});
+      return readFit(toFit({name:'x',sport:'',lines:[[point(-180),point(180),point(-179.9999)]]},false)).points.map(p=>+p.lon.toFixed(4));
+    }),[-180,-180,-179.9999]);
     // Without times there is only a course. The choice comes back with the next format.
     for(const format of ['kml','kmz']){
       await open('lauf.gpx',Buffer.from(run));

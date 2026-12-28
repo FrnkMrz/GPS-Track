@@ -80,7 +80,7 @@ function readMessages(view,at,end,result){
 }
 // Writing. type: number of the type, size, how to write it, smallest and largest value, and the value that means nothing.
 const FIT_WRITE={enum:[0,1,'setUint8',0,0xfe,0xff],sint8:[1,1,'setInt8',-0x7f,0x7e,0x7f],uint8:[2,1,'setUint8',0,0xfe,0xff],uint16:[0x84,2,'setUint16',0,0xfffe,0xffff],
-  sint32:[0x85,4,'setInt32',-0x7fffffff,0x7ffffffe,0x7fffffff],uint32:[0x86,4,'setUint32',0,0xfffffffe,0xffffffff],uint32z:[0x8c,4,'setUint32',1,0xffffffff,0]};
+  sint32:[0x85,4,'setInt32',-0x80000000,0x7ffffffe,0x7fffffff],uint32:[0x86,4,'setUint32',0,0xfffffffe,0xffffffff],uint32z:[0x8c,4,'setUint32',1,0xffffffff,0]};
 // Text ends with a zero and must fit into one byte of length. No letter is cut in half.
 function fitText(text){
   const letters=[...text],bytes=()=>new TextEncoder().encode(letters.join(''));

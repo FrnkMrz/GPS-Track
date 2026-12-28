@@ -66,7 +66,8 @@ function toTcx({name,sport,remark,lines},activity,now=Date.now()){
 // FIT as Garmin describes it: a course has its summary first, an activity last. Both need a time at every point, in whole seconds.
 const FIT_SPORTS={running:1,cycling:2,biking:2,walking:11,hiking:17};
 function toFit({name,sport,lines},activity,now=Date.now()){
-  const stamp=ms=>Math.round((ms-FIT_EPOCH)/1000),turn=v=>v*2**31/180,all=lines.flat();
+  // 180 degrees east is the same line as 180 degrees west, and only that one has a number.
+  const stamp=ms=>Math.round((ms-FIT_EPOCH)/1000),turn=v=>(v===180?-180:v)*2**31/180,all=lines.flat();
   const begin=stamp(activity?Date.parse(all[0].time):now),values=key=>all.map(p=>p[key]).filter(v=>v!==null);
   let metres=0,moving=0,time=begin;
   const has=Object.fromEntries(['height',...Object.keys(SENSORS)].map(k=>[k,values(k).length>0]));
