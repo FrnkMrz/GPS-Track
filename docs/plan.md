@@ -64,5 +64,6 @@ Nutzerentscheidung vom 27.12.2026: Die Basisversion bleibt bei dem einen Zweck, 
 - Weitere Formate nach D2: KML/KMZ, TCX und FIT speichern. Öffnen lassen sie sich seit dem 27.12.2026. Dateien mit mehreren Tracks (A06).
 - Die Punkte unter [Nach dem Pilot](#nach-dem-pilot).
 - Eine eigene Wegekarte für weitere Länder.
+- [ ] **Kartenstile von MissingMile und OpenFireMap separat im Detail abgleichen** ([#4](https://github.com/FrnkMrz/MissingMile/issues/4), A02/A23). Wirtschaftswege (`highway=track`) sollen in beiden Projekten gleich aussehen. Breite, Darstellung nach Belag und Nutzung der Zusatzdaten sind noch zu klären. Gemeinsame Regeln festhalten und Ausnahmen für Bahnübergänge, Höhenangaben und weitere Unterschiede je Projekt einzeln aufführen. Die Karte von MissingMile bleibt ohne Höhenangaben. Für jedes Projekt getrennt festlegen, wie die gemeinsamen Regeln und die jeweiligen Ausnahmen künftig geprüft werden.
 
 Neue Ideen hier sammeln. Vor dem Bau bekommt jede eine eigene Anforderung mit Abnahme.

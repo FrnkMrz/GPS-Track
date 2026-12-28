@@ -3253,7 +3253,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
     const seen=()=>page.evaluate(()=>{
       const gl=base.getMaplibreMap(),drawn=layers=>gl.queryRenderedFeatures({layers:layers.filter(id=>gl.getLayer(id))});
-      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).filter(f=>f.properties.kind!=='other'&&!/pedestrian|living_street|corridor|platform|pier/.test(f.properties.kind_detail)).length,own:base===openFireMap.layer};
+      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).filter(f=>f.properties.kind!=='other'&&!/pedestrian|corridor|platform|pier/.test(f.properties.kind_detail)).length,own:base===openFireMap.layer};
     });
     const before=await seen();
     assert(before.grades>1,JSON.stringify(before));
@@ -3279,7 +3279,7 @@ const server=http.createServer((q,r)=>{
     const visit=async(at,layer)=>{
       await page.evaluate(at=>map.setView(at,17,{animate:false}),at);
       await page.waitForFunction(layer=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:[layer]}).length,layer);
-      return page.evaluate(()=>base.getMaplibreMap().queryRenderedFeatures().map(f=>[f.layer.id,f.properties.kind_detail||f.properties.kind,!!f.properties.sealed]));
+      return page.evaluate(()=>base.getMaplibreMap().queryRenderedFeatures().map(f=>[f.layer.id,f.properties.kind_detail||f.properties.kind,!!f.properties.sealed,f.properties.access]));
     };
     const onBridge=await visit([49.55995,11.32584],'ways-bridge-fill');
     // The base map has that bridge as well, or this would prove nothing.
@@ -3287,8 +3287,14 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(onBridge.filter(([id,kind,sealed])=>/^(ways-)?bridge-paths-(casing|fill)$/.test(id)&&(sealed||kind==='track'&&!id.startsWith('ways-'))),[]);
     const open=await visit([49.55304,11.34412],'ways-bridge-paths-fill');
     assert(open.some(([id])=>id==='ways-bridge-paths-casing')&&open.some(([id])=>id==='ways-bridge-dashed'),'Brücke eines Feldwegs');
-    // Living streets and pedestrian zones are not in the second file. The base map still draws them.
-    assert((await visit([49.54157,11.33622],'paths')).some(([id,kind])=>id==='paths'&&kind==='living_street'),'Spielstraße');
+    // A02/A23 (#4): the tile calls this street "other". It must use only the residential layers.
+    const checkLivingStreet=async()=>{
+      const street=await visit([49.54157,11.33622],'road-fill-minor');
+      const layers=detail=>[...new Set(street.filter(([,kind,,access])=>kind===detail&&!access).map(([id])=>id))].sort();
+      assert.deepEqual(layers('residential'),['road-casing-minor','road-fill-minor']);
+      assert.deepEqual(layers('living_street'),layers('residential'),'Verkehrsberuhigte Straße in Schnaittach');
+    };
+    await checkLivingStreet();
     await page.evaluate(([at,zoom])=>map.setView(at,zoom,{animate:false}),shown);
     await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     // Underpasses and bridges stay above the roads and rails they cross, open ways below. As in the base map.
@@ -3299,6 +3305,9 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>base.getMaplibreMap().fire('error',{sourceId:'ways',error:Error('weg')}));
     await page.waitForFunction(()=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:['tracks','paths']}).length);
     assert.deepEqual([(await seen()).grades,(await seen()).own],[0,true]);
+    await checkLivingStreet();
+    await page.evaluate(([at,zoom])=>map.setView(at,zoom,{animate:false}),shown);
+    await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     detailsDown=false;
   }
   // Installed on a phone: the map reaches the lower edge, everything to read or tap stays above the home bar. Only Chromium can pretend to have one.

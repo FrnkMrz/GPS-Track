@@ -4,7 +4,7 @@
 
 | Datei | Herkunft | Änderung |
 | --- | --- | --- |
-| basemap-style.js | src/js | Höhendaten entfernt, keine Geländeschummerung |
+| basemap-style.js | src/js | Höhendaten entfernt, keine Geländeschummerung. Eigene Anpassung für [#4](https://github.com/FrnkMrz/MissingMile/issues/4) (A02/A23) nach Vergleich mit OpenFireMapV2 (ac6ce880). In der Ebene `roads` zählt `kind_detail=living_street` auch bei `kind=other` zu den Wohnstraßen. |
 | basemap-icons.js | src/js | Auswahl der Symbole, die gezeichnet werden |
 | basemap-source.js, range-source.js | src/js | keine |
 | ../fonts | public/ortsplan-fonts | keine, [Noto Sans mit eigener Lizenz](../fonts/README.txt) |
