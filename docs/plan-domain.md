@@ -1,0 +1,65 @@
+# Plan: missingmile.de und eine Testversion
+
+Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/9). **Nur ein Plan, noch nichts davon ist umgestellt.**
+
+## Ziel
+
+| Adresse | Zeigt | Wann neu |
+| --- | --- | --- |
+| `missingmile.de` | die veröffentlichte Version | wie bisher nur nach ausdrücklicher Freigabe |
+| `www.missingmile.de` | leitet auf `missingmile.de` weiter | |
+| `test.missingmile.de` | den aktuellen Stand von `main`, auf Wunsch einen offenen Pull Request | siehe Entscheidung 1 |
+| `missingmile.openfiremap.org` | leitet auf `missingmile.de` weiter, erst wenn dort alles läuft | |
+
+## Ausgangslage, geprüft am 28.12.2026
+
+- Der Nutzer hat die Domain bei United Domains bestellt. Im DNS gibt es sie noch nicht (`NXDOMAIN`).
+- Die Webseite liegt als statische Dateien bei Cloudflare (`wrangler.jsonc`). Eine eigene Adresse dort setzt voraus, dass die Domain bei Cloudflare als aktive Zone verwaltet wird ([Quelle](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). Eine einfache Weiterleitung bei United Domains reicht deshalb nicht. Die Domain selbst bleibt bei United Domains.
+- Der Kartenserver `pipeline.openfiremap.org` erlaubt `missingmile.de` und `test.missingmile.de` noch nicht (CORS). Ohne diese Freigabe erscheint nur die Ersatzkarte, und **Wegen folgen** geht nicht. Sie muss also **vor** dem Umzug stehen.
+
+## Ablauf
+
+| Schritt | Wer | Was |
+| --- | --- | --- |
+| 1 | Nutzer | Bei Cloudflare `missingmile.de` als Domain im kostenlosen Tarif hinzufügen. Cloudflare nennt zwei Nameserver. |
+| 2 | Nutzer | Bei United Domains prüfen, dass DNSSEC aus ist, dann die zwei Nameserver eintragen. Mit aktivem DNSSEC wäre die Domain nach dem Wechsel [nicht erreichbar](https://developers.cloudflare.com/dns/dnssec/). Die Umstellung kann bis zu zwei Tage dauern. |
+| 3 | Nutzer | Bei Cloudflare in den CORS-Regeln des Kartenspeichers `https://missingmile.de` und `https://test.missingmile.de` **ergänzen**. Die bestehenden Adressen bleiben. |
+| 4 | Claude | Pull Request: zweite Umgebung in `wrangler.jsonc`, Kennzeichnung der Testversion, Anleitung und README anpassen |
+| 5 | Claude, nach Freigabe | Testversion veröffentlichen und prüfen: Karte, Wegen folgen, Ort suchen, Standort, Öffnen, Speichern, Hinweis auf neue Version |
+| 6 | Claude, nach Freigabe | `missingmile.de` veröffentlichen, dieselbe Prüfung. Die alte Adresse läuft weiter. |
+| 7 | Nutzer | Weiterleitungen für `www` und die alte Adresse bei Cloudflare anlegen, genaue Werte liefert Claude |
+| 8 | Nutzer | DNSSEC bei Cloudflare einschalten und den angezeigten DS-Eintrag bei United Domains hinterlegen |
+
+Schritt 4 ist unabhängig und kann schon laufen, während die Domain umzieht. Zurück geht es bis Schritt 6 jederzeit, weil die alte Adresse unverändert weiterläuft.
+
+## Testversion erkennbar machen
+
+- Kleines Wort „Test“ neben dem Namen, Titel „MissingMile Test“.
+- Eigenes Icon mit dunklem Grund. So liegen beide Apps unverwechselbar nebeneinander auf dem Homescreen, die echte ist weiß.
+- Gleiche Dateien wie die echte Seite, nur die Kennzeichnung kommt beim Zusammenstellen dazu (`site.cjs`). Die Testversion wird nicht getrennt weiterentwickelt.
+- Immer `noindex`. Datenschutz und Impressum sind dieselben.
+- Sie ist öffentlich erreichbar, sobald jemand die Adresse kennt. Das Repo ist ohnehin öffentlich.
+
+## Folgen
+
+- **App auf dem Homescreen:** Sie gehört fest zur alten Adresse. Nach dem Umzug einmal löschen und von `missingmile.de` neu hinzufügen, dann stimmt auch das weiße Icon.
+- **Gemerkte Einstellungen** (Sprache, Einheit) gelten je Adresse und starten neu. Strecken liegen nur in den gespeicherten Dateien und sind nicht betroffen.
+- **Fest im Code:** Die Kennung `https://missingmile.openfiremap.org/gpx/ohne-namensraum` in `gpx.js` bleibt. Sie ist ein Name, keine aufgerufene Adresse.
+- **E-Mail:** Kontakt bleibt `info@openfiremap.org`. Für `missingmile.de` ist kein Postfach geplant. Ein SPF- und ein DMARC-Eintrag verhindern dann, dass andere leicht in ihrem Namen schreiben.
+- **QR-Codes** (Plan-Export, Schritt 5) sollten erst mit `missingmile.de` starten, damit gedruckte Blätter die endgültige Adresse tragen.
+
+## Kosten
+
+Nur die Jahresgebühr der Domain. Auslieferung, Zone und Weiterleitungen (bis zu [10 Regeln](https://developers.cloudflare.com/rules/url-forwarding/)) bleiben im kostenlosen Tarif von Cloudflare.
+
+## Entscheidungen für den Nutzer
+
+1. **Wann wird die Testversion neu veröffentlicht?** Vorschlag: Claude lädt sie nach jedem Merge hoch, mit einer einmaligen Freigabe nur für `test.missingmile.de`. Ein automatischer Ablauf bei GitHub ginge auch, bräuchte aber einen Cloudflare-Schlüssel im Repo-Speicher.
+2. **Suchmaschinen:** Vorschlag: `missingmile.de` bleibt vorerst auf `noindex`, bis die Seite angekündigt werden soll.
+
+## Abnahme
+
+- Auf beiden neuen Adressen erscheint die OpenFireMap-Karte, und eine geplante Strecke folgt den Wegen.
+- Testversion und echte Version sind auf dem Homescreen und in der Kopfzeile zu unterscheiden.
+- Die alte Adresse führt auf `missingmile.de`.
+- Eine Veröffentlichung der Testversion ändert `missingmile.de` nicht.
