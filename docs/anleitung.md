@@ -65,6 +65,20 @@ Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Z
 | Taste Entfernen | Löscht den gewählten Punkt sofort, Strg+Z oder Cmd+Z holt ihn zurück |
 | **Luftbild** | Luftbild unter der Karte, nur in Bayern |
 
+Die Karte zeigt, wie gut ein Weg ist. In Deutschland, Österreich, der Schweiz, Luxemburg und Liechtenstein gilt:
+
+| Linie | Weg |
+| --- | --- |
+| Breit, hell gefüllt mit Rand | Feldweg Grad 1 und 2, fester Belag oder guter Schotter |
+| Braun mit kurzen Lücken | Feldweg Grad 3 oder ohne Angabe |
+| Braun, kürzer gestrichelt und dünner | Feldweg Grad 4, weicher Boden |
+| Braun, dünn gepunktet | Feldweg Grad 5, oft nur eine Spur in der Wiese |
+| Grau, durchgezogen | Befestigter Fuß- oder Radweg |
+| Grau, gestrichelt | Pfad. Je weiter die Punkte auseinander, desto schlechter zu erkennen |
+| Grau, dichte Querstriche | Treppe |
+
+Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.
+
 ## Speichern
 
 **Speichern** öffnet das Speichermenü.

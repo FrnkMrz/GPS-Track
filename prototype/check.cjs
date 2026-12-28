@@ -368,6 +368,16 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
 
 (async () => {
   // The real ways around Schnaittach.
+  // A23: beyond the border of the five countries the ways of the base map stay, inside they give way to the details.
+  const {baseFilter, clipRing} = await import('./basemap/ways.mjs');
+  const land = {type: 'MultiPolygon', coordinates: [[[[10, 48], [12, 48], [12, 50], [10, 50], [10, 48]]], [[[11.9, 48], [14, 48], [14, 50], [11.9, 50], [11.9, 48]]]]};
+  assert.equal(baseFilter(land, [10.5, 48.5, 11, 49]), false);
+  assert.equal(baseFilter(land, [12.5, 48.5, 13, 49]), false);
+  assert.equal(baseFilter(land, [20, 48.5, 21, 49]), true);
+  assert.deepEqual(clipRing([[10, 48], [12, 48], [12, 50], [10, 50]], [9, 47, 11, 49]).sort().join(' '), '10,48 10,49 11,48 11,49');
+  const mixed = baseFilter(land, [9, 48.5, 11, 49]);
+  assert.deepEqual([mixed[0], mixed[1][0], mixed[1][1].coordinates.length], ['!', 'within', 1]);
+  assert.deepEqual(mixed[1][1].coordinates[0][0].at(-1), mixed[1][1].coordinates[0][0][0]);
   const {PMTiles} = await import('pmtiles'), {VectorTile} = await import('@mapbox/vector-tile'), {PbfReader} = await import('pbf');
   const file = fs.readFileSync(path.join(__dirname, '../tests/fixtures/schnaittach.pmtiles'));
   const archive = new PMTiles({getKey: () => 'test', getBytes: async (at, length) => ({data: new Uint8Array(file.subarray(at, at + length)).buffer})});
