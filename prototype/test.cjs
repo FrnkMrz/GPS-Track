@@ -2182,7 +2182,8 @@ const server=http.createServer((q,r)=>{
       await page.evaluate(()=>{dirty=false;reset([])});
       await page.setInputFiles('#file',{name:'runde.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(doc(points))});
       await page.waitForFunction(()=>parts.some(p=>p.source));
-      await page.evaluate(()=>map.setView([49.5565,11.3595],15,{animate:false}));
+      // Low enough that the bar below never covers the start, whatever the font of the browser.
+      await page.evaluate(()=>map.setView([49.5555,11.3595],15,{animate:false}));
     };
     const start=page.locator('.anchor.start'),stop=page.locator('.anchor.stop');
     const now=()=>page.evaluate(()=>({n:parts.length,closed:distance(parts[0].line[0],parts.at(-1).line.at(-1))<.5,free:!!parts.at(-1).free,loops:document.querySelectorAll('.anchor.loop').length,
