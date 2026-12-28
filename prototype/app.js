@@ -403,11 +403,12 @@ function render(message,pick=null){
       // Start and end lie above their neighbours, they are needed most.
       zIndexOffset:goal?600:start||end?400:0,
       draggable, bubblingMouseEvents:false, autoPanOnFocus:false,
-      title:(start?say`${name} (Start) auswählen oder verschieben`:end&&i?say`${name} (Ende) auswählen oder verschieben`:say`${name} verschieben`)+(active&&parts.length>1?say`, hier geht es weiter`:goal?say`, hier wieder anschließen`:''),
+      title:(start?closable(pick)?say`${name} (Start), hier die Runde schließen`:say`${name} (Start) auswählen oder verschieben`:end&&i?say`${name} (Ende) auswählen oder verschieben`:say`${name} verschieben`)+(active&&parts.length>1?say`, hier geht es weiter`:goal?say`, hier wieder anschließen`:''),
       icon:L.divIcon({className:'anchor'+(p.source&&same(p.line.at(-1),p.measured.at(-1))||parts[i+1]?.source&&same(p.line.at(-1),parts[i+1].measured[0])||recorded.get(p.line.at(-1))?.node?' recorded':'')+(!i?' start':end?' stop':'')+(active?' last':'')+(goal?' goal':'')+(i===selected?' selected':''),iconSize:[44,44]})
     }).addTo(drawing);
     onPress(marker,()=>{
       if(goal)return closeGap(gap);
+      if(start&&closable(selected))return closeRound();
       if(i===selected)return unpick();
       drawFrom(i);
       render(inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:start||end&&i?(start?say`Start ausgewählt. Der nächste Punkt schließt hier an.`:say`Ende ausgewählt. Der nächste Punkt schließt hier an.`):removable(i)?say`Punkt ${i+1} ausgewählt. Verschieben oder entfernen.`:say`Messpunkt der Aufzeichnung. Nur versetzen ist möglich.`,i);
@@ -601,6 +602,22 @@ function addNow(point,follow){
   }
   if(prev&&distance(prev,line.at(-1))<.5)return;
   return extend(line,!follow);
+}
+// A05: in a planned way with three points or more, a tap on the start leads from the end back to it. A recording keeps its start for what was forgotten.
+// While a point is chosen the tap chooses the start instead, as for every other point.
+const closable=pick=>pick===null&&!atStart&&!inGap&&parts.length>2&&!parts.some(p=>p.source||p.gap)&&distance(parts[0].line[0],parts.at(-1).line.at(-1))>=.5;
+function closeRound(){
+  const follow=magnetic,ends=()=>[parts.at(-1)?.line.at(-1),parts[0]?.line[0]];
+  // Points still waiting for their ways come first, so the ends are looked up again.
+  return withWays(()=>follow&&parts.length?[ends()]:[],()=>{
+    if(!closable(null))return render();
+    const [end,start]=ends(),none=follow&&(abroad(end)||abroad(start));
+    if(!follow||none)return extend([end,start],true,none?say`Runde geschlossen.`+' '+noWays():say`Runde geschlossen.`);
+    if(!tilesAround([end,start]))return render(say`Das Stück ist zu lang. Setze einen Punkt dazwischen oder wähle „Frei“.`);
+    const line=offWay(end)||offWay(start)?null:connect(end,start);
+    if(!line)return render(say`Kein Weg zurück zum Start gefunden. Setze Punkte dazwischen oder wähle „Frei“.`);
+    return extend(line,false,say`Runde geschlossen.`);
+  });
 }
 let dirty=false;
 // Gives false if the unsaved track is kept. At once, or after the answer.

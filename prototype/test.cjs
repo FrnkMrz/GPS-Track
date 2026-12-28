@@ -2019,6 +2019,57 @@ const server=http.createServer((q,r)=>{
     places=null;hosts.delete('nominatim.openstreetmap.org');
     await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
   }
+  // A05: a tap on the start closes a planned round. Undo opens it again, a recording keeps its start for what was forgotten.
+  if(own){
+    const view=()=>page.evaluate(()=>map.setView([49.5565,11.3595],15,{animate:false}));
+    const round=()=>page.evaluate(()=>({n:parts.length,closed:distance(parts[0].line[0],parts.at(-1).line.at(-1))<.5,free:!!parts.at(-1).free,nodes:parts.at(-1).line.length,joined:parts.slice(1).every((p,i)=>distance(parts[i].line.at(-1),p.line[0])<.5)}));
+    const start=page.locator('.anchor.start');
+    const plan=async()=>{
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await view();
+      const at=await page.evaluate(()=>[[49.554,11.354],[49.559,11.357],[49.557,11.364]].map(p=>snap(p).point));
+      for(const [i,p] of at.entries()){await tap(p);await page.waitForFunction(n=>parts.length===n&&!waiting,i+1)}
+    };
+    await page.evaluate(()=>loadWays([[[49.554,11.354],[49.559,11.364]]]));
+    await plan();
+    assert.equal(await start.getAttribute('aria-label'),'Punkt 1 (Start), hier die Runde schließen');
+    const open=await state();
+    await start.click();
+    await page.waitForFunction(()=>parts.length===4);
+    const closed=await round();
+    assert.deepEqual([closed.closed,closed.free,closed.joined,closed.nodes>5],[true,false,true,true],JSON.stringify(closed));
+    assert.equal(await hint(),'Runde geschlossen.');
+    assert.deepEqual(await checked(),[]);
+    // Closed once: no second way back.
+    await page.locator('.anchor.start').press('Enter');
+    assert.equal((await round()).n,4);
+    // Back to the end, where the way goes on.
+    await page.locator('.anchor.stop').press('Enter');
+    await page.keyboard.press('Escape');
+    await page.click('#undo');
+    assert.equal(await state(),open);
+    // With the keyboard, and freely in a straight line.
+    await page.click('#free');
+    await start.press('Enter');
+    await page.waitForFunction(()=>parts.length===4);
+    assert.deepEqual([(await round()).closed,(await round()).free,(await round()).nodes],[true,true,2]);
+    await page.click('#undo');
+    // While another point is chosen, the start is chosen like any point.
+    await page.locator('.anchor').nth(1).press('Enter');
+    await start.press('Enter');
+    assert.match(await hint(),/^Start ausgewählt/);
+    assert.equal(await state(),open);
+    // Two points are no round yet.
+    await page.evaluate(()=>{dirty=false;reset([])});
+    await view();
+    for(const [i,p] of (await page.evaluate(()=>[[49.554,11.354],[49.559,11.357]].map(p=>snap(p).point))).entries()){await tap(p);await page.waitForFunction(n=>parts.length===n&&!waiting,i+1)}
+    await start.click();
+    assert.match(await hint(),/^Start ausgewählt/);
+    await load([[49.554,11.354],[49.556,11.356],[49.557,11.36]]);
+    await start.press('Enter');
+    assert.match(await hint(),/^Start ausgewählt/);
+    await page.evaluate(()=>{dirty=false;reset([])});
+  }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
