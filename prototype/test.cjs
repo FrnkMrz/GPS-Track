@@ -2830,6 +2830,34 @@ const server=http.createServer((q,r)=>{
       return [seen,blank];
     }),[true,false]);
     assert.equal(await maps(),before);
+    // Many pages in one visit. Browsers allow 16 maps with WebGL and then take the oldest away, which is the one on the screen.
+    if(own&&width===1200){
+      const many=await page.evaluate(async()=>{
+        const gl=base.getMaplibreMap(),view=()=>[gl.getCenter().toArray(),gl.getZoom(),gl.getCanvas().width].join(),was=view(),{drawOpenFireMap}=await module();
+        let lost=0;
+        gl.on('webglcontextlost',()=>lost++);
+        const draw=async(center,land,width=300)=>{
+          const canvas=await drawOpenFireMap({center,size:256*2**15,width,height:200,land,ratio:1}),d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+          const out={size:[canvas.width,canvas.height].join(),d,colours:new Set(new Uint32Array(d.buffer)).size};
+          freeCanvas(canvas);
+          return out;
+        };
+        const far=(a,b)=>a.size===b.size?a.d.reduce((n,v,i)=>n+(Math.abs(v-b.d[i])>8),0)/a.d.length:1;
+        const here=[49.55,11.35],there=[49.56,11.33],first=await draw(here,1),other=await draw(there,.3,240);
+        // Two at once, as after cancelling one page and asking for the next. Each gets its own.
+        const [again,beside]=await Promise.all([draw(here,1),draw(there,.3,240)]);
+        for(let i=0;i<16;i++)await draw([49.55+i*.0005,11.34],i%2?1:.5,250+i);
+        const last=await draw(here,1);
+        // One that fails leaves nothing behind for the next.
+        const failed=await draw([NaN,0],1).then(()=>false,()=>true),after=await draw(here,1);
+        return {colours:[first,other].every(p=>p.colours>50),sizes:[first.size,other.size],differ:far(first,{...other,size:first.size})>.05,
+          same:[far(first,again),far(other,beside),far(first,last),far(first,after)].map(v=>v<.01),failed,lost,gone:gl.painter.context.gl.isContextLost(),still:view()===was};
+      });
+      assert.deepEqual(many,{colours:true,sizes:['300,200','240,200'],differ:true,same:[true,true,true,true],failed:true,lost:0,gone:false,still:true});
+      // And a whole page after all of them.
+      assert.match(await page.evaluate(async()=>{const {canvas,text}=await drawSheet({track,times:null,name:'x'});freeCanvas(canvas);return text}),/OpenFireMap/);
+      assert.equal(await maps(),before);
+    }
     // Without a map there is no page, and the menu stays open with a reason.
     await page.click('#save');
     await page.evaluate(()=>{window.realSheet=drawSheet;drawSheet=async()=>{throw Error('Test')}});
@@ -2927,7 +2955,7 @@ const server=http.createServer((q,r)=>{
     if(width===1200){
     const pages=await page.evaluate(async()=>{
       const before=parts,out={},url=OSM_TILES.address,grey=Object.assign(document.createElement('canvas'),{width:1,height:1}),paint=grey.getContext('2d');
-      // Safari allows 16 maps with WebGL in one visit and then takes the oldest away. So only one page is drawn on the own map, the others on plain grey.
+      // The map adds nothing to what is checked here. So only one page is drawn on the own map, the others on plain grey, which is faster.
       paint.fillStyle='#ddd';paint.fillRect(0,0,1,1);
       OSM_TILES.address=()=>grey.toDataURL();
       const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null,measure=false,ownMap=false}={})=>{
