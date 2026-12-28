@@ -114,7 +114,7 @@
       <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
     </fieldset>
     <label class="field" for="trackName">Name<input id="trackName" maxlength="80"></label>
-    <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="fit">FIT – Garmin und andere Sportuhren</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option></select></label>
+    <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="fit">FIT – Garmin und andere Sportuhren</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option><option value="pdf">PDF – Blatt zum Drucken</option><option value="png">Bild – Blatt zum Zeigen</option></select></label>
     <div id="newTimes">
       <div class="pair">
         <label class="field" for="sport">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
@@ -144,6 +144,13 @@
     <div class="actions"><button type="button" id="cancelSave">Abbrechen</button><button class="primary" id="download">Datei herunterladen</button></div>
   </form>
 </dialog>
+<dialog id="sheetDialog" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle">Dein Blatt ist fertig</h2>
+  <img id="sheetPreview" alt="Vorschau des Blatts">
+  <p id="sheetNote" class="error" role="alert"></p>
+  <div class="actions"><button id="sheetDownload">Herunterladen</button><button class="primary" id="sheetShare">Teilen</button></div>
+  <button id="sheetClose">Schließen</button>
+</dialog>
 <script src="times.js"></script>
 <script src="gpx.js"></script>
 <script src="fit.js"></script>
@@ -155,6 +162,7 @@
 <script src="export.js"></script>
 <script src="save.js"></script>
 <script src="profile.js"></script>
+<script src="sheet.js"></script>
 <script src="find.js"></script>
 <script src="update.js"></script>
 </html>

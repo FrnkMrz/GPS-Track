@@ -6,7 +6,10 @@ const FORMATS={
   tcx:{label:'TCX',type:'application/vnd.garmin.tcx+xml',holds:['time','pulse','steps','power']},
   kml:{label:'KML',type:'application/vnd.google-earth.kml+xml',holds:[]},
   kmz:{label:'KMZ',type:'application/vnd.google-earth.kmz',holds:[]},
-  geojson:{label:'GeoJSON',type:'application/geo+json',holds:['time']}
+  geojson:{label:'GeoJSON',type:'application/geo+json',holds:['time']},
+  // A20: a page to print and to show, nothing to open again.
+  pdf:{label:'PDF',type:'application/pdf',holds:['time'],sheet:true},
+  png:{label:'PNG',type:'image/png',holds:['time'],sheet:true}
 };
 const SENSORS={pulse:['hr'],steps:['cad'],power:['PowerInWatts','power'],temperature:['atemp']};
 const sensorsOf=()=>({pulse:say`Puls`,steps:say`Schrittfrequenz`,power:say`Leistung`,temperature:say`Temperatur`});

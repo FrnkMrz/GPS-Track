@@ -73,6 +73,48 @@ export async function readWays(x,y,signal){
   });
 }
 
+const styleFor=url=>adaptStyle(buildFireStyle({pmtilesUrl:url,glyphsUrl:here('../fonts/')+'{fontstack}/{range}.pbf',hillshade:false}));
+const fillsOf=style=>style.layers.filter(l=>l.type==='fill').map(l=>[l.id,l.paint['fill-opacity']??1]);
+function fadeLand(gl,fills,land,ways){
+  for(const [id,full] of fills)gl.setPaintProperty(id,'fill-opacity',typeof full==='number'?full*land:full.map((v,i)=>i>3&&i%2===0?v*land:v));
+  for(const id of ways?[...EDGED,'ways']:EDGED)gl.setPaintProperty(id+'-edge','line-opacity',(1-land)*.8);
+}
+// One picture of the map for the page to print (A20), as a canvas. Only after createOpenFireMap, which prepares worker and archive.
+// size: pixels of the whole world, ratio: how much finer than the screen. A map of its own, so the one on the screen stays as it is.
+export async function drawOpenFireMap({center:[lat,lon],size,width,height,land,ratio}){
+  const [{url},icons,found]=await Promise.all([openArchive(),rasterizeIcons(false,ICONS),openDetails()]);
+  const box=document.createElement('div'),style=styleFor(url);
+  Object.assign(box.style,{position:'fixed',left:'-9999px',top:'0',width:width+'px',height:height+'px'});
+  document.body.append(box);
+  let gl=null;
+  try{
+    gl=new maplibregl.Map({container:box,style,center:[lon,lat],zoom:Math.log2(size/512),pixelRatio:ratio,interactive:false,attributionControl:false,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:true}});
+    await new Promise((done,fail)=>{
+      setTimeout(()=>fail(Error('Zeit abgelaufen')),45000);
+      let removeWays=null;
+      gl.on('error',e=>{
+        if(e.sourceId==='ways'){removeWays?.();removeWays=null}
+        else fail(e.error||Error('Karte'));
+      });
+      gl.once('style.load',()=>{
+        icons.forEach((icon,id)=>gl.addImage(id,icon.data,{pixelRatio:icon.pixelRatio}));
+        if(found){protocolOf(found.archive);removeWays=drawWays(gl,found)}
+        if(land<1)fadeLand(gl,fillsOf(style),land,!!removeWays);
+        gl.once('idle',done);
+      });
+    });
+    const picture=Object.assign(document.createElement('canvas'),{width:gl.getCanvas().width,height:gl.getCanvas().height});
+    picture.getContext('2d').drawImage(gl.getCanvas(),0,0);
+    return picture;
+  }finally{gl?.remove();box.remove()}
+}
+// The archives MapLibre may read. One protocol for every map on the page.
+let protocol=null;
+function protocolOf(archive){
+  if(!protocol){protocol=new Protocol();maplibregl.addProtocol('pmtiles',protocol.tile)}
+  protocol.add(archive);
+}
+
 // Resolves to {layer, bounds, setLand}. Rejects if the map cannot be reached, so the caller can use another one.
 export async function createOpenFireMap(){
   if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL fehlt');
@@ -80,18 +122,11 @@ export async function createOpenFireMap(){
   const [{url,archive,bounds},icons]=await Promise.all([openArchive(),rasterizeIcons(false,ICONS)]);
   document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:here('basemap.css')}));
   maplibregl.setWorkerUrl(here('maplibre-worker.mjs'));
-  const protocol=new Protocol();
-  protocol.add(archive);
-  maplibregl.addProtocol('pmtiles',protocol.tile);
-  const style=adaptStyle(buildFireStyle({pmtilesUrl:url,glyphsUrl:here('../fonts/')+'{fontstack}/{range}.pbf',hillshade:false}));
-  const fills=style.layers.filter(l=>l.type==='fill').map(l=>[l.id,l.paint['fill-opacity']??1]);
+  protocolOf(archive);
+  const style=styleFor(url),fills=fillsOf(style);
   // Fades all areas so that an image below shows through. Lines and names stay.
   let land=1,ready=false,removeWays=null;
-  const fade=()=>{
-    const gl=layer.getMaplibreMap();
-    for(const [id,full] of fills)gl.setPaintProperty(id,'fill-opacity',typeof full==='number'?full*land:full.map((v,i)=>i>3&&i%2===0?v*land:v));
-    for(const id of removeWays?[...EDGED,'ways']:EDGED)gl.setPaintProperty(id+'-edge','line-opacity',(1-land)*.8);
-  };
+  const fade=()=>fadeLand(layer.getMaplibreMap(),fills,land,!!removeWays);
   const layer=window.L.maplibreGL({
     style,
     attributionControl:{customAttribution:'<a href="https://openfiremap.org">OpenFireMap</a> · <a href="https://protomaps.com">© Protomaps</a>'},
@@ -114,7 +149,7 @@ export async function createOpenFireMap(){
       if(land<1)fade();
       openDetails().then(found=>{
         if(!found||!ready||gl!==layer.getMaplibreMap())return;
-        protocol.add(found.archive);
+        protocolOf(found.archive);
         removeWays=drawWays(gl,found);
         if(land<1)fade();
       });

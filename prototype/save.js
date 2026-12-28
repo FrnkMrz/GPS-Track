@@ -88,10 +88,11 @@ function heightOf(entry){
 }
 // A format without times has no activities. The choice itself stays for the other formats.
 const format=()=>$('format').value,timeless=()=>!FORMATS[format()].holds.includes('time');
+const onSheet=()=>!!FORMATS[format()].sheet;
 const chosen=()=>timeless()?'course':new FormData($('saveForm')).get('kind');
 // What this format cannot take along, in the words of the summary.
 function dropped(activity){
-  if(format()==='gpx')return [];
+  if(format()==='gpx'||onSheet())return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
   return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
@@ -202,13 +203,16 @@ function update(){
     const {up,down}=climb(heights,track.breaks);
     facts.push([say`Höhenmeter`,say`${height(up)} bergauf, ${height(down)} bergab`]);
   }
+  if(onSheet()&&!error)note=(heights||!track.points.some(p=>measuredHeight(p)===null)?say`Ein Blatt in A4 mit Karte, Eckdaten und Höhenprofil.`:say`Ein Blatt in A4 mit Karte und Eckdaten. Mit „Höhen ergänzen“ kommt das Höhenprofil dazu.`)+' '+say`Zum Weiterbearbeiten zusätzlich als GPX speichern.`;
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
   if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
   if(kept&&format()==='gpx')facts.push([say`Bleibt erhalten`,kept]);
   // Reported since July 2026, also for files that Garmin Connect itself has written.
   if(!error&&format()==='fit'&&!activity)note=say`Für Garmin Connect lieber GPX oder TCX: Strecken aus FIT können dort laut Berichten Uhren abstürzen lassen.`+' '+note;
-  if(!error)note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
+  if(!error&&!onSheet())note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
   if(loading)note=say`Höhen werden geladen …`;
+  if(track.drawing)note=say`Blatt wird gezeichnet …`;
+  $('download').textContent=onSheet()&&canPass()?say`Blatt erstellen`:say`Datei herunterladen`;
   $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
     const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
@@ -218,7 +222,7 @@ function update(){
   // Untouched fields are not an error yet, only something still to do.
   if($('saveNote').textContent!==(error||note))$('saveNote').textContent=error||note;
   $('saveNote').className=error&&(timed||$('startTime').value&&$('endTime').value)?'error':'';
-  $('download').disabled=!!error||loading;
+  $('download').disabled=!!error||loading||!!track.drawing;
   // Marked as wrong only after somebody has been there.
   const mark=(bad,...ids)=>{for(const id of ids)$(id).ariaInvalid=String(!!bad&&ids.some(i=>touched.has(i)))};
   mark(timed&&(track.shift===null||clockMoves()),'recordedDate');
@@ -379,9 +383,64 @@ $('save').onclick=async()=>{
   if(conflict||!last||last.timed!==timed)$('saveForm').elements.kind.value=timed&&!conflict?'activity':'course';
   update();
   $('saveDialog').showModal();
+  knownHeights();
 };
 $('saveForm').addEventListener('input',e=>touched.add(e.target.id),true);
 $('saveForm').oninput=update;
+// Heights already fetched for the profile below the map cost nothing more. Only then the page gets its profile unasked.
+function knownHeights(){
+  if(!onSheet()||$('heights').checked||track.loading)return;
+  const {points,along,breaks}=track,profile=profilePoints(points,along,breaks,points.map(measuredHeight)),needed=lacking(profile.measured);
+  if(!needed.length||needed.some(i=>cells(profile.points[i]).some(c=>!terrainTiles.has(c.key))))return;
+  $('heights').checked=true;
+  $('heights').onchange();
+}
+$('format').onchange=knownHeights;
+// Phones offer to pass a file on. A computer has its folder of downloads.
+function canPass(){
+  try{return matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}
+  catch{return false}
+}
+function deliver(file,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(file);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+// A page is no copy of the track: unsaved changes stay unsaved.
+async function saveSheet(kind,times,name,filename){
+  const current=track,on=$('aerial').ariaPressed==='true',gone=()=>!$('saveDialog').open||track!==current;
+  current.drawing=true;
+  update();
+  let file,preview;
+  try{
+    const page=await drawSheet({track:current,times,name,calculate:$('heights').checked,aerial:on?{strength:+$('strength').value}:null});
+    if(!gone()&&canPass())preview=page.canvas.toDataURL('image/jpeg',.8);
+    file=await sheetFile(kind,page,name,filename);
+  }catch(e){
+    console.info('Blatt nicht gezeichnet:',e.message);
+    current.drawing=false;
+    if(gone())return;
+    update();
+    $('saveNote').textContent=say`Das Blatt konnte nicht gezeichnet werden. Prüfe die Internetverbindung und versuche es noch einmal.`;
+    $('saveNote').className='error';
+    return;
+  }
+  current.drawing=false;
+  if(gone())return;
+  $('saveDialog').close();
+  if(!preview){deliver(file,filename);$('hint').textContent=say`Blatt heruntergeladen. Du kannst weiter bearbeiten.`;return}
+  // Passing on needs a fresh tap, the drawing took too long for the first one.
+  $('sheetPreview').src=preview;
+  $('sheetNote').textContent='';
+  $('sheetDownload').onclick=()=>{deliver(file,filename);$('sheetDialog').close();$('hint').textContent=say`Blatt heruntergeladen. Du kannst weiter bearbeiten.`};
+  $('sheetShare').onclick=async()=>{
+    try{await navigator.share({files:[file]})}
+    catch(e){if(e.name!=='AbortError')$('sheetNote').textContent=say`Teilen hat nicht geklappt. Lade das Blatt herunter.`}
+  };
+  $('sheetDialog').showModal();
+}
+$('sheetClose').onclick=()=>$('sheetDialog').close();
+$('sheetDialog').onclose=()=>$('sheetPreview').removeAttribute('src');
 $('cancelSave').onclick=()=>$('saveDialog').close();
 $('saveForm').onsubmit=async e=>{
   e.preventDefault();
@@ -390,17 +449,15 @@ $('saveForm').onsubmit=async e=>{
   if(activity&&!times)return update();
   // Control characters are not allowed in XML, slashes and the like not in file names.
   const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||say`Strecke`;
-  const a=document.createElement('a'),kind=format(),current=track;
+  const kind=format(),current=track,filename=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.'+kind;
+  if(onSheet())return saveSheet(kind,times,name,filename);
   $('download').disabled=true;
   const file=await writeFile(kind,buildGpx(times,name),activity);
   // Cancelled in the meantime: then no file comes.
   if(!$('saveDialog').open||track!==current)return;
-  a.href=URL.createObjectURL(file);
-  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.'+kind;
-  a.click();
+  deliver(file,filename);
   // Something may have been added after this copy was taken.
   if(parts===track.parts)dirty=false;
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('saveDialog').close();
   $('hint').textContent=file.size>MAX_BYTES?say`Heruntergeladen. Die Datei ist größer als 5 MB und lässt sich hier nicht wieder öffnen.`:activity?say`Aktivität heruntergeladen. Du kannst weiter bearbeiten.`:say`Strecke heruntergeladen. Du kannst weiter bearbeiten.`;
 };
