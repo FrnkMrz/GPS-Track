@@ -52,6 +52,8 @@ Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt 
 
 **Runde schließen:** Ab drei Punkten genügt ein Tipp auf den grünen Start, dann führt die Strecke von selbst dorthin zurück. Oder das Ende auf den Start ziehen, dort rastet es ein. Start und Ziel sind danach ein Punkt, halb grün, halb rot, und lassen sich nur zusammen verschieben. **Punkt entfernen** öffnet die Runde wieder. Um den Start einer offenen Strecke auszuwählen, zuerst einen Punkt in der Mitte antippen, dann den Start.
 
+Mit einer geöffneten Aufzeichnung geht das genauso: das Ende antippen, bei Bedarf weiterzeichnen, dann den Start antippen. Oder das Ende auf den Start ziehen. Die Aufzeichnung selbst bleibt unverändert. Willst du stattdessen am Start etwas ergänzen, vorher mit dem Kreuz die Auswahl aufheben.
+
 **Richtung:** Kleine Pfeile in der Linie zeigen, wohin es geht. Läufst du denselben Weg hin und zurück, liegen dort zwei schmale Linien nebeneinander. Das ist nur die Darstellung, die Strecke selbst ändert sich nicht.
 
 Der **Name der geöffneten Datei** steht über der Länge. Auf dem Handy verschwindet er nach ein paar Sekunden, ein Tipp auf den Kasten zeigt ihn noch einmal.
