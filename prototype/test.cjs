@@ -2880,6 +2880,8 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
+    // The controls stand above the credits, whose new height arrives a moment after the resize. On a busy computer that takes longer.
+    await page.waitForFunction(()=>document.body.style.getPropertyValue('--credit')===credit.offsetHeight+'px'&&map.getSize().x===$('map').offsetWidth);
     for(const cut of ['','Profil','Ende','cut','replace']){
     if(cut==='Profil'){
       await page.evaluate(()=>$('profile').click());
