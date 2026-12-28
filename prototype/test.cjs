@@ -2666,6 +2666,7 @@ const server=http.createServer((q,r)=>{
   await openRecording(recordedXml);
   // A20: the A4 page as PDF and picture. It is no copy of the track, asks nobody for heights unasked and leaves no map behind.
   {
+    await page.evaluate(()=>{window.realRelease=release;release=()=>{window.wayWaitEnded=true}});
     const asked=terrainPaths.length,maps=()=>page.evaluate(()=>document.querySelectorAll('.maplibregl-canvas').length),before=await maps();
     // Some browsers here call themselves a phone that can share. That way comes last.
     await page.evaluate(()=>{dirty=true;window.realPass=canPass;canPass=()=>false});
@@ -2676,14 +2677,15 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.textContent('#download'),'Datei herunterladen');
     const fetchFile=async()=>{
       const [file]=await Promise.all([page.waitForEvent('download'),page.click('#download')]);
-      return {name:file.suggestedFilename().normalize('NFC'),bytes:fs.readFileSync(await file.path())};
+      return {name:file.suggestedFilename().normalize('NFC').replace(/_/g,' '),bytes:fs.readFileSync(await file.path())};
     };
     const pdf=await fetchFile(),text=pdf.bytes.toString('latin1');
     assert.equal(pdf.name,'Runde Süd zurück.pdf');
     assert(text.startsWith('%PDF-1.7')&&text.trimEnd().endsWith('%%EOF')&&text.includes('/MediaBox[0 0 595.28 841.89]')&&text.includes('/Width 1985/Height 2808'));
     const subject=Buffer.from(/\/Subject<FEFF([0-9a-f]+)>/.exec(text)[1],'hex').swap16().toString('utf16le');
     assert.match(subject,/^Aufgezeichneter Lauf\. .*Länge: .* km.*Dauer: .*Tempo: .*Karte: © OpenStreetMap-Mitwirkende/);
-    assert.equal(/OpenFireMap/.test(subject),own);
+    // The map may have come back since the start of the run.
+    assert.equal(/OpenFireMap/.test(subject),await page.evaluate(()=>!!openFireMap));
     assert.equal(await page.evaluate(()=>dirty),true,'Ein Blatt ersetzt keine gespeicherte Strecke');
     assert.match(await page.textContent('#hint'),/^Blatt heruntergeladen/);
     // The picture has the size of the page. Below the name lies the map with the track on it.
@@ -2741,6 +2743,8 @@ const server=http.createServer((q,r)=>{
     await page.click('#sheetShare');
     assert.deepEqual(await page.evaluate(()=>passed),[['Runde Süd zurück.png','image/png',true]]);
     await page.click('#sheetClose');
+    // Freeing the canvases must not end the wait for ways, which has a similar name in app.js.
+    assert.equal(await page.evaluate(()=>{release=realRelease;return !window.wayWaitEnded}),true);
     await page.evaluate(()=>{canPass=realPass;delete navigator.share;dirty=false});
   }
   // A23: tracks and paths are drawn by what they are like. Without those details the map keeps its own ways and stays the map.

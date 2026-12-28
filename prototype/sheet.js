@@ -224,18 +224,18 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   // The map itself.
   const land=aerial?1-aerial.strength/100:1;
   const photo=aerial&&await sheetTiles(view,AERIAL_TILES);
-  if(aerial&&!photo){release(sheet);return drawSheet({track,times,name,calculate,ownMap})}
+  if(aerial&&!photo){freeCanvas(sheet);return drawSheet({track,times,name,calculate,ownMap})}
   let ground=null;
   try{if(own)ground=await (await module()).drawOpenFireMap({...view,land,ratio:K})}
   catch(e){
     // Once more with the replacement, as its credit differs.
     console.info('Blatt ohne OpenFireMap:',e.message);
-    release(sheet);release(photo?.canvas);
+    freeCanvas(sheet);freeCanvas(photo?.canvas);
     return drawSheet({track,times,name,calculate,aerial,ownMap:false});
   }
   if(!ground){
     const tiles=await sheetTiles(view,OSM_TILES);
-    if(!tiles?.complete){release(sheet);release(photo?.canvas);throw Error('Karte fehlt')}
+    if(!tiles?.complete){freeCanvas(sheet);freeCanvas(photo?.canvas);throw Error('Karte fehlt')}
     ground=tiles.canvas;
   }
   c.save();
@@ -245,7 +245,7 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   c.globalAlpha=own?1:Math.max(.3,land);
   c.drawImage(ground,M,top,inner,view.height);
   c.globalAlpha=1;
-  release(ground);release(photo?.canvas);
+  freeCanvas(ground);freeCanvas(photo?.canvas);
   c.translate(M,top);
   drawTrack(view);
   c.restore();
@@ -319,6 +319,6 @@ async function sheetFile(kind,{canvas,text},title,filename){
   let content;
   if(kind==='png')content=[await picture('image/png')];
   else content=toPdf(new Uint8Array(await (await picture('image/jpeg',.92)).arrayBuffer()),width,height,{title,text,language});
-  release(canvas);
+  freeCanvas(canvas);
   return new File(content,filename,{type:FORMATS[kind].type});
 }
