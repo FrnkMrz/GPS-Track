@@ -3,7 +3,8 @@
 /* Installed on a phone the page reaches the edges of the screen. The map runs under the home bar, everything to read or tap stays clear of it. */
 body{margin:0;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 header,.brand,.group,button{display:flex;align-items:center}
-header{height:72px;gap:12px;padding:0 24px}
+/* sticky mit eigenem Grund: Sonst zeichnet iOS in der installierten App den oberen Rand der Kopfzeile unscharf. */
+header{position:sticky;top:0;height:72px;gap:12px;padding:0 24px;background:white}
 .brand{font-weight:750;font-size:23px;letter-spacing:-1px;gap:10px}
 .brand svg{width:36px;height:36px}
 .slogan{display:block;font-size:12px;font-weight:500;letter-spacing:0;color:#5a6170}
@@ -195,6 +196,7 @@ main :focus-visible{outline-offset:0;box-shadow:0 0 0 6px white}
 /* Too small for all of it at once. The page scrolls instead of stacking the controls. */
 @media(max-height:520px) and (max-width:499px){
 body{height:auto}
+header{position:static}
 main{flex:none;height:500px}
 .dock{width:96%;max-width:none;justify-items:center;left:2%;grid-template-columns:auto}
 .point,.group,#cutPanel{grid-area:auto}

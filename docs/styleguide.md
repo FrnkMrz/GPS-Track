@@ -94,7 +94,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 
 - **Seitenrahmen:** `body { height: 100dvh; display: flex; flex-direction: column }`, `main { flex: 1; position: relative; isolation: isolate }`.
 - **Quellenabstand (`--credit`):** Ein `ResizeObserver` misst die tatsächliche Höhe von `.leaflet-control-attribution` und schreibt `--credit`. Untere Bedienelemente (`.dock`, `.zoom`) positionieren sich mit `bottom: calc(var(--credit, 14px) + 24px)` immer kollisionsfrei oberhalb der Quellenangabe – auch wenn diese durch das Luftbild mehrzeilig wird. Bis `720 px` Breite oder `520 px` Höhe steht der lange Luftbild-Nachweis hinter „Mehr“.
-- **Installierte App:** `viewport-fit=cover` mit `env(safe-area-inset-*)`. Nur die Karte läuft unter den Home-Strich. Quellenangabe, Höhenprofil und Bottom-Sheets halten unten Abstand.
+- **Installierte App:** `viewport-fit=cover` mit `env(safe-area-inset-*)`. Nur die Karte läuft unter den Home-Strich. Die Kopfzeile bleibt `sticky` mit weißem Grund, sonst zeichnet iOS ihren oberen Rand unscharf. Quellenangabe, Höhenprofil und Bottom-Sheets halten unten Abstand.
 - **Verbindliche Breakpoints:**
   1. **Breit (`> 720 px`):** Header `72 px` (`padding: 0 24px; gap: 12px`), Signet `36 × 36 px` + Wortmarke + Unterzeile. Dialog schwebt als Karte am rechten Rand (`width: 420px; margin: auto 40px auto auto; border-radius: 22px`), damit die Strecke links sichtbar bleibt.
   2. **Mobil (`≤ 720 px`):** Header `58 px` (`padding: 0 9px; gap: 4px`), Signet `27 × 27 px`, Header-Button-Icons und `#points` ausgeblendet, `.zoom` rückt über das Dock (`+ 205px`), Dialog wird zum Bottom-Sheet (`width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0`).

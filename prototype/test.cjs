@@ -2612,6 +2612,8 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:393,height:852});
     await phone.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:bar,left:0,right:0}});
     await page.waitForFunction(()=>document.querySelector('header').getBoundingClientRect().top===59&&map.getSize().y===$('map').offsetHeight);
+    // iOS blurs the upper edge of the installed app unless the header is anchored there with a background of its own.
+    assert.deepEqual(await page.evaluate(()=>{const c=getComputedStyle(document.querySelector('header'));return [c.position,c.backgroundColor]}),['sticky','rgb(255, 255, 255)']);
     const lowest=s=>page.evaluate(s=>Math.max(...[...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().bottom)),s);
     assert.equal(await lowest('#map'),852);
     assert(await lowest('.leaflet-control-attribution a,#view')<=852-bar+3);
