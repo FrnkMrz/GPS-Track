@@ -1,6 +1,6 @@
 # Plan: Speichern in allen Formaten, als PDF und als Bild
 
-Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Schritte 1, 2 und 4 sind gebaut. Für Schritt 3 liegen Dateien und [Ablauf](import-test.md) bereit, die Kontotests stehen aus.**
+Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Schritte 1, 2, 4 und 5 sind gebaut, der QR-Code ist noch nicht vom Papier gescannt. Für Schritt 3 liegen Dateien und [Ablauf](import-test.md) bereit, die Kontotests stehen aus.**
 
 ## Ziel
 
@@ -98,7 +98,7 @@ Beispiel mit erfundener Runde. Karte, Länge, Höhenmeter und Profil sind echt b
 
 [Beispielblatt](bilder/blatt-beispiel.png), [Speichermenü breit](bilder/blatt-menue-1200.png), [Vorschau auf dem Handy](bilder/blatt-375.png)
 
-- Das Speichermenü bietet **PDF** und **Bild** an. Der QR-Code folgt mit Schritt 5, bis dahin ist die Karte größer als im Entwurf.
+- Das Speichermenü bietet **PDF** und **Bild** an. Der QR-Code kam mit Schritt 5 dazu (Abschnitt 5).
 - Die Karte zeichnet eine eigene, unsichtbare OpenFireMap in Druckqualität. Außerhalb ihres Gebiets oder bei einem Ausfall kommen OSM-Kacheln aufs Blatt, mit passender Quellenangabe.
 - Das Luftbild steht unter CC BY 4.0 und darf mit Quellenangabe und dem Hinweis „Farben verändert“ aufs Blatt.
 - „Aufgezeichneter Lauf“ steht nur bei gemessenen Zeiten. Von Hand eingetragene Zeiten sind als solche benannt. Eine geöffnete Datei ohne Zeiten heißt „Strecke“, weil offen ist, ob sie geplant war.
@@ -121,7 +121,7 @@ Gemessen mit erfundenen Strecken auf echten Wegen, auf 5 m genau vereinfacht:
 Der Code aus beiden Entwürfen ließ sich am Rechner vollständig zurücklesen. Mit einer Handykamera vom Papier ist das noch nicht geprüft.
 
 - **Größe:** 4 bis 5 cm auf dem Blatt. Bis etwa 117 × 117 Felder sollte das gut lesbar sein.
-- **Längere Strecken** werden schrittweise gröber gespeichert, höchstens auf 10 m genau. Als reine Ziffern geschrieben passt rechnerisch etwa ein Viertel mehr hinein. Reicht auch das nicht, entfällt der Code, und das Blatt sagt es.
+- **Längere Strecken** werden schrittweise gröber gespeichert, höchstens auf 10 m genau (überholt, siehe „So gebaut“). Als reine Ziffern geschrieben passt rechnerisch etwa ein Viertel mehr hinein. Reicht auch das nicht, entfällt der Code, und das Blatt sagt es.
 - **Inhalt:** Weg, offene Lücken und Name. Keine Zeiten, kein Puls. Höhen lädt MissingMile bei Bedarf neu.
 - **Ehrlich bleiben:** Der Code ist eine vereinfachte Strecke, die Länge kann um etwa ein Prozent abweichen. Für das genaue Original ist die Datei da.
 - **Beim Öffnen:** Eine ungespeicherte Strecke wird nie ohne Rückfrage ersetzt. Beschädigte oder fremde Links werden wie kaputte Dateien abgelehnt. Das Format bekommt eine Versionsnummer, damit gedruckte Blätter auch nach Jahren aufgehen.
@@ -129,6 +129,28 @@ Der Code aus beiden Entwürfen ließ sich am Rechner vollständig zurücklesen. 
 - **Datenschutz:** Wer das Blatt oder den Link hat, kennt den Weg, also oft auch den Wohnort. Das steht im Speichermenü, und der Code lässt sich abwählen. Die Datenschutzhinweise werden ergänzt.
 
 Nebenbei entsteht daraus **„Link kopieren“**: dieselbe Strecke per Messenger verschicken, ohne Datei.
+
+**So gebaut (28.12.2026, A21)**
+
+[Blatt mit Code](bilder/blatt-qr.png), [ohne Höhen](bilder/blatt-qr-ohne-hoehen.png), [Marathon](bilder/blatt-qr-marathon.png), [Speichermenü breit](bilder/qr-menue-1200.png), [auf dem Handy](bilder/qr-menue-375.png), [Link kopieren](bilder/link-menue-375.png)
+
+- **Platz (Nutzer, 28.12.2026):** Das Höhenprofil ist schmaler, der Code steht rechts daneben. Die Karte bleibt genauso groß wie ohne Code. Ohne Höhen steht der Code oben rechts neben dem Namen, weil er unten Karte kosten würde. Ist er abgewählt, nutzt das Profil die volle Breite.
+- **Größe, Kompromiss:** Neben dem Profil passen höchstens 4,0 cm. Weil jedes Feld aus ganzen Bildpunkten besteht, sind es meist 3,1 bis 4,0 cm statt der geplanten 4 bis 5, bei winzigen Strecken 2,5 cm.
+- **Lesbar vor genau:** Felder von mindestens 0,42 mm haben Vorrang, dafür wird der Weg bis auf 20 m gröber. Erst danach werden die Felder kleiner, nie unter 0,32 mm, und der Weg höchstens 40 m grob.
+- **Marathon (Nutzer, 28.12.2026):** Bis mindestens 43 km darf der Code nicht entfallen, die frühere Grenze von 10 m gilt dafür nicht. Gemessen aus dem fertigen Bild, erfundene Strecken von 43 km:
+
+  | Strecke | größte Abweichung | Länge nach dem Öffnen | Feld gedruckt |
+  | --- | --- | --- | --- |
+  | leicht kurvig | 12 m | 0,8 % kürzer | 0,42 mm |
+  | sehr kurvig | 12 m | 2,6 % kürzer | 0,32 mm |
+  | Aufzeichnung, 3 m verrauscht | 17 m | 5,7 % kürzer | 0,42 mm |
+  | Aufzeichnung, 6 m verrauscht | 17 m | 17 % kürzer | 0,42 mm |
+
+  Das Rauschen macht eine Aufzeichnung länger als den Weg, bei 6 m hier 53 statt 43 km. Der vereinfachte Weg liegt mit 44 km wieder nah am echten. Auch Serpentinen und 107 Stadionrunden passen. Apples Erkennung auf dem Mac liest alle geprüften Marathonblätter, auch gedreht, verkleinert und stark komprimiert.
+- **Format:** `#t1.` und Ziffern im Code, `#t1-` und Ziffern mit Kleinbuchstaben im kopierten Link. Beides enthält dieselben Daten mit Prüfsumme. Die Genauigkeit in Metern steht mit darin. Version 1 darf sich nach der Veröffentlichung nie ändern, ein fester Link in `check.cjs` wacht darüber.
+- **Voreinstellung:** an bei hier geplanten Strecken und solchen aus einem Link. Aus bei Aktivitäten und geöffneten Dateien, auch ohne Zeiten, weil sie ein Lauf sein können.
+- **„Link kopieren“** ist die letzte Auswahl unter **Dateiformat**. Der Link führt auf die Adresse, auf der er kopiert wurde. Der gedruckte Code trägt immer `https://missingmile.de`.
+- **Adresszeile:** Nach dem Öffnen verschwindet der Weg aus der Adresse. Neu laden holt ihn also nicht zurück.
 
 Die Alternative wäre ein kurzer Code mit gespeicherter Strecke auf einem Server. Dafür bräuchten wir Speicher, Löschfristen, Schutz vor Missbrauch und mehr Datenschutz. Das passt nicht zu den Projektregeln und ist nicht nötig.
 
@@ -142,7 +164,7 @@ Jeder Schritt ist ein eigener Pull Request mit Anforderung, Test, Codex-Prüfung
 | **2** | FIT für Strecken und Aktivitäten | zusätzlich ein unabhängiges Leseprogramm die Datei fehlerfrei liest |
 | **3** | Testpaket und Kontotests | das Protokoll für Garmin, Komoot und My Maps ausgefüllt ist |
 | **4** | A4-Blatt als Bild und PDF | es auf iPhone und Computer entsteht, gedruckt gut lesbar ist und alle Quellen nennt |
-| **5** | QR-Code und „Link kopieren“ | ein ausgedrucktes Blatt mit dem Handy die Strecke öffnet |
+| **5** | QR-Code und „Link kopieren“, gebaut am 28.12.2026, Scan vom Papier offen | ein ausgedrucktes Blatt mit dem Handy die Strecke öffnet |
 
 Schritt 4 und 5 hängen nicht von den Kontotests ab und können währenddessen weiterlaufen.
 
