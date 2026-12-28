@@ -506,6 +506,22 @@ function connect(from,to){
 // Time and original element of every recorded point, found by the point itself. The file it came from.
 const recorded=new WeakMap();
 let original=null;
+// The name of the opened file stands beside the length, in place of the plain word there.
+function nameFile(name){
+  $('fileName').textContent=$('fileName').title=name;
+  $('fileName').hidden=!name;
+  showName();
+}
+// On a phone it is only seen for a moment after opening, and again after a tap on the box. Elsewhere it stays, see style.css.
+const NAME_TIME=4000,summary=document.querySelector('.summary');
+let nameTimer=0;
+function showName(){
+  clearTimeout(nameTimer);
+  summary.classList.add('naming');
+  nameTimer=setTimeout(()=>summary.classList.remove('naming'),NAME_TIME);
+}
+summary.addEventListener('pointerenter',showName);
+summary.addEventListener('click',showName);
 // A point set freely this close to a way was meant to be on it.
 const ON_WAY=10;
 const offWay=point=>snap(point).offset>ON_WAY;
@@ -656,7 +672,7 @@ let dirty=false;
 // Gives false if the unsaved track is kept. At once, or after the answer.
 function reset(next,steps=next.map((_,i)=>next.slice(0,i))){
   const begin=()=>{
-    cancelWaiting();draft={};dirty=false;longAllowed=false;original=null;atStart=false;extending=false;inGap=null;starting=false;
+    cancelWaiting();draft={};dirty=false;longAllowed=false;original=null;nameFile('');atStart=false;extending=false;inGap=null;starting=false;
     parts=next;past=steps;future=[];magnetic=true;render();
     // A new track begins where the map is.
     if(next.length)fit();
@@ -999,12 +1015,12 @@ $('file').onchange=e=>{
 async function openTrack(file){
   try{
     if(file.size>MAX_BYTES)throw new FileProblem(say`Die Datei ist zu groß. Möglich sind höchstens 5 MB.`);
-    await takeTrack(await readTrack(await file.arrayBuffer()),say`Datei geladen.`);
+    await takeTrack(await readTrack(await file.arrayBuffer()),say`Datei geladen.`,false,file.name);
   }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
 }
 // Puts a track that was read in place of the current one, after a question if that is unsaved.
 // known: every break between the segments is an open gap, however short.
-async function takeTrack({root,segments},message,known=false){
+async function takeTrack({root,segments},message,known=false,name=''){
   const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
     const a=p.getAttribute('lat'),b=p.getAttribute('lon');
     if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
@@ -1020,6 +1036,7 @@ async function takeTrack({root,segments},message,known=false){
   const open=next.filter(p=>p.gap&&!p.rest).length;
   if(!await reset(next,[]))return;
   original=root;
+  nameFile(name);
   render(message+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.

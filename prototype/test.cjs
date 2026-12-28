@@ -2185,25 +2185,53 @@ const server=http.createServer((q,r)=>{
   // A02: on wide screens the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
   {
     const old=page.viewportSize();
-    for(const [w,h,inside] of [[1240,700,true],[1600,900,true],[1239,700,false],[1300,620,false]])for(const update of [false,true]){
+    for(const [w,h,inside] of [[1240,700,true],[1600,900,true],[1239,700,false],[1300,620,false],[320,568,false],[667,375,false]])for(const update of [false,true]){
       await page.setViewportSize({width:w,height:h});
       const got=await page.evaluate(update=>{
         dirty=false;reset([]);
         commitParts([{line:[[49.555,11.35]],free:true},{line:[[49.555,11.35],[49.555,11.36]],free:true}]);
         const keep=['km','points','added'].map(id=>[id,$(id).textContent,$(id).hidden]);
-        $('km').textContent='188,88';$('points').textContent='188 Punkte';$('added').textContent='davon ergänzt 88,88 km';$('added').hidden=false;$('profile').hidden=false;$('update').hidden=!update;
-        const box=e=>e.getBoundingClientRect(),own=[...document.querySelectorAll('.summary>:not(small)')].map(box),head=box(document.querySelector('header'));
-        const others=[...document.querySelectorAll('.brand,header>button,header .group,#update')].filter(e=>e.offsetWidth).map(box);
-        const free=own.every(a=>others.every(b=>a.right+8<=b.left||a.left>=b.right+8||a.bottom<=b.top||a.top>=b.bottom)),within=own.every(a=>a.top>=head.top&&a.bottom<=head.bottom);
+        $('km').textContent='188,88';$('points').textContent='188 Punkte';$('added').textContent='davon ergänzt 88,88 km';$('added').hidden=false;$('profile').hidden=false;$('update').hidden=!update;nameFile('Ein sehr langer Dateiname vom Sonntagslauf durch den Wald und wieder zurück.gpx');
+        const box=e=>e.getBoundingClientRect(),own=[...document.querySelectorAll('.summary>:not(small)')].filter(e=>e.offsetWidth),head=box(document.querySelector('header'));
+        const others=[...document.querySelectorAll('.brand,header>button,header .group,#update,.layers')].filter(e=>e.offsetWidth),apart=(a,b)=>a.right+8<=b.left||a.left>=b.right+8||a.bottom<=b.top||a.top>=b.bottom;
+        const touching=own.flatMap(a=>others.filter(b=>!apart(box(a),box(b))).map(b=>[a,b].map(e=>(e.id||e.className)+' '+Object.values(box(e).toJSON()).map(Math.round)).join(' / '))),within=own.every(a=>box(a).top>=head.top&&box(a).bottom<=head.bottom);
         const hit=box($('profile')),reached=document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)?.closest('button')?.id;
         for(const [id,text,hidden] of keep){$(id).textContent=text;$(id).hidden=hidden}
-        $('update').hidden=true;
-        return [within,free,reached,hit.height>=44];
+        $('update').hidden=true;nameFile('');
+        return [within,touching,reached,hit.height>=44];
       },update);
-      assert.deepEqual(got,[inside,true,'profile',true],[w,h,update].join());
+      assert.deepEqual(got,[inside,[],'profile',true],[w,h,update].join());
     }
     await page.setViewportSize(old);
+    // A06: the name of the opened file stands beside the length. It stays if another file cannot be read, and goes with a new track.
+    const xml='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="49.555" lon="11.35"/><trkpt lat="49.556" lon="11.351"/></trkseg></trk></gpx>';
+    const named=()=>page.evaluate(()=>[$('fileName').textContent,$('fileName').title,!!$('fileName').offsetWidth]),name='Lauf <b>am</b> Bärensee.gpx';
     await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await named(),['','',false]);
+    await page.setInputFiles('#file',{name,mimeType:'application/gpx+xml',buffer:Buffer.from(xml)});
+    await page.waitForFunction(()=>parts.length>1);
+    assert.deepEqual(await named(),[name,name,true]);
+    // On a phone it leaves after a moment and comes back with a tap on the box. On a wide screen it stays.
+    const seen=()=>page.evaluate(()=>[$('fileName').offsetWidth>1,!!document.querySelector('.summary small').offsetWidth]);
+    const gone=()=>page.waitForFunction(()=>!document.querySelector('.summary').classList.contains('naming'),null,{timeout:9000});
+    await page.setViewportSize({width:375,height:760});
+    await page.mouse.move(5,5);
+    await page.evaluate(()=>showName());
+    assert.deepEqual(await seen(),[true,false]);
+    await gone();
+    assert.deepEqual(await seen(),[false,true]);
+    await page.click('#km');
+    assert.deepEqual(await seen(),[true,false]);
+    await page.setViewportSize({width:1240,height:700});
+    await gone();
+    assert.deepEqual(await seen(),[true,false]);
+    await page.setViewportSize(old);
+    await page.evaluate(()=>showName());
+    await page.setInputFiles('#file',{name:'kaputt.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx')});
+    await page.waitForFunction(()=>!/Datei geladen/.test($('hint').textContent));
+    assert.deepEqual(await named(),[name,name,true]);
+    await page.evaluate(()=>{dirty=false;reset([])});
+    assert.deepEqual(await named(),['','',false]);
   }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
@@ -2756,7 +2784,7 @@ const server=http.createServer((q,r)=>{
   await page.waitForFunction(()=>document.activeElement.id==='view');
   assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
   assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','Mapzen Terrain Tiles']);
-  assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
+  assert.match(await page.textContent('.summary'),/ROUTE\s*t\.gpx\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
   assert.match(await page.textContent('#hint'),/^Finish selected\. The next point continues here\.$/);

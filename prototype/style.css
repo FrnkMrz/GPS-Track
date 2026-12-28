@@ -122,6 +122,15 @@ i{margin:0 2px}
 #map:focus-visible::after{content:"";position:absolute;z-index:600;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:2px solid #20242f;box-shadow:0 0 0 2px white,inset 0 0 0 2px white;border-radius:50%;pointer-events:none}
 .leaflet-layer.standard{filter:saturate(.55) brightness(1.06) contrast(.85)}
 .leaflet-layer.aerial{filter:saturate(.45) brightness(1.12) contrast(.8)}
+#fileName{margin:0;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#5a6170}
+.summary:has(#fileName:not([hidden])) small{display:none}
+/* A phone has no room to spare: the name is seen for a moment only, but can always be read aloud. */
+@media(max-width:720px){
+/* The box for the aerial image with its slider needs 154 px on the other side. */
+#fileName,#added{max-width:min(190px,100vw - 186px)}
+.summary:not(.naming):has(#fileName:not([hidden])) small{display:block}
+.summary:not(.naming) #fileName{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+}
 #added{margin:4px 0 0;font-size:12px;font-weight:600;color:#d6006e}
 .handle{display:grid;place-items:center;cursor:grab}
 .handle:active{cursor:grabbing}
@@ -254,7 +263,7 @@ body:has(#lay:not([hidden])) .zoom{display:block;bottom:calc(var(--credit,12px) 
 @media(max-height:520px) and (min-width:500px){
   /* One row, or the card would reach down to the hint. */
   .summary{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 12px}
-  .summary small{display:none}
+  .summary small,.summary #fileName{display:none}
   .summary div{margin:0}
   #profile{margin:0}
 #profileChart,#profilePanel #profileSource{display:none}
@@ -282,10 +291,11 @@ html[lang=en] .dropping main::after{content:'Drop the file here'}
 #sheetDownload,#sheetClose{border:1.5px solid #8a909c;height:48px}
 /* A02: with enough room the track stands in the header, between the name and the buttons. The map stays free. */
 @media(min-width:1240px) and (min-height:621px){
-.summary{display:flex;align-items:center;gap:14px;height:52px;padding:0;top:auto;bottom:calc(100% + 10px);left:calc(50% - 60px);transform:translateX(-50%);white-space:nowrap;background:none;box-shadow:none}
+.summary{display:grid;grid-template-columns:repeat(3,auto);align-items:center;align-content:center;column-gap:14px;height:52px;padding:0;top:auto;bottom:calc(100% + 10px);left:calc(50% - 60px);transform:translateX(-50%);white-space:nowrap;background:none;box-shadow:none}
 /* The line about a new version lies between header and map. */
 body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .summary small{display:none}
-.summary div,#added{margin:0}
-#profile{margin:0;padding:0 15px;font-size:14px;border:1px solid #e0dfdc}
+.summary div,#added{margin:0;grid-row:2;line-height:32px}
+#fileName{grid-area:1/1/2/3;max-width:320px;line-height:16px}
+#profile{grid-area:1/3/3/4;margin:0;padding:0 15px;font-size:14px;border:1px solid #e0dfdc}
 }
