@@ -75,6 +75,7 @@ function collect(){
   const open=parts.filter(p=>p.gap&&!p.rest&&!jump(p)).length,jumps=parts.filter(jump).length;
   return {draft,parts,points,along,times,first,last,timed,guessed,breaks,joined,gaps,half,open,jumps,ownLength,ownTime,
     conflict:timed&&!fillTimes(along,times),
+    sensors:Object.keys(SENSORS).filter(k=>points.some(p=>recorded.get(p)?.node&&sensor(recorded.get(p).node,k)!==null)),
     heights:null,loading:false,late:{},kept:original?besides(original):'',lost:original?losses(original):[],
     // Milliseconds between the date in the file and the one chosen, null while none is chosen.
     shift:0,front:timed?along[first]:0,back:timed?along.at(-1)-along[last]:0,before:0,after:0};
@@ -85,7 +86,16 @@ function heightOf(entry){
   const text=child(entry?.node,'ele')?.textContent.trim();
   return text&&Number.isFinite(+text)?+text:entry?.height??null;
 }
-const chosen=()=>new FormData($('saveForm')).get('kind');
+// A format without times has no activities. The choice itself stays for the other formats.
+const format=()=>$('format').value,timeless=()=>!FORMATS[format()].holds.includes('time');
+const chosen=()=>timeless()?'course':new FormData($('saveForm')).get('kind');
+// What this format cannot take along, in the words of the summary.
+function dropped(activity){
+  if(format()==='gpx')return [];
+  const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
+  if(track.kept)list.push(track.kept);
+  return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
+}
 // Start and end of a new activity in local time. An end before the start is on the next day.
 function newRange(){
   const date=$('date').value,from=$('startTime').value,to=$('endTime').value;
@@ -136,6 +146,7 @@ function update(){
   const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,kept,lost,ownLength,ownTime}=track,activity=chosen()==='activity';
   const facts=[];
   let note='',error='';
+  $('kinds').hidden=timeless();
   $('newTimes').hidden=!activity||timed;
   $('recordedDay').hidden=!activity||!timed||conflict;
   $('gaps').hidden=!activity||conflict||!!half;
@@ -144,6 +155,7 @@ function update(){
   if(!activity){
     facts.push([say`Länge`,far(along.at(-1))]);
     note=original?(heights?say`Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.`:say`Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.`)+' '+say`Deine geöffnete Datei bleibt unverändert.`:say`Die Datei enthält keine Zeiten.`;
+    if(format()==='tcx')note=(original?note+' ':'')+say`TCX verlangt Zeiten. Eingetragen wird ein gleichmäßiges Tempo von ${pace(COURSE_PACE*1000,1000)}.`;
   }else if(timed){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
     const end=(own,without,added,m)=>facts.push([own?without:added,far(m),own?'recorded':'added']);
@@ -192,8 +204,8 @@ function update(){
   }
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
   if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
-  if(kept)facts.push([say`Bleibt erhalten`,kept]);
-  if(!error)note+=lost.map(l=>' '+l).join('');
+  if(kept&&format()==='gpx')facts.push([say`Bleibt erhalten`,kept]);
+  if(!error)note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
   if(loading)note=say`Höhen werden geladen …`;
   $('heightSource').hidden=!heights;
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
@@ -301,7 +313,7 @@ function buildGpx(times,name){
     if(at)add(point,'time',at);
   }
   if(times)writeExtensions(root,original);
-  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(doc);
+  return doc;
 }
 const originalText=tag=>childrenOf(original?.querySelector('trkseg')?.parentNode,tag)[0]?.textContent.trim()||'';
 // Loads only after the box is ticked, and only if a height is missing.
@@ -369,20 +381,24 @@ $('save').onclick=async()=>{
 $('saveForm').addEventListener('input',e=>touched.add(e.target.id),true);
 $('saveForm').oninput=update;
 $('cancelSave').onclick=()=>$('saveDialog').close();
-$('saveForm').onsubmit=e=>{
+$('saveForm').onsubmit=async e=>{
   e.preventDefault();
-  if(track.loading)return;
+  if(track.loading||$('download').disabled)return;
   const activity=chosen()==='activity',times=activity?allTimes():null;
   if(activity&&!times)return update();
   // Control characters are not allowed in XML, slashes and the like not in file names.
   const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||say`Strecke`;
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([buildGpx(times,name)],{type:'application/gpx+xml'}));
-  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.gpx';
+  const a=document.createElement('a'),kind=format(),current=track;
+  $('download').disabled=true;
+  const file=await writeFile(kind,buildGpx(times,name),activity);
+  // Cancelled in the meantime: then no file comes.
+  if(!$('saveDialog').open||track!==current)return;
+  a.href=URL.createObjectURL(file);
+  a.download=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.'+kind;
   a.click();
   // Something may have been added after this copy was taken.
   if(parts===track.parts)dirty=false;
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('saveDialog').close();
-  $('hint').textContent=activity?say`Aktivität heruntergeladen. Du kannst weiter bearbeiten.`:say`Strecke heruntergeladen. Du kannst weiter bearbeiten.`;
+  $('hint').textContent=file.size>MAX_BYTES?say`Heruntergeladen. Die Datei ist größer als 5 MB und lässt sich hier nicht wieder öffnen.`:activity?say`Aktivität heruntergeladen. Du kannst weiter bearbeiten.`:say`Strecke heruntergeladen. Du kannst weiter bearbeiten.`;
 };

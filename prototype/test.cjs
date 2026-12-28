@@ -2012,6 +2012,100 @@ const server=http.createServer((q,r)=>{
     places=null;hosts.delete('nominatim.openstreetmap.org');
     await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
   }
+  // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
+  {
+    const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
+    const pt=(lat,s,i)=>'<trkpt lat="'+lat.toFixed(6)+'" lon="11.350001"><ele>'+(350+i/4)+'</ele><time>'+at(s)+'</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:atemp>'+(3+i%2)+'</gpxtpx:atemp><gpxtpx:hr>'+(140+i)+'</gpxtpx:hr><gpxtpx:cad>'+(80+i%3)+'</gpxtpx:cad></gpxtpx:TrackPointExtension><pwr:PowerInWatts>'+(200+i)+'</pwr:PowerInWatts></extensions></trkpt>';
+    const part=(from,s)=>'<trkseg>'+Array.from({length:12},(_,i)=>pt(from+i*.0002,s+i*7.5,i)).join('')+'</trkseg>';
+    const run='<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" xmlns:pwr="http://www.garmin.com/xmlschemas/PowerExtension/v1"><wpt lat="49.55" lon="11.35"><name>Quelle</name></wpt><trk><name>Müßiggang &amp; Söhne &lt;am&gt; Bach</name><type>running</type>'+part(49.55,0)+part(49.556,300)+'</trk></gpx>';
+    const open=async(name,buffer)=>{
+      await page.evaluate(()=>{dirty=false;reset([]);$('hint').textContent=''});
+      await page.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer});
+      await page.waitForFunction(()=>/^Datei geladen/.test($('hint').textContent));
+    };
+    const state=()=>page.evaluate(()=>parts.map(p=>({gap:!!p.gap,line:p.line.map(q=>{
+      const e=recorded.get(q);
+      return {at:q.map(v=>+v.toFixed(6)),time:e?.time??null,height:heightOf(e),...Object.fromEntries(Object.keys(SENSORS).map(k=>[k,e?.node?sensor(e.node,k):null]))};
+    })})));
+    const save=async(format,kind)=>{
+      await page.click('#save');
+      await page.selectOption('#format',format);
+      if(kind)await page.locator('input[value='+kind+']').check();
+      const note=await page.textContent('#saveNote'),facts=await page.textContent('#facts');
+      return {note,facts,...await download()};
+    };
+    const without=(state,...keys)=>state.map(p=>({...p,line:p.line.map(q=>({...q,...Object.fromEntries(keys.map(k=>[k,null]))}))}));
+    await open('lauf.gpx',Buffer.from(run));
+    const first=await state();
+    assert.deepEqual(first.map(p=>p.gap),[false,false,true,false]);
+    assert.equal(first[3].line.at(-1).power,211);
+    await page.click('#save');
+    assert.equal(await page.inputValue('#format'),'gpx');
+    assert.match(await page.textContent('#facts'),/Bleibt erhalten1 Wegpunkt/);
+    assert.deepEqual(await checked(),[]);
+    await page.click('#cancelSave');
+    const sensors=['pulse','steps','power','temperature'];
+    for(const [format,lost,says] of [['gpx',[],null],['tcx',['temperature'],/TCX speichert nicht: Temperatur, 1 Wegpunkt\. Beschreibungen/],['geojson',sensors,/GeoJSON speichert nicht: Puls, Schrittfrequenz, Leistung, Temperatur, 1 Wegpunkt\./]]){
+      await open('lauf.gpx',Buffer.from(run));
+      const file=await save(format);
+      assert.equal(file.name,'Müßiggang Söhne am Bach.'+format);
+      if(says)assert.match(file.note,says);else assert.doesNotMatch(file.note,/speichert nicht/);
+      assert.equal(/Bleibt erhalten/.test(file.facts),format==='gpx');
+      if(format==='tcx'){
+        const text=file.bytes.toString();
+        // Order and mandatory fields of the schema.
+        assert.match(text,/<Activity Sport="Running"><Id>2026-12-26T22:59:30Z<\/Id><Lap StartTime="2026-12-26T22:59:30Z"><TotalTimeSeconds>165<\/TotalTimeSeconds><DistanceMeters>489\.\d+<\/DistanceMeters><Calories>0<\/Calories><Intensity>Active<\/Intensity><TriggerMethod>Manual<\/TriggerMethod>/);
+        assert.match(text,/<Trackpoint><Time>2026-12-26T22:59:37.500Z<\/Time><Position><LatitudeDegrees>49.5502<\/LatitudeDegrees><LongitudeDegrees>11.350001<\/LongitudeDegrees><\/Position><AltitudeMeters>350.25<\/AltitudeMeters><DistanceMeters>22\.\d+<\/DistanceMeters><HeartRateBpm><Value>141<\/Value><\/HeartRateBpm><Extensions><TPX xmlns="http:\/\/www.garmin.com\/xmlschemas\/ActivityExtension\/v2"><RunCadence>81<\/RunCadence><Watts>201<\/Watts><\/TPX><\/Extensions><\/Trackpoint>/);
+        assert.equal(text.match(/<Track>/g).length,2);
+      }
+      await open('zurück.'+format,file.bytes);
+      assert.deepEqual(await state(),without(first,...lost),format);
+    }
+    // Without times there is only a course. The choice comes back with the next format.
+    for(const format of ['kml','kmz']){
+      await open('lauf.gpx',Buffer.from(run));
+      await page.click('#save');
+      await page.selectOption('#format',format);
+      assert(await page.isHidden('#kinds')&&await page.isHidden('#recordedDay'));
+      assert.match(await page.textContent('#saveNote'),/ohne Zeiten, Höhen und Sensorwerte\..* speichert nicht: 1 Wegpunkt\./);
+      await page.selectOption('#format','tcx');
+      assert(await page.isVisible('#kinds')&&await page.locator('input[value=activity]').isChecked());
+      await page.click('#cancelSave');
+      const file=await save(format);
+      assert.equal(file.bytes.subarray(0,2).toString()==='PK',format==='kmz');
+      if(format==='kml')assert.doesNotMatch(file.bytes.toString(),/altitudeMode|<when>/);
+      await open('zurück.'+format,file.bytes);
+      assert.deepEqual(await state(),without(first,...sensors,'time','height'),format);
+      await page.click('#save');
+      assert.equal(await page.inputValue('#trackName'),'Müßiggang & Söhne <am> Bach');
+      await page.click('#cancelSave');
+    }
+    // A planned course: no times come back, also not those that TCX insists on.
+    const line=[[49.55,11.35],[49.552,11.352],[49.554,11.35]];
+    for(const format of ['gpx','tcx','kml','kmz','geojson']){
+      await page.evaluate(line=>{dirty=false;reset([{line:[line[0]]},{line:line.slice(0,2),free:true},{line:line.slice(1),free:true}])},line);
+      await page.click('#save');
+      await page.fill('#trackName','Über den Berg & durch das Tal');
+      await page.click('#cancelSave');
+      const file=await save(format);
+      if(format==='tcx'){
+        assert.match(file.note,/^TCX verlangt Zeiten\. Eingetragen wird ein gleichmäßiges Tempo von 6:00 min\/km\.$/);
+        const text=file.bytes.toString(),name=/<Course><Name>(.*?)<\/Name><Lap><TotalTimeSeconds>([\d.]+)<\/TotalTimeSeconds><DistanceMeters>([\d.]+)<\/DistanceMeters><Intensity>/.exec(text);
+        assert.equal(name[1],'Über den Berg &amp;');
+        assert(Math.abs(name[2]-name[3]*.36)<.1);
+        const times=[...text.matchAll(/<Time>(.*?)<\/Time>/g)].map(m=>Date.parse(m[1]));
+        assert(times.length===3&&times.every((t,i)=>!i||t>times[i-1]));
+      }
+      await open('zurück.'+format,file.bytes);
+      const back=await state();
+      assert.deepEqual(back.slice(1).flatMap(p=>p.line).map(q=>[q.at,q.time]),line.map(q=>[q,null]),format);
+      await page.click('#save');
+      assert.equal(await page.inputValue('#trackName'),'Über den Berg & durch das Tal');
+      assert(await page.locator('input[value=course]').isChecked());
+      await page.click('#cancelSave');
+    }
+    await page.evaluate(()=>{dirty=false;reset([])});
+  }
   // A11: a hint leaves the map after it could be read, but not while it is still needed. Its room stays, so no button moves.
   {
     const faded=yes=>page.waitForFunction(yes=>$('hint').classList.contains('read')===yes,yes);

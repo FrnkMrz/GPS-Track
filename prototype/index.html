@@ -16,7 +16,7 @@
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="openFile" data-icon="open">Datei öffnen</button>
   <input type="file" id="file" hidden accept=".gpx,.fit,.tcx,.kml,.kmz,.geojson,.json,.zip,application/gpx+xml,application/octet-stream">
-  <button class="primary" id="save" data-icon="save">GPX speichern</button>
+  <button class="primary" id="save" data-icon="save">Speichern</button>
 </header>
 <section id="update" aria-label="Neue Version" hidden><p role="status">Eine neue Version ist da.</p><button id="updateLater">Später</button><button id="updateNow" class="primary">Neu laden</button></section>
 <main>
@@ -109,11 +109,12 @@
 <dialog id="saveDialog" aria-labelledby="saveTitle">
   <form id="saveForm" autocomplete="off" novalidate>
     <h2 id="saveTitle">Speichern</h2>
-    <fieldset class="pair"><legend class="unseen">Speichern als</legend>
+    <fieldset class="pair" id="kinds"><legend class="unseen">Speichern als</legend>
       <label class="pick"><input type="radio" name="kind" value="course"><b>Strecke</b><span>Ohne Zeiten, zum Nachlaufen</span></label>
       <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
     </fieldset>
     <label class="field" for="trackName">Name<input id="trackName" maxlength="80"></label>
+    <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option></select></label>
     <div id="newTimes">
       <div class="pair">
         <label class="field" for="sport">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
@@ -151,6 +152,7 @@
 <script src="gaps.js"></script>
 <script src="lay.js"></script>
 <script src="app.js"></script>
+<script src="export.js"></script>
 <script src="save.js"></script>
 <script src="profile.js"></script>
 <script src="find.js"></script>
