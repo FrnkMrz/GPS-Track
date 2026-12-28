@@ -31,7 +31,7 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
 | A23 | Wege auf der Karte nach ihrem Zustand unterscheiden (Nutzerwunsch vom 28.12.2026): Feldwege Grad 1 bis 5, befestigte Fuß- und Radwege, Pfade, kaum sichtbare Pfade und Treppen. | Je schlechter der Weg, desto dünner und stärker unterbrochen die Linie, nie allein durch Farbe. Feldwege mit geschlossener Decke sehen aus wie Zufahrtsstraßen, alle anderen sind gestrichelt. Der Übergang von Grad zu Grad ist gleichmäßig (Nutzer, 28.12.2026). Ein unbekannter Grad sieht aus wie Grad 3. Fußgängerzonen, Spielstraßen, Stege und Busspuren stehen nicht in der Zusatzdatei und erscheinen weiter wie in der Grundkarte. Außerhalb der fünf Länder und ohne die Zusatzdatei bleiben die bisherigen Wege. Einrasten und Streckenlänge ändern sich nicht. |
 | A24 | Laufrichtung erkennen (Nutzerwunsch vom 28.12.2026, Variante A aus dem Entwurf): Kleine, seltene Pfeile in der Linie zeigen die Richtung. Liegen Hin- und Rückweg auf demselben Weg, laufen zwei schmale Linien nebeneinander, jede in Laufrichtung rechts und mit eigenen Pfeilen. Kein Farbverlauf. | Beide Linien zusammen sind etwa so breit wie eine einzelne. Eine bloße Kreuzung wird nicht getrennt. Punkte, Länge und gespeicherte Datei ändern sich nicht. Die Darstellung passt sich beim Zoomen und Verschieben an. |
 
-## Offene Aufgaben für Einstieg und Streckenplanung
+## Offene Aufgaben für Einstieg, Streckenplanung und rechtliche Hinweise
 
 [Issue #108](https://github.com/FrnkMrz/MissingMile/issues/108)
 
@@ -43,6 +43,10 @@ Alle folgenden Regeln sind für den vorgeschlagenen Pilot verbindlich, sobald er
   **Abnahmetest** – Bei 320 px Breite und in einer breiten Desktopansicht beide Einstellungen wechseln. Die aktive Auswahl ist jeweils klar erkennbar. Beide Umschalter sind vollständig lesbar, überlappen sich nicht und lassen sich per Touch, Maus und Tastatur bedienen.
 - [ ] **A01/A15 · Startseite vollständig übersetzen.** Die Frage nach Start oder Stopp und alle übrigen Texte der Startseite folgen der gewählten Sprache. Als deutsche Formulierung ist „Vergessen, Start oder Stopp zu drücken?“ vorgeschlagen.
   **Abnahmetest** – Auf der Startseite von Deutsch auf Englisch und zurück wechseln. Nach jedem Wechsel und nach dem Neuladen erscheinen die Frage und alle übrigen Texte ausschließlich in der gewählten Sprache.
+- [ ] **A12 · OpenFireMap-Link entfernen.** Den Link zu OpenFireMap aus der unteren Lizenzzeile entfernen. Alle erforderlichen Lizenz- und Herkunftshinweise erhalten.
+  **Abnahmetest** – Die untere Lizenzzeile enthält keinen Link zu OpenFireMap mehr. Die verbleibenden Hinweise mit den Lizenzvorgaben der verwendeten Quellen abgleichen und auf Vollständigkeit prüfen.
+- [ ] **A12 · MissingMile-Logo in beiden Rechtstexten zeigen.** Das Logo im Impressum und in der Datenschutzerklärung deutlich sichtbar einfügen.
+  **Abnahmetest** – Impressum und Datenschutzerklärung jeweils auf einem kleinen und einem breiten Bildschirm öffnen. In beiden Ansichten ist das MissingMile-Logo vollständig zu sehen, gut erkennbar und verdeckt keinen Text.
 
 ## Vier Reparaturen als Testfälle
 
