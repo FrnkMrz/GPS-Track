@@ -15,6 +15,17 @@ function eased(values,r){
   for(const v of values)sums.push(sums.at(-1)+v);
   return values.map((_,i)=>{const a=Math.max(0,i-r),b=Math.min(values.length,i+r+1);return(sums[b]-sums[a])/(b-a)});
 }
+// The part of a straight piece that lies in the view, as shares of its length. A long one may only cross it.
+function inside(a,b,view){
+  let enter=0,leave=1;
+  for(const k of ['x','y']){
+    const way=b[k]-a[k],from=view.min[k]-a[k],to=view.max[k]-a[k];
+    if(!way){if(from>0||to<0)return [1,0];continue}
+    enter=Math.max(enter,Math.min(from/way,to/way));
+    leave=Math.min(leave,Math.max(from/way,to/way));
+  }
+  return [enter,leave];
+}
 // Points every few pixels along the lines, as far as they are near the view, in stretches without a break.
 function sampled(lines,view){
   const stretches=[],reach=lines.map(()=>[0]);
@@ -27,14 +38,17 @@ function sampled(lines,view){
       return;
     }
     const a=points[v-1],length=Math.hypot(b.x-a.x,b.y-a.y);
-    if(Math.max(a.x,b.x)<view.min.x||Math.min(a.x,b.x)>view.max.x||Math.max(a.y,b.y)<view.min.y||Math.min(a.y,b.y)>view.max.y){
-      open=null;
-      next=Math.ceil((walked+length)/STEP)*STEP;
-    }else for(;next<walked+length;next+=STEP){
-      const f=(next-walked)/length;
-      if(!open)stretches.push(open=[]);
-      open.push({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,l,v,at:next});
+    const [enter,leave]=inside(a,b,view),seen=enter<=leave,step=at=>Math.ceil(at/STEP)*STEP;
+    if(seen){
+      const first=step(walked+length*enter),end=walked+length*leave;
+      if(first>next){open=null;next=first}
+      for(;next<end;next+=STEP){
+        const f=(next-walked)/length;
+        if(!open)stretches.push(open=[]);
+        open.push({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,l,v,at:next});
+      }
     }
+    if(!seen||leave<1){open=null;next=Math.max(next,step(walked+length))}
     reach[l][v]=walked+=length;
   }));
   return {stretches,reach,length:walked};
