@@ -121,6 +121,6 @@ Bleibt MissingMile länger offen, etwa als App auf dem Home-Bildschirm, meldet e
 | Die Aufzeichnung endet weit neben einem Weg | Ab etwa 30 m Abstand zuerst **Frei** bis zum Weg zeichnen, dann **Wegen folgen** |
 | Eine Lücke wird nicht angezeigt | Kleine Sprünge gelten nicht als Lücke. Die genauen Regeln stehen unter [Grenzen](../prototype/README.md#grenzen) |
 | Die Datei lässt sich nicht öffnen | Möglich sind GPX, FIT, TCX, KML, KMZ und GeoJSON mit einem Track, bis 5 MB und 20.000 Punkte |
-| Falsches Stück mitten in der Aufzeichnung | Das kann die Basisversion nicht ersetzen |
+| Falsches Stück mitten in der Aufzeichnung | Es lässt sich herausnehmen und neu zeichnen, siehe **Falsches Stück in der Mitte** weiter oben |
 
 Bedienung mit der Tastatur: siehe [Barrierefreiheit](barrierefreiheit.md) und die [Hinweise zur Demo](../prototype/README.md).

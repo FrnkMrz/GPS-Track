@@ -2144,7 +2144,8 @@ const server=http.createServer((q,r)=>{
     assert((await seen()).heads.some(h=>h.x>0&&h.x<width));
     assert.equal(await page.evaluate(()=>JSON.stringify([parts,trackLength(parts)])),saved);
     // Of a very long straight piece only what is near the view is looked at, and the arrows keep their distance.
-    await set([[[49.555,8]],[[49.555,8],[49.555,14]],[[49.555,14],[49.555,8]]]);
+    const far=[49.555,11.26],off=[49.555,11.45];
+    await set([[far],[far,off],[off,far]]);
     const long=await seen(),spots=await page.evaluate(()=>{
       const px=shownTrack.list.map(({line})=>line.map(p=>map.project(p,map.getZoom())));
       return sampled(px,shownTrack.view).stretches.flat().length;
