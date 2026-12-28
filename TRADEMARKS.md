@@ -28,7 +28,7 @@ Erlaubt bleibt die rein sachliche, wahrheitsgemäße Nennung des Namens **Missin
 
 ## Kontakt
 
-Anfragen zur Nutzung von Name oder Logo bitte an: [info@openfiremap.org](mailto:info@openfiremap.org)
+Anfragen zur Nutzung von Name oder Logo bitte an: [info@missingmile.de](mailto:info@missingmile.de)
 
 ---
 
