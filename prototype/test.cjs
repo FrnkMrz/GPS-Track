@@ -2918,15 +2918,18 @@ const server=http.createServer((q,r)=>{
     // What the page looks like does not depend on the window. The widest one checks it, on both kinds of map.
     if(width===1200){
     const pages=await page.evaluate(async()=>{
-      const before=parts,out={};
-      const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null,measure=false}={})=>{
+      const before=parts,out={},url=OSM_TILES.address,grey=Object.assign(document.createElement('canvas'),{width:1,height:1}),paint=grey.getContext('2d');
+      // Safari allows 16 maps with WebGL in one visit and then takes the oldest away. So only one page is drawn on the own map, the others on plain grey.
+      paint.fillStyle='#ddd';paint.fillRect(0,0,1,1);
+      OSM_TILES.address=()=>grey.toDataURL();
+      const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null,measure=false,ownMap=false}={})=>{
         line=line.map(p=>[...p]);
         if(heights)line.forEach((p,i)=>recorded.set(p,{time:null,height:400+Math.round(60*Math.sin(i/line.length*9))}));
         const half=line.length>>1;
         parts=gap?[{line:line.slice(0,1)},{line:line.slice(0,half)},{line:[line[half-1],line[half]],gap:true,joined:false,rest:false},{line:line.slice(half)}]:[{line:line.slice(0,1)},{line}];
         language=tongue;
         try{
-          const track=collect(),code=await trackCode(track,name),plain=await drawSheet({track,times:null,name,aerial}),{canvas,link,map,text}=await drawSheet({track,times:null,name,code,aerial});
+          const track=collect(),code=await trackCode(track,name),plain=await drawSheet({track,times:null,name,aerial,ownMap}),{canvas,link,map,text}=await drawSheet({track,times:null,name,code,aerial,ownMap});
           freeCanvas(plain.canvas);
           const sizes=[plain.map,map].map(Math.round);
           if(!link){freeCanvas(canvas);return {cells:null,sizes,says:/Ohne QR-Code: Die Strecke ist dafür zu lang/.test(text)}}
@@ -2968,7 +2971,7 @@ const server=http.createServer((q,r)=>{
         });
       };
       const long='Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum';
-      out.kurz=await look('Süd',way(300,20));
+      out.kurz=await look('Süd',way(300,20),{ownMap:true});
       out.lücke=await look('Mit Lücke',way(300,20),{gap:true});
       out['ohne Höhen']=await look('Runde Süd',way(300,20),{heights:false});
       out['ohne Höhen, langer Name']=await look(long.slice(0,80),way(300,20),{heights:false,gap:true});
@@ -2982,6 +2985,7 @@ const server=http.createServer((q,r)=>{
       out['43 km GPS 6 m']=await look('Marathon',marathon(3,.05,6),{measure:true});
       out['zu lang']=await look('Zu lang',way(18000,2));
       out['zu lang ohne Höhen']=await look('Zu lang',way(18000,2),{heights:false});
+      OSM_TILES.address=url;
       return out;
     });
     console.log(engine,'QR-Codes',Object.entries(pages).map(([k,v])=>k+' '+v.cells+(v.cells?' Felder zu '+(v.cell/240*25.4).toFixed(2)+' mm'+(v.far?', '+v.off+' m genau, gemessen '+v.far.toFixed(1)+' m, '+(v.shorter*100).toFixed(1)+' % kürzer als '+v.km.toFixed(1)+' km':''):'')).join(', '));
