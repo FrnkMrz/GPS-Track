@@ -52,6 +52,8 @@ Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt 
 
 **Runde schließen:** Ab drei Punkten genügt ein Tipp auf den grünen Start, dann führt die Strecke von selbst dorthin zurück. Oder das Ende auf den Start ziehen, dort rastet es ein. Start und Ziel sind danach ein Punkt, halb grün, halb rot, und lassen sich nur zusammen verschieben. **Punkt entfernen** öffnet die Runde wieder. Um den Start einer offenen Strecke auszuwählen, zuerst einen Punkt in der Mitte antippen, dann den Start.
 
+**Richtung:** Kleine Pfeile in der Linie zeigen, wohin es geht. Läufst du denselben Weg hin und zurück, liegen dort zwei schmale Linien nebeneinander. Das ist nur die Darstellung, die Strecke selbst ändert sich nicht.
+
 **Höhenprofil** im Kasten mit der Länge zeigt Auf- und Abstieg unter der Karte. Mit Maus oder Finger darüberfahren, dann zeigt ein Punkt auf der Karte die Stelle. Die Zahlen auf der Karte sind die Kilometer. Sie stehen immer da, auch ohne Höhenprofil. Weit herausgezoomt entfallen einige, damit sie lesbar bleiben. Fehlen Höhen, lädt die App sie beim Öffnen aus Geländedaten. Diese Werte sind ungefähr und stehen mit „ca.“ da. In die Datei kommen sie nur mit **Höhen ergänzen** beim Speichern. Am Handy das Profil zum Weiterzeichnen schließen.
 
 Wege zum Folgen gibt es in Deutschland und den angrenzenden Gebieten, etwa bis Zürich, Wien und Prag. Weiter weg, zum Beispiel in Malmö, werden die Punkte gerade verbunden.
@@ -119,6 +121,6 @@ Bleibt MissingMile länger offen, etwa als App auf dem Home-Bildschirm, meldet e
 | Die Aufzeichnung endet weit neben einem Weg | Ab etwa 30 m Abstand zuerst **Frei** bis zum Weg zeichnen, dann **Wegen folgen** |
 | Eine Lücke wird nicht angezeigt | Kleine Sprünge gelten nicht als Lücke. Die genauen Regeln stehen unter [Grenzen](../prototype/README.md#grenzen) |
 | Die Datei lässt sich nicht öffnen | Möglich sind GPX, FIT, TCX, KML, KMZ und GeoJSON mit einem Track, bis 5 MB und 20.000 Punkte |
-| Falsches Stück mitten in der Aufzeichnung | Das kann die Basisversion nicht ersetzen |
+| Falsches Stück mitten in der Aufzeichnung | Es lässt sich herausnehmen und neu zeichnen, siehe **Falsches Stück in der Mitte** weiter oben |
 
 Bedienung mit der Tastatur: siehe [Barrierefreiheit](barrierefreiheit.md) und die [Hinweise zur Demo](../prototype/README.md).
