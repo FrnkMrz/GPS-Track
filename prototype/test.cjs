@@ -376,8 +376,9 @@ const server=http.createServer((q,r)=>{
     await page.locator('.anchor.last').click();
     assert(await page.locator('#remove').isHidden());
     assert.equal(await state(),opened);
-    // A05, A07: tapping the start extends there. The recording stays as it is.
+    // A05, A07: with no end chosen, tapping the start extends there. The recording stays as it is.
     const recorded=await page.evaluate(()=>JSON.stringify(parts[1]));
+    await page.keyboard.press('Escape');
     await page.locator('.anchor').first().click();
     assert.match(await hint(),/^Start ausgewählt/);
     assert.equal(await state(),opened);
@@ -1599,8 +1600,8 @@ const server=http.createServer((q,r)=>{
     assert(await page.isVisible('#replace'));
     await page.evaluate(()=>{magnetic=false;return place([49.5504,11.35])});
     assert.deepEqual(await page.evaluate(()=>[parts.length,cutting]),[3,null]);
-    // Then the button leads there, also with the keyboard.
-    await page.locator('.anchor.start').press('Enter');
+    // Then the button leads there, also with the keyboard. A tap on the start would close the round by now.
+    await page.locator('.anchor.recorded:not(.start)').press('Enter');
     await page.locator('#replace').press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'cutAt');
     assert(await page.locator('#cutDone').isDisabled());
@@ -2171,6 +2172,69 @@ const server=http.createServer((q,r)=>{
     assert.equal((await seen()).thin,false);
     await page.evaluate(()=>{dirty=false;reset([])});
   }
+  // A05: a recording becomes a round as well, once its end is chosen or drawn on. The measured points and their times stay.
+  if(own){
+    const doc=points=>'<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+points.map((p,i)=>'<trkpt lat="'+p[0].toFixed(6)+'" lon="'+p[1].toFixed(6)+'"><time>'+new Date(Date.UTC(2026,11,1,8,0,i*5)).toISOString()+'</time></trkpt>').join('')+'</trkseg></trk></gpx>';
+    const open=async points=>{
+      await page.evaluate(()=>{dirty=false;reset([])});
+      await page.setInputFiles('#file',{name:'runde.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(doc(points))});
+      await page.waitForFunction(()=>parts.some(p=>p.source));
+      await page.evaluate(()=>map.setView([49.5565,11.3595],15,{animate:false}));
+    };
+    const start=page.locator('.anchor.start'),stop=page.locator('.anchor.stop');
+    const now=()=>page.evaluate(()=>({n:parts.length,closed:distance(parts[0].line[0],parts.at(-1).line.at(-1))<.5,free:!!parts.at(-1).free,loops:document.querySelectorAll('.anchor.loop').length,
+      own:!recorded.has(parts.at(-1).line.at(-1)),measured:JSON.stringify(parts.filter(p=>p.source).map(p=>p.line.map(q=>[...q,recorded.get(q)?.time])))}));
+    const closed=()=>page.waitForFunction(()=>$('hint').textContent==='Runde geschlossen.');
+    const centre=async box=>{const b=await box.boundingBox();return[b.x+b.width/2,b.y+b.height/2]};
+    const pull=async(from,to)=>{await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(to[0]+30,to[1]+10,{steps:4});await page.mouse.move(...to,{steps:4});await page.mouse.up()};
+    await page.evaluate(()=>loadWays([[[49.554,11.354],[49.559,11.364]]]));
+    const way=await page.evaluate(()=>{const p=[[49.554,11.354],[49.559,11.357],[49.557,11.364]].map(p=>snap(p).point);const line=[...connect(p[0],p[1]),...connect(p[1],p[2]).slice(1)];
+      // As dense as a watch records it, or the long pieces would count as gaps.
+      return line.flatMap((q,i)=>{if(!i)return [q];const o=line[i-1],n=Math.ceil(map.distance(o,q)/15);return Array.from({length:n},(_,k)=>[0,1].map(d=>o[d]+(q[d]-o[d])*(k+1)/n))})});
+    await open(way);
+    const before=await now();
+    // At first the start is only chosen, to add what was forgotten there.
+    await start.click();
+    assert.match(await hint(),/^Start ausgewählt/);
+    await page.keyboard.press('Escape');
+    // The end chosen, a tap on the start leads back to it.
+    await stop.click();
+    assert.match(await hint(),/tippe auf den Start, um die Runde zu schließen/);
+    assert.match(await start.getAttribute('aria-label'),/hier die Runde schließen/);
+    await start.click();await closed();
+    const round=await now();
+    assert.deepEqual(round,{...before,n:3,closed:true,free:false,loops:1,own:true});
+    assert.deepEqual(await checked(),[]);
+    // The sign stays on the measured point. Without the last point the round is open again.
+    await pull(await centre(start),(await centre(start)).map(v=>v+60));
+    await page.waitForFunction(()=>/bleiben hier/.test($('hint').textContent));
+    assert.deepEqual([await now(),await page.isHidden('#move'),await page.isHidden('#remove')],[round,true,false]);
+    await page.click('#remove');
+    assert.deepEqual(await now(),before);
+    // Drawn on first, then closed.
+    await stop.click();
+    await tap(await page.evaluate(()=>snap([49.555,11.362]).point));
+    await page.waitForFunction(()=>parts.length===3&&!waiting);
+    await start.click();await closed();
+    assert.deepEqual(await now(),{...round,n:4});
+    // One end pulled onto the other, also without choosing it first. Nobody is asked about moving a measured point.
+    for(const [from,to] of [[stop,start],[start,stop]]){
+      await open(way);
+      const [x,y]=await centre(to);
+      await pull(await centre(from),[x+6,y-5]);await closed();
+      assert.deepEqual([await now(),await page.evaluate(()=>!!document.querySelector('dialog[open]'))],[round,false]);
+    }
+    await page.click('#undo');
+    assert.equal((await now()).measured,before.measured);
+    // Ends measured a few metres apart are joined straight, and a round that was recorded as one keeps both its ends.
+    const back=[...way,...way.slice(0,-1).toReversed()];
+    await open([...back.slice(0,-1),[way[0][0]+.0001,way[0][1]]]);
+    await stop.press('Enter');await start.press('Enter');await closed();
+    assert.deepEqual([(await now()).closed,(await now()).free,await page.evaluate(()=>parts.at(-1).line.length)],[true,true,2]);
+    await open(back);
+    assert.deepEqual([(await now()).closed,(await now()).loops,await page.locator('.anchor').count()],[true,0,2]);
+    await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});
+  }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
@@ -2725,7 +2789,7 @@ const server=http.createServer((q,r)=>{
   assert.match(await page.textContent('.summary'),/ROUTE\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
   await page.locator('.anchor.stop').press('Enter');
-  assert.match(await page.textContent('#hint'),/^Finish selected\. The next point continues here\.$/);
+  assert.match(await page.textContent('#hint'),/^Finish selected\. Draw on, or tap the start to close the loop\.$/);
   assert.deepEqual(await german(),[]);
   await page.click('#cut');
   assert.match(await page.textContent('#hint'),/^Tap the last correct point/);
