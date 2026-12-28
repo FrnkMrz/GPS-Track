@@ -69,12 +69,14 @@ Die Karte zeigt, wie gut ein Weg ist. In Deutschland, Österreich, der Schweiz, 
 
 | Linie | Weg |
 | --- | --- |
-| Braun, breit mit sehr langen Strichen | Feldweg Grad 1, fester Belag oder sehr fester Schotter |
+| Weiß mit grauem Rand, wie eine Zufahrt | Feldweg mit geschlossener Decke, zum Beispiel Asphalt |
+| Braun, breit mit sehr langen Strichen | Feldweg Grad 1, sehr fester Schotter oder Belag nicht eingetragen |
 | Braun, etwas schmaler mit langen Strichen | Feldweg Grad 2, guter Schotter |
 | Braun mit mittellangen Strichen | Feldweg Grad 3 oder ohne Angabe |
 | Braun, kürzer gestrichelt und dünner | Feldweg Grad 4, weicher Boden |
 | Braun, dünn gepunktet | Feldweg Grad 5, oft nur eine Spur in der Wiese |
-| Grau, durchgezogen | Befestigter Fuß- oder Radweg |
+| Grau, durchgezogen | Fuß- oder Radweg mit geschlossener Decke, Gehweg an der Straße |
+| Grau, lange Striche | Radweg ohne eingetragene Decke, Fußweg mit feinem Schotter |
 | Grau, gestrichelt | Pfad. Je weiter die Punkte auseinander, desto schlechter zu erkennen |
 | Grau, dichte Querstriche | Treppe |
 
