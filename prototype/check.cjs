@@ -231,6 +231,49 @@ assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down
   assert.deepEqual(plain(profileAt(two, 150)), {point: [0, 3.5], height: 110});
   assert.deepEqual(plain(profileAt(two, 999)), {point: [0, 4], height: 100});
 }
+// A20: the A4 page. Whatever the route looks like, it fits, and nothing covers anything.
+{
+  const {sheetView, wrapText, fitTitle, roundStep, levels, spread, toPdf} = vm.runInNewContext(read('sheet.js') + '\n({sheetView, wrapText, fitTitle, roundStep, levels, spread, toPdf})', {Uint8Array});
+  const wide = [[49.5, 11], [49.51, 12]], tall = [[48, 11.3], [50, 11.31]], spot = [[49.5, 11.3], [49.5, 11.3]];
+  const long = Array.from({length: 200000}, (_, i) => [49 + i / 1e5, 11]);
+  for (const line of [wide, tall, spot, long]) {
+    const view = sheetView([line], 714, 600, 46);
+    for (const p of [line[0], line.at(-1)]) {
+      const [x, y] = view.at(p);
+      assert.ok(x > 45.9 && x < 668.1 && y > 45.9 && y < 554.1, [x, y].join());
+    }
+    assert.ok(view.size <= 256 * 2 ** 17 && view.bounds[0][0] < view.bounds[1][0] && view.bounds[0][1] < view.bounds[1][1]);
+  }
+  // North is up, east is right, and the scale is that of the map.
+  const view = sheetView([[[49.5, 11.3], [49.51, 11.32]]], 714, 600, 46), [a, b] = [view.at([49.5, 11.3]), view.at([49.51, 11.32])];
+  assert.ok(b[0] > a[0] && b[1] < a[1]);
+  const walked = Math.hypot(.01 * 111319.49, .02 * 111319.49 * Math.cos(49.505 * Math.PI / 180));
+  assert.ok(Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) * view.meters / walked - 1) < .002);
+  const measure = (t, size) => t.length * size * .6;
+  assert.deepEqual(plain(fitTitle('Kurz', 714, measure)), {size: 33, lines: ['Kurz']});
+  for (const name of ['x'.repeat(80), 'Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum', 'W W '.repeat(20), 'Donaudampfschifffahrtsgesellschaftskapitänsrunde am See']) {
+    const {size, lines} = fitTitle(name, 714, measure);
+    assert.ok(lines.length <= 2 && lines.every(l => l && measure(l, size) <= 714), name);
+  }
+  assert.deepEqual(plain(fitTitle('Donaudampfschifffahrtsgesellschaftskapitänsrunde am See', 714, measure).lines), ['Donaudampfschifffahrtsgesellschaftskapitänsrunde am', 'See']);
+  assert.match(fitTitle('x'.repeat(200), 714, measure).lines[1], /…$/);
+  assert.deepEqual(plain(wrapText('', 100, t => t.length)), ['']);
+  assert.deepEqual([999, 1000, 4.9, 270].map(roundStep), [500, 1000, 2, 200]);
+  for (const [low, high] of [[100, 140], [-3, 37], [105, 341], [300, 4800], [0, 9000]]) {
+    const list = levels(low, high);
+    assert.ok(list.length >= 2 && list.length <= 5 && list.every(h => h >= low && h <= high), low + ' bis ' + high + ': ' + list);
+  }
+  // Out and back: the same places twice, and none of the stones is hidden.
+  const both = spread([[100, 100], [200, 100], [300, 100], [300, 100], [200, 100], [100, 100]], [[100, 100]], 23);
+  both.forEach((s, i) => both.slice(i + 1).forEach(t => assert.ok(Math.hypot(s.to[0] - t.to[0], s.to[1] - t.to[1]) >= 22.99)));
+  assert.equal(both[1].at, both[1].to);
+  // The PDF: every entry of its table points to the object it names.
+  const parts = toPdf(Uint8Array.from([255, 216, 255, 217]), 10, 20, {title: 'Ä (1)', text: 'Länge: 5 km', language: 'de'});
+  const pdf = Buffer.concat(parts.map(p => Buffer.from(p))).toString('latin1'), at = +/startxref\n(\d+)/.exec(pdf)[1];
+  assert.ok(pdf.startsWith('%PDF-1.7') && pdf.startsWith('xref\n0 9\n', at));
+  [...pdf.slice(at).matchAll(/^(\d{10}) 00000 n $/gm)].forEach((m, i) => assert.ok(pdf.startsWith(i + 1 + ' 0 obj\n', +m[1]), 'Objekt ' + (i + 1)));
+  assert.ok(pdf.includes('/Title<FEFF00c40020002800310029>') && pdf.includes('/Length 4>>\nstream\n\u00ff\u00d8\u00ff\u00d9\nendstream'));
+}
 // Clock changes in Germany: 29.03.2026 skips an hour, 25.10.2026 repeats one.
 const minutes = (iso, text, direction) => timeTo(Date.parse(iso), text, direction) / 60000;
 assert.equal(minutes('2026-03-29T01:30:00+01:00', '03:30', 1), 60);
@@ -244,7 +287,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js', 'find.js', 'update.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js', 'sheet.js', 'find.js', 'update.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

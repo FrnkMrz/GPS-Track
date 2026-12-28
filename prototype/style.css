@@ -269,3 +269,8 @@ html[lang=en] .dropping main::after{content:'Drop the file here'}
 /* Sheets and the profile end above the home bar of an installed app. In the browser the inset is 0. */
 #profilePanel{border-bottom:env(safe-area-inset-bottom) solid white}
 @media(max-width:720px){dialog,#ask{border-bottom:env(safe-area-inset-bottom) solid white}}
+/* The finished page, before it is passed on from a phone. */
+#sheetDialog[open]{display:grid;gap:12px}
+#sheetPreview{display:block;width:auto;max-width:100%;max-height:calc(100dvh - 260px);min-height:120px;margin:auto;border:1px solid #c9c7c2}
+#sheetNote:empty{display:none}
+#sheetDownload,#sheetClose{border:1.5px solid #8a909c;height:48px}

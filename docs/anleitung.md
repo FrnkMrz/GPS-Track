@@ -97,6 +97,7 @@ Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.
   - **TCX** ist das ältere Format von Garmin.
   - **KML** und **KMZ** sind für Google My Maps und Google Earth gedacht. Sie enthalten den Weg ohne Zeiten, Höhen nur mit **Höhen ergänzen**.
   - **GeoJSON** ist für Kartenprogramme gedacht.
+  - **PDF** und **Bild** sind ein A4-Blatt zum Drucken und Zeigen, mit Karte, Eckdaten und Kilometersteinen. Das Höhenprofil kommt dazu, wenn die Datei Höhen hat oder **Höhen ergänzen** angekreuzt ist. War das Höhenprofil vorher schon offen, ist das Häkchen gesetzt. Ein eingeschaltetes Luftbild kommt mit aufs Blatt. Auf dem Handy erscheint erst eine Vorschau mit **Teilen** und **Herunterladen**. Das Blatt lässt sich nicht wieder öffnen, die Strecke also zusätzlich als GPX speichern.
 - **Höhen ergänzen** berechnet fehlende Höhen aus Geländedaten. Gemessene Höhen bleiben.
 
 Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts automatisch, also vor dem Schließen die Datei herunterladen.

@@ -1,6 +1,6 @@
 # Plan: Speichern in allen Formaten, als PDF und als Bild
 
-Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Schritte 1 und 2 sind gebaut. Für Schritt 3 liegen Dateien und [Ablauf](import-test.md) bereit, die Kontotests stehen aus.**
+Stand 28.12.2026. Gehört zu [#8](https://github.com/FrnkMrz/MissingMile/issues/8), Entscheidung D2 und Anforderung A10. **Schritte 1, 2 und 4 sind gebaut. Für Schritt 3 liegen Dateien und [Ablauf](import-test.md) bereit, die Kontotests stehen aus.**
 
 ## Ziel
 
@@ -92,7 +92,18 @@ Beispiel mit erfundener Runde. Karte, Länge, Höhenmeter und Profil sind echt b
 - Ein Blatt, zwei Ausgaben: Das Gerät zeichnet die Seite einmal in Druckqualität. Daraus wird ein PNG oder ein PDF.
 - Für das PDF reicht eigener, kurzer Code, der das Bild einbettet. Eine große PDF-Bibliothek ist nicht nötig. **Nachteil:** Der Text im PDF lässt sich nicht markieren und nicht vorlesen. Die Eckdaten kommen deshalb zusätzlich in die Beschreibung des PDF, und der QR-Code wird im PDF anklickbar.
 - Auf dem Handy bietet „Teilen“ das Bild direkt für Fotos oder Messenger an, sofern der Browser das kann. Sonst wird es heruntergeladen.
-- Größtes Risiko ist die Karte in Druckgröße auf älteren iPhones, weil der Speicher begrenzt ist. Das wird zuerst ausprobiert.
+- Größtes Risiko war die Karte in Druckgröße auf älteren iPhones, weil der Speicher begrenzt ist. Die Seite hat 1985 × 2808 Pixel, also 5,6 Millionen. Ein iPhone erlaubt rund 16,7 Millionen je Zeichenfläche.
+
+**So gebaut (28.12.2026, A20)**
+
+[Beispielblatt](bilder/blatt-beispiel.png), [Speichermenü breit](bilder/blatt-menue-1200.png), [Vorschau auf dem Handy](bilder/blatt-375.png)
+
+- Das Speichermenü bietet **PDF** und **Bild** an. Der QR-Code folgt mit Schritt 5, bis dahin ist die Karte größer als im Entwurf.
+- Die Karte zeichnet eine eigene, unsichtbare OpenFireMap in Druckqualität. Außerhalb ihres Gebiets oder bei einem Ausfall kommen OSM-Kacheln aufs Blatt, mit passender Quellenangabe.
+- Das Luftbild steht unter CC BY 4.0 und darf mit Quellenangabe und dem Hinweis „Farben verändert“ aufs Blatt.
+- „Aufgezeichneter Lauf“ steht nur bei gemessenen Zeiten. Von Hand eingetragene Zeiten sind als solche benannt. Eine geöffnete Datei ohne Zeiten heißt „Strecke“, weil offen ist, ob sie geplant war.
+- Dauer und Tempo rechnen ohne Pausen und Lücken. Ab einer Minute steht die Unterbrechung dabei.
+- Eckdaten und Quellen stehen auch in den Eigenschaften des PDF und als Bildbeschreibung für Vorleseprogramme.
 
 ## 5. Der QR-Code
 

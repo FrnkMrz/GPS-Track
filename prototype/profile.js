@@ -21,10 +21,10 @@ function profileShape({along,heights,breaks},width,height){
   for(const h of heights){low=Math.min(low,h);high=Math.max(high,h)}
   const room=Math.max(0,40-(high-low))/2,total=along.at(-1)||1;
   const bottom=low-room,span=high+room-bottom;
-  const x=i=>along[i]/total*width,y=i=>height-(heights[i]-bottom)/span*height;
+  const x=i=>along[i]/total*width,level=h=>height-(h-bottom)/span*height,y=i=>level(heights[i]);
   const starts=[0,...breaks],pieces=starts.map((from,k)=>[from,(starts[k+1]??along.length)-1]).filter(([a,b])=>b>a);
   const draw=([a,b])=>{let d='';for(let i=a;i<=b;i++)d+=(i>a?'L':'M')+x(i).toFixed(1)+' '+y(i).toFixed(1);return d};
-  return {low,high,line:pieces.map(draw).join(''),area:pieces.map(p=>draw(p)+'L'+x(p[1]).toFixed(1)+' '+height+'L'+x(p[0]).toFixed(1)+' '+height+'Z').join(''),y};
+  return {low,high,line:pieces.map(draw).join(''),area:pieces.map(p=>draw(p)+'L'+x(p[1]).toFixed(1)+' '+height+'L'+x(p[0]).toFixed(1)+' '+height+'Z').join(''),y,level,bottom,summit:bottom+span};
 }
 // Place and height at a distance from the start.
 function profileAt({points,along,heights,breaks},distance){

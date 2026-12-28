@@ -85,7 +85,7 @@ const server=http.createServer((q,r)=>{
       return places==='langsam'?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{lat:'52.5',lon:'13.4',name:'Berlin',display_name:'Berlin'}]}).catch(()=>{}):places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
     }
     if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
-    if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({contentType:'image/png',body:tile});
+    if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
     errors.push('Unerwarteter Netzzugriff '+url.origin);
     return r.abort();
   });
@@ -2664,6 +2664,89 @@ const server=http.createServer((q,r)=>{
   }
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
+  // A20: the A4 page as PDF and picture. It is no copy of the track, asks nobody for heights unasked and leaves no map behind.
+  {
+    await page.evaluate(()=>{window.realRelease=release;release=()=>{window.wayWaitEnded=true}});
+    const asked=terrainPaths.length,maps=()=>page.evaluate(()=>document.querySelectorAll('.maplibregl-canvas').length),before=await maps();
+    // Some browsers here call themselves a phone that can share. That way comes last.
+    await page.evaluate(()=>{dirty=true;window.realPass=canPass;canPass=()=>false});
+    await page.click('#save');
+    await page.fill('#trackName','Runde „Süd“ & (zurück)');
+    await page.selectOption('#format','pdf');
+    assert.match(await page.textContent('#saveNote'),/Ein Blatt in A4 .*GPX speichern/);
+    assert.equal(await page.textContent('#download'),'Datei herunterladen');
+    const fetchFile=async()=>{
+      const [file]=await Promise.all([page.waitForEvent('download'),page.click('#download')]);
+      return {name:file.suggestedFilename().normalize('NFC').replace(/_/g,' '),bytes:fs.readFileSync(await file.path())};
+    };
+    const pdf=await fetchFile(),text=pdf.bytes.toString('latin1');
+    assert.equal(pdf.name,'Runde Süd zurück.pdf');
+    assert(text.startsWith('%PDF-1.7')&&text.trimEnd().endsWith('%%EOF')&&text.includes('/MediaBox[0 0 595.28 841.89]')&&text.includes('/Width 1985/Height 2808'));
+    const subject=Buffer.from(/\/Subject<FEFF([0-9a-f]+)>/.exec(text)[1],'hex').swap16().toString('utf16le');
+    assert.match(subject,/^Aufgezeichneter Lauf\. .*Länge: .* km.*Dauer: .*Tempo: .*Karte: © OpenStreetMap-Mitwirkende/);
+    // The map may have come back since the start of the run.
+    assert.equal(/OpenFireMap/.test(subject),await page.evaluate(()=>!!openFireMap));
+    assert.equal(await page.evaluate(()=>dirty),true,'Ein Blatt ersetzt keine gespeicherte Strecke');
+    assert.match(await page.textContent('#hint'),/^Blatt heruntergeladen/);
+    // The picture has the size of the page. Below the name lies the map with the track on it.
+    await page.click('#save');
+    await page.locator('input[value=course]').check();
+    await page.selectOption('#format','png');
+    const png=await fetchFile();
+    assert.deepEqual([png.bytes.readUInt32BE(16),png.bytes.readUInt32BE(20)],[1985,2808]);
+    const colours=await page.evaluate(async data=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+data;
+      await image.decode();
+      const c=Object.assign(document.createElement('canvas'),{width:1985,height:2808}).getContext('2d');
+      c.drawImage(image,0,0);
+      const d=c.getImageData(100,700,1785,1500).data,seen=new Set();
+      let pink=0;
+      for(let i=0;i<d.length;i+=4){if(d[i]===214&&!d[i+1]&&d[i+2]===110)pink++;seen.add(d[i]<<16|d[i+1]<<8|d[i+2])}
+      return {pink,seen:seen.size};
+    },png.bytes.toString('base64'));
+    assert(colours.pink>500&&(!own||colours.seen>50),JSON.stringify(colours));
+    assert.equal(terrainPaths.length,asked);
+    // The aerial image comes with its credit. White images show nothing, so there is no credit either.
+    assert.deepEqual(await page.evaluate(async()=>{
+      const text=async()=>{const {canvas,text}=await drawSheet({track,times:null,name:'x',aerial:{strength:50}});freeCanvas(canvas);return /Luftbild: © .*CC BY 4\.0, Farben verändert/.test(text)};
+      const seen=await text(),url=AERIAL_TILES.address,white=Object.assign(document.createElement('canvas'),{width:1,height:1}),c=white.getContext('2d');
+      c.fillStyle='white';c.fillRect(0,0,1,1);
+      AERIAL_TILES.address=()=>white.toDataURL();
+      const blank=await text();
+      AERIAL_TILES.address=url;
+      return [seen,blank];
+    }),[true,false]);
+    assert.equal(await maps(),before);
+    // Without a map there is no page, and the menu stays open with a reason.
+    await page.click('#save');
+    await page.evaluate(()=>{window.realSheet=drawSheet;drawSheet=async()=>{throw Error('Test')}});
+    await page.click('#download');
+    await page.waitForFunction(()=>$('saveNote').className==='error'&&/Blatt konnte nicht/.test($('saveNote').textContent)&&!$('download').disabled);
+    // Cancelled while it is drawn: no file comes, and nothing else opens.
+    await page.evaluate(()=>{drawSheet=()=>new Promise(done=>{window.drawn=()=>done({canvas:Object.assign(document.createElement('canvas'),{width:9,height:9}),text:''})})});
+    await page.click('#download');
+    assert.deepEqual(await page.evaluate(()=>[$('download').disabled,$('saveNote').textContent]),[true,'Blatt wird gezeichnet …']);
+    await page.click('#cancelSave');
+    await page.evaluate(()=>{$('hint').textContent='unberührt';drawn()});
+    await page.waitForTimeout(150);
+    assert.deepEqual(await page.evaluate(()=>[$('hint').textContent,$('sheetDialog').open]),['unberührt',false]);
+    // A phone shows the page first and passes it on after a fresh tap.
+    await page.evaluate(()=>{drawSheet=realSheet;canPass=()=>true;Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.passed=data.files.map(f=>[f.name,f.type,f.size>10000])}})});
+    await page.click('#save');
+    assert.equal(await page.textContent('#download'),'Blatt erstellen');
+    await page.click('#download');
+    await page.waitForFunction(()=>$('sheetDialog').open&&$('sheetPreview').complete&&$('sheetPreview').naturalWidth===1985);
+    await page.evaluate(axe);
+    assert.deepEqual(await checked(),[]);
+    assert.deepEqual(await page.evaluate(()=>{const box=$('sheetDialog').getBoundingClientRect();return [box.left>-1&&box.right<innerWidth+1&&box.top>=0&&box.bottom<innerHeight+1||[box.left,box.right,box.top,box.bottom,innerWidth,innerHeight].join(),$('sheetDialog').scrollHeight<=$('sheetDialog').clientHeight,[...$('sheetDialog').querySelectorAll('button')].every(b=>b.offsetHeight>=44)]}),[true,true,true]);
+    await page.click('#sheetShare');
+    assert.deepEqual(await page.evaluate(()=>passed),[['Runde Süd zurück.png','image/png',true]]);
+    await page.click('#sheetClose');
+    // Freeing the canvases must not end the wait for ways, which has a similar name in app.js.
+    assert.equal(await page.evaluate(()=>{release=realRelease;return !window.wayWaitEnded}),true);
+    await page.evaluate(()=>{canPass=realPass;delete navigator.share;dirty=false});
+  }
   // A23: tracks and paths are drawn by what they are like. Without those details the map keeps its own ways and stays the map.
   if(own){
     await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
