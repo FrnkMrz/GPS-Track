@@ -2235,6 +2235,24 @@ const server=http.createServer((q,r)=>{
     await open([...back.slice(0,-1),[way[0][0]+.0001,way[0][1]]]);
     await stop.press('Enter');await start.press('Enter');await closed();
     assert.deepEqual([(await now()).closed,(await now()).free,await page.evaluate(()=>parts.at(-1).line.length)],[true,true,2]);
+    // That works without the ways as well.
+    const real=await page.evaluateHandle(()=>loadWays);
+    await page.evaluate(()=>{loadWays=()=>Promise.reject(Error('Test'))});
+    const small=Array.from({length:40},(_,i)=>[49.7+.002*Math.sin(i*Math.PI/20),11.6+.002*Math.cos(i*Math.PI/20)]);
+    await open([...small,[49.6999,11.602]]);
+    assert(await page.evaluate(()=>missing([[parts.at(-1).line.at(-1),parts[0].line[0]]]).length));
+    await stop.press('Enter');await start.press('Enter');await closed();
+    assert.deepEqual([(await now()).closed,(await now()).free],[true,true]);
+    await page.evaluate(real=>{loadWays=real},real);
+    // Ends too far apart for a way can still be joined freely.
+    await open(Array.from({length:1300},(_,i)=>[49.55+i*.00027,11.35]));
+    await stop.press('Enter');
+    assert.doesNotMatch(await start.getAttribute('aria-label'),/Runde schließen/);
+    await page.click('#free');
+    assert.match(await start.getAttribute('aria-label'),/hier die Runde schließen/);
+    await start.press('Enter');await closed();
+    assert.deepEqual([(await now()).closed,(await now()).free],[true,true]);
+    await page.click('#magnet');
     await open(back);
     assert.deepEqual([(await now()).closed,(await now()).loops,await page.locator('.anchor').count()],[true,0,2]);
     await page.evaluate(()=>{magnetic=true;dirty=false;reset([])});

@@ -656,22 +656,23 @@ const roundable=()=>ofRecording()||parts.length>2&&!parts.some(p=>p.gap);
 const joined=()=>distance(parts[0].line[0],parts.at(-1).line.at(-1))<.5;
 // A recording that ends where it began keeps both ends, each can be cut or drawn on.
 const looped=()=>roundable()&&joined()&&!(parts[1].source&&parts.at(-1).source);
-const closable=pick=>(pick===null||pick===parts.length-1)&&!atStart&&!inGap&&roundable()&&!joined()&&(!ofRecording()||extending&&(pick!==null||!parts.at(-1).source)&&tilesAround([parts.at(-1).line.at(-1),parts[0].line[0]]));
+const closable=pick=>(pick===null||pick===parts.length-1)&&!atStart&&!inGap&&roundable()&&!joined()&&(!ofRecording()||extending&&(pick!==null||!parts.at(-1).source)&&(!magnetic||tilesAround([parts.at(-1).line.at(-1),parts[0].line[0]])));
 // The end that point i can be put on to close the round, or -1.
 const meets=i=>!roundable()||joined()?-1:i===parts.length-1?0:i===0?parts.length-1:-1;
 // A measured end stays where it is, a new piece leads from the finish to the start.
 const joinEnds=i=>measuredAt(i)||measuredAt(parts.length-1)?closeRound():moveAnchor(i,parts[meets(i)].line.at(-1),true);
 // This close the ends of a recording are the same place, only measured twice.
-const SAME_PLACE=25;
+const SAME_PLACE=25,beside=(end,start)=>ofRecording()&&map.distance(end,start)<SAME_PLACE;
 function closeRound(){
   const follow=magnetic,ends=()=>[parts.at(-1)?.line.at(-1),parts[0]?.line[0]];
   // Points still waiting for their ways come first, so the ends are looked up again.
-  return withWays(()=>follow&&parts.length?[ends()]:[],()=>{
+  // Ends beside each other are joined straight and need no ways.
+  return withWays(()=>follow&&parts.length&&!beside(...ends())?[ends()]:[],()=>{
     if(!parts.length||!roundable()||joined())return render();
     atStart=false;inGap=null;
-    const [end,start]=ends(),none=follow&&(abroad(end)||abroad(start)),beside=ofRecording()&&map.distance(end,start)<SAME_PLACE;
+    const [end,start]=ends(),none=follow&&(abroad(end)||abroad(start));
     // The finish is a point of its own: the time measured at the start does not belong to it.
-    if(!follow||none||beside)return extend([end,[...start]],true,none?say`Runde geschlossen.`+' '+noWays():say`Runde geschlossen.`);
+    if(!follow||none||beside(end,start))return extend([end,[...start]],true,none?say`Runde geschlossen.`+' '+noWays():say`Runde geschlossen.`);
     if(!tilesAround([end,start]))return render(say`Das Stück ist zu lang. Setze einen Punkt dazwischen oder wähle „Frei“.`);
     const off=point=>snap(point).offset>(recorded.has(point)?30:ON_WAY),line=off(end)||off(start)?null:connect(end,start);
     if(!line)return render(say`Kein Weg zurück zum Start gefunden. Setze Punkte dazwischen oder wähle „Frei“.`);
@@ -1005,13 +1006,15 @@ $('plus').onclick=()=>map.zoomIn();
 $('minus').onclick=()=>map.zoomOut();
 $('undo').onclick=()=>{if(past.length){cancelWaiting();dirty=true;future.push(parts);parts=past.pop();render()}};
 $('redo').onclick=()=>{if(future.length){cancelWaiting();dirty=true;past.push(parts);parts=future.pop();render()}};
-$('magnet').onclick=()=>{magnetic=true;render()};
+// The chosen end of a recording stays chosen, so that a tap on the start still closes the round.
+const keptEnd=()=>ofRecording()&&selected===parts.length-1?selected:null;
+$('magnet').onclick=()=>{magnetic=true;render(undefined,keptEnd())};
 // Whoever changes to free drawing does not want to wait for ways. What still waits for them is dropped, and said so.
 $('free').onclick=()=>{
   const dropped=waiting&&magnetic;
   if(dropped)cancelWaiting();
   magnetic=false;
-  render(dropped?say`Letzter Schritt entfällt, die Wege fehlten noch. Du zeichnest jetzt frei.`:undefined);
+  render(dropped?say`Letzter Schritt entfällt, die Wege fehlten noch. Du zeichnest jetzt frei.`:undefined,keptEnd());
 };
 $('newTrack').onclick=$('startNew').onclick=()=>reset([]);
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
