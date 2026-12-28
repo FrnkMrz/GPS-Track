@@ -12,8 +12,9 @@ const LOOK=['case',
   ['any',['==',['get','kind'],'cycleway'],['==',['get','firm'],true]],'firm',
   'path'];
 // Width at zoom 12, 14 and 17, then the dashes. The worse the way, the thinner and the more broken the line.
+// No track is a closed line: that looks like a road, and the file does not tell asphalt from gravel. The steps are even, as the grade often changes along one way.
 const LOOKS={
-  t1:[1.5,3.4,8],t2:[1.2,2.7,6.5],t3:[1.1,2.4,5.4,[6,1.1]],t4:[.9,1.8,4,[2.6,1.8]],t5:[.7,1.3,2.8,[1,2.2]],
+  t1:[1.6,3.4,6.6,[6.5,1.2]],t2:[1.4,2.9,5.8,[4.8,1.2]],t3:[1.1,2.4,4.9,[3.4,1.3]],t4:[.9,1.8,3.8,[2.2,1.6]],t5:[.7,1.3,2.8,[1,2.2]],
   firm:[.6,1.3,2.8],side:[.4,.8,1.8],path:[.6,1.3,2.8,[2.2,1.5]],faint:[.5,1.1,2.4,[.8,3]],steps:[1,2.6,6,[.35,.35]]
 };
 const dashed=Object.keys(LOOKS).filter(k=>LOOKS[k][3]),solid=Object.keys(LOOKS).filter(k=>!LOOKS[k][3]);
@@ -35,8 +36,7 @@ function layers(place){
   return [
     ...place?[]:[layer('edge',Object.keys(LOOKS),'butt',{'line-color':'#ffffff','line-width':width(3),'line-opacity':0})],
     layer('dashed',dashed,'butt',{'line-color':dark,'line-width':width(0),'line-dasharray':pick(k=>['literal',LOOKS[k][3]??[1,0]],['literal',[1,0]])}),
-    layer('casing',['t1','t2'],'round',{'line-color':TRACK,'line-width':width(1.6)}),
-    layer('solid',solid,'round',{'line-color':['match',LOOK,'t1','#e8c98a','t2','#d9bd86',FIRM],'line-width':width(0)})
+    layer('solid',solid,'round',{'line-color':FIRM,'line-width':width(0)})
   ];
 }
 

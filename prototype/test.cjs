@@ -2674,10 +2674,12 @@ const server=http.createServer((q,r)=>{
     const before=await seen();
     assert(before.grades>1,JSON.stringify(before));
     assert.deepEqual([before.old,before.own],[0,true]);
+    // No track is a closed line, that would look like a road.
+    assert.deepEqual(await page.evaluate(()=>{const gl=base.getMaplibreMap(),tracks=id=>gl.queryRenderedFeatures({layers:[id]}).filter(f=>f.properties.kind==='track').length;return [tracks('ways-solid'),tracks('ways-dashed')>0,!!gl.getLayer('ways-casing')]}),[0,true,false]);
     // Underpasses and bridges stay above the roads and rails they cross, open ways below. As in the base map.
     const order=await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id)),at=id=>order.indexOf(id);
     assert(at('ways-solid')>0&&at('ways-solid')<at('tunnel-ways-walls'),order.join());
-    for(const place of ['tunnel','bridge'])for(const name of ['dashed','casing','solid'])assert(at('ways-'+place+'-'+name)>at(place+'-paths')&&at('ways-'+place+'-'+name)<=at(place+'-paths')+3,place+name);
+    for(const place of ['tunnel','bridge'])for(const name of ['dashed','solid'])assert(at('ways-'+place+'-'+name)>at(place+'-paths')&&at('ways-'+place+'-'+name)<=at(place+'-paths')+2,place+name);
     detailsDown=true;
     await page.evaluate(()=>base.getMaplibreMap().fire('error',{sourceId:'ways',error:Error('weg')}));
     await page.waitForFunction(()=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:['tracks','paths']}).length);
