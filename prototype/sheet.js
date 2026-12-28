@@ -67,19 +67,25 @@ function spread(places,taken,size){
   });
 }
 // Smallest PDF that shows one JPEG on a whole A4 page. title and text are for the file's properties and for screen readers.
-function toPdf(jpeg,width,height,{title,text,language}){
+// link: an address and its place on the page, [left, top, width, height] in CSS pixels.
+function toPdf(jpeg,width,height,{title,text,language,link=null}){
   const bytes=t=>Uint8Array.from(t,c=>c.charCodeAt(0));
   const words=t=>'<FEFF'+Array.from({length:t.length},(_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>';
   const content='/Figure <</MCID 0>> BDC q 595.28 0 0 841.89 0 0 cm /Page Do Q EMC';
+  const [x,y,w,h]=link?.box.map(v=>v*595.28/SHEET.width)||[];
   const objects=[
     `<</Type/Catalog/Pages 2 0 R/Lang(${language})/MarkInfo<</Marked true>>/StructTreeRoot 7 0 R/ViewerPreferences<</DisplayDocTitle true>>>>`,
     '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Page 4 0 R>>>>/Contents 5 0 R/StructParents 0>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Page 4 0 R>>>>/Contents 5 0 R/StructParents 0/Tabs/S'+(link?'/Annots[9 0 R]':'')+'>>',
     [`<</Type/XObject/Subtype/Image/Width ${width}/Height ${height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>\nstream\n`,jpeg,'\nendstream'],
     `<</Length ${content.length}>>\nstream\n${content}\nendstream`,
     `<</Title${words(title)}/Subject${words(text)}/Creator(MissingMile)>>`,
-    '<</Type/StructTreeRoot/K 8 0 R/ParentTree<</Nums[0[8 0 R]]>>>>',
-    `<</Type/StructElem/S/Figure/P 7 0 R/Pg 3 0 R/K 0/Alt${words(title+'. '+text)}>>`
+    `<</Type/StructTreeRoot/K[8 0 R${link?' 10 0 R':''}]/ParentTree<</Nums[0[8 0 R]${link?'1 10 0 R':''}]>>>>`,
+    `<</Type/StructElem/S/Figure/P 7 0 R/Pg 3 0 R/K 0/Alt${words(title+'. '+text)}>>`,
+    ...link?[
+      `<</Type/Annot/Subtype/Link/Rect[${[x,841.89-y-h,x+w,841.89-y].map(v=>v.toFixed(2)).join(' ')}]/Border[0 0 0]/F 4/StructParent 1/Contents${words(link.label)}/A<</S/URI/URI(${link.url})>>>>`,
+      `<</Type/StructElem/S/Link/P 7 0 R/Pg 3 0 R/K<</Type/OBJR/Obj 9 0 R>>/Alt${words(link.label)}>>`
+    ]:[]
   ];
   const out=[],starts=[];
   let length=0;
@@ -166,14 +172,19 @@ const OSM_TILES={address:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}
 const AERIAL_TILES={address:(z,x,y)=>`https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/${z}/${x}/${y}`,most:18,finer:1,referrer:'no-referrer',tone:[.45,1.12,.8]};
 const freeCanvas=canvas=>{if(canvas)canvas.width=canvas.height=0};
 // The whole page. Throws if there is no map to draw.
-async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
+// code: what trackCode in share.js gives, or null. It never costs the map any room: beside the profile, or without one beside the name.
+async function drawSheet({track,times,name,calculate,code=null,aerial=null,ownMap=true}){
   const {width:W,height:H,margin:M,scale:K}=SHEET,inner=W-2*M,INK='#20242f',SOFT='#5a6170',LINE='#d9d7d2',PINK='#d6006e';
   const {kind,when,notes,facts}=sheetFacts(track,times),profile=await sheetProfile(track,calculate);
+  // Whole pixels for every cell, or a camera would see blurred edges.
+  const cells=code?.cells,CODE=CODE_PIXELS/K,beside=inner-CODE-24,cell=cells&&Math.min(8,Math.floor(CODE_PIXELS/cells.length))/K;
+  const head=cells&&!profile?beside:inner;
+  let link=null;
   const sheet=blank(Math.round(W*K),Math.round(H*K)),c=sheet.getContext('2d');
   const font=(size,weight=400)=>{c.font=weight+' '+size+'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'};
   const write=(text,x,y,size,{weight=400,color=INK,align='left'}={})=>{font(size,weight);c.fillStyle=color;c.textAlign=align;c.fillText(text,x,y);return c.measureText(text).width};
   const measure=(text,size,weight=400)=>{font(size,weight);return c.measureText(text).width};
-  const rule=(y,thick)=>{c.fillStyle=INK;c.fillRect(M,y,inner,thick)};
+  const rule=(y,thick)=>{c.fillStyle=INK;c.fillRect(M,y,head,thick)};
   c.scale(K,K);
   c.fillStyle='white';c.fillRect(0,0,W,H);
   // Logo, name and address.
@@ -184,16 +195,18 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   write('MissingMile',M+44,M+22,19,{weight:700});
   write(location.host,W-M,M+21,13,{color:SOFT,align:'right'});
   // Name and what kind of track it is.
-  const title=fitTitle(name,inner,(t,size)=>measure(t,size,700));
-  let y=M+52;
+  const bold=(t,size)=>measure(t,size,700),whole=fitTitle(name,inner,bold),narrow=fitTitle(name,head,bold),tallness=t=>t.lines.length*t.size;
+  // Beside the code a name gets smaller letters instead of one more line, which the map would have to pay for.
+  const title=tallness(narrow)<=tallness(whole)?narrow:{lines:whole.lines,size:whole.size*head/inner};
+  let y=M+52+Math.max(0,tallness(whole)-tallness(title))*1.12;
   for(const line of title.lines){y+=title.size*1.12;write(line,M,y,title.size,{weight:700})}
   y+=31;
   const label=measure(kind,14.5,600)+18;
   c.fillStyle='#ffd3e6';c.beginPath();c.roundRect(M,y-18,label,26,7);c.fill();
   write(kind,M+9,y,14.5,{weight:600});
-  const size=Math.min(14.5,14.5*(inner-label-10)/measure(when,14.5,600));
+  const size=Math.min(14.5,14.5*(head-label-10)/measure(when,14.5,600));
   write(when,M+label+10,y,size,{weight:600});
-  for(const line of notes.length?wrapText(notes.join(' · '),inner,t=>measure(t,13)):[]){y+=22;write(line,M,y,13,{color:SOFT})}
+  for(const line of notes.length?wrapText(notes.join(' · '),head,t=>measure(t,13)):[]){y+=22;write(line,M,y,13,{color:SOFT})}
   // Key figures in one row, whatever the unit.
   if(profile){
     const about=profile.calculated?say`ca.`+' ':'',top=profile.heights.reduce((a,b)=>Math.max(a,b));
@@ -202,10 +215,11 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   y+=18;rule(y,2);
   const wide=big=>facts.map(([a,b])=>Math.max(measure(a,12),measure(b,big,700)));
   let big=20;
-  while(big>12&&wide(big).reduce((a,b)=>a+b)+14*(facts.length-1)>inner)big-=.5;
-  const widths=wide(big),space=Math.min(60,(inner-widths.reduce((a,b)=>a+b))/Math.max(1,facts.length-1));
+  while(big>12&&wide(big).reduce((a,b)=>a+b)+14*(facts.length-1)>head)big-=.5;
+  const widths=wide(big),space=Math.min(60,(head-widths.reduce((a,b)=>a+b))/Math.max(1,facts.length-1));
   facts.reduce((x,[a,b],i)=>{write(a,x,y+22,12,{color:SOFT});write(b,x,y+46,big,{weight:700});return x+widths[i]+space},M);
   y+=60;rule(y,1);
+  if(cells&&!profile)drawCode(M+37);
   // From below: credits, then the profile. The map gets all the rest.
   const lines=[track.parts.flatMap(p=>p.gap&&p.rest?[]:[p.line])].flat(),top=y+16;
   const credits=[say`Karte: © OpenStreetMap-Mitwirkende (openstreetmap.org/copyright)`],PROFILE=160;
@@ -216,22 +230,29 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   if(own)credits[0]+=', OpenFireMap, © Protomaps';
   if(aerial)credits.push(say`Luftbild: © Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), CC BY 4.0, Farben verändert`);
   if(profile?.calculated)credits.push((profile.calculated==='all'?say`Höhen berechnet`:say`Höhen teilweise berechnet`)+': Mapzen Terrain Tiles (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)');
-  const small=credits.flatMap(t=>wrapText(t,inner,s=>measure(s,10)));
+  if(code&&!cells)credits.push(say`Ohne QR-Code: Die Strecke ist dafür zu lang.`);
+  const rows=width=>credits.flatMap(t=>wrapText(t,width,s=>measure(s,10))),wideRows=rows(inner).length,small=rows(cells&&profile?beside:inner);
   small.toReversed().forEach((line,i)=>write(line,M,low-i*13.5,10,{color:SOFT}));
   low-=small.length*13.5+8;
-  if(profile){drawProfile(low-PROFILE);low-=PROFILE+12}
+  if(profile){
+    // Beside the code the credits may need more lines. The profile gives them the room, not the map.
+    const tall=PROFILE-(small.length-wideRows)*13.5,at=low-tall;
+    drawProfile(at,cells?beside:inner,tall-55);
+    if(cells)drawCode(at);
+    low=at-12;
+  }
   const view=sheetView(lines,inner,low-top,46);
   // The map itself.
   const land=aerial?1-aerial.strength/100:1;
   const photo=aerial&&await sheetTiles(view,AERIAL_TILES);
-  if(aerial&&!photo){freeCanvas(sheet);return drawSheet({track,times,name,calculate,ownMap})}
+  if(aerial&&!photo){freeCanvas(sheet);return drawSheet({track,times,name,calculate,code,ownMap})}
   let ground=null;
   try{if(own)ground=await (await module()).drawOpenFireMap({...view,land,ratio:K})}
   catch(e){
     // Once more with the replacement, as its credit differs.
     console.info('Blatt ohne OpenFireMap:',e.message);
     freeCanvas(sheet);freeCanvas(photo?.canvas);
-    return drawSheet({track,times,name,calculate,aerial,ownMap:false});
+    return drawSheet({track,times,name,calculate,code,aerial,ownMap:false});
   }
   if(!ground){
     const tiles=await sheetTiles(view,OSM_TILES);
@@ -250,7 +271,16 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   drawTrack(view);
   c.restore();
   c.strokeStyle='#c9c7c2';c.lineWidth=1;c.beginPath();c.roundRect(M,top,inner,view.height,10);c.stroke();
-  return {canvas:sheet,text:[kind,when,...notes,...facts.map(f=>f.join(': ')),...credits].join('. ')};
+  return {canvas:sheet,link,map:view.height,text:[kind,when,...notes,...facts.map(f=>f.join(': ')),...link?[link.label]:[],...credits].join('. ')};
+
+  // At the right edge. The white page around it is the quiet zone, four cells wide.
+  function drawCode(top){
+    const side=cells.length*cell,left=Math.round((W-M-CODE+(CODE-side)/2)*K)/K,y=Math.round(top*K)/K,label=say`Strecke am Handy öffnen`;
+    c.fillStyle='black';
+    cells.forEach((row,j)=>row.forEach((dark,i)=>{if(dark)c.fillRect(left+i*cell,y+j*cell,cell,cell)}));
+    write(label,W-M-CODE/2,y+side+4*cell+9,11,{weight:600,align:'center'});
+    link={url:code.url,label,box:[left,y,side,side]};
+  }
 
   function drawTrack({at,meters,width,height}){
     const path=line=>{const p=new Path2D();line.forEach((q,i)=>p[i?'lineTo':'moveTo'](...at(q)));return p};
@@ -286,8 +316,8 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
     c.strokeStyle=INK;c.lineWidth=1.8;c.lineCap='butt';c.lineJoin='miter';
     c.beginPath();c.moveTo(18,height-20);c.lineTo(18,height-14);c.lineTo(18+long,height-14);c.lineTo(18+long,height-20);c.stroke();
   }
-  function drawProfile(top){
-    const head=write(say`Höhenprofil`,M,top+12,14,{weight:700}),mile=units==='mi',unit=mile?FOOT:1,left=M+36,width=inner-36,tall=105,base=top+30;
+  function drawProfile(top,room,tall){
+    const head=write(say`Höhenprofil`,M,top+12,14,{weight:700}),mile=units==='mi',unit=mile?FOOT:1,left=M+36,width=room-36,base=top+30;
     write(mile?say`in Fuß über dem Meer, unten Meilen`:say`in Metern über dem Meer, unten Kilometer`,M+head+7,top+12,13,{color:SOFT});
     const {line,area,level,bottom,summit}=profileShape(profile,width,tall),total=profile.along.at(-1)||1;
     c.save();c.translate(left,base);
@@ -313,12 +343,12 @@ async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
   }
 }
 // The finished file. The canvas is given back at once, a phone has little memory.
-async function sheetFile(kind,{canvas,text},title,filename){
+async function sheetFile(kind,{canvas,text,link},title,filename){
   const picture=(type,quality)=>new Promise((done,fail)=>canvas.toBlob(b=>b?done(b):fail(Error('Kein Bild')),type,quality));
   const {width,height}=canvas;
   let content;
   if(kind==='png')content=[await picture('image/png')];
-  else content=toPdf(new Uint8Array(await (await picture('image/jpeg',.92)).arrayBuffer()),width,height,{title,text,language});
+  else content=toPdf(new Uint8Array(await (await picture('image/jpeg',.92)).arrayBuffer()),width,height,{title,text,language,link});
   freeCanvas(canvas);
   return new File(content,filename,{type:FORMATS[kind].type});
 }

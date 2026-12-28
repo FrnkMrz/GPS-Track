@@ -100,6 +100,8 @@ Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.
   - **KML** und **KMZ** sind für Google My Maps und Google Earth gedacht. Sie enthalten den Weg ohne Zeiten, Höhen nur mit **Höhen ergänzen**.
   - **GeoJSON** ist für Kartenprogramme gedacht.
   - **PDF** und **Bild** sind ein A4-Blatt zum Drucken und Zeigen, mit Karte, Eckdaten und Kilometersteinen. Das Höhenprofil kommt dazu, wenn die Datei Höhen hat oder **Höhen ergänzen** angekreuzt ist. War das Höhenprofil vorher schon offen, ist das Häkchen gesetzt. Ein eingeschaltetes Luftbild kommt mit aufs Blatt. Auf dem Handy erscheint erst eine Vorschau mit **Teilen** und **Herunterladen**. Das Blatt lässt sich nicht wieder öffnen, die Strecke also zusätzlich als GPX speichern.
+  - **QR-Code aufs Blatt** öffnet die Strecke am Handy, im PDF auch per Klick. Bei hier geplanten Strecken ist er an, bei Läufen und geöffneten Dateien aus. Wer das Blatt sieht, kennt damit den genauen Weg, oft auch deinen Wohnort. Ein Marathon passt immer hinein, lange Strecken sind dabei gröber, meist auf 14 bis 20 m genau. Bei weit längeren Strecken kann der Code entfallen, das Blatt sagt es dann.
+  - **Link** kopiert die Strecke als Link, zum Beispiel für einen Messenger. Er enthält den Weg leicht vereinfacht, Lücken und Namen, aber keine Zeiten, keinen Puls und keine Höhen. Er ersetzt keine gespeicherte Datei.
 - **Höhen ergänzen** berechnet fehlende Höhen aus Geländedaten. Gemessene Höhen bleiben.
 
 Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts automatisch, also vor dem Schließen die Datei herunterladen.

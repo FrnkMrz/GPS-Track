@@ -274,6 +274,96 @@ assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down
   [...pdf.slice(at).matchAll(/^(\d{10}) 00000 n $/gm)].forEach((m, i) => assert.ok(pdf.startsWith(i + 1 + ' 0 obj\n', +m[1]), 'Objekt ' + (i + 1)));
   assert.ok(pdf.includes('/Title<FEFF00c40020002800310029>') && pdf.includes('/Length 4>>\nstream\n\u00ff\u00d8\u00ff\u00d9\nendstream'));
 }
+// The code in the PDF can be clicked. Its place counts from the lower edge there, and the table still names every object.
+{
+  const {toPdf} = vm.runInNewContext(read('sheet.js') + '\n({toPdf})', {Uint8Array});
+  const parts = toPdf(Uint8Array.from([255, 217]), 10, 20, {title: 'x', text: 'y', language: 'de', link: {url: 'https://missingmile.de/#t1.123', label: 'Öffnen', box: [397, 0, 397, 1123]}});
+  const pdf = Buffer.concat(parts.map(p => Buffer.from(p))).toString('latin1'), at = +/startxref\n(\d+)/.exec(pdf)[1];
+  assert.ok(pdf.startsWith('xref\n0 11\n', at));
+  [...pdf.slice(at).matchAll(/^(\d{10}) 00000 n $/gm)].forEach((m, i) => assert.ok(pdf.startsWith(i + 1 + ' 0 obj\n', +m[1]), 'Objekt ' + (i + 1)));
+  assert.match(pdf, /\/Annots\[9 0 R\]/);
+  const [x, y, right, top] = /\/Subtype\/Link\/Rect\[([\d. -]+)\].*\/URI\(https:\/\/missingmile\.de\/#t1\.123\)/.exec(pdf)[1].split(' ').map(Number);
+  assert.ok(Math.abs(x - 297.64) < .01 && Math.abs(y) < .2 && Math.abs(right - 595.28) < .01 && Math.abs(top - 841.89) < .01);
+}
+// A21: a track in a link. Never further off than promised, with its gaps and its name, whatever it looks like.
+const linkTools = () => vm.runInNewContext(read('routing.js') + read('link.js') + '\n({packLines, linkEnd, readLink, LinkProblem, LINK_LEVELS, checkSum, bytesToText, distance})', {TextEncoder, TextDecoder, URL});
+{
+  const {packLines, linkEnd, readLink, LinkProblem, LINK_LEVELS, checkSum, bytesToText} = linkTools();
+  // Metres from a point to a line, computed apart from the code that is checked. Beyond the date line the nearer turn counts.
+  const offLine = ([lat, lon], line) => {
+    const kx = 111319.49 * Math.cos(lat * Math.PI / 180), near = l => ((l - lon + 540) % 360 - 180) * kx, up = l => (l - lat) * 111319.49;
+    let best = Infinity;
+    for (let i = 0; i < Math.max(1, line.length - 1); i++) {
+      const a = line[i], b = line[i + 1] || a, x = near(a[1]), y = up(a[0]), dx = near(b[1]) - x, dy = up(b[0]) - y;
+      const t = Math.max(0, Math.min(1, -(x * dx + y * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(x + t * dx, y + t * dy));
+    }
+    return best;
+  };
+  let seed = 7;
+  const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const walk = (lat, lon, n, step = 1e-4) => {let way = chance() * 6; return Array.from({length: n}, () => {way += (chance() - .5) * .8; lat += Math.sin(way) * step; lon += Math.cos(way) * step; return [lat, (lon + 540) % 360 - 180]})};
+  const round = walk(49.55, 11.35, 700);
+  const cases = {
+    Runde: ['Müßiggang am Bach 🏃', [[...round, round[0]]]], Lücke: ['', [walk(49.5, 11.3, 200), walk(49.53, 11.31, 90), walk(49.54, 11.32, 1)]],
+    'langer Name': ['Ä'.repeat(80), [walk(49.5, 11.3, 50)]], 'zwei Punkte': ['x', [[[49.5, 11.3], [49.5, 11.30002]]]], 'ein Ort': ['x', [[[49.5, 11.3], [49.5, 11.3]]]],
+    Süden: ['S', [walk(-33.9, -70.6, 300)]], Datumsgrenze: ['D', [walk(-17, 179.999, 300, 3e-4)]], 'andere Richtung': ['D', [walk(-17, -179.999, 300, 3e-4)]], Norden: ['N', [walk(78.2, 15.6, 300)]], Äquator: ['A', [walk(0, 0, 400)]]
+  };
+  for (const [what, [name, lines]] of Object.entries(cases)) for (const most of LINK_LEVELS) for (const digits of [true, false]) {
+    const end = linkEnd(packLines(lines, name, most), digits), back = readLink(end);
+    assert.match(end, digits ? /^#t1\.\d+$/ : /^#t1-[0-9a-z]+$/);
+    assert.equal(back.name, name, what);
+    assert.equal(back.off, most);
+    assert.equal(back.lines.length, lines.length, what);
+    lines.forEach((line, i) => {
+      const far = Math.max(...line.map(p => offLine(p, back.lines[i])), ...back.lines[i].map(p => offLine(p, line)));
+      assert.ok(far <= most + .1, what + ': ' + far + ' m statt ' + most);
+      for (const at of [0, -1]) assert.ok(offLine(line.at(at), [back.lines[i].at(at)]) < most, what + ': Ende versetzt');
+    });
+    if (what === 'Runde') assert.deepEqual(plain(back.lines[0][0]), plain(back.lines[0].at(-1)));
+  }
+  // 43 km fit into a code whose cells can still be printed large enough, also with bends, hairpins or a noisy recording (user, 28.12.2026).
+  const qrcode = require('qrcode-generator'), noise = () => Math.sqrt(-2 * Math.log(chance())) * Math.cos(6.28318 * chance());
+  const marathon = (step, bend, metres) => {
+    let lat = 49.5, lon = 11.3, way = 0, turn = 0, off = [0, 0];
+    const f = Math.exp(-step / 60), g = Math.sqrt(1 - f * f);
+    return Array.from({length: Math.ceil(43400 / step) + 1}, () => {
+      turn = turn * .93 + (chance() - .5) * bend; way += turn;
+      lat += Math.sin(way) * step / 111319; lon += Math.cos(way) * step / 72300;
+      off = off.map(v => f * v + g * metres * noise());
+      return [lat + off[0] / 111319, lon + off[1] / 72300];
+    });
+  };
+  const hairpins = Array.from({length: 431}, (_, i) => [49.5 + i * 2e-4, 11.3 + i % 2 * .00138]);
+  for (const [what, line] of Object.entries({glatt: marathon(12, .1, 0), kurvig: marathon(12, .25, 0), 'GPS 3 m': marathon(3, .05, 3), 'GPS 6 m': marathon(3, .05, 6), 'GPS 6 m, kurvig': marathon(3, .12, 6), Serpentinen: hairpins})) {
+    const fits = LINK_LEVELS.find(most => {
+      try { const code = qrcode(25, 'L'), end = linkEnd(packLines([line], 'Mein erster Marathon im Fränkischen', most), true); code.addData('https://missingmile.de/#t1.', 'Byte'); code.addData(end.slice(4), 'Numeric'); code.make(); return true; } catch { return false; }
+    });
+    assert.ok(fits <= 28, what + ': 43 km erst mit ' + fits + ' m');
+  }
+  // Version 1 stays readable: a link printed today must open in years. Never change this line, add a version instead.
+  assert.deepEqual(plain(readLink('#t1-ox53ubvjhvx8asrc3zcbz9yn220ae9kmhqd9f3og9594o90akw7jfnjo')), {name: 'Müßige Runde', lines: [[[49.55, 11.35], [49.551, 11.352], [49.5525, 11.351]], [[49.554, 11.355], [49.555, 11.3575]]], off: 5});
+  // Whatever is cut off, mistyped or foreign is refused and never drawn.
+  const good = linkEnd(packLines(cases.Lücke[1], 'Test', 5), false), problem = (text, newer) => assert.throws(() => readLink(text), e => e instanceof LinkProblem && !!e.newer === !!newer, text.slice(0, 40));
+  for (let i = 1; i < good.length; i += 7) problem(good.slice(0, i));
+  for (let i = 4; i < good.length; i += 11) problem(good.slice(0, i) + (good[i] === 'a' ? 'b' : 'a') + good.slice(i + 1));
+  for (const text of ['#', '#start', '#17/49.5/11.3', '#t0-abc', '#t1-', '#t1.', '#t1.12ab', '#t1-äöü', '#%', '#t1-' + 'z'.repeat(30000), good + 'x', '#<script>']) problem(text);
+  problem('#t2-abc', true);
+  problem('#t17.123', true);
+  // Written by somebody else with a correct check sum: nonsense and endless lengths are refused as well.
+  for (let n = 0; n < 3000; n++) {
+    const body = Uint8Array.from({length: 1 + n % 60}, () => n % 3 ? Math.floor(chance() * 256) : Math.floor(chance() * 4)), sum = checkSum(body);
+    try {
+      const {name, lines} = readLink('#t1-' + bytesToText([sum >> 8, sum & 255, ...body], 36));
+      assert.ok(name.length <= 80 && lines.flat().length <= 20000 && lines.flat().every(([a, b]) => Math.abs(a) <= 90 && Math.abs(b) <= 180));
+    } catch (e) { assert.ok(e instanceof LinkProblem, e.stack); }
+  }
+  // Capitals and signs written in another way come from some programs.
+  assert.deepEqual(plain(readLink(good.toUpperCase().replace('#T1', '#t1'))), plain(readLink(good)));
+  const began = Date.now(), recording = walk(49.5, 11.3, 20000, 3e-5);
+  packLines([recording], 'x', 10);
+  assert.ok(Date.now() - began < 3000, 'Link braucht ' + (Date.now() - began) + ' ms');
+}
 // Clock changes in Germany: 29.03.2026 skips an hour, 25.10.2026 repeats one.
 const minutes = (iso, text, direction) => timeTo(Date.parse(iso), text, direction) / 60000;
 assert.equal(minutes('2026-03-29T01:30:00+01:00', '03:30', 1), 60);
@@ -293,7 +383,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

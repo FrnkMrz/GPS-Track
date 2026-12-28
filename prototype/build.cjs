@@ -1,8 +1,8 @@
-// Bundles the OpenFireMap base map into prototype/dist. The rest of the demo needs no build.
+// Bundles the OpenFireMap base map and the QR codes into prototype/dist. The rest of the demo needs no build.
 const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
 const at=file=>path.join(__dirname,file);
 Promise.all([
-  esbuild.build({entryPoints:{basemap:at('basemap/index.js')},alias:{leaflet:at('basemap/leaflet.cjs')},outdir:at('dist'),bundle:true,minify:true,format:'esm',target:'es2022',legalComments:'linked',metafile:true}),
+  esbuild.build({entryPoints:{basemap:at('basemap/index.js'),qr:at('basemap/qr.js')},alias:{leaflet:at('basemap/leaflet.cjs')},outdir:at('dist'),bundle:true,minify:true,format:'esm',target:'es2022',legalComments:'linked',metafile:true}),
   esbuild.build({entryPoints:[require.resolve('maplibre-gl/package.json').replace('package.json','dist/maplibre-gl-worker.mjs')],outfile:at('dist/maplibre-worker.mjs'),bundle:true,minify:true,format:'esm',target:'es2022',legalComments:'linked',metafile:true})
 ]).then(built=>{
   // Every package in the bundles travels with its full licence. A package without one stops the build.

@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..'),trial=process.argv[2]==='test',name=trial?'
 // Only files that git knows: a track lying around in the folder never gets online.
 const tracked=execFileSync('git',['ls-files','-z','prototype'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(f=>f.slice('prototype/'.length));
 const files=tracked.filter(f=>!/\.cjs$|(^|\/)README\.\w+$|^basemap\/(?!LICENSE)|^test-icons\//.test(f));
-const built=['basemap.js','basemap.css','maplibre-worker.mjs','LICENSE.txt','LICENSES.txt','TRADEMARKS.md.txt'].map(f=>'dist/'+f);
+const built=['basemap.js','basemap.css','qr.js','maplibre-worker.mjs','LICENSE.txt','LICENSES.txt','TRADEMARKS.md.txt'].map(f=>'dist/'+f);
 fs.rmSync(site,{recursive:true,force:true});
 for(const f of [...files,...built,...fs.readdirSync(path.join(__dirname,'dist')).filter(f=>f.endsWith('.LEGAL.txt')).map(f=>'dist/'+f)]){
   fs.mkdirSync(path.dirname(path.join(site,f)),{recursive:true});
