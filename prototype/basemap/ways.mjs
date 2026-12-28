@@ -22,15 +22,18 @@ const width=extra=>['interpolate',['exponential',1.4],['zoom'],...[12,14,17].fla
 const TRACK='#70511c',PATH='#5b4f66',FIRM='#7a6f86';
 const dark=['case',isTrack,TRACK,PATH],only=list=>['in',LOOK,['literal',list]];
 
-function layers(bridge){
-  const id=name=>MINE+(bridge?'-bridge-':'-')+name;
+// Open ways lie below the roads. Bridges and underpasses are drawn above what they cross, at the place the base map uses.
+const PLACES={'':'tracks',bridge:'bridge-paths',tunnel:'tunnel-paths'};
+function layers(place){
+  const id=name=>[MINE,place,name].filter(Boolean).join('-'),is=what=>['==',['get',what],true];
+  const here={'':['all',['!',is('bridge')],['!',is('tunnel')]],bridge:['all',is('bridge'),['!',is('tunnel')]],tunnel:is('tunnel')}[place];
   // Paths appear two steps later than tracks, as in the base map.
   const layer=(name,list,cap,paint)=>({id:id(name),type:'line',source:MINE,'source-layer':'ways',minzoom:12,
-    filter:['all',bridge?['==',['get','bridge'],true]:['!=',['get','bridge'],true],only(list),['step',['zoom'],isTrack,14,true]],
+    filter:['all',here,only(list),['step',['zoom'],isTrack,14,true]],
     layout:{'line-cap':cap,'line-join':'round'},
-    paint:{'line-opacity':['case',['==',['get','tunnel'],true],.45,1],...paint}});
+    paint:{'line-opacity':place==='tunnel'?.8:1,...paint}});
   return [
-    ...bridge?[]:[layer('edge',Object.keys(LOOKS),'butt',{'line-color':'#ffffff','line-width':width(3),'line-opacity':0})],
+    ...place?[]:[layer('edge',Object.keys(LOOKS),'butt',{'line-color':'#ffffff','line-width':width(3),'line-opacity':0})],
     layer('dashed',dashed,'butt',{'line-color':dark,'line-width':width(0),'line-dasharray':pick(k=>['literal',LOOKS[k][3]??[1,0]],['literal',[1,0]])}),
     layer('casing',['t1','t2'],'round',{'line-color':TRACK,'line-width':width(1.6)}),
     layer('solid',solid,'round',{'line-color':['match',LOOK,'t1','#e8c98a','t2','#d9bd86',FIRM],'line-width':width(0)})
@@ -66,7 +69,7 @@ export function drawWays(gl,{url,coverage}){
   const all=gl.getStyle().layers,after=id=>all[all.findIndex(l=>l.id===id)+1]?.id;
   const filters=new Map(all.filter(l=>BASE.includes(l.id)).map(l=>[l.id,l.filter]));
   gl.addSource(MINE,{type:'vector',url:'pmtiles://'+url});
-  for(const [bridge,place] of [[false,'tracks'],[true,'bridge-paths']])for(const layer of layers(bridge))gl.addLayer(layer,after(place));
+  for(const [place,above] of Object.entries(PLACES))for(const layer of layers(place))gl.addLayer(layer,after(above));
   let box=null;
   const look=()=>{
     // From afar there are no ways to draw, and the box would be far too large.
@@ -82,7 +85,7 @@ export function drawWays(gl,{url,coverage}){
   gl.on('moveend',look);
   return ()=>{
     gl.off('moveend',look);
-    for(const layer of [...layers(false),...layers(true)])gl.removeLayer(layer.id);
+    for(const layer of Object.keys(PLACES).flatMap(layers))gl.removeLayer(layer.id);
     gl.removeSource(MINE);
     for(const [id,own] of filters)gl.setFilter(id,own);
   };
