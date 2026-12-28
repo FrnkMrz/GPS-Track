@@ -34,6 +34,22 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 
 Eine Strecke ist eine Liste von Teilen. Jeder Teil ist aufgezeichnet, gezeichnet oder eine offene Lücke. So bleiben Messpunkte beim Bearbeiten erhalten, und die Karte kann Gemessenes und Ergänztes unterschiedlich zeigen.
 
+## Extensions: Zusatzdaten zur Grundkarte
+
+Die Grundkarte von OpenFireMap kennt bei kleinen Wegen nur „Feldweg“ und „Pfad“. Was OpenStreetMap darüber hinaus weiß, steht in einer zweiten Kartendatei, den **Extensions**. Die Pipeline von OpenFireMap baut sie, MissingMile und OpenFireMap nutzen sie gemeinsam. So sehen Wege in beiden Karten gleich aus.
+
+| Ebene | Inhalt | In MissingMile |
+| --- | --- | --- |
+| `ways` | Feldwege, Fuß- und Radwege, Pfade und Treppen mit Belag, Grad und Sichtbarkeit | gezeichnet (A23) |
+| `crossings` | Bahnübergänge mit Schranken und Lichtzeichen | noch nicht genutzt |
+| `limits` | Durchfahrtshöhen und Gewichtsgrenzen | noch nicht genutzt |
+
+- **Adresse:** `basemap/ways.json` auf dem Kartenserver nennt die aktuelle Datei `basemap/ways-….pmtiles`, ihren Datenstand und das abgedeckte Gebiet. Das `ways` im Namen stammt aus der Zeit, als nur Wege darin standen. Es bleibt, weil beide Projekte die Datei darunter laden.
+- **Gebiet:** Deutschland, Österreich, Schweiz, Liechtenstein und Luxemburg. Außerhalb davon oder bei einem Ausfall erscheinen die Wege der Grundkarte.
+- **Unbekannt ist nicht „nein“:** Fehlt eine Angabe in OpenStreetMap, fehlt sie auch hier. Die Karte darf daraus nichts ableiten.
+- **Einrasten:** Es nutzt weiterhin die Wege der Grundkarte. Die Extensions ändern nur das Aussehen.
+- **Code:** `basemap/ways.mjs` (Aussehen) und `basemap/index.js` (Laden).
+
 ## Fremde Dienste
 
 Alle werden zur Laufzeit im Browser geladen. Kein Schlüssel und kein Konto nötig.
@@ -41,6 +57,7 @@ Alle werden zur Laufzeit im Browser geladen. Kein Schlüssel und kein Konto nöt
 | Dienst | Wofür | Bei Ausfall |
 | --- | --- | --- |
 | OpenFireMap | Karte und Wege | OSM-Standardkarte, nur freies Zeichnen |
+| Extensions von OpenFireMap | Aussehen der Wege nach Zustand | Wege wie in der Grundkarte |
 | tile.openstreetmap.org | Ersatzkarte | Kein Hintergrund |
 | nominatim.openstreetmap.org | Ortssuche, erst nach „Suchen“ | Hinweis, Karte von Hand verschieben |
 | Bayerische Vermessungsverwaltung | Luftbild | Kein Luftbild |
