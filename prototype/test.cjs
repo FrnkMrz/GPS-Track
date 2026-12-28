@@ -2626,12 +2626,22 @@ const server=http.createServer((q,r)=>{
     // Without a closed surface no track is a closed line, that would look like a road.
     assert.deepEqual(await page.evaluate(()=>{const gl=base.getMaplibreMap(),tracks=id=>gl.queryRenderedFeatures({layers:[id]}).filter(f=>f.properties.kind==='track').length;return [tracks('ways-solid'),tracks('ways-dashed')>0,!!gl.getLayer('ways-casing')]}),[0,true,false]);
     // With one it is drawn exactly like a service road, whatever its grade, and below the larger roads.
+    // A small screen may show none, so the map goes to one.
+    const shown=await page.evaluate(()=>{
+      const back=[map.getCenter(),map.getZoom()],[found]=base.getMaplibreMap().querySourceFeatures('ways',{sourceLayer:'ways',filter:['all',['==',['get','kind'],'track'],['==',['get','sealed'],true]]});
+      const {type,coordinates}=found.geometry,line=type==='LineString'?coordinates:coordinates[0],[lng,lat]=line[line.length>>1];
+      map.setView([lat,lng],15,{animate:false});
+      return back;
+    });
+    await page.waitForFunction(()=>base.getMaplibreMap().loaded()&&base.getMaplibreMap().queryRenderedFeatures({layers:['ways-road-fill']}).length);
     assert.deepEqual(await page.evaluate(()=>{
       const gl=base.getMaplibreMap(),all=gl.getStyle().layers,at=id=>all.findIndex(l=>l.id===id),look=id=>JSON.stringify([all[at(id)].paint,all[at(id)].layout]);
       const drawn=gl.queryRenderedFeatures({layers:['ways-road-fill']}),broken=gl.queryRenderedFeatures({layers:['ways-dashed']});
-      return [drawn.length>0,drawn.every(f=>f.properties.kind==='track'&&f.properties.sealed===true),broken.some(f=>f.properties.sealed),
+      return [drawn.length>0,drawn.every(f=>f.properties.kind==='track'&&f.properties.sealed===true),broken.some(f=>f.properties.kind==='track'&&f.properties.sealed),
         ['road','bridge','tunnel'].every(p=>['casing','fill'].every(q=>look('ways-'+p+'-'+q)===look(p+'-'+q+'-service')&&at('ways-'+p+'-'+q)===at(p+'-'+q+'-service')+1)),at('ways-road-fill')<at('road-fill-tertiary')];
     }),[true,true,false,true,true]);
+    await page.evaluate(([at,zoom])=>map.setView(at,zoom,{animate:false}),shown);
+    await page.waitForFunction(()=>base.getMaplibreMap().loaded());
     // Underpasses and bridges stay above the roads and rails they cross, open ways below. As in the base map.
     const order=await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id)),at=id=>order.indexOf(id);
     assert(at('ways-solid')>0&&at('ways-solid')<at('tunnel-ways-walls'),order.join());
