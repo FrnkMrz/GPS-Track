@@ -25,9 +25,9 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 | Dunkle Flächen (`#20242f`) | Negativ Farbe | Linie `#ffffff`, Punkt `#ff7fb8` | `Wegpunkt-Negativ.svg` / `MissingMile-negativ.svg` |
 | Browser-Tab (SVG, primär) | Mikro-Signet adaptiv | Hell `#20242f` / `#d6006e`, Dark Mode `#ffffff` / `#ff7fb8`, Strich `16`, Punkt `r=13` | `prototype/favicon.svg` (`prefers-color-scheme: dark`) |
 | Browser-Tab (PNG-Fallback) | Dunkle Kachel (`rx=24`) | Kachel `#20242f`, Linie `#ffffff`, Punkt `#ff7fb8` (kontrastreich auf hellen *und* dunklen Tableisten) | `prototype/favicon-32.png` (`32 × 32 px`) |
-| iOS Homescreen | Randloses Quadrat (`rx=0`) | Fläche `#20242f`, Signet `scale(0.8)` in `#ffffff` / `#ff7fb8` | `prototype/apple-touch-icon.png` (`180 × 180 px`) |
-| App-Icon | Randlos wie iOS | Fläche `#20242f`, Signet in Weiß und Pink | `prototype/icons/app-192.png` und `app-512.png` |
-| Android Maskable | Sicherheitskreis `r ≤ 40` | Fläche `#20242f`, Signet `translate(17 18.4) scale(0.66)` | `prototype/icons/maskable-512.png` in `prototype/manifest.webmanifest` |
+| iOS Homescreen | Randloses Quadrat (`rx=0`) | Fläche `#ffffff`, Signet `scale(0.8)` in `#20242f` / `#d6006e` (Nutzerwunsch vom 28.12.2026) | `prototype/apple-touch-icon.png` (`180 × 180 px`) |
+| App-Icon | Randlos wie iOS | Fläche `#ffffff`, Signet in Dunkel und Pink wie iOS | `prototype/icons/app-192.png` und `app-512.png` |
+| Android Maskable | Sicherheitskreis `r ≤ 40` | Fläche `#ffffff`, Signet `translate(17 18.4) scale(0.66)` | `prototype/icons/maskable-512.png` in `prototype/manifest.webmanifest` |
 
 ### Regeln für den Logo-Einsatz
 
@@ -50,7 +50,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 | Formular-Label | `#3d4250` | Feldbezeichnungen (`.field`), Beschreibung in gewählter `.pick`-Karte | `10,1 : 1` auf Weiß (`7,5 : 1` auf `--active`) | Fettschnitt `600` |
 | Aufgezeichnet | `#3a45d6` | Gemessene GPS-Strecke, Messpunkt-Anker, `:focus-visible`-Rahmen, Links | `7,0 : 1` auf Weiß | Durchgezogene Linie (`7 px` auf `11 px` Weiß) |
 | Ergänzt (Weg / Frei) | `#d6006e` | Berechnete Wege, freie Querung, Signet-Punkt, Griff, `#added`, Regler | `5,1 : 1` auf Weiß | Am Weg: `1,5 px` weißer Innenkern · Frei: gestrichelt (`10 8`) |
-| Akzent auf Dunkel | `#ff7fb8` | Signet-Punkt auf `#20242f` (App-Icon, Dark-Mode-Favicon) | `6,6 : 1` auf `#20242f` | Freistehender Kreis |
+| Akzent auf Dunkel | `#ff7fb8` | Signet-Punkt auf `#20242f` (Dark-Mode-Favicon, PNG-Fallback) | `6,6 : 1` auf `#20242f` | Freistehender Kreis |
 | Start / Erledigt | `#1d6b4f` | Start-Anker (`22 px`), positive Statushinweise | `6,4 : 1` auf Weiß | Weißes Dreieck (Startrichtung) |
 | Stopp / Fehler | `#b3261e` | Stopp-Anker (`22 px`), Fehlermeldungen (`p.error`) | `6,5 : 1` auf Weiß | Weißes Quadrat (Stopp) bzw. Fehlertext am Feld |
 | Achtung / Warnung | `#8a5200` | Plausibilitätswarnungen | `5,8 : 1` auf Weiß | Immer mit erklärendem Text |
