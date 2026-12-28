@@ -186,16 +186,6 @@ function strokes(p){
     to<last&&last>from&&{line:p.line.slice(-2),kind:'free'}
   ].filter(Boolean);
 }
-// Shape as well as colour: recorded is solid, added has a light core, free is dashed.
-const colors={recorded:'#3a45d6',added:'#d6006e',free:'#d6006e'};
-function draw({line,kind}){
-  const stroke=(color,weight,dashArray=null)=>L.polyline(line,{interactive:false,color,weight,smoothFactor:0,dashArray,kind}).addTo(drawing);
-  // An open gap is no way, only a hint where one is missing.
-  if(kind==='gap'){stroke('white',7);return stroke('#5a6170',3,'2 9')}
-  stroke('white',11);
-  stroke(colors[kind],7,kind==='free'?'10 8':null);
-  if(kind==='added')stroke('white',1.5);
-}
 // Point halfway along a line, and the index of the node before it.
 function middle(line){
   const steps=line.slice(1).map((p,i)=>distance(line[i],p));
@@ -284,6 +274,7 @@ function closeGap(j,straight=false){
   });
 }
 map.on('zoomend',showHandles);
+map.on('moveend',redrawTrack);
 // Without a new position the line stays exactly as it is.
 function insertAnchor(j,point){
   const {line,free}=parts[j];
@@ -377,6 +368,7 @@ function render(message,pick=null){
   $('cutPanel').hidden=true;
   $('tools').hidden=false;
   drawing.clearLayers();
+  drawTrack(parts);
   let length=0,added=0;
   for(const p of parts){
     if(p.line.length<2)continue;
@@ -384,7 +376,6 @@ function render(message,pick=null){
       const part=lineLength(s.line);
       if(s.kind!=='gap')length+=part;
       if(s.kind!=='recorded'&&s.kind!=='gap')added+=part;
-      draw(s);
     }
   }
   let shown=0;
@@ -781,7 +772,7 @@ $('lay').onclick=()=>{
     handles.clearLayers();
     // The old line lies below and shows where the two differ.
     for(const line of lines)drawGone(line);
-    for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
+    drawTrack(next);
     symbol(next[0].line[0],'start');
     symbol(next.at(-1).line.at(-1),'stop');
     $('km').textContent=km(trackLength(next));
@@ -806,7 +797,7 @@ function showRange(){
   handles.clearLayers();
   const all=cutSpots(parts),index=([j,k])=>all.findIndex(s=>s[0]===j&&s[1]===k);
   if(set)drawGone(all.slice(index(a),index(b)+1).map(([j,k])=>parts[j].line[k]));
-  for(const p of set?next:parts)if(p.line.length>1&&!(set&&isNew(p)))for(const s of strokes(p))draw(s);
+  drawTrack(set?next.filter(p=>!isNew(p)):parts);
   symbol(parts[0].line[0],'start');
   symbol(parts.at(-1).line.at(-1),'stop');
   if(set)symbol(from,'recorded last');
@@ -835,7 +826,7 @@ function showCut(){
   const all=cutSpots(parts),here=all.findIndex(([a,b])=>a===j&&b===k);
   const gone=(start?all.slice(0,here+1):all.slice(here)).map(([j,k])=>parts[j].line[k]);
   drawGone(gone);
-  for(const p of next)if(p.line.length>1)for(const s of strokes(p))draw(s);
+  drawTrack(next);
   symbol(start?parts.at(-1).line.at(-1):parts[0].line[0],start?'stop':'start');
   symbol(point,(start?'start':'stop')+' last');
   const when=timeAt(point),name=start?when?say`Neuer Start um ${when}`:say`Neuer Start`:when?say`Neues Ende um ${when}`:say`Neues Ende`;

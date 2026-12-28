@@ -2070,6 +2070,45 @@ const server=http.createServer((q,r)=>{
     assert.match(await hint(),/^Start ausgewählt/);
     await page.evaluate(()=>{dirty=false;reset([])});
   }
+  // A24: arrows along the track, and two lines side by side where it goes back on the same way.
+  {
+    const view=(at,zoom)=>page.evaluate(([at,zoom])=>map.setView(at,zoom,{animate:false}),[at,zoom]);
+    // How far the drawn lines lie beside the way they belong to, in pixels, and to which side of the walk.
+    const seen=()=>page.evaluate(()=>{
+      const heads=shownTrack.layers.find(l=>l.options.arrows)?.getLatLngs()??[],px=p=>map.latLngToContainerPoint(p);
+      return {
+        thin:shownTrack.layers.some(l=>!l.options.arrows&&l.options.weight===4.4),
+        plain:shownTrack.layers.filter(l=>!l.options.arrows).length,
+        heads:heads.map(([h])=>{const [a,tip,b]=h.map(px);return {y:(a.y+b.y)/2,x:tip.x,dx:tip.x-(a.x+b.x)/2,dy:tip.y-(a.y+b.y)/2}})
+      };
+    });
+    const set=lines=>page.evaluate(lines=>{dirty=false;reset([]);commitParts(lines.map((line,i)=>({line,free:true})))},lines);
+    const A=[49.555,11.352],B=[49.555,11.366],C=[49.558,11.366],D=[49.558,11.359],E=[49.552,11.359];
+    // There and back: two lines, the way east below the way west, each with arrows of its own.
+    await view([49.555,11.359],16);
+    await set([[A],[A,B],[B,A]]);
+    const saved=await page.evaluate(()=>JSON.stringify([parts,trackLength(parts)]));
+    const both=await seen(),y=await page.evaluate(p=>map.latLngToContainerPoint(p).y,A);
+    const east=both.heads.filter(h=>h.dx>0),west=both.heads.filter(h=>h.dx<0);
+    assert(both.thin&&east.length>1&&west.length>1,JSON.stringify(both));
+    assert(east.every(h=>h.y>y+2&&h.y<y+4)&&west.every(h=>h.y<y-2&&h.y>y-4),JSON.stringify([y,both.heads]));
+    // Another zoom level and a place outside the view are drawn anew, the track itself stays.
+    await view(B,18);
+    const close=await seen(),at=await page.evaluate(p=>map.latLngToContainerPoint(p).y,A);
+    assert(close.heads.length>1&&close.heads.every(h=>Math.abs(Math.abs(h.y-at)-2.9)<1),JSON.stringify([at,close.heads]));
+    await view(A,18);
+    assert((await seen()).heads.some(h=>h.x>0&&h.x<width));
+    assert.equal(await page.evaluate(()=>JSON.stringify([parts,trackLength(parts)])),saved);
+    // A crossing stays one line, and so does the same way walked twice in one direction.
+    await view([49.555,11.359],15);
+    await set([[A],[A,B],[B,C],[C,D],[D,E]]);
+    const cross=await seen();
+    assert.deepEqual([cross.thin,cross.plain],[false,8]);
+    assert(cross.heads.length>2);
+    await set([[A],[A,B],[B,C],[C,A],[A,B]]);
+    assert.equal((await seen()).thin,false);
+    await page.evaluate(()=>{dirty=false;reset([])});
+  }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();
@@ -2836,6 +2875,8 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
+    // The controls stand above the credits, whose new height arrives a moment after the resize. On a busy computer that takes longer.
+    await page.waitForFunction(()=>document.body.style.getPropertyValue('--credit')===credit.offsetHeight+'px'&&map.getSize().x===$('map').offsetWidth);
     for(const cut of ['','Profil','Ende','cut','replace']){
     if(cut==='Profil'){
       await page.evaluate(()=>$('profile').click());
