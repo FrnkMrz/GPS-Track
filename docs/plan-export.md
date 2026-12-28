@@ -99,7 +99,7 @@ Beispiel mit erfundener Runde. Karte, Länge, Höhenmeter und Profil sind echt b
 [Beispielblatt](bilder/blatt-beispiel.png), [Speichermenü breit](bilder/blatt-menue-1200.png), [Vorschau auf dem Handy](bilder/blatt-375.png)
 
 - Das Speichermenü bietet **PDF** und **Bild** an. Der QR-Code kam mit Schritt 5 dazu (Abschnitt 5).
-- Die Karte zeichnet eine eigene, unsichtbare OpenFireMap in Druckqualität. Außerhalb ihres Gebiets oder bei einem Ausfall kommen OSM-Kacheln aufs Blatt, mit passender Quellenangabe.
+- Die Karte zeichnet eine eigene, unsichtbare OpenFireMap in Druckqualität. Sie wird für jedes weitere Blatt wiederverwendet, weil Browser nur 16 solcher Karten je Besuch erlauben und danach die älteste wegnehmen, also die auf dem Bildschirm. Außerhalb ihres Gebiets oder bei einem Ausfall kommen OSM-Kacheln aufs Blatt, mit passender Quellenangabe.
 - Das Luftbild steht unter CC BY 4.0 und darf mit Quellenangabe und dem Hinweis „Farben verändert“ aufs Blatt.
 - „Aufgezeichneter Lauf“ steht nur bei gemessenen Zeiten. Von Hand eingetragene Zeiten sind als solche benannt. Eine geöffnete Datei ohne Zeiten heißt „Strecke“, weil offen ist, ob sie geplant war.
 - Dauer und Tempo rechnen ohne Pausen und Lücken. Ab einer Minute steht die Unterbrechung dabei.
