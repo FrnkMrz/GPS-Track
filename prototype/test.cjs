@@ -130,7 +130,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz Deutsch · km.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz Deutsch · km \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz DEEN kmmi.*OpenStreetMap.*OpenFireMap.*Protomaps/:/^Impressum Datenschutz DEEN kmmi \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -2845,13 +2845,14 @@ const server=http.createServer((q,r)=>{
   const size=page.viewportSize();
   const german=async()=>page.evaluate(()=>[...[...document.querySelectorAll('header,main,dialog[open]')].map(e=>e.innerText),...[...document.querySelectorAll('[aria-label],[title]')].filter(e=>!e.closest('.leaflet-control-attribution')).map(e=>e.ariaLabel+' '+e.title)].join('\n').split('\n').filter(l=>/[äöüß„]|\\b(Punkt|Strecke|Weg|Start und)\\b/.test(l)&&!/Bayerische|© Daten/.test(l)));
   const view=async(language,units,key)=>{
-    // The map rewrites its credits while it loads. The button in there is a new one then, and a press may miss it.
-    for(let n=0;n<5&&!await page.evaluate(()=>$('viewDialog').open);n++){
-      if(key)await page.locator('#view').press('Enter');else await page.click('#view');
-      await page.waitForFunction(()=>$('viewDialog').open,null,{timeout:1000}).catch(()=>{});
+    for(const [name,value] of [['language',language],['units',units]]){
+      const button=page.locator('.legal [data-'+name+'='+value+']');
+      // The map rewrites its credits while it loads. The button in there is a new one then, and a press may miss it.
+      for(let n=0;n<5&&await button.getAttribute('aria-pressed')!=='true';n++){
+        if(key)await button.press('Enter');else await button.click();
+        await page.waitForTimeout(50);
+      }
     }
-    await page.locator('#viewForm input[value='+language+']').check();
-    await page.locator('#viewForm input[value='+units+']').check();
   };
   const recorded=(a,b,from)=>'<trkseg>'+Array.from({length:9},(_,i)=>'<trkpt lat="'+(a[0]+(b[0]-a[0])*i/8)+'" lon="'+(a[1]+(b[1]-a[1])*i/8)+'"><time>'+new Date(from+i*30000).toISOString()+'</time></trkpt>').join('')+'</trkseg>';
   const t0=Date.UTC(2026,11,26,8);
@@ -2861,11 +2862,35 @@ const server=http.createServer((q,r)=>{
   const same=await page.evaluate(()=>{window.kept=parts;return localStorage.length});
   assert.equal(same,0);
   await view('en','mi');
+  // A05: the label of the gap covers no point, also not the end of a short piece behind it.
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.anchor')].filter(e=>{const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !e.contains(hit)}).map(e=>e.ariaLabel)),[]);
   assert.deepEqual(await checked(),[]);
   assert.deepEqual(await german(),[]);
-  await page.locator('#viewForm input[value=mi]').press('Enter');
-  await page.waitForFunction(()=>document.activeElement.id==='view');
-  assert.deepEqual(await page.evaluate(()=>[$('viewDialog').open,document.activeElement.id,document.documentElement.lang,parts===kept,$('view').textContent,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),[false,'view','en',true,'English · mi',{language:'en',units:'mi'}]);
+  const chosen=()=>page.evaluate(()=>[...document.querySelectorAll('.choice [aria-pressed=true]')].map(e=>e.textContent));
+  assert.deepEqual(await page.evaluate(()=>[document.activeElement.dataset.units,document.documentElement.lang,parts===kept,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),['mi','en',true,{language:'en',units:'mi'}]);
+  assert.deepEqual(await chosen(),['EN','mi']);
+  // Both switches are readable and big enough everywhere, overlap nothing, and the chosen half stands out.
+  for(const [w,h] of [[320,256],[320,568],[375,667],[667,375],[1280,800]]){
+    await page.setViewportSize({width:w,height:h});
+    await page.waitForFunction(()=>map.getSize().x===$('map').offsetWidth&&map.getSize().y===$('map').offsetHeight);
+    assert.deepEqual(await page.evaluate(()=>{
+      // The lowest screens scroll.
+      credit.scrollIntoView({block:'end'});
+      const line=credit.getBoundingClientRect(),all=[...credit.querySelectorAll('a,button')].filter(e=>e.offsetWidth),bad=[];
+      // A link that breaks into a second line has a box for each.
+      const boxes=all.flatMap(e=>[...e.getClientRects()].map(r=>[e.textContent,r]));
+      for(const e of credit.querySelectorAll('.choice button')){
+        const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+        if(b.width<30||b.height<24||e.scrollWidth>e.offsetWidth||b.left<0||b.right>innerWidth||b.top<line.top||b.bottom>line.bottom||hit!==e)bad.push(e.textContent);
+      }
+      const look=v=>getComputedStyle(credit.querySelector('[data-units='+v+']')).backgroundColor;
+      if(look('mi')!=='rgb(32, 36, 47)'||look('km')!=='rgb(255, 255, 255)')bad.push(look('mi')+look('km'));
+      boxes.forEach(([a,x],i)=>{for(const [b,y] of boxes.slice(i+1))if(x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1)bad.push(a+' × '+b)});
+      return bad;
+    }),[],w+'x'+h);
+  }
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.setViewportSize(size);
   assert.deepEqual(await page.evaluate(()=>fixedTexts.map(([t])=>t).filter(t=>!(t in ENGLISH))),['MissingMile','km','Mapzen Terrain Tiles','Mapzen Terrain Tiles']);
   assert.match(await page.textContent('.summary'),/ROUTE\s*t\.gpx\s*\d\.\d\d mi/);
   assert.match(await page.textContent('.gap'),/^Gap (\d\.\d\d mi|\d+ ft)$/);
@@ -2901,7 +2926,6 @@ const server=http.createServer((q,r)=>{
   // The credit is written anew once the map is there.
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
-  await page.click('#viewForm button');
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
   for(const bad of ['{','null','{"language":"fr","units":3}']){
     await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
@@ -3320,7 +3344,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await page.evaluate(()=>{const c=getComputedStyle(document.querySelector('header'));return [c.position,c.backgroundColor]}),['sticky','rgb(255, 255, 255)']);
     const lowest=s=>page.evaluate(s=>Math.max(...[...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().bottom)),s);
     assert.equal(await lowest('#map'),852);
-    assert(await lowest('.leaflet-control-attribution a,#view')<=852-bar+3);
+    assert(await lowest('.leaflet-control-attribution a,.choice button')<=852-bar+3);
     // Only the inset changes here, not the text of the credit. The controls must follow all the same.
     const clear=()=>page.waitForFunction(()=>{const top=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top;return ['.dock','.zoom'].every(s=>document.querySelector(s).getBoundingClientRect().bottom<=top)},null,{timeout:3000});
     await clear();
@@ -3358,7 +3382,7 @@ const server=http.createServer((q,r)=>{
     // Fonts differ from phone to phone. The five buttons also fit into two rows with much wider letters.
     if(cut==='Ende')assert(await page.evaluate(()=>{const row=document.querySelector('.point');row.style.letterSpacing='1.5px';const b=[...row.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());row.style.letterSpacing='';return b.length===5&&new Set(b.map(x=>x.top)).size<=2&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.height<=48)}),w+'x'+h+' breite Schrift');
     assert.deepEqual(await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&e.id!=='view'&&e.id!=='profile').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
+      const boxes=[...document.querySelectorAll('header button,main button,#cutAt,#cutTo,#hint,.summary,.leaflet-control-attribution')].filter(e=>e.offsetWidth&&!e.closest('.leaflet-control-attribution button')&&e.id!=='profile').map(e=>[e.id||e.className,e.getBoundingClientRect()]);
       return boxes.flatMap(([a,p],i)=>[...boxes.slice(i+1).filter(([,q])=>p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1).map(([b])=>a+' / '+b),...(p.left<-1||p.right>innerWidth+1?[a+' seitlich abgeschnitten '+p.left+' bis '+p.right+' von '+innerWidth]:[])]);
     }),[],w+'x'+h+' '+cut);
     if(cut==='Profil')await page.evaluate(()=>$('profileClose').click());
@@ -3372,11 +3396,11 @@ const server=http.createServer((q,r)=>{
   await page.close();
  };
  // A15: without a choice the page follows the browser.
- for(const [locale,...expected] of [['en-US','en','mi','English · mi'],['sv-SE','en','km','English · km'],['de-AT','de','km','Deutsch · km']]){
+ for(const [locale,...expected] of [['en-US','en','mi','EN · mi'],['sv-SE','en','km','EN · km'],['de-AT','de','km','DE · km']]){
   const guest=await browser.newPage({locale});
   await guest.route(u=>!u.href.startsWith(home),r=>r.abort());
   await guest.goto(home);
-  assert.deepEqual(await guest.evaluate(()=>[document.documentElement.lang,units,$('view').textContent,localStorage.length]),[...expected,0],locale);
+  assert.deepEqual(await guest.evaluate(()=>[document.documentElement.lang,units,[...document.querySelectorAll('.choice [aria-pressed=true]')].map(e=>e.textContent).join(' · '),localStorage.length]),[...expected,0],locale);
   await guest.close();
  }
  // A21: a link opens on arrival, a broken one leaves the choice standing with a reason.

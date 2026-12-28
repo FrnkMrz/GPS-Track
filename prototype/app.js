@@ -23,13 +23,14 @@ function home(){
 const MAX_ZOOM=20;
 const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:MAX_ZOOM});
 home();
-// Language and units stand beside the legal links: rarely needed, but always at the same place.
+// Language and units stand beside the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is filled.
+const choice=(name,chosen,label,values)=>'<span class="choice" role="group" aria-label="'+label+'">'+values.map(([value,short,long])=>'<button type="button" data-'+name+'="'+value+'" aria-pressed="'+(value===chosen)+'" aria-label="'+short+', '+long+'" title="'+long+'"'+(name==='language'?' lang="'+value+'"':'')+'>'+short+'</button>').join('')+'</span>';
 let osmCredit=null;
 function showCredit(){
-  const control=map.attributionControl,page=language==='de'?'':'#en',name=(language==='de'?'Deutsch':'English')+' · '+units;
+  const control=map.attributionControl,page=language==='de'?'':'#en';
   if(osmCredit)control.removeAttribution(osmCredit);
   osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
-  control.setPrefix('<span class="legal"><a href="impressum/'+page+'" target="_blank">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank">'+say`Datenschutz`+'</a> <button type="button" id="view" aria-label="'+name+', '+say`Sprache und Einheiten ändern`+'">'+name+'</button></span>').addAttribution(osmCredit);
+  control.setPrefix('<span class="legal"><a href="impressum/'+page+'" target="_blank">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank">'+say`Datenschutz`+'</a> '+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+'</span>').addAttribution(osmCredit);
 }
 translatePage();
 showCredit();
@@ -254,10 +255,14 @@ function showHandles(){
 function showGap(p,j){
   const [a,b]=p.line,length=map.distance(a,b),text=say`Lücke ${length>=perUnit()/(units==='mi'?10:1)?far(length):near(units==='mi'?length:Math.round(length/10)*10)}`;
   // Above a short gap, clear of the points at both ends, so that they can be seen and reached.
-  const [p1,p2]=[a,b].map(q=>map.latLngToContainerPoint(q)),short=p1.distanceTo(p2)<170;
+  const [p1,p2]=[a,b].map(q=>map.latLngToContainerPoint(q)),short=p1.distanceTo(p2)<170,half=Math.abs(p1.y-p2.y)/2;
+  // Below it if another point lies there and the place below is free.
+  const middle=p1.add(p2).divideBy(2),ends=parts.flatMap(q=>[q.line[0],q.line.at(-1)]).map(q=>map.latLngToContainerPoint(q));
+  const taken=top=>ends.some(q=>Math.abs(q.x-middle.x)<82&&q.y>middle.y-top-22&&q.y<middle.y-top+66&&q.distanceTo(p1)>1&&q.distanceTo(p2)>1);
+  const above=half+58,below=-half-14;
   const marker=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{
     bubblingMouseEvents:false,autoPanOnFocus:false,title:say`${text} schließen`,zIndexOffset:500,
-    icon:L.divIcon({className:'gap',html:'<span>'+text+'</span>',iconSize:[120,44],iconAnchor:[60,short?Math.abs(p1.y-p2.y)/2+58:22]})
+    icon:L.divIcon({className:'gap',html:'<span>'+text+'</span>',iconSize:[120,44],iconAnchor:[60,!short?22:taken(above)&&!taken(below)?below:above]})
   }).addTo(handles);
   onPress(marker,()=>closeGap(j));
 }
@@ -1063,7 +1068,7 @@ for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventLis
   if(e.dataTransfer.files.length>1)return render(say`Bitte nur eine Datei auf einmal öffnen.`);
   if(e.dataTransfer.files[0])openTrack(e.dataTransfer.files[0]);
 });
-// Opened from the credit line, which is written anew with every change.
+// Chosen in the credit line, which is written anew with every change.
 credit.addEventListener('click',e=>{
   if(e.target.closest('#sources')){
     // The line is written anew below. Without its old place in the page the tap would count as one on the map.
@@ -1072,21 +1077,17 @@ credit.addEventListener('click',e=>{
     showAerialCredit();
     $('sources').focus();
   }
-  if(!e.target.closest('#view'))return;
-  $('viewForm').elements.language.value=language;
-  $('viewForm').elements.units.value=units;
-  $('viewDialog').showModal();
-});
-$('viewForm').onchange=()=>{
-  language=$('viewForm').elements.language.value;
-  units=$('viewForm').elements.units.value;
+  const pressed=e.target.closest('.choice button');
+  if(!pressed)return;
+  e.stopPropagation();
+  const [name,value]=Object.entries(pressed.dataset)[0];
+  if(name==='language')language=value;else units=value;
   try{localStorage.setItem(VIEW_KEY,JSON.stringify({language,units}))}catch{}
   translatePage();
   showCredit();
   showAerialCredit();
   render(cutting?nothingCut():undefined);
-};
-$('viewForm').onsubmit=e=>{e.preventDefault();$('viewDialog').close()};
-$('viewDialog').onclose=()=>credit.querySelector('#view').focus();
+  credit.querySelector('[data-'+name+'='+value+']').focus();
+});
 render();
 startBackground();
