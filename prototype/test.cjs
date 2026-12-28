@@ -2171,6 +2171,29 @@ const server=http.createServer((q,r)=>{
     assert.equal((await seen()).thin,false);
     await page.evaluate(()=>{dirty=false;reset([])});
   }
+  // A02: on wide screens the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
+  {
+    const old=page.viewportSize();
+    for(const [w,h,inside] of [[1240,700,true],[1600,900,true],[1239,700,false],[1300,620,false]])for(const update of [false,true]){
+      await page.setViewportSize({width:w,height:h});
+      const got=await page.evaluate(update=>{
+        dirty=false;reset([]);
+        commitParts([{line:[[49.555,11.35]],free:true},{line:[[49.555,11.35],[49.555,11.36]],free:true}]);
+        const keep=['km','points','added'].map(id=>[id,$(id).textContent,$(id).hidden]);
+        $('km').textContent='188,88';$('points').textContent='188 Punkte';$('added').textContent='davon ergänzt 88,88 km';$('added').hidden=false;$('profile').hidden=false;$('update').hidden=!update;
+        const box=e=>e.getBoundingClientRect(),own=[...document.querySelectorAll('.summary>:not(small)')].map(box),head=box(document.querySelector('header'));
+        const others=[...document.querySelectorAll('.brand,header>button,header .group,#update')].filter(e=>e.offsetWidth).map(box);
+        const free=own.every(a=>others.every(b=>a.right+8<=b.left||a.left>=b.right+8||a.bottom<=b.top||a.top>=b.bottom)),within=own.every(a=>a.top>=head.top&&a.bottom<=head.bottom);
+        const hit=box($('profile')),reached=document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)?.closest('button')?.id;
+        for(const [id,text,hidden] of keep){$(id).textContent=text;$(id).hidden=hidden}
+        $('update').hidden=true;
+        return [within,free,reached,hit.height>=44];
+      },update);
+      assert.deepEqual(got,[inside,true,'profile',true],[w,h,update].join());
+    }
+    await page.setViewportSize(old);
+    await page.evaluate(()=>{dirty=false;reset([])});
+  }
   // A10: every format opens again with the same way, gap, times, heights and values, as far as it can hold them.
   {
     const at=s=>new Date(Date.UTC(2026,11,26,22,59,30)+s*1000).toISOString();

@@ -280,3 +280,12 @@ html[lang=en] .dropping main::after{content:'Drop the file here'}
 #sheetPreview{display:block;width:auto;max-width:100%;max-height:calc(100dvh - 260px);min-height:120px;margin:auto;border:1px solid #c9c7c2}
 #sheetNote:empty{display:none}
 #sheetDownload,#sheetClose{border:1.5px solid #8a909c;height:48px}
+/* A02: with enough room the track stands in the header, between the name and the buttons. The map stays free. */
+@media(min-width:1240px) and (min-height:621px){
+.summary{display:flex;align-items:center;gap:14px;height:52px;padding:0;top:auto;bottom:calc(100% + 10px);left:calc(50% - 60px);transform:translateX(-50%);white-space:nowrap;background:none;box-shadow:none}
+/* The line about a new version lies between header and map. */
+body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
+.summary small{display:none}
+.summary div,#added{margin:0}
+#profile{margin:0;padding:0 15px;font-size:14px;border:1px solid #e0dfdc}
+}
