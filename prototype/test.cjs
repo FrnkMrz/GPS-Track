@@ -6,6 +6,7 @@ const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
 const http=require('node:http'),path=require('node:path');
 const fs=require('node:fs');
+const jsqr=fs.readFileSync(require.resolve('jsqr'),'utf8');
 const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==','base64');
 const gpx=points=>({name:'test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+points.map(([a,b])=>'<trkpt lat="'+a+'" lon="'+b+'"/>').join('')+'</trkseg></trk></gpx>')});
@@ -2791,6 +2792,183 @@ const server=http.createServer((q,r)=>{
     assert.equal(await page.evaluate(()=>{release=realRelease;return !window.wayWaitEnded}),true);
     await page.evaluate(()=>{canPass=realPass;delete navigator.share;dirty=false});
   }
+  // A21: the way as a link and as a QR code. What the page shows is read back by a program that was not written here.
+  {
+    // The module hands itself over to whoever asks for it, here the page.
+    await page.evaluate('(()=>{const module={exports:{}},exports=module.exports;'+jsqr+';window.jsQR=module.exports.default||module.exports})()');
+    await page.evaluate(()=>{window.realPass=canPass;canPass=()=>false;dirty=false});
+    const say=()=>page.textContent('#saveNote'),box=()=>page.locator('#code').isChecked();
+    // A recording: off, also as a route without times. The hint stands beside the choice.
+    await page.click('#save');
+    await page.selectOption('#format','gpx');
+    assert(await page.isHidden('#codeOption')&&await page.isHidden('#codeInfo'));
+    await page.selectOption('#format','pdf');
+    assert(await page.isVisible('#codeOption'));
+    assert.match(await page.textContent('#codeInfo'),/kennt damit den genauen Weg, oft auch deinen Wohnort/);
+    await page.locator('input[value=activity]').check();
+    assert.equal(await box(),false);
+    await page.locator('input[value=course]').check();
+    assert.equal(await box(),false);
+    await page.click('#cancelSave');
+    // Planned here: on, but not for a run with times. Whoever has decided is not overruled.
+    // Drawn without the ways, which are missing on the replacement maps.
+    await page.evaluate(()=>{dirty=false;const line=Array.from({length:60},(_,i)=>[49.545+i*2e-4,11.35+Math.sin(i/6)*.002]);reset([{line:[line[0]]},{line}])});
+    await page.click('#save');
+    await page.selectOption('#format','pdf');
+    assert.equal(await box(),true);
+    await page.locator('input[value=activity]').check();
+    assert.equal(await box(),false);
+    await page.locator('input[value=course]').check();
+    assert.equal(await box(),true);
+    await page.evaluate(axe);
+    assert.deepEqual(await checked(),[]);
+    assert(await page.evaluate(()=>{const d=$('saveDialog');return d.scrollWidth<=d.clientWidth}));
+    await page.fill('#trackName','Müßige Runde');
+    const [file]=await Promise.all([page.waitForEvent('download'),page.click('#download')]),pdf=fs.readFileSync(await file.path()),text=pdf.toString('latin1');
+    // In the PDF the code can be clicked, and it survives being a JPEG.
+    const url=/\/URI\((https:\/\/missingmile\.de\/#t1\.\d+)\)/.exec(text)[1],from=pdf.indexOf('stream\n',pdf.indexOf('/DCTDecode'))+7;
+    const jpeg=pdf.subarray(from,from+ +/\/DCTDecode\/Length (\d+)/.exec(text)[1]);
+    assert.equal(await page.evaluate(async data=>{
+      const image=new Image();
+      image.src='data:image/jpeg;base64,'+data;
+      await image.decode();
+      const c=Object.assign(document.createElement('canvas'),{width:1985,height:2808}).getContext('2d');
+      c.drawImage(image,0,0);
+      return jsQR(c.getImageData(0,0,1985,2808).data,1985,2808)?.data;
+    },jpeg.toString('base64')),url);
+    assert.deepEqual(await page.evaluate(url=>{
+      const {name,lines}=readLink(new URL(url).hash),line=track.points,off=p=>Math.min(...lines[0].slice(1).map((b,i)=>{
+        const a=lines[0][i],k=Math.cos(p[0]*Math.PI/180),[x,y,u,v]=[(a[1]-p[1])*k,a[0]-p[0],(b[1]-a[1])*k,b[0]-a[0]],t=Math.max(0,Math.min(1,-(x*u+y*v)/(u*u+v*v)));
+        return Math.hypot(x+t*u,y+t*v)*111319.49;
+      }));
+      return [name,lines.length,line.every(p=>off(p)<=5.1)];
+    },url),['Müßige Runde',1,true]);
+    // Taken off, the choice stays for this track and the page has no code.
+    await page.click('#save');
+    await page.selectOption('#format','png');
+    await page.locator('#code').uncheck();
+    await page.locator('input[value=activity]').check();
+    await page.locator('input[value=course]').check();
+    assert.equal(await box(),false);
+    await page.evaluate(()=>{window.realSheet=drawSheet;drawSheet=async options=>{window.given=options.code;throw Error('Test')}});
+    await page.click('#download');
+    await page.waitForFunction(()=>$('saveNote').className==='error');
+    assert.equal(await page.evaluate(()=>{drawSheet=realSheet;return given}),null);
+    await page.click('#cancelSave');
+    // Every kind of page: the code can be read, nothing lies in the white around it, and the map is as large as without it.
+    // What the page looks like does not depend on the window. The widest one checks it, on both kinds of map.
+    if(width===1200){
+    const pages=await page.evaluate(async()=>{
+      const before=parts,out={};
+      const look=async(name,line,{heights=true,gap=false,language:tongue='de',aerial=null}={})=>{
+        line=line.map(p=>[...p]);
+        if(heights)line.forEach((p,i)=>recorded.set(p,{time:null,height:400+Math.round(60*Math.sin(i/line.length*9))}));
+        const half=line.length>>1;
+        parts=gap?[{line:line.slice(0,1)},{line:line.slice(0,half)},{line:[line[half-1],line[half]],gap:true,joined:false,rest:false},{line:line.slice(half)}]:[{line:line.slice(0,1)},{line}];
+        language=tongue;
+        try{
+          const track=collect(),code=await trackCode(track,name),plain=await drawSheet({track,times:null,name,aerial}),{canvas,link,map,text}=await drawSheet({track,times:null,name,code,aerial});
+          freeCanvas(plain.canvas);
+          const sizes=[plain.map,map].map(Math.round);
+          if(!link){freeCanvas(canvas);return {cells:null,sizes,says:/Ohne QR-Code: Die Strecke ist dafür zu lang/.test(text)}}
+          const [x,y,w]=link.box.map(v=>Math.round(v*SHEET.scale)),n=code.cells.length,quiet=Math.min(28,Math.ceil(4*w/n)),d=canvas.getContext('2d').getImageData(x-quiet,y-quiet,w+2*quiet,w+2*quiet);
+          let dirt=0;
+          for(let j=0;j<d.height;j++)for(let i=0;i<d.width;i++)if(i<quiet||j<quiet||i>=w+quiet||j>=w+quiet){const at=4*(j*d.width+i);if(d.data[at]+d.data[at+1]+d.data[at+2]<750)dirt++}
+          const read=jsQR(d.data,d.width,d.height)?.data,found=read&&readLink(new URL(read).hash);
+          freeCanvas(canvas);
+          return {cells:n,cell:w/n,dirt,same:read===code.url,name:found?.name,lines:found?.lines.length,sizes,inside:x+w<=(SHEET.width-SHEET.margin)*SHEET.scale+1&&y+w<SHEET.height*SHEET.scale};
+        }finally{parts=before;language='de'}
+      };
+      const way=(n,bend)=>Array.from({length:n},(_,i)=>[49.545+Math.sin(i/bend)*.003+i*2e-6,11.32+i*3e-5+Math.cos(i/bend*.7)*.001]);
+      const long='Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum';
+      out.kurz=await look('Süd',way(300,20));
+      out.lücke=await look('Mit Lücke',way(300,20),{gap:true});
+      out['ohne Höhen']=await look('Runde Süd',way(300,20),{heights:false});
+      out['ohne Höhen, langer Name']=await look(long.slice(0,80),way(300,20),{heights:false,gap:true});
+      out['langer Name']=await look(long.slice(0,80),way(300,20));
+      out.winzig=await look('',way(2,20));
+      out.weit=await look('Weit',way(3000,14));
+      out.luftbild=await look('Aerial',way(300,20),{language:'en',aerial:{strength:50}});
+      out['zu lang']=await look('Zu lang',way(12000,9));
+      out['zu lang ohne Höhen']=await look('Zu lang',way(12000,9),{heights:false});
+      return out;
+    });
+    console.log(engine,'QR-Codes',Object.entries(pages).map(([k,v])=>k+' '+v.cells+(v.cells?' Felder zu '+(v.cell/240*25.4).toFixed(2)+' mm':'')).join(', '));
+    for(const [what,p] of Object.entries(pages)){
+      const told=what+' '+JSON.stringify(p),tooLong=/zu lang/.test(what);
+      // The line that says why there is no code takes its place from the map.
+      assert(Math.abs(p.sizes[0]-p.sizes[1])<=(tooLong?14:1),told);
+      if(tooLong){assert(p.cells===null&&p.says,told);continue}
+      assert(p.same&&!p.dirt&&p.inside&&p.cell>=3&&p.cell%1===0&&p.cells<=117,told);
+      assert.equal(p.lines,/lücke|langer Name/.test(what)&&what!=='langer Name'?2:1,told);
+    }
+    assert.deepEqual([pages.kurz.name,pages.winzig.name,pages['langer Name'].name],['Süd','','Runde um den See und zurück durch den Wald nach Hause, dann noch einmal rundherum'.slice(0,80)]);
+    assert(pages.weit.cells>85,JSON.stringify(pages.weit));
+    }
+    // "Link kopieren": the same way for a messenger. It is no copy of the track, so changes stay unsaved.
+    await page.evaluate(()=>{dirty=true;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(window.refused)throw Error('Test');window.copied=text}}})});
+    await page.click('#save');
+    await page.selectOption('#format','link');
+    assert.equal(await page.textContent('#download'),'Link kopieren');
+    assert(await page.isHidden('#kinds')&&await page.isHidden('#heightOption')&&await page.isHidden('#codeOption')&&await page.isHidden('#linkField'));
+    assert.match(await say(),/^Der Link enthält den Weg, .*Wohnort\.$/);
+    await page.fill('#trackName','Zum Verschicken');
+    await page.click('#download');
+    await page.waitForFunction(()=>/^Link kopiert/.test($('hint').textContent));
+    const link=await page.evaluate(()=>copied);
+    assert(link.startsWith(home+'#t1-')&&/^[0-9a-z]+$/.test(link.split('-').pop()),link);
+    assert.deepEqual(await page.evaluate(()=>[dirty,$('saveDialog').open]),[true,false]);
+    // Not allowed to copy: the link stands there to be copied by hand.
+    await page.click('#save');
+    await page.evaluate(()=>{window.refused=true});
+    await page.click('#download');
+    await page.waitForFunction(()=>!$('linkField').hidden);
+    assert.deepEqual(await page.evaluate(()=>[$('linkText').value===copied,document.activeElement.id,$('linkText').selectionEnd-$('linkText').selectionStart]),[true,'linkText',link.length]);
+    assert.match(await say(),/Kopiere den Link hier von Hand/);
+    assert.deepEqual(await checked(),[]);
+    // Too long, with a way out.
+    await page.evaluate(()=>{window.realPack=packLines;packLines=()=>new Uint8Array(9000).fill(1)});
+    await page.click('#download');
+    assert.match(await say(),/zu lang für einen Link\. Speichere sie als Datei/);
+    await page.evaluate(()=>{packLines=realPack});
+    await page.click('#cancelSave');
+    // Opening. An unsaved track is replaced only after a yes, a broken link changes nothing, and the way does not stay in the address.
+    const now=()=>page.evaluate(()=>JSON.stringify(parts.map(p=>p.line)));
+    const follow=async hash=>{await page.evaluate(hash=>{$('hint').textContent='';location.hash=hash},hash);await page.waitForFunction(()=>!location.hash);await answered()};
+    await page.evaluate(()=>{window.sent=parts});
+    const mine=await now(),end=link.slice(link.indexOf('#'));
+    accept=false;dialogs=[];
+    await follow(end);
+    assert.deepEqual(dialogs,['confirm Ungespeicherte Strecke verwerfen?']);
+    assert.equal(await now(),mine);
+    accept=true;
+    for(const [hash,reason] of [[end.slice(0,-3),/unvollständig oder keine Strecke/],['#impressum',/unvollständig oder keine Strecke/],['#t2-abc',/neueren Version/]]){
+      dialogs=[];
+      await follow(hash);
+      await page.waitForFunction(()=>$('hint').textContent);
+      assert.match(await page.textContent('#hint'),reason);
+      assert.match(await page.textContent('#hint'),/Deine Strecke bleibt unverändert\.$/);
+      assert.deepEqual([await now(),dialogs.length,await page.evaluate(()=>dirty)],[mine,0,true]);
+    }
+    // With the save dialog open as well. The name comes along, and the code is on: the way was given away before.
+    await page.click('#save');
+    await follow(end);
+    await page.waitForFunction(()=>/^Strecke aus dem Link geöffnet/.test($('hint').textContent));
+    assert.deepEqual(await page.evaluate(()=>[parts.length>1,parts.some(p=>p.gap),dirty,$('saveDialog').open,Math.abs(trackLength(parts)/trackLength(sent)-1)<.02]),[true,false,false,false,true]);
+    await page.click('#save');
+    assert.equal(await page.inputValue('#trackName'),'Zum Verschicken');
+    assert.match(await say(),/^Die Datei enthält keine Zeiten\. Die Strecke kommt aus einem Link/);
+    await page.selectOption('#format','pdf');
+    assert.equal(await box(),true);
+    await page.click('#cancelSave');
+    // A gap stays a gap.
+    await follow(await page.evaluate(()=>linkEnd(packLines([[[49.55,11.35],[49.551,11.351]],[[49.553,11.352],[49.554,11.353]]],'',5),true)));
+    await page.waitForFunction(()=>/Eine Lücke gefunden/.test($('hint').textContent));
+    assert.deepEqual(await page.evaluate(()=>[parts.filter(p=>p.gap&&!p.rest).length,originalText('name')]),[1,'']);
+    await page.evaluate(()=>{delete navigator.clipboard;delete window.refused;map.setView([49.55,11.35],15,{animate:false})});
+    await page.evaluate(()=>{canPass=realPass;dirty=false});
+    await openRecording(recordedXml);
+  }
   // A23: tracks and paths are drawn by what they are like. Without those details the map keeps its own ways and stays the map.
   if(own){
     await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
@@ -2911,6 +3089,22 @@ const server=http.createServer((q,r)=>{
   await guest.route(u=>!u.href.startsWith(home),r=>r.abort());
   await guest.goto(home);
   assert.deepEqual(await guest.evaluate(()=>[document.documentElement.lang,units,$('view').textContent,localStorage.length]),[...expected,0],locale);
+  await guest.close();
+ }
+ // A21: a link opens on arrival, a broken one leaves the choice standing with a reason.
+ for(const [hash,count,says] of [['#t1-al4kdvn3vh94uiroe09p6kv9i40nj6tmpvrodv2krnllo2d4x5pto',1,/^Strecke aus dem Link geöffnet, auf etwa 10 m genau\. Eine Lücke gefunden/],['#t1-kaputt',0,/^Dieser Link ist unvollständig oder keine Strecke von MissingMile\. .*noch einmal\.$/]]){
+  const guest=await browser.newPage({locale:'de-DE'});
+  // Without any map its own message would take the place of the one looked for here.
+  await guest.route(u=>!u.href.startsWith(home),r=>/tile\.openstreetmap/.test(r.request().url())?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile}):r.abort());
+  const asked=[];
+  guest.on('request',r=>asked.push(r.url()));
+  await guest.goto(home+hash);
+  await guest.waitForFunction(()=>$('hint').textContent);
+  assert.match(await guest.textContent('#hint'),says);
+  assert.deepEqual(await guest.evaluate(()=>[parts.filter(p=>p.gap).length,location.hash,starting]),[count,'',!count]);
+  if(count)assert(await guest.evaluate(()=>map.getBounds().contains([49.5525,11.353])&&map.getZoom()>12));
+  // The way goes to nobody.
+  assert(asked.every(u=>!u.includes('al4kd')),asked.join());
   await guest.close();
  }
  // Without a graphics card a browser may lack WebGL. Then the replacement map is tested, and the output says so.

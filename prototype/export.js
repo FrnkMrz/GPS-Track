@@ -9,7 +9,9 @@ const FORMATS={
   geojson:{label:'GeoJSON',type:'application/geo+json',holds:['time']},
   // A20: a page to print and to show, nothing to open again.
   pdf:{label:'PDF',type:'application/pdf',holds:['time'],sheet:true},
-  png:{label:'PNG',type:'image/png',holds:['time'],sheet:true}
+  png:{label:'PNG',type:'image/png',holds:['time'],sheet:true},
+  // A21: no file, the way itself stands in the link.
+  link:{label:'Link',holds:[],link:true}
 };
 const SENSORS={pulse:['hr'],steps:['cad'],power:['PowerInWatts','power'],temperature:['atemp']};
 const sensorsOf=()=>({pulse:say`Puls`,steps:say`Schrittfrequenz`,power:say`Leistung`,temperature:say`Temperatur`});

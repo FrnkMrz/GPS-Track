@@ -114,7 +114,7 @@
       <label class="pick"><input type="radio" name="kind" value="activity"><b>Aktivität</b><span>Mit Datum und Zeiten</span></label>
     </fieldset>
     <label class="field" for="trackName">Name<input id="trackName" maxlength="80"></label>
-    <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="fit">FIT – Garmin und andere Sportuhren</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option><option value="pdf">PDF – Blatt zum Drucken</option><option value="png">Bild – Blatt zum Zeigen</option></select></label>
+    <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="fit">FIT – Garmin und andere Sportuhren</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option><option value="pdf">PDF – Blatt zum Drucken</option><option value="png">Bild – Blatt zum Zeigen</option><option value="link">Link – zum Verschicken</option></select></label>
     <div id="newTimes">
       <div class="pair">
         <label class="field" for="sport">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
@@ -136,11 +136,14 @@
       <label class="field" for="afterTime">Dauer hinten ergänzt<input id="afterTime" aria-describedby="saveNote" placeholder="min:s"></label>
       <label class="field" for="newEnd">Neues Ende<input id="newEnd" type="time" step="1" aria-describedby="saveNote"></label>
     </div>
-    <label class="check" for="heights"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
+    <label class="check" id="heightOption" for="heights"><input type="checkbox" id="heights" aria-describedby="heightInfo"><b>Höhen ergänzen</b></label>
     <p id="heightInfo">Lädt Geländedaten von Amazon. Übertragen wird nur das grobe Gebiet, in dem Höhen fehlen, nicht deine Strecke.</p>
     <p id="heightSource" hidden>Berechnete Werte aus einem groben Raster. Quelle: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a> (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)</p>
     <p id="heightError" class="error" role="alert"></p>
+    <label class="check" id="codeOption" for="code"><input type="checkbox" id="code" aria-describedby="codeInfo"><b>QR-Code aufs Blatt</b></label>
+    <p id="codeInfo">Öffnet die Strecke am Handy. Wer das Blatt sieht, kennt damit den genauen Weg, oft auch deinen Wohnort.</p>
     <p id="saveNote" role="status"></p>
+    <label class="field" id="linkField" for="linkText" hidden>Link<input id="linkText" readonly></label>
     <div class="actions"><button type="button" id="cancelSave">Abbrechen</button><button class="primary" id="download">Datei herunterladen</button></div>
   </form>
 </dialog>
@@ -153,6 +156,7 @@
 </dialog>
 <script src="times.js"></script>
 <script src="gpx.js"></script>
+<script src="link.js"></script>
 <script src="fit.js"></script>
 <script src="formats.js"></script>
 <script src="elevation.js"></script>
@@ -165,4 +169,5 @@
 <script src="sheet.js"></script>
 <script src="find.js"></script>
 <script src="update.js"></script>
+<script src="share.js"></script>
 </html>

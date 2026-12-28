@@ -1004,22 +1004,25 @@ $('file').onchange=e=>{
 async function openTrack(file){
   try{
     if(file.size>MAX_BYTES)throw new FileProblem(say`Die Datei ist zu groß. Möglich sind höchstens 5 MB.`);
-    const {root,segments}=await readTrack(await file.arrayBuffer());
-    const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
-      const a=p.getAttribute('lat'),b=p.getAttribute('lon');
-      if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
-      const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
-      recorded.set(point,{time:parseTime(time?.textContent),node:p});
-      return point;
-    }));
-    const count=lines.flat().length;
-    if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
-    if(count<2)throw Error();
-    const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
-    if(!await reset(next,[]))return;
-    original=root;
-    render(say`Datei geladen.`+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
+    await takeTrack(await readTrack(await file.arrayBuffer()),say`Datei geladen.`);
   }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
+}
+// Puts a track that was read in place of the current one, after a question if that is unsaved.
+async function takeTrack({root,segments},message){
+  const lines=segments.map(segment=>Array.from(segment.querySelectorAll('trkpt'),p=>{
+    const a=p.getAttribute('lat'),b=p.getAttribute('lon');
+    if(!a?.trim()||!b?.trim()||!(Math.abs(+a)<=90&&Math.abs(+b)<=180))throw Error();
+    const point=[+a,+b],time=[...p.children].find(c=>c.localName==='time');
+    recorded.set(point,{time:parseTime(time?.textContent),node:p});
+    return point;
+  }));
+  const count=lines.flat().length;
+  if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
+  if(count<2)throw Error();
+  const next=buildParts(lines,p=>recorded.get(p).time,map.distance.bind(map)),open=next.filter(p=>p.gap&&!p.rest).length;
+  if(!await reset(next,[]))return;
+  original=root;
+  render(message+' '+(open===1?say`Eine Lücke gefunden. Tippe darauf, um sie zu schließen.`:open?say`${open} Lücken gefunden. Tippe darauf, um sie zu schließen.`:say`Tippe auf die Strecke zum Ersetzen, auf ein Ende zum Verlängern.`));
 }
 // A file dropped anywhere on the page. Without this the browser would leave the app and show the file.
 for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventListener(type,e=>{

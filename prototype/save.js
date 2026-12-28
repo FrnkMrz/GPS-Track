@@ -88,11 +88,11 @@ function heightOf(entry){
 }
 // A format without times has no activities. The choice itself stays for the other formats.
 const format=()=>$('format').value,timeless=()=>!FORMATS[format()].holds.includes('time');
-const onSheet=()=>!!FORMATS[format()].sheet;
+const onSheet=()=>!!FORMATS[format()].sheet,asLink=()=>!!FORMATS[format()].link;
 const chosen=()=>timeless()?'course':new FormData($('saveForm')).get('kind');
 // What this format cannot take along, in the words of the summary.
 function dropped(activity){
-  if(format()==='gpx'||onSheet())return [];
+  if(format()==='gpx'||onSheet()||asLink())return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
   return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
@@ -147,6 +147,10 @@ function update(){
   const {points,along,times,first,last,timed,conflict,front,back,heights,loading,gaps,half,open,jumps,late,kept,lost,ownLength,ownTime}=track,activity=chosen()==='activity';
   const facts=[];
   let note='',error='';
+  if(!codeDecided)$('code').checked=planned();
+  $('codeOption').hidden=$('codeInfo').hidden=!onSheet();
+  $('heightOption').hidden=$('heightInfo').hidden=asLink();
+  $('linkField').hidden=true;
   $('kinds').hidden=timeless();
   $('newTimes').hidden=!activity||timed;
   $('recordedDay').hidden=!activity||!timed||conflict;
@@ -155,7 +159,7 @@ function update(){
   $('after').hidden=!activity||conflict||!back;
   if(!activity){
     facts.push([say`Länge`,far(along.at(-1))]);
-    note=original?(heights?say`Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.`:say`Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.`)+' '+say`Deine geöffnete Datei bleibt unverändert.`:say`Die Datei enthält keine Zeiten.`;
+    note=original&&!linked.has(original)?(heights?say`Vom Track werden Weg und Höhen gespeichert, ohne Zeiten und Sensorwerte.`:say`Vom Track wird nur der Weg gespeichert, ohne Zeiten, Höhen und Sensorwerte.`)+' '+say`Deine geöffnete Datei bleibt unverändert.`:say`Die Datei enthält keine Zeiten.`;
     if(['fit','tcx'].includes(format()))note=(original?note+' ':'')+say`${FORMATS[format()].label} verlangt Zeiten. Eingetragen wird ein gleichmäßiges Tempo von ${pace(COURSE_PACE*1000,1000)}.`;
   }else if(timed){
     const length=gaps.reduce((sum,g)=>sum-g.length,along[last]-along[first]-half);
@@ -199,21 +203,22 @@ function update(){
       note=[range.overnight&&say`Das Ende liegt am nächsten Tag.`,time/along.at(-1)<150&&say`Das wäre sehr schnell. Stimmen die Zeiten?`,say`Die Zeiten werden gleichmäßig auf die Strecke verteilt.`].filter(Boolean).join(' ');
     }
   }
-  if(heights){
+  if(heights&&!asLink()){
     const {up,down}=climb(heights,track.breaks);
     facts.push([say`Höhenmeter`,say`${height(up)} bergauf, ${height(down)} bergab`]);
   }
   if(onSheet()&&!error)note=(heights||!track.points.some(p=>measuredHeight(p)===null)?say`Ein Blatt in A4 mit Karte, Eckdaten und Höhenprofil.`:say`Ein Blatt in A4 mit Karte und Eckdaten. Mit „Höhen ergänzen“ kommt das Höhenprofil dazu.`)+' '+say`Zum Weiterbearbeiten zusätzlich als GPX speichern.`;
+  if(asLink())note=say`Der Link enthält den Weg, auf höchstens 10 m vereinfacht, dazu Lücken und Namen. Zeiten, Puls und Höhen sind nicht dabei. Wer ihn bekommt, kennt den genauen Weg, oft auch deinen Wohnort.`;
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
   if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
   if(kept&&format()==='gpx')facts.push([say`Bleibt erhalten`,kept]);
   // Reported since July 2026, also for files that Garmin Connect itself has written.
   if(!error&&format()==='fit'&&!activity)note=say`Für Garmin Connect lieber GPX oder TCX: Strecken aus FIT können dort laut Berichten Uhren abstürzen lassen.`+' '+note;
-  if(!error&&!onSheet())note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
+  if(!error&&!onSheet()&&!asLink())note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
   if(loading)note=say`Höhen werden geladen …`;
   if(track.drawing)note=say`Blatt wird gezeichnet …`;
-  $('download').textContent=onSheet()&&canPass()?say`Blatt erstellen`:say`Datei herunterladen`;
-  $('heightSource').hidden=!heights;
+  $('download').textContent=asLink()?say`Link kopieren`:onSheet()&&canPass()?say`Blatt erstellen`:say`Datei herunterladen`;
+  $('heightSource').hidden=!heights||asLink();
   $('facts').replaceChildren(...facts.map(([label,value,kind])=>{
     const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
     dt.textContent=label;dd.textContent=value;if(kind)dt.className=kind;
@@ -357,6 +362,7 @@ $('save').onclick=async()=>{
   const last=track?.draft===draft?track:null,same=last?.parts===parts;
   if(!last){
     $('saveForm').reset();
+    codeDecided=false;
     // Only the kinds of sport on offer. Everything else stays with the default.
     const sport=originalText('type').toLowerCase();
     if([...$('sport').options].some(o=>o.value===sport))$('sport').value=sport;
@@ -413,7 +419,9 @@ async function saveSheet(kind,times,name,filename){
   update();
   let file,preview;
   try{
-    const page=await drawSheet({track:current,times,name,calculate:$('heights').checked,aerial:on?{strength:+$('strength').value}:null});
+    const code=$('code').checked?await trackCode(current,name):null;
+    if(gone()){current.drawing=false;return}
+    const page=await drawSheet({track:current,times,name,code,calculate:$('heights').checked,aerial:on?{strength:+$('strength').value}:null});
     if(!gone()&&canPass())preview=page.canvas.toDataURL('image/jpeg',.8);
     file=await sheetFile(kind,page,name,filename);
   }catch(e){
@@ -450,6 +458,7 @@ $('saveForm').onsubmit=async e=>{
   // Control characters are not allowed in XML, slashes and the like not in file names.
   const name=$('trackName').value.replace(/[\u0000-\u001f\ufffe\uffff]/g,'').trim()||say`Strecke`;
   const kind=format(),current=track,filename=(name.replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ +/g,' ').trim()||say`Strecke`.toLowerCase())+'.'+kind;
+  if(asLink())return copyLink(name);
   if(onSheet())return saveSheet(kind,times,name,filename);
   $('download').disabled=true;
   const file=await writeFile(kind,buildGpx(times,name),activity);
