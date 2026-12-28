@@ -2708,11 +2708,11 @@ const server=http.createServer((q,r)=>{
     // The aerial image comes with its credit. White images show nothing, so there is no credit either.
     assert.deepEqual(await page.evaluate(async()=>{
       const text=async()=>{const {canvas,text}=await drawSheet({track,times:null,name:'x',aerial:{strength:50}});freeCanvas(canvas);return /Luftbild: © .*CC BY 4\.0, Farben verändert/.test(text)};
-      const seen=await text(),url=AERIAL_TILES.url,white=Object.assign(document.createElement('canvas'),{width:1,height:1}),c=white.getContext('2d');
+      const seen=await text(),url=AERIAL_TILES.address,white=Object.assign(document.createElement('canvas'),{width:1,height:1}),c=white.getContext('2d');
       c.fillStyle='white';c.fillRect(0,0,1,1);
-      AERIAL_TILES.url=()=>white.toDataURL();
+      AERIAL_TILES.address=()=>white.toDataURL();
       const blank=await text();
-      AERIAL_TILES.url=url;
+      AERIAL_TILES.address=url;
       return [seen,blank];
     }),[true,false]);
     assert.equal(await maps(),before);

@@ -130,7 +130,7 @@ async function sheetProfile(track,calculate){
 }
 const blank=(width,height)=>Object.assign(document.createElement('canvas'),{width,height});
 // Map images around the view, toned like on the screen (style.css). Returns null if there is nothing to see: none of them came, or they are all white, as the aerial images beyond Bavaria.
-async function sheetTiles(view,{url,most,finer,referrer,tone:[saturate,brighten,contrast]}){
+async function sheetTiles(view,{address,most,finer,referrer,tone:[saturate,brighten,contrast]}){
   const k=SHEET.scale,z=Math.max(0,Math.min(most,Math.round(Math.log2(view.size/256)+finer))),n=2**z,edge=view.size/n;
   const left=view.x*view.size-view.width/2,top=view.y*view.size-view.height/2,jobs=[];
   for(let x=Math.floor(left/edge);x*edge<left+view.width;x++)for(let y=Math.max(0,Math.floor(top/edge));y<n&&y*edge<top+view.height;y++){
@@ -139,7 +139,7 @@ async function sheetTiles(view,{url,most,finer,referrer,tone:[saturate,brighten,
       image.crossOrigin='anonymous';image.referrerPolicy=referrer;
       image.onload=()=>done({image,x,y});image.onerror=()=>done(null);
       setTimeout(done,20000,null);
-      image.src=url(z,(x%n+n)%n,y);
+      image.src=address(z,(x%n+n)%n,y);
     }));
   }
   const tiles=(await Promise.all(jobs)).filter(Boolean);
@@ -162,8 +162,8 @@ async function sheetTiles(view,{url,most,finer,referrer,tone:[saturate,brighten,
   c.putImageData(data,0,0);
   return {canvas,complete:tiles.length===jobs.length};
 }
-const OSM_TILES={url:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,most:19,finer:.4,referrer:'strict-origin-when-cross-origin',tone:[.55,1.06,.85]};
-const AERIAL_TILES={url:(z,x,y)=>`https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/${z}/${x}/${y}`,most:18,finer:1,referrer:'no-referrer',tone:[.45,1.12,.8]};
+const OSM_TILES={address:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,most:19,finer:.4,referrer:'strict-origin-when-cross-origin',tone:[.55,1.06,.85]};
+const AERIAL_TILES={address:(z,x,y)=>`https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/${z}/${x}/${y}`,most:18,finer:1,referrer:'no-referrer',tone:[.45,1.12,.8]};
 const freeCanvas=canvas=>{if(canvas)canvas.width=canvas.height=0};
 // The whole page. Throws if there is no map to draw.
 async function drawSheet({track,times,name,calculate,aerial=null,ownMap=true}){
