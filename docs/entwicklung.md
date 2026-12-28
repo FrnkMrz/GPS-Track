@@ -26,6 +26,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `find.js` | Eigener Standort und Ortssuche auf der leeren Karte |
 | `update.js` | Hinweis auf eine neue Version. Die Nummer berechnet `site.cjs` aus dem Inhalt aller Dateien, es ist nichts von Hand zu pflegen |
 | `lay.js` | Aufzeichnung auf die Wege legen |
+| `direction.js` | Strecke zeichnen, mit Richtungspfeilen und getrenntem Hin- und Rückweg |
 | `save.js` | Speichermenü und GPX-Ausgabe |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
 | `texts-en.js` | Englische Texte. `check.cjs` meldet fehlende und überflüssige |

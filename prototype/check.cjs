@@ -373,11 +373,17 @@ assert.equal(minutes('2026-10-25T02:50:00+02:00', '02:10', 1), 20);
 assert.equal(minutes('2026-12-26T23:50:00+01:00', '00:20', 1), 30);
 assert.equal(minutes('2026-12-26T00:10:00+01:00', '23:50', -1), 20);
 assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
+// All scripts of the page share their names. One declared twice would stop a whole file from loading.
+{
+  const page = [...read('index.html').matchAll(/<script src="([\w-]+\.js)">/g)].map(m => m[1]);
+  assert.ok(page.includes('app.js') && page.includes('direction.js'));
+  new vm.Script(page.map(read).join('\n;\n'), {filename: 'alle Skripte der Seite'});
+}
 // A15: every text has an English form with the same values, and none is left over. The fixed page is compared in the browser as well.
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

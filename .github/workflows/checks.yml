@@ -1,4 +1,4 @@
-name: Prototyp prüfen
+name: MissingMile prüfen
 on:
   pull_request:
     branches: [main]
