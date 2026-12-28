@@ -79,7 +79,7 @@ Die Grundkarte OpenFireMap verwendet bewusst gedeckte, fast neutrale Naturtöne 
 ## 5. Layout, Abstände und Responsive Breakpoints (`A11`)
 
 ```text
-┌ [Signet] MissingMile                    + Neu   Datei öffnen GPX speichern ┐ 72 px (58 px mobil)
+┌ [Signet] MissingMile                    + Neu   Datei öffnen     Speichern ┐ 72 px (58 px mobil)
 ├────────────────────────────────────────────────────────────────────────────┤
 │ ┌ STRECKE ──────┐                                           ┌ Luftbild ──┐ │
 │ │ 1,91 km · 2 P │                                           └────────────┘ │

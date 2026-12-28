@@ -8,6 +8,8 @@ const html = read('index.html');
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file.replace(/\/$/, '/index.html')).length, file);
 }
+// All scripts share one scope. A name used twice would stop the second script.
+new vm.Script([...html.matchAll(/<script src="([^"/]+)"/g)].map(m => read(m[1])).join('\n'));
 // D5: adaptive SVG favicon (light & dark mode) and PNG/Apple fallbacks.
 assert.match(read('favicon.svg'), /prefers-color-scheme:\s*dark/);
 assert.ok(fs.readFileSync(path.join(__dirname, 'favicon-32.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
@@ -236,7 +238,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js', 'find.js', 'update.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'profile.js', 'find.js', 'update.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

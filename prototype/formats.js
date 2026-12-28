@@ -55,6 +55,11 @@ function openFit(buffer){
 }
 const all=(node,tag)=>[...node.getElementsByTagNameNS('*',tag)];
 const numberIn=(node,tag)=>{const text=node&&all(node,tag)[0]?.textContent.trim();return text?+text:null};
+// The name of a course has 15 characters at most. Our own files carry the whole one in the first line of the notes.
+function courseName(course){
+  const text=tag=>childrenOf(course,tag)[0]?.textContent.trim()||'',name=text('Name'),whole=text('Notes').split('\n')[0].trim();
+  return name&&whole.startsWith(name)&&whole.length<=80?whole:name;
+}
 // TCX, the older format of Garmin.
 function openTcx(doc){
   const tracks=[...all(doc,'Activity'),...all(doc,'Course')].filter(a=>all(a,'Position').length);
@@ -78,7 +83,7 @@ function openTcx(doc){
     const [a,b]=[lines[i-1].at(-1),lines[i][0]];
     if(!elsewhere(a,b)||!stops[i]&&step(a,b)<=2*usual)lines.splice(i-1,2,lines[i-1].concat(lines[i]));
   }
-  return toGpx({lines,sport:track?.getAttribute('Sport'),name:course?childrenOf(track,'Name')[0]?.textContent.trim():'',
+  return toGpx({lines,sport:track?.getAttribute('Sport'),name:course?courseName(track):'',
     lost:course?null:()=>say`Aus der TCX-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz und Leistung mit. Runden und weitere Werte fallen weg.`});
 }
 // Programs without heights write zeros.

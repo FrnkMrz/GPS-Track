@@ -10,7 +10,7 @@ Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tasta
 | Punkte und Griffe reagierten nicht auf Eingabe und Leertaste (#7). | Beide Tasten wirken wie ein Klick. |
 | Nach jeder Änderung ging der Tastaturfokus verloren. | Er geht zur Karte oder zum Knopf des gewählten Punkts. |
 | Mit Tab erreichte Punkte außerhalb des Ausschnitts blieben unsichtbar. | Die Karte rückt sie ins Bild. |
-| Bei 400 % Vergrößerung lagen die Zoomknöpfe über „GPX speichern“. | Eigene Anordnung für niedrige Bildschirme. Ist es auch noch schmal, lässt sich die Seite rollen. |
+| Bei 400 % Vergrößerung lagen die Zoomknöpfe über „Speichern“. | Eigene Anordnung für niedrige Bildschirme. Ist es auch noch schmal, lässt sich die Seite rollen. |
 | Den gewählten Modus zeigte nur ein blasser Farbton. | Zusätzlich dunkler Rand. |
 | Der Fokusrahmen war auf der Karte kaum zu erkennen. | Blauer Rahmen mit weißem Rand. |
 | Es gab keine Überschrift und keine benannten Knopfgruppen, die Karte hatte keine Rolle. | Ergänzt. Eine neue Streckenlänge wird angesagt. |
