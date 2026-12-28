@@ -3,7 +3,7 @@
 const MINE='ways';
 const BASE=['paths-edge','paths','tracks-edge','tracks','tunnel-paths','tunnel-tracks','bridge-paths','bridge-tracks'];
 // The base map draws these as paths too, but the second file does not have them. They stay.
-const kept=['in',['get','kind_detail'],['literal',['pedestrian','living_street','corridor','platform']]];
+const kept=['any',['==',['get','kind'],'other'],['in',['get','kind_detail'],['literal',['pedestrian','living_street','corridor','platform','pier']]]];
 const isTrack=['==',['get','kind'],'track'],sealed=['==',['get','sealed'],true];
 // An unknown grade looks like grade 3, the middle.
 const LOOK=['case',

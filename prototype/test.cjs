@@ -2618,7 +2618,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>base.getMaplibreMap().getLayer('ways-solid')&&base.getMaplibreMap().loaded());
     const seen=()=>page.evaluate(()=>{
       const gl=base.getMaplibreMap(),drawn=layers=>gl.queryRenderedFeatures({layers:layers.filter(id=>gl.getLayer(id))});
-      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).filter(f=>!/pedestrian|living_street|corridor|platform/.test(f.properties.kind_detail)).length,own:base===openFireMap.layer};
+      return {grades:[...new Set(drawn(['ways-solid','ways-dashed']).map(f=>f.properties.grade))].filter(Boolean).length,old:drawn(['tracks','paths']).filter(f=>f.properties.kind!=='other'&&!/pedestrian|living_street|corridor|platform|pier/.test(f.properties.kind_detail)).length,own:base===openFireMap.layer};
     });
     const before=await seen();
     assert(before.grades>1,JSON.stringify(before));
