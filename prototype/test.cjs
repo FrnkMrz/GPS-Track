@@ -2033,6 +2033,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>loadWays([[[49.554,11.354],[49.559,11.364]]]));
     await plan();
     assert.equal(await start.getAttribute('aria-label'),'Punkt 1 (Start), hier die Runde schließen');
+    assert.match(await hint(),/Tipp auf den Start schließt die Runde/);
     const open=await state();
     await start.click();
     await page.waitForFunction(()=>parts.length===4);
@@ -2040,9 +2041,52 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual([closed.closed,closed.free,closed.joined,closed.nodes>5],[true,false,true,true],JSON.stringify(closed));
     assert.equal(await hint(),'Runde geschlossen.');
     assert.deepEqual(await checked(),[]);
-    // Closed once: no second way back.
+    // Closed once: no second way back. Start and finish are one point now, half and half.
+    assert.deepEqual([await page.locator('.anchor').count(),await page.locator('.anchor.loop').count(),await start.getAttribute('aria-label')],[3,1,'Start und Ziel der Runde, auswählen oder verschieben, hier geht es weiter']);
     await page.locator('.anchor.start').press('Enter');
     assert.equal((await round()).n,4);
+    assert.match(await hint(),/^Start und Ziel ausgewählt/);
+    await page.keyboard.press('Escape');
+    // It moves as a whole, the round stays closed.
+    const centre=async box=>{const b=await box.boundingBox();return[b.x+b.width/2,b.y+b.height/2]};
+    const pull=async(from,to)=>{await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(to[0]+30,to[1]+10,{steps:4});await page.mouse.move(...to,{steps:4});await page.mouse.up()};
+    const kept=await state(),spot=()=>page.evaluate(()=>parts[0].line[0].join());
+    const old=await spot(),aim=await page.evaluate(()=>{const p=map.latLngToContainerPoint(snap([49.555,11.3555]).point),r=$('map').getBoundingClientRect();return[p.x+r.left,p.y+r.top]});
+    await pull(await centre(start),aim);
+    await page.waitForFunction(()=>$('hint').textContent==='Start und Ziel verschoben.');
+    const moved=await round();
+    assert.deepEqual([moved.n,moved.closed,moved.joined,await spot()!==old],[4,true,true,true],JSON.stringify(moved));
+    await page.click('#undo');
+    assert.equal(await state(),kept);
+    // Without this point the round is open again.
+    await start.press('Enter');
+    await page.click('#remove');
+    assert.equal(await state(),open);
+    // The finish pulled onto the start snaps in and says so, and the other way round.
+    for(const [from,to] of [['.stop','.start'],['.start','.stop']]){
+      const [x,y]=await centre(page.locator('.anchor'+to));
+      await pull(await centre(page.locator('.anchor'+from)),[x+6,y-5]);
+      await page.waitForFunction(()=>$('hint').textContent==='Runde geschlossen.');
+      const now=await round();
+      assert.deepEqual([now.n,now.closed,now.joined,await page.locator('.anchor.loop').count()],[3,true,true,1],JSON.stringify(now));
+      await page.click('#undo');
+      assert.equal(await state(),open);
+    }
+    // The finish being chosen is no obstacle, and "Punkt versetzen" takes the start as a place.
+    await page.locator('.anchor.stop').press('Enter');
+    assert.match(await start.getAttribute('class'),/closes/);
+    await start.click();
+    await page.waitForFunction(()=>parts.length===4&&$('hint').textContent==='Runde geschlossen.');
+    await page.click('#undo');
+    await page.locator('.anchor.stop').press('Enter');
+    await page.click('#move');
+    await start.click();
+    await page.waitForFunction(()=>$('hint').textContent==='Runde geschlossen.');
+    assert.deepEqual([(await round()).n,(await round()).closed],[3,true]);
+    await page.click('#undo');
+    assert.equal(await state(),open);
+    await start.click();
+    await page.waitForFunction(()=>parts.length===4);
     // Back to the end, where the way goes on.
     await page.locator('.anchor.stop').press('Enter');
     await page.keyboard.press('Escape');
@@ -2054,7 +2098,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>parts.length===4);
     assert.deepEqual([(await round()).closed,(await round()).free,(await round()).nodes],[true,true,2]);
     await page.click('#undo');
-    // While another point is chosen, the start is chosen like any point.
+    // While a point in between is chosen, the start is chosen like any point.
     await page.locator('.anchor').nth(1).press('Enter');
     await start.press('Enter');
     assert.match(await hint(),/^Start ausgewählt/);
@@ -2836,6 +2880,8 @@ const server=http.createServer((q,r)=>{
     await page.setViewportSize({width:w,height:h});
     await page.evaluate(()=>{dirty=false;fit();render('Kein Weg in 30 m. Tippe näher am Weg oder wähle „Frei“.',1)});
     await page.waitForTimeout(100);
+    // The controls stand above the credits, whose new height arrives a moment after the resize. On a busy computer that takes longer.
+    await page.waitForFunction(()=>document.body.style.getPropertyValue('--credit')===credit.offsetHeight+'px'&&map.getSize().x===$('map').offsetWidth);
     for(const cut of ['','Profil','Ende','cut','replace']){
     if(cut==='Profil'){
       await page.evaluate(()=>$('profile').click());
