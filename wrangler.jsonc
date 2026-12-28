@@ -5,7 +5,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "send_metrics": false,
-  "routes": [{"pattern": "missingmile.openfiremap.org", "custom_domain": true}],
+  // Die alte Adresse bleibt eingetragen, die Weiterleitung greift davor (docs/plan-domain.md).
+  "routes": [
+    {"pattern": "missingmile.de", "custom_domain": true},
+    {"pattern": "missingmile.openfiremap.org", "custom_domain": true}
+  ],
   "assets": {"directory": "./site/"},
   // Testversion, eigener Worker „missingmile-test“: npx wrangler deploy --env test
   "env": {
