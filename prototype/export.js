@@ -82,13 +82,15 @@ function toFit({name,sport,lines},activity,now=Date.now()){
       steps.push([20,[[253,'uint32',time],[0,'sint32',turn(p.lat)],[1,'sint32',turn(p.lon)],[5,'uint32',metres*100],...(has.height?[[2,'uint16',p.height===null?null:(p.height+500)*5]]:[]),
         ...(has.pulse?[[3,'uint8',p.pulse||null]]:[]),...(has.steps?[[4,'uint8',p.steps]]:[]),...(has.power?[[7,'uint16',p.power]]:[]),...(has.temperature?[[13,'sint8',p.temperature]]:[])]]);
     });
-    moving+=time-from;
+    // The sums come from the exact times. Rounded ones would grow with every pause.
+    moving+=activity?Date.parse(line.at(-1).time)-Date.parse(line[0].time):(time-from)*1000;
     // Stopped here. What is missing until the next line was not recorded.
     steps.push(timer(4));
   }
+  const elapsed=activity?Date.parse(all.at(-1).time)-Date.parse(all[0].time):(time-begin)*1000;
   const first=all[0],last=all.at(-1),kind=FIT_SPORTS[sport]||0,pulse=values('pulse').filter(v=>v>0);
   // The same summary for lap and session, each with its own numbers for the fields.
-  const totals=[[253,'uint32',time],[2,'uint32',begin],[3,'sint32',turn(first.lat)],[4,'sint32',turn(first.lon)],[7,'uint32',(time-begin)*1000],[8,'uint32',moving*1000],[9,'uint32',metres*100]];
+  const totals=[[253,'uint32',time],[2,'uint32',begin],[3,'sint32',turn(first.lat)],[4,'sint32',turn(first.lon)],[7,'uint32',elapsed],[8,'uint32',moving],[9,'uint32',metres*100]];
   const extra=(beat,most,up,down)=>{
     const fields=pulse.length?[[beat,'uint8',pulse.reduce((a,b)=>a+b,0)/pulse.length],[most,'uint8',pulse.reduce((a,b)=>Math.max(a,b))]]:[];
     if(all.some(p=>p.height===null))return fields;
@@ -104,7 +106,7 @@ function toFit({name,sport,lines},activity,now=Date.now()){
   const session=[18,[...totals,[254,'uint16',0],[0,'enum',8],[1,'enum',1],[5,'enum',kind],[6,'enum',0],[25,'uint16',0],[26,'uint16',1],[28,'enum',0],...extra(16,17,22,23)]];
   // The local time tells the time zone.
   const local=time-new Date(time*1000+FIT_EPOCH).getTimezoneOffset()*60;
-  return writeFit([id,...steps,lap,session,[34,[[253,'uint32',time],[0,'uint32',moving*1000],[1,'uint16',1],[2,'enum',0],[3,'enum',26],[4,'enum',1],[5,'uint32',local]]]]);
+  return writeFit([id,...steps,lap,session,[34,[[253,'uint32',time],[0,'uint32',moving],[1,'uint16',1],[2,'enum',0],[3,'enum',26],[4,'enum',1],[5,'uint32',local]]]]);
 }
 // A line needs two points. A single recorded one stands twice.
 const drawable=line=>line.length>1?line:[line[0],line[0]];

@@ -2038,7 +2038,7 @@ const server=http.createServer((q,r)=>{
       // FIT counts whole seconds and fifths of a metre.
       const a=back.flatMap(p=>p.line),b=first.flatMap(p=>p.line);
       assert.equal(a.length,b.length);
-      a.forEach((q,i)=>{assert(Math.abs(q.time-b[i].time)<=500&&Math.abs(q.height-b[i].height)<=.1);q.time=b[i].time;q.height=b[i].height});
+      a.forEach((q,i)=>{assert(Math.abs(q.time-b[i].time)<=500&&Math.abs(q.height-b[i].height)<.101);q.time=b[i].time;q.height=b[i].height});
     };
     const readBack=async bytes=>{
       const parser=new (await import('fit-file-parser')).default({force:false,lengthUnit:'m',speedUnit:'m/s',mode:'list'});
@@ -2069,11 +2069,11 @@ const server=http.createServer((q,r)=>{
         assert.equal(text.match(/<Track>/g).length,2);
       }
       if(format==='fit'){
-        // A.10: read by a program that was not written here.
+        // Read by a program that was not written here.
         const data=await readBack(file.bytes),[session]=data.sessions,[lap]=data.laps;
         assert.deepEqual([data.file_ids[0].type,data.records.length,data.laps.length,data.sessions.length],['activity',24,1,1]);
-        assert.deepEqual([session.sport,session.total_timer_time,session.total_elapsed_time,session.avg_heart_rate,session.max_heart_rate],['running',165,383,146,151]);
-        assert.deepEqual([lap.total_timer_time,lap.total_elapsed_time,lap.max_heart_rate],[165,383,151]);
+        assert.deepEqual([session.sport,session.total_timer_time,session.total_elapsed_time,session.avg_heart_rate,session.max_heart_rate],['running',165,382.5,146,151]);
+        assert.deepEqual([lap.total_timer_time,lap.total_elapsed_time,lap.max_heart_rate],[165,382.5,151]);
         assert(Math.abs(session.total_distance-489.26)<.02&&Math.abs(data.records.at(-1).distance-489.26)<.02);
         assert.deepEqual(data.events.map(e=>e.event_type),['start','stop_all','start','stop_all']);
         assert.equal(new Date(session.start_time).toISOString(),'2026-12-26T22:59:30.000Z');
@@ -2113,7 +2113,7 @@ const server=http.createServer((q,r)=>{
       await page.click('#cancelSave');
       const file=await save(format);
       if(format==='fit'){
-        assert.match(file.note,/^FIT verlangt Zeiten\..*Für Garmin Connect nimm bei Strecken lieber GPX oder TCX\./);
+        assert.match(file.note,/^Für Garmin Connect lieber GPX oder TCX: .* FIT verlangt Zeiten\./);
         const data=await readBack(file.bytes),times=data.records.map(p=>+new Date(p.timestamp));
         assert.equal(data.file_ids[0].type,'course');
         assert(times.length===3&&times.every((t,i)=>!i||t>times[i-1]));

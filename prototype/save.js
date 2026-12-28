@@ -94,9 +94,7 @@ function dropped(activity){
   if(format()==='gpx')return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
-  // Reported since July 2026, also for files that Garmin Connect itself has written.
-  const risk=format()==='fit'&&!activity&&say`Für Garmin Connect nimm bei Strecken lieber GPX oder TCX. Aus FIT importierte Strecken ließen dort laut Nutzerberichten Uhren abstürzen.`;
-  return [risk,list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
+  return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
 }
 // Start and end of a new activity in local time. An end before the start is on the next day.
 function newRange(){
@@ -207,6 +205,8 @@ function update(){
   if(open&&!error)note=(open===1?say`Eine Lücke ist noch offen und bleibt in der Datei.`:say`${open} Lücken sind noch offen und bleiben in der Datei.`)+' '+note;
   if(jumps&&!error)note=(jumps===1?say`Ein GPS-Sprung bleibt wie in deiner Datei.`:say`${jumps} GPS-Sprünge bleiben wie in deiner Datei.`)+' '+note;
   if(kept&&format()==='gpx')facts.push([say`Bleibt erhalten`,kept]);
+  // Reported since July 2026, also for files that Garmin Connect itself has written.
+  if(!error&&format()==='fit'&&!activity)note=say`Für Garmin Connect lieber GPX oder TCX: Strecken aus FIT können dort laut Berichten Uhren abstürzen lassen.`+' '+note;
   if(!error)note+=[...dropped(activity),...lost].map(l=>' '+l).join('');
   if(loading)note=say`Höhen werden geladen …`;
   $('heightSource').hidden=!heights;

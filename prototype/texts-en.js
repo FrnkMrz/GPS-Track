@@ -318,7 +318,7 @@ const ENGLISH={
   '{} speichert nicht: {}.':'{} does not store: {}.',
   'Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.':'Descriptions and other details of your file are only kept as GPX.',
   '{} verlangt Zeiten. Eingetragen wird ein gleichmäßiges Tempo von {}.':'{} requires times. An even pace of {} is entered.',
-  'Für Garmin Connect nimm bei Strecken lieber GPX oder TCX. Aus FIT importierte Strecken ließen dort laut Nutzerberichten Uhren abstürzen.':'For routes in Garmin Connect, choose GPX or TCX instead. Users report that routes imported there from FIT crashed watches.',
+  'Für Garmin Connect lieber GPX oder TCX: Strecken aus FIT können dort laut Berichten Uhren abstürzen lassen.':'For Garmin Connect, better use GPX or TCX: routes from FIT can reportedly crash watches there.',
   'Heruntergeladen. Die Datei ist größer als 5 MB und lässt sich hier nicht wieder öffnen.':'Downloaded. The file is larger than 5 MB and cannot be opened here again.',
   'Höhen werden geladen …':'Loading elevation …',
   'Pause in der {}. Lücke {} bis {}':'Rest in gap {}, {} to {}',
