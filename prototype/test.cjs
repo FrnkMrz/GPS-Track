@@ -127,11 +127,14 @@ const server=http.createServer((q,r)=>{
     allowOsm=true;
     await go();
     await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
-    // If they did, their last requests may still be on the way when OpenFireMap has taken over.
-    if(own&&hosts.has('tile.openstreetmap.org'))await page.waitForTimeout(1000);
     allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
   };
   await start(()=>page.goto(home));
+  // In a window made wider the empty map would reach beyond OpenFireMap after a moment, and the OSM tiles would rightly step in.
+  const resize=async to=>{
+    await page.setViewportSize(to);
+    await page.evaluate(()=>{map.invalidateSize({debounceMoveend:true});home()});
+  };
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
@@ -156,7 +159,7 @@ const server=http.createServer((q,r)=>{
   {
     const size=page.viewportSize();
     for(const [w,h] of [[320,256],[568,320],[375,667],[size.width,size.height]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       if(w===375)await page.locator('#about').press('Enter');else await page.click('#about');
       const look=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),d=box($('aboutDialog')),l=box($('aboutDialog').querySelector('svg')),t=$('aboutText'),b=box($('aboutDialog').querySelector('button'));
         return {open:$('aboutDialog').open,top:l.top,logo:l.width>=48&&l.top>=0&&l.bottom<=box(t).top,button:b.bottom<=innerHeight&&b.height>=44,room:t.clientHeight>=60,wide:d.left>=0&&d.right<=innerWidth&&t.scrollWidth<=t.clientWidth,end:t.scrollTop+t.clientHeight>=t.scrollHeight-1}});
@@ -196,7 +199,7 @@ const server=http.createServer((q,r)=>{
     }
     // The gap is open at first and closes once it is seen. Next time it starts with the gap again. Without motion it is closed at once.
     {
-      await page.setViewportSize({width:375,height:667});
+      await resize({width:375,height:667});
       const gap=()=>page.evaluate(()=>['.mending','.first','.then'].map(q=>{const s=getComputedStyle($('aboutTrack').querySelector(q));return q==='.mending'?parseFloat(s.strokeDashoffset)>.5:s.opacity>.5}));
       for(let i=0;i<2;i++){
         await page.click('#about');
@@ -211,14 +214,14 @@ const server=http.createServer((q,r)=>{
         return x>start.x+start.width&&blue.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
       // The one who sleeps lies at the very end.
       assert.equal(await page.evaluate(()=>[...$('aboutTrack').querySelectorAll('[data-figure]')].at(-1).dataset.figure),'lie');
-      await page.setViewportSize(size);
+      await resize(size);
     }
     assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
     const box=await page.locator('#about').boundingBox();
     assert(box.width>=44&&box.height>=44);
     // The name belongs to it: a click on any part of the brand opens the same dialog, and it stays one stop for the keyboard.
     for(const [w,h] of [[320,568],[375,667],[1280,800]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       const spots=await page.evaluate(()=>(innerWidth>365?['.brand svg','.brand h1','.brand .slogan']:['.brand svg']).map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left+b.width/2,b.top+b.height/2]));
       assert.equal(spots.length,w>365?3:1);
       for(const [x,y] of spots){
@@ -230,7 +233,7 @@ const server=http.createServer((q,r)=>{
       // The larger area takes nothing from the button beside it.
       assert(await page.evaluate(()=>[...document.querySelectorAll('header>button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.left+1,b.top+b.height/2))})));
     }
-    await page.setViewportSize(size);
+    await resize(size);
     const logo=await page.locator('#about svg').boundingBox();
     assert(logo&&logo.width>=27&&logo.x>=8,JSON.stringify(logo));
   }
@@ -238,7 +241,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
-    await page.setViewportSize({width:w,height:h});
+    await resize({width:w,height:h});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }
