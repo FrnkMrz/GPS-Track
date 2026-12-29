@@ -894,6 +894,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await checked(),[]);
     // Keyboard: the place on the map follows. Escape closes and returns to the button.
     if(await page.isVisible('#profileChart')){
+      assert.equal(await page.evaluate(()=>getComputedStyle($('profileChart')).touchAction),'pan-y');
       await page.focus('#profileAt');
       await page.keyboard.press('End');
       assert.equal(await page.evaluate(()=>{const spot=document.querySelector('.profile-spot'),stop=document.querySelector('.anchor.stop'),[a,b]=[spot,stop].map(e=>e.getBoundingClientRect());return Math.abs(a.x+a.width/2-b.x-b.width/2)<4&&Math.abs(a.y+a.height/2-b.y-b.height/2)<4&&$('profileAt').ariaValueText===$('profileSpot').textContent}),true);
