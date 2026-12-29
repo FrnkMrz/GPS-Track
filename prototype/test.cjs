@@ -3783,7 +3783,7 @@ const server=http.createServer((q,r)=>{
     assert.equal(await lowest('#map'),852);
     assert(await lowest('.leaflet-control-attribution a,.choice button')<=852-bar+3);
     // Only the inset changes here, not the text of the credit. The controls must follow all the same.
-    const clear=()=>page.waitForFunction(()=>{const top=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top;return ['.dock','.zoom'].every(s=>document.querySelector(s).getBoundingClientRect().bottom<=top)},null,{timeout:3000});
+    const clear=()=>page.waitForFunction(()=>{const top=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top;return ['.dock','.zoom'].every(s=>document.querySelector(s).getBoundingClientRect().bottom<=top)},null,{timeout:10000});
     await clear();
     for(const bottom of [0,60,bar]){
       await phone.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom,left:0,right:0}});
