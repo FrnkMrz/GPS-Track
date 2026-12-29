@@ -6,11 +6,14 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const html = read('index.html');
 for (const file of ['datenschutz/index.html', 'impressum/index.html']) {
-  const legal = read(file), en = legal.split('id="en"')[1];
-  const de = legal.split('id="en"')[0];
-  assert.equal((de.match(/<h1\b/g) || []).length, 1, file + ' German section needs one h1');
-  assert.equal((en.match(/<h1\b/g) || []).length, 1, file + ' English section needs one h1');
-  assert.match(en, /<h2\b/, file + ' English subsections need h2 headings');
+  // One page per language, each with its own headings.
+  const pages = read(file).split('<div class="page" id="').slice(1);
+  assert.deepEqual(pages.map(p => p.slice(0, 2)), ['de', 'en', 'fr', 'it'], file);
+  for (const page of pages) {
+    const name = file + ' ' + page.slice(0, 2);
+    assert.equal((page.match(/<h1\b/g) || []).length, 1, name + ' needs one h1');
+    assert.match(page, /<h2\b/, name + ' needs h2 headings');
+  }
 }
 for (const file of ['index.html', 'app.js']) {
   const source = read(file);
