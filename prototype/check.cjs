@@ -542,6 +542,20 @@ const lengthOf = (line, distance) => line.slice(1).reduce((sum, p, i) => sum + d
 }
 
 (async () => {
+  // A06 P2-2: malformed ZIP and GeoJSON inputs are rejected within bounded parsing work.
+  {
+    class FileProblem extends Error{}
+    const say=(parts,...values)=>parts.reduce((out,part,i)=>out+part+(values[i]??''),'');
+    const {openGeoJson,unzip}=vm.runInNewContext(read('formats.js')+'\n({openGeoJson,unzip})',{FileProblem,MAX_BYTES:5000000,TextDecoder,Blob,DataView,Uint8Array,window:{},say});
+    const failed=e=>e.constructor.name==='FileProblem';
+    let deep={type:'LineString',coordinates:[[11.35,49.55],[11.351,49.551]]};
+    for(let i=0;i<17;i++)deep={type:'GeometryCollection',geometries:[deep]};
+    for(const input of [deep,{type:'GeometryCollection',geometries:{}},{type:'LineString',coordinates:{}}])assert.throws(()=>openGeoJson(JSON.stringify(input)),failed);
+    const {zip}=require('../tests/fit/erzeugen.cjs'),fake=Buffer.alloc(5000000);fake.set(Buffer.from('PK\u0003\u0004'));
+    const bad=zip([['lauf.gpx',Buffer.from('<gpx/>')]]);bad.writeUInt32LE(0,0);
+    await assert.rejects(unzip(new Uint8Array(fake).buffer),failed);
+    await assert.rejects(unzip(new Uint8Array(bad).buffer),failed);
+  }
   // The real ways around Schnaittach.
   // A23: beyond the border of the five countries the ways of the base map stay, inside they give way to the details.
   const {baseFilter, clipRing} = await import('./basemap/ways.mjs');
