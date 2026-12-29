@@ -22,7 +22,7 @@ Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tasta
 | Zeitfelder galten schon vor der ersten Eingabe als falsch, Fehler bei Datum und Uhrzeit waren nicht am Feld erkennbar. | Einheitlich markiert, erst nach einer Eingabe. |
 | Der Hinweis im Speichermenü wurde bei jedem Buchstaben des Namens neu angesagt. | Nur noch bei geändertem Text. |
 | Fehlermeldungen im Hinweisfeld verschwanden nach wenigen Sekunden. | Fehler zu Datei, Wegen, Luftbild und Längenlimit bleiben sichtbar, bis eine neue Meldung sie ersetzt. Normale Hinweise blenden weiter aus. |
-| Die Rechtsseiten hatten getrennte H1-Überschriften für Deutsch und Englisch. | Der englische Abschnitt ist unter einer H2 gegliedert; die Unterabschnitte sind H3. |
+| In der englischen Rechtsfassung fehlte eine sichtbare H1. | Jeder Sprachabschnitt hat eine eigene H1 und korrekt gegliederte Unterabschnitte. |
 | Dynamische Pausenfelder waren nicht ausdrücklich mit ihren Labels verknüpft. | Jedes Feld hat eine eindeutige ID, die sein Label über `for` referenziert. |
 | Links und Sprach-/Einheitenknöpfe der Quellenzeile waren auf Geräten mit grobem Zeiger nur 24 px hoch. | Bei `pointer: coarse` sind sie 32 px hoch; die responsive Anordnung folgt der gemessenen Quellenzeile. |
 
