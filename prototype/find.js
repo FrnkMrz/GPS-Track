@@ -88,6 +88,10 @@ $('find').onclick=()=>{
 };
 $('findCancel').onclick=()=>$('findDialog').close();
 $('findDialog').addEventListener('close',()=>{lookups++;running?.abort();$($('findDialog').returnValue==='hit'?'map':'find').focus({preventScroll:true})});
+$('findText').addEventListener('input',()=>{
+  $('findText').setAttribute('aria-invalid','false');
+  if($('findNote').classList.contains('error')){$('findNote').className='';$('findNote').textContent=''}
+});
 // Asked once per tap, never while typing, and nothing twice. The service allows one request a second for the whole website.
 async function lookUp(text,signal){
   const url=new URL(PLACES),key=language+' '+text.toLowerCase();
@@ -110,7 +114,8 @@ $('findForm').onsubmit=async e=>{
   // Only the last thing sent may show results, also if it is too short to be looked up.
   const run=++lookups;
   running?.abort();
-  if(text.length<3){note.textContent=say`Gib mindestens drei Zeichen ein.`;$('findText').focus();return}
+  if(text.length<3){$('findText').setAttribute('aria-invalid','true');note.className='error';note.textContent=say`Gib mindestens drei Zeichen ein.`;$('findText').focus();return}
+  $('findText').setAttribute('aria-invalid','false');note.className='';
   note.textContent=say`Suche läuft …`;
   await ready;
   if(run!==lookups)return;

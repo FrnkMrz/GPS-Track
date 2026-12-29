@@ -2138,17 +2138,20 @@ const server=http.createServer((q,r)=>{
     const note=text=>page.waitForFunction(text=>$('findNote').textContent===text,text);
     await page.locator('#find').press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'findText');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-describedby'),$('findText').getAttribute('aria-invalid')]),['findNote findInfo','false']);
     assert.deepEqual(await checked(),[]);
     const town={lat:'49.557',lon:'11.36',name:'Schnaittach',display_name:'Schnaittach, Landkreis Nürnberger Land, Bayern, Deutschland',boundingbox:['49.55','49.565','11.35','11.37']};
     const evil={lat:'49.554',lon:'11.354',name:'<img src=x onerror=alert(1)>',display_name:'<b>x</b>',boundingbox:['49.5539','49.5541','11.3539','11.3541']};
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['true','error']);
     assert.equal(searches.length,0);
     // Timed where it is sent. A busy machine may deliver a request late, and the next one would seem too early.
     await page.evaluate(()=>{const real=window.fetch;window.sent=[];window.fetch=(url,...rest)=>{if(String(url).startsWith(PLACES))sent.push(performance.now());return real(url,...rest)}});
     // An older search still under way shows nothing under a newer, too short one.
     await ask('Berlin','langsam');
     await note('Suche läuft …');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['false','']);
     await page.waitForTimeout(200);
     await ask('ab','langsam');
     await page.waitForTimeout(1800);
