@@ -41,11 +41,13 @@ function translatePage(){
       const current=node,[,before,text,after]=/^(\s*)([^]*?)(\s*)$/.exec(node.data);
       fixedTexts.push([text,value=>{current.data=before+value+after}]);
     }
-    for(const name of ['aria-label','title','placeholder'])for(const e of document.querySelectorAll('['+name+']'))if(!foreign(e)){
+    for(const name of ['aria-label','title','placeholder','alt'])for(const e of document.querySelectorAll('['+name+']'))if(!foreign(e)){
       fixedTexts.push([e.getAttribute(name),value=>e.setAttribute(name,value)]);
     }
   }
   document.documentElement.lang=language;
   for(const [german,write] of fixedTexts)write(say(german));
+  const privacy=document.querySelector('#start a[href^="datenschutz/"]');
+  if(privacy)privacy.setAttribute('href','datenschutz/'+(language==='de'?'':'#en'));
   document.getElementById('unit').textContent=units;
 }
