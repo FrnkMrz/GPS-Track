@@ -112,7 +112,23 @@ function openGeoJson(text){
   let data;
   try{data=JSON.parse(text)}catch{throw new FileProblem(say`Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.`)}
   const lines=f=>{
-    const shapes=g=>g?.type==='GeometryCollection'?(g.geometries||[]).flatMap(shapes):g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:[];
+    const malformed=()=>new FileProblem(say`Die Datei ist beschädigt oder hat ein unbekanntes Format. Deine Strecke bleibt unverändert.`);
+    const shapes=(g,depth=0)=>{
+      if(depth>16)throw malformed();
+      if(g?.type==='GeometryCollection'){
+        if(!Array.isArray(g.geometries))throw malformed();
+        return g.geometries.flatMap(shape=>shapes(shape,depth+1));
+      }
+      if(g?.type==='LineString'){
+        if(!Array.isArray(g.coordinates)||!g.coordinates.every(Array.isArray))throw malformed();
+        return [g.coordinates];
+      }
+      if(g?.type==='MultiLineString'){
+        if(!Array.isArray(g.coordinates)||!g.coordinates.every(Array.isArray)||g.coordinates.some(line=>!line.every(Array.isArray)))throw malformed();
+        return g.coordinates;
+      }
+      return [];
+    };
     return shapes(f?.type==='Feature'?f.geometry:f);
   };
   const tracks=(data?.type==='FeatureCollection'&&Array.isArray(data.features)?data.features:[data]).filter(f=>lines(f).length);
@@ -137,8 +153,10 @@ async function unzip(buffer){
   const view=new DataView(buffer),bytes=new Uint8Array(buffer),files=[],broken=()=>new FileProblem(say`Das ZIP-Archiv lässt sich nicht lesen. Entpacke es und öffne die Datei darin.`);
   let packed,found;
   try{
+    const first=Math.max(0,bytes.length-65557);
     let last=bytes.length-22;
-    while(view.getUint32(last,true)!==0x06054b50)last--;
+    while(last>=first&&view.getUint32(last,true)!==0x06054b50)last--;
+    if(last<first)throw Error();
     let at=view.getUint32(last+16,true);
     for(let n=view.getUint16(last+10,true);n>0;n--){
       if(view.getUint32(at,true)!==0x02014b50)throw Error();
@@ -149,6 +167,7 @@ async function unzip(buffer){
     // In a KMZ file the map is called doc.kml.
     found=files.length>1?files.find(f=>f.title==='doc.kml'):files[0];
     if(found){
+      if(view.getUint32(found.at,true)!==0x04034b50)throw Error();
       const from=found.at+30+view.getUint16(found.at+26,true)+view.getUint16(found.at+28,true);
       if(from+found.size>bytes.length)throw Error();
       packed=bytes.subarray(from,from+found.size);

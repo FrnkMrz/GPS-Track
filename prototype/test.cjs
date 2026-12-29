@@ -1146,15 +1146,21 @@ const server=http.createServer((q,r)=>{
     }
     // Every reason has its own text, and the drawing stays.
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
+    const fakeZip=Buffer.alloc(5000000);fakeZip.set(Buffer.from('PK\u0003\u0004'));
+    const badLocal=zip([['lauf.gpx',Buffer.from(recordedXml)]]);badLocal.writeUInt32LE(0,0);
+    let deepGeo={type:'LineString',coordinates:[[11.35,49.55],[11.351,49.551]]};
+    for(let i=0;i<17;i++)deepGeo={type:'GeometryCollection',geometries:[deepGeo]};
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
       [Buffer.concat([Buffer.alloc(8,1),Buffer.from('.FIT'),Buffer.alloc(20)]),/FIT-Datei ist beschädigt/],[Buffer.from('PK\u0003\u0004 usw. und so fort'),/ZIP-Archiv lässt sich nicht lesen/],
+      [fakeZip,/ZIP-Archiv lässt sich nicht lesen/],[badLocal,/ZIP-Archiv lässt sich nicht lesen/],
       [zip([['a.fit',Buffer.from('x')],['b.FIT',Buffer.from('x')]]),/mehrere Dateien/],[zip([['liesmich.txt',Buffer.from('x')]]),/keine Datei, die sich öffnen lässt/],[zip([['a.fit',Buffer.from('x')]],{locked:true}),/nicht lesen/],
       ...[true,false].map(store=>[zip([['lauf.gpx',Buffer.from(recordedXml)]],{store,damaged:true}),/ZIP-Archiv lässt sich nicht lesen/]),
       [Buffer.concat([1,2].map(n=>fit([[0,{0:['enum',6]}],point([49+n,11],Date.UTC(2026,11,26)),point([49+n,11.001],Date.UTC(2026,11,26))]))),/mehrere Strecken/],
       [zip([['gross.gpx',Buffer.alloc(6000000,32)]]),/zu groß/],[fit([[20,{253:['uint32',stamp(Date.UTC(2026,11,26))],3:['uint8',120]}]]),/keine Strecke/],
       ['{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[1,2]}}]}',/keine Linie/],['{"kaputt',/unbekanntes Format/],['[1,2]',/keine Linie/],['{"type":"LineString","coordinates":[[1,null],[1,2]]}',/lässt sich nicht öffnen/],
+      [JSON.stringify(deepGeo),/beschädigt/],['{"type":"GeometryCollection","geometries":{}}',/beschädigt/],['{"type":"LineString","coordinates":{}}',/beschädigt/],
       ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
       ['<!DOCTYPE kml [<!ENTITY a "b">]><kml/>',/lässt sich nicht öffnen/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
