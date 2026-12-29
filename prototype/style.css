@@ -118,7 +118,7 @@ i{margin:0 2px}
 .anchor.recorded::before{background:#3a45d6}
 .anchor::before,.anchor::after{grid-area:1/1}
 /* Start and stop differ by colour and shape. The dark ring marks the end that grows. */
-.anchor.start::before,.anchor.stop::before{width:22px;height:22px}
+.anchor.start::before,.anchor.stop::before{width:26px;height:26px}
 .anchor.start::before{background:#1d6b4f}
 .anchor.stop::before{background:#b3261e}
 .anchor.start::after,.anchor.stop::after{content:'';width:10px;height:10px;background:white;z-index:1}
