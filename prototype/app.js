@@ -224,7 +224,7 @@ function fit(){
   const wide=matchMedia('(min-width:1240px) and (min-height:621px)').matches;
   // Below 721 px the profile takes the place of the tools, see style.css.
   const free=viewing();
-  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:wide?60:125],paddingBottomRight:[75,free?55:low?125:155],maxZoom:17,animate:false});
+  if(data.length) map.fitBounds(data,{paddingTopLeft:[55,low?25:wide?60:125],paddingBottomRight:[75,free?55:low?125:155],maxZoom:18,animate:false});
   else home();
 }
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
