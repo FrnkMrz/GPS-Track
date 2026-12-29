@@ -34,6 +34,17 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 - **Rechtlicher Schutz:** Name, Unterzeilen und alle Logo-/Icon-Dateien sind von der AGPL-3.0-Code-Lizenz ausgenommen (**Alle Rechte vorbehalten**, siehe [TRADEMARKS.md](../TRADEMARKS.md)).
 - **Proportionen und Lücke wahren:** Das Signet niemals verzerren, drehen, mit Schlagschatten versehen oder die Lücke zwischen Linie und Punkt schließen.
 - **Echte Überschrift im DOM behalten:** Im App-Header steht das Signet als dekoratives `<svg aria-hidden="true">` neben echtem HTML-Text (`<h1>MissingMile</h1>` + `<span class="slogan" lang="en">`). Niemals die `<h1>`-Überschrift durch eine reine Pfad-Wortmarke ohne zugänglichen Text ersetzen.
+### Strichmännchen
+
+Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzerwunsch vom 29.12.2026). Sie stehen in `prototype/figures.js` und werden mit `stickFigure(name, x, y, left)` gezeichnet, Fußpunkt bei `x, y`.
+
+- Körper als runde Linie `3,6` in `#20242f`, Kopf als Punkt `r=5` in `#d6006e` wie im Logo, etwa 42 Einheiten hoch. Kein Gesicht, keine weiteren Farben außer Grau `#8b90a0` für Fahrtwind und Blau `#3a45d6` für Schweiß.
+- Sie erzählen etwas zur Sache und verdecken nie Text oder Bedienung. Im Zeichenbereich der Karte kommen sie nicht vor.
+- Reiner Schmuck: `aria-hidden="true"`, nichts Wichtiges steht nur im Bild.
+- Vorhanden: `run`, `lunge`, `quad`, `toes`, `chat`, `listen`, `photo`, `cheer`, `spent`, `lie`.
+
+### Außenwirkung
+
 - **Einstiegs- und Außenwirkung:** Auf Startkarten, Dokumentationsköpfen und Vorschaugrafiken das Signet zusammen mit dem Namen **MissingMile** zeigen, damit das Monogramm eindeutig als `M` / `Mi` gelesen wird.
 
 ---

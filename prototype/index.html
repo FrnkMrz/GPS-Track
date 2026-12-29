@@ -86,18 +86,33 @@
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">
   <div class="about-head"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 77 29 30 Q32 22 35 30 L48.5 68 Q51 75 55 68 L65.5 50 M86 47 90 77" stroke="#20242f" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path fill="#d6006e" fill-rule="evenodd" d="M66.5 23a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0 -23 0"/></svg><div><h2 id="aboutTitle">MissingMile</h2><span lang="en">Fix your run. Plan the next one.</span></div></div>
   <div id="aboutText" class="about-text" tabindex="0" role="region" aria-labelledby="aboutTitle">
-    <p>MissingMile ergänzt, was deine Uhr nicht aufgezeichnet hat, und plant deine nächste Strecke.</p>
-    <h3>Aufzeichnung reparieren</h3>
-    <p>Zu spät gestartet oder zu früh gestoppt? Öffne deine Datei, zeichne das fehlende Stück nach und schneide weg, was zu viel ist.</p>
-    <h3>Strecke planen</h3>
-    <p>Tippe ein paar Punkte an, die Linie folgt den Wegen. Länge und Höhenprofil siehst du sofort.</p>
-    <h3>Mitnehmen</h3>
-    <p>Speichere für Uhr und Lauf-App, drucke ein Blatt mit Karte und QR-Code oder verschicke einen Link.</p>
-    <h3>Deine Daten bleiben bei dir</h3>
-    <p>Deine Datei verlässt dein Gerät nicht. Kein Konto, keine Werbung, kostenlos.</p>
-    <h3>Fehlt dir etwas?</h3>
-    <p>MissingMile ist ein privates Projekt von <span lang="de">Frank März</span>. Wünsche, Ideen und Fehler gern per E-Mail an <a href="mailto:info@missingmile.de">info@missingmile.de</a>.</p>
-    <p><a href="impressum/" target="_blank">Impressum</a> · <a href="datenschutz/" target="_blank">Datenschutz</a></p>
+    <svg id="aboutTrack" aria-hidden="true"></svg>
+    <div class="leg">
+      <p>MissingMile ergänzt, was deine Uhr nicht aufgezeichnet hat, und plant deine nächste Strecke.</p>
+    </div>
+    <div class="leg">
+      <h3>Aufzeichnung reparieren</h3>
+      <p>Zu spät gestartet oder zu früh gestoppt? Öffne deine Datei, zeichne das fehlende Stück nach und schneide weg, was zu viel ist.</p>
+    </div>
+    <div class="leg">
+      <h3>Strecke planen</h3>
+      <p>Tippe ein paar Punkte an, die Linie folgt den Wegen. Länge und Höhenprofil siehst du sofort.</p>
+    </div>
+    <div class="leg">
+      <h3>Mitnehmen</h3>
+      <p>Speichere für Uhr und Lauf-App, drucke ein Blatt mit Karte und QR-Code oder verschicke einen Link.</p>
+    </div>
+    <div class="leg">
+      <h3>Deine Daten bleiben bei dir</h3>
+      <p>Deine Datei verlässt dein Gerät nicht. Kein Konto, keine Werbung, kostenlos.</p>
+    </div>
+    <div class="leg">
+      <h3>Fehlt dir etwas?</h3>
+      <p>MissingMile ist ein privates Projekt von <span lang="de">Frank März</span>. Wünsche, Ideen und Fehler gern per E-Mail an <a href="mailto:info@missingmile.de">info@missingmile.de</a>.</p>
+    </div>
+    <div class="leg">
+      <p><a href="impressum/" target="_blank">Impressum</a> · <a href="datenschutz/" target="_blank">Datenschutz</a></p>
+    </div>
   </div>
   <form method="dialog" class="actions"><button class="primary">Schließen</button></form>
 </dialog>
@@ -170,6 +185,8 @@
 <script src="direction.js"></script>
 <script src="aerial.js"></script>
 <script src="app.js"></script>
+<script src="figures.js"></script>
+<script src="about.js"></script>
 <script src="export.js"></script>
 <script src="save.js"></script>
 <script src="profile.js"></script>
