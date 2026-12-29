@@ -3283,6 +3283,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,JSON.parse(localStorage.getItem('missingmile-ansicht')).language]),[name,name]);
     assert((await page.textContent('#start')).includes(title),name);
     assert.deepEqual(await german(),[],name);
+    await page.evaluate(axe);
     assert.deepEqual(await checked(),[],name);
     for(const [w,h] of [[320,568],[375,667],[768,700]]){
       await page.setViewportSize({width:w,height:h});
