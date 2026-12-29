@@ -45,6 +45,13 @@ const story=(()=>{
       else if(what==='tail')e.setAttribute('transform',`rotate(${(9*Math.sin(4*Math.PI*t/d.t)).toFixed(1)} -4 -1.5)`);
       else if(what==='drift')e.setAttribute('transform',`translate(${(6*Math.sin(t/1500)).toFixed(1)} 0)`);
       else if(what==='toss'){const q=t/1700%2,there=q<1?q:2-q,up=4*(q%1)*(1-q%1);e.setAttribute('transform',`translate(${(d.w*there).toFixed(1)} ${(-d.h*up).toFixed(1)})`)}
+      // To and fro in the half-pipe.
+      else if(what==='pipe')e.setAttribute('transform',`rotate(${(56*Math.cos(t/520)).toFixed(1)} 0 ${-d.r})`);
+      // The train comes out of one hill and goes into the other.
+      else if(what==='ride')e.setAttribute('transform',`translate(${(d.w*((t/6500)%1)).toFixed(1)} 0)`);
+      // Waiting on the tower, a jump with a somersault, gone below the water.
+      else if(what==='dive'){const q=Math.max(0,Math.min(1,(t%5200-1900)/900));e.setAttribute('transform',`translate(${(d.w*q).toFixed(1)} ${(d.h*q*(1.9*q-.9)).toFixed(1)}) rotate(${(540*q).toFixed(0)} -24 -43)`);e.style.opacity=q<.97?Math.min(1,t%5200/500):0}
+      else if(what==='splash'){const q=(t%5200-2720)/700;e.style.opacity=q>0&&q<1?1-q:0}
       else if(what==='tilt')e.setAttribute('transform',`rotate(${(40*Math.cos(2*Math.PI*t/d.t)).toFixed(1)})`);
       else if(what==='spill')e.style.opacity=Math.max(0,d.s*Math.cos(2*Math.PI*t/620)*1.4-.3);
     }
@@ -67,7 +74,9 @@ const story=(()=>{
     people:['lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press','wave']
   };
   const DEPTHS=[[.42],[1.36],[.7],[.26],[.6,1.34],[1.36,.4],[.7,.3],[.4,.8,.28],[1.3,.75,1.36]];
-  const LANDSCAPE=['tree','cottage','pine','village','cloud','bush','barn','mountains','tree','poplars','fields','pine','skyline','cloud','pylon','bush','pond','cottage','tree'];
+  // CITY is a whole row of streets, one close to the next.
+  const LANDSCAPE=['oak','cottage','wood','village','cloud','birches','barn','mountains','willow','tree','poplars','fields','apple','cloud','pylon','bush','pond','cottage','autumn','pine','soccer','tennis','skatepark','pool','railway','CITY'];
+  const STREETS=['gables','towers','townhall','shops','crane','dome','towers','gables'],GROUNDS=['soccer','tennis','skatepark','pool'];
   const RUN={
     // At first there is only running, with a jump at most.
     easy:[['puddle'],['WARNING','trip'],['HILL'],['puddle']],
@@ -145,7 +154,7 @@ const story=(()=>{
   prologue.append(thread,letter,letterDot,threadDot);strip.before(prologue);
 
   // ---- Things and people ----
-  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],stones=0,record=null,done=[],missed=[],running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
+  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],stones=0,record=null,done=[],missed=[],streets=[],running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
   const put=(x,html,more={})=>{
     const g=piece('g',{}),thing={x,g,v:0,up:0,...more};
     draw(html,g);
@@ -315,8 +324,12 @@ const story=(()=>{
     // First sit down on the table, then swing the legs up and lie down. Afterwards the same way back.
     if(what==='massage'){
       const x=free(X+80,90);
-      put(x,f.floor,{own:true});person(x+6,'masseur',{back:true});end=Math.max(end,x+80);
-      now={stop:FIGS.tableSit,x,ms:8600,slow:650,during:t=>become(t<1100||t>7700?FIGS.tableSit:t<2000||t>6900?FIGS.tableTurn:f)};
+      put(x,f.floor,{own:true});const masseur=person(x+6,'masseur',{back:true,rest:FIGS.masseurWaits,busy:0});end=Math.max(end,x+80);
+      now={stop:FIGS.tableSit,x,ms:8600,slow:650,during(t){
+        become(t<1100||t>7700?FIGS.tableSit:t<2000||t>6900?FIGS.tableTurn:f);
+        // Waves the hero nearer and starts only when somebody lies there.
+        masseur.busy=smooth((t-2650)/400)*(1-smooth((t-6450)/400));
+      }};
       return;
     }
     // What stands on the ground comes along with the world. At a place just passed on the way the hero stops beside it.
@@ -337,7 +350,7 @@ const story=(()=>{
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];missed=[];record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];streets=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;night=0;
   }
@@ -459,21 +472,24 @@ const story=(()=>{
     if(up<.98&&upTo)figTime=Math.min(figTime,1);
     // The landscape behind. What is far away passes more slowly.
     if(X+width-heroX+90>grove){
-      const x=X+width-heroX+90,name=snowing?pick('white',['pine','cottage','mountains','pine']):pick('grove',LANDSCAPE);
-        if((running||x>width)&&!now?.end)put(x,STORY_THINGS[name],{back:true,land:true,drift:{mountains:.55,cloud:.6,skyline:.45,village:.3,fields:.25}[name]||0});
-      grove=x+150+random()*170;
+      const drift={mountains:.55,cloud:.6,village:.3,fields:.25};
+      let name=streets.shift()||(snowing?pick('white',['pine','cottage','mountains','wood']):pick('grove',LANDSCAPE));
+      if(name==='CITY'){streets=STREETS.map(()=>pick('street',STREETS));name=streets.shift()}
+      const x=X+width-heroX+(name==='railway'?250:90);
+      if((running||x>width)&&!now?.end)put(x,STORY_THINGS[name],{back:true,land:true,name,half:name==='railway'?250:0,drift:drift[name]||0});
+      grove=x+(streets.length?114:name==='railway'?300:(GROUNDS.includes(name)||STREETS.includes(name)?230:150)+random()*170);
     }
   }
   function paint(){
     drawOpening();
     const left=X-heroX;
     things=things.filter(it=>{
-      if(it.x<left-120||it.v>0&&it.x>left+width+60||it.gone&&it.up<=0){it.g.remove();return false}
+      if(it.x<left-(it.half||120)||it.v>0&&it.x>left+width+60||it.gone&&it.up<=0){it.g.remove();return false}
       // Everything grows out of the line. Above the ground it cannot come from below, there it gets bigger.
       const [height,,size]=it.flat?[0,0,1]:heightAt(it.x),high=height>1,k=size*(high?smooth(it.up):1);
       it.g.setAttribute('transform',`translate(${(it.x-left+(it.shake||0)).toFixed(1)} ${(-height+(high?0:(1-it.up)**2*RISE)).toFixed(1)})`+(k<1?` scale(${k.toFixed(3)})`:''));
       if(it.f){
-        const t=time+it.shift,joints=poseAt(it.f,t);
+        const t=time+it.shift,own=poseAt(it.f,t),rest=it.rest&&poseAt(it.rest,t),joints=rest?rest.map((p,i)=>p.map((v,d)=>v+(own[i][d]-v)*it.busy)):own;
         it.body.setAttribute('d',bodyPath(joints));
         it.head.setAttribute('cx',joints[0][0].toFixed(1));it.head.setAttribute('cy',joints[0][1].toFixed(1));
         animate(it.extra,joints,t);
