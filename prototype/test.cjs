@@ -4,8 +4,7 @@ const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwri
 // On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
 const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
-const http=require('node:http'),path=require('node:path');
-const fs=require('node:fs');
+const http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 // Its table is wrong for codes of 109 cells: the standard says 78, not 74. Apple's reader takes those codes as they are.
 const jsqr=fs.readFileSync(require.resolve('jsqr'),'utf8').replace('[6, 30, 54, 74, 102]','[6, 30, 54, 78, 102]');
 assert(jsqr.includes('[6, 30, 54, 78, 102],'));
@@ -129,7 +128,14 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
     allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
   };
+  // A15: the line stays open during the tests. That it folds up is checked on its own.
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{foldAfter=1e9}));
   await start(()=>page.goto(home));
+  // In a window made wider the empty map would reach beyond OpenFireMap after a moment, and the OSM tiles would rightly step in.
+  const resize=async to=>{
+    await page.setViewportSize(to);
+    await page.evaluate(()=>{map.invalidateSize({debounceMoveend:true});home()});
+  };
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
@@ -158,10 +164,34 @@ const server=http.createServer((q,r)=>{
   {
     const size=page.viewportSize();
     for(const [w,h] of [[320,256],[568,320],[375,667],[size.width,size.height]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       if(w===375)await page.locator('#about').press('Enter');else await page.click('#about');
       const look=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),d=box($('aboutDialog')),l=box($('aboutDialog').querySelector('svg')),t=$('aboutText'),b=box($('aboutDialog').querySelector('button'));
         return {open:$('aboutDialog').open,top:l.top,logo:l.width>=48&&l.top>=0&&l.bottom<=box(t).top,button:b.bottom<=innerHeight&&b.height>=44,room:t.clientHeight>=60,wide:d.left>=0&&d.right<=innerWidth&&t.scrollWidth<=t.clientWidth,end:t.scrollTop+t.clientHeight>=t.scrollHeight-1}});
+      // The track lies beside and between the texts, never on them, and the figures neither. Also in English and with large letters, which are wider on other systems.
+      const covered=()=>page.evaluate(()=>{
+        const words=[],walker=document.createTreeWalker($('aboutText'),NodeFilter.SHOW_TEXT);
+        for(let n;n=walker.nextNode();)if(n.data.trim()){const r=document.createRange();r.selectNodeContents(n);words.push(...[...r.getClientRects()].map(b=>[n.data.trim().slice(0,20),b]))}
+        const hits=(l,t,r,b)=>words.filter(([,w])=>l<w.right&&r>w.left&&t<w.bottom-2&&b>w.top+2).map(([t])=>t),out=[],o=$('aboutTrack').getBoundingClientRect();
+        for(const path of $('aboutTrack').querySelectorAll(':scope>path')){
+          const half=path.getAttribute('stroke-width')/2,length=path.getTotalLength();
+          if(!(length>20))out.push('Linie ohne Länge');
+          for(let i=0;i<=length;i+=4){const q=path.getPointAtLength(i);out.push(...hits(o.left+q.x-half,o.top+q.y-half,o.left+q.x+half,o.top+q.y+half))}
+        }
+        for(const g of $('aboutTrack').querySelectorAll('g')){
+          const b=g.getBoundingClientRect();
+          out.push(...hits(b.left,b.top,b.right,b.bottom));
+          if(b.left<o.left||b.right>o.right||b.bottom>o.bottom)out.push('ragt hinaus '+(g.dataset.figure||g.className.baseVal));
+        }
+        return [...new Set(out)];
+      });
+      assert.deepEqual(await covered(),[],w+'x'+h);
+      const spoken=await page.evaluate(()=>{const was=language;language=was==='de'?'en':'de';translatePage();drawAboutTrack();return was});
+      assert.deepEqual(await covered(),[],w+'x'+h+' andere Sprache');
+      await page.evaluate(was=>{language=was;translatePage();for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.setProperty('font-size','30px','important');$('aboutText').style.letterSpacing='1.5px';drawAboutTrack()},spoken);
+      assert.deepEqual(await covered(),[],w+'x'+h+' große Schrift');
+      await page.evaluate(()=>{for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.removeProperty('font-size');$('aboutText').style.letterSpacing='';drawAboutTrack()});
+      assert.equal(await page.getAttribute('#aboutTrack','aria-hidden'),'true');
       const before=await look();
       assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);
       await page.evaluate(()=>{$('aboutText').scrollTop=99999});
@@ -172,12 +202,60 @@ const server=http.createServer((q,r)=>{
       if(w===375)await page.keyboard.press('Escape');else await page.click('#aboutDialog button');
       assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'about']);
     }
+    // The gap is open at first and closes once it is seen. Next time it starts with the gap again. Without motion it is closed at once.
+    {
+      await resize({width:375,height:667});
+      const gap=()=>page.evaluate(()=>['.mending','.first','.then'].map(q=>{const s=getComputedStyle($('aboutTrack').querySelector(q));return q==='.mending'?parseFloat(s.strokeDashoffset)>.5:s.opacity>.5}));
+      for(let i=0;i<2;i++){
+        await page.click('#about');
+        if(!await page.evaluate(()=>calm))assert.deepEqual(await gap(),[true,true,false]);
+        await page.evaluate(()=>document.querySelectorAll('.station')[2].scrollIntoView({block:'center'}));
+        await page.waitForFunction(()=>getComputedStyle($('aboutTrack').querySelector('.then')).opacity==='1',null,{timeout:8000});
+        assert.deepEqual(await gap(),[false,false,true]);
+        await page.keyboard.press('Escape');
+      }
+      // Whoever warms up stands beside the start and not on the way.
+      assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),ways=[...$('aboutTrack').querySelectorAll(':scope>path[stroke-width="5"]')];
+        return ways.length===5&&x>start.x+start.width&&ways.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
+      // Repairing on the left and planning on the right, side by side on every screen, step by step.
+      for(const w of [320,375,740,1280]){
+        await resize({width:w,height:667});
+        await page.click('#about');
+        assert(await page.evaluate(()=>{const b=$('aboutDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth}),w+' ragt hinaus');
+        assert.deepEqual(await page.evaluate(()=>{
+          const stops=[...document.querySelectorAll('.station')].map(e=>e.getBoundingClientRect()),middle=$('aboutText').getBoundingClientRect().left+$('aboutText').clientWidth/2;
+          return [stops.length,[[0,4],[1,5],[2,6],[3,7],[8,9],[10,11]].filter(([a,b])=>stops[a].top!==stops[b].top||stops[a].right>middle||stops[b].left<middle)];
+        }),[12,[]],String(w));
+        // Nobody runs while planning. Off they go at the very end.
+        assert.deepEqual(await page.evaluate(()=>{
+          const box=$('aboutTrack').getBoundingClientRect(),stops=[...document.querySelectorAll('.station')].map(e=>e.getBoundingClientRect());
+          const inside=i=>[...$('aboutTrack').querySelectorAll('[data-figure]')].filter(g=>{const [,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(g.getAttribute('transform')).map(Number),b=stops[i];return box.left+x>b.left&&box.left+x<b.right&&box.top+y>b.top&&box.top+y<b.bottom}).map(g=>g.dataset.figure);
+          return [4,5,6,7,11].map(inside);
+        }),[['think'],['draw'],['heights'],['load'],['jog','run']],String(w));
+        await page.keyboard.press('Escape');
+      }
+      // The figures move while the dialog is open, unless somebody asked for less motion.
+      await page.click('#about');
+      const pose=(name='run')=>page.evaluate(name=>$('aboutTrack').querySelector('[data-figure='+name+'] path').getAttribute('d'),name);
+      await page.evaluate(()=>{$('aboutText').scrollTop=99999});
+      await page.waitForTimeout(100);
+      const one=await pose(),hidden=await pose('forgot');
+      await page.waitForTimeout(250);
+      assert.equal(await pose()!==one,!await page.evaluate(()=>calm));
+      assert.equal(await pose('forgot'),hidden);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const still=await pose();
+      await page.waitForTimeout(250);
+      assert.equal(await pose(),still);
+      await resize(size);
+    }
     assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
     const box=await page.locator('#about').boundingBox();
     assert(box.width>=44&&box.height>=44);
     // The name belongs to it: a click on any part of the brand opens the same dialog, and it stays one stop for the keyboard.
     for(const [w,h] of [[320,568],[375,667],[1280,800]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       const spots=await page.evaluate(()=>(innerWidth>365?['.brand svg','.brand h1','.brand .slogan']:['.brand svg']).map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left+b.width/2,b.top+b.height/2]));
       assert.equal(spots.length,w>365?3:1);
       for(const [x,y] of spots){
@@ -189,7 +267,7 @@ const server=http.createServer((q,r)=>{
       // The larger area takes nothing from the button beside it.
       assert(await page.evaluate(()=>[...document.querySelectorAll('header>button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.left+1,b.top+b.height/2))})));
     }
-    await page.setViewportSize(size);
+    await resize(size);
     const logo=await page.locator('#about svg').boundingBox();
     assert(logo&&logo.width>=27&&logo.x>=8,JSON.stringify(logo));
   }
@@ -197,7 +275,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
-    await page.setViewportSize({width:w,height:h});
+    await resize({width:w,height:h});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }
@@ -2683,6 +2761,51 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{ownVersion='';declined='';dirty=false});
     await page.unroute('**/version.json');
   }
+  // A15: on a phone the line folds up by itself, the licence stays, and one tap or the keyboard brings it back. On wide screens nothing folds.
+  {
+    const was=page.viewportSize(),line=()=>page.evaluate(()=>[...credit.querySelectorAll('.choice,.legal a,#fold,a[href*="openstreetmap.org/copyright"]')].filter(e=>e.offsetWidth).map(e=>e.className||e.id||e.textContent));
+    const all=['choice','choice','Impressum','Datenschutz'],osm='© OpenStreetMap-Mitwirkende';
+    await page.setViewportSize({width:1280,height:800});
+    await page.evaluate(()=>{foldAfter=0;lastTouch=0});
+    await page.waitForTimeout(2300);
+    assert.deepEqual(await line(),[...all,osm]);
+    for(const [w,h] of [[320,568],[375,667],[667,375]]){
+      await page.evaluate(()=>{foldAfter=1e9;if(folded)foldLine(false)});
+      // The view fits the track again, so that no point ends up behind the controls.
+      await page.setViewportSize({width:w,height:h});
+      await page.evaluate(()=>{map.invalidateSize({debounceMoveend:true});fit()});
+      assert.deepEqual(await line(),[...all,osm]);
+      // Not while somebody touches the screen, however long that takes, nor right after it.
+      const finger=type=>page.evaluate(type=>{document.body.dispatchEvent(new PointerEvent(type,{pointerId:77,bubbles:true}))},type);
+      await finger('pointerdown');
+      await page.evaluate(()=>{foldAfter=0});
+      await page.waitForTimeout(w===320?3300:1200);
+      assert.equal(await page.evaluate(()=>folded),false);
+      await finger(w===667?'pointercancel':'pointerup');
+      // The page itself notes both moments. Looking from outside would be too late on a slow machine.
+      await page.waitForFunction(()=>folded);
+      assert(await page.evaluate(()=>openSince-lastTouch)>=2000);
+      assert.deepEqual(await line(),['fold',osm]);
+      // Both heights at the same moment: the credit of the aerial images may arrive in between.
+      const [low,high]=await page.evaluate(()=>{const now=credit.offsetHeight;document.body.classList.remove('folded');const open=credit.offsetHeight;document.body.classList.add('folded');return [now,open]});
+      assert(low<=high&&low<=60&&(w>320||low<high),w+'x'+h+' eingeklappt '+low+' offen '+high);
+      await page.evaluate(()=>{foldAfter=1e9;credit.scrollIntoView({block:'end'})});
+      // Large enough for a finger, and it takes nothing from its neighbours.
+      assert(await page.evaluate(()=>{const b=$('fold').getBoundingClientRect(),x=b.left+b.width/2;return b.width>=44&&b.left>=0&&[b.top-13,b.bottom-2].every(y=>document.elementFromPoint(x,y)===$('fold'))}),w+'x'+h);
+      assert.deepEqual(await checked(),[]);
+      if(w===375)await page.locator('#fold').press('Enter');else await page.click('#fold');
+      assert.deepEqual(await line(),[...all,osm]);
+      // The keyboard focus moves into the line and keeps it open. Safari gives a clicked button no focus.
+      if(w===375){
+        assert.equal(await page.evaluate(()=>document.activeElement.dataset.language),'de');
+        await page.evaluate(()=>{foldAfter=0;lastTouch=0});
+        await page.waitForTimeout(2300);
+        assert.equal(await page.evaluate(()=>folded),false);
+        await page.evaluate(()=>{foldAfter=1e9;document.activeElement.blur()});
+      }
+    }
+    await page.setViewportSize(was);
+  }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){
     const box=await page.locator('.legal a',{hasText:name}).boundingBox();
@@ -2704,6 +2827,30 @@ const server=http.createServer((q,r)=>{
     }
     if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
     assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='12px'));
+    // A12: the track runs around every section, in both languages. Figures and signs lie on no text, take no tap, and nobody hears of them. No script is needed.
+    const size=side.viewportSize();
+    for(const width of [320,375,900]){
+      await side.setViewportSize({width,height:800});
+      assert.deepEqual(await side.evaluate(()=>{
+        const bad=[],cards=[...document.querySelectorAll('.legal-card')];
+        if(cards.length!==2||document.scripts.length||document.documentElement.scrollWidth>innerWidth)bad.push('Seite');
+        for(const card of cards){
+          const legs=[...card.querySelectorAll('.leg')];
+          if(legs.length!==card.querySelectorAll('h2').length||!legs[0].querySelector('.go')||!legs.at(-1).querySelector('.halt'))bad.push('Strecke');
+          const texts=[],walk=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+          while(walk.nextNode())if(walk.currentNode.data.trim()){const r=document.createRange();r.selectNodeContents(walk.currentNode);texts.push(...r.getClientRects())}
+          for(const svg of card.querySelectorAll('svg')){
+            if(svg.getAttribute('aria-hidden')!=='true'||getComputedStyle(svg).pointerEvents!=='none')bad.push('hörbar oder im Weg');
+            for(const part of svg.querySelectorAll('path,circle')){
+              const a=part.getBoundingClientRect();
+              if(a.left<0||a.right>innerWidth||texts.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom-3&&b.top+3<a.bottom))bad.push(svg.closest('.leg').querySelector('h2').textContent);
+            }
+          }
+        }
+        return bad;
+      }),[],name+' '+width);
+    }
+    await side.setViewportSize(size);
     await side.evaluate(axe);
     for(const colorScheme of ['light','dark']){
       await side.emulateMedia({colorScheme});
