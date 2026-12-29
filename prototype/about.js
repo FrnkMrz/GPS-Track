@@ -65,7 +65,10 @@ function drawAboutTrack(){
     }
     requestAnimationFrame(go);
   };
-  $('about').onclick=()=>{
+  // The dialog hands the focus to the text. Safari marks it even after a click or a tap, which looks like two blue lines. The first key brings the mark back.
+  dialog.addEventListener('keydown',()=>text.classList.remove('quiet'));
+  $('about').onclick=e=>{
+    text.classList.toggle('quiet',e.detail>0);
     for(const name of ['impressum','datenschutz'])dialog.querySelector('a[href^='+name+']').href=name+'/'+(language==='de'?'':'#en');
     dialog.classList.toggle('mended',calm);
     dialog.showModal();

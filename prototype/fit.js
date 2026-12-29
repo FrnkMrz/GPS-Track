@@ -1,6 +1,8 @@
 // Reads FIT, the format of Garmin and other watches. Written for this app from the public description of the format.
 // Only what a repaired track can keep is taken over. See formats.js for the way from here to the app.
 const FIT_EPOCH=631065600000,CRC=[0,0xcc01,0xd801,0x1400,0xf001,0x3c00,0x2800,0xe401,0xa001,0x6c00,0x7800,0xb401,0x5000,0x9c01,0x8801,0x4400];
+const MAX_FIT_POINTS=20000;
+class FitPointLimitError extends Error{constructor(){super('FIT point limit exceeded');this.name='FitPointLimitError';this.count=MAX_FIT_POINTS+1}}
 function fitCrc(bytes){
   let crc=0;
   for(const b of bytes)for(const n of [b&15,b>>4])crc=crc>>4^CRC[crc&15]^CRC[n];
@@ -70,6 +72,7 @@ function readMessages(view,at,end,result){
     }else if(kind.number===20){
       const lat=value(0),lon=value(1),turn=180/2**31;
       if(lat===null||lon===null||Math.abs(lat*turn)>90)continue;
+      if(result.points.length>=MAX_FIT_POINTS)throw new FitPointLimitError();
       const height=value(78)??value(2),steps=value(4);
       // Times below this mark count from switching on the watch, not from a date.
       result.points.push({lat:lat*turn,lon:lon*turn,time:time===null||time<0x10000000?null:time*1000+FIT_EPOCH,resumed,

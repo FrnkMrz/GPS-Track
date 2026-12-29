@@ -156,6 +156,10 @@ const server=http.createServer((q,r)=>{
     language='en';translatePage();const english=texts();language=was;translatePage();
     return [english.filter((t,i)=>t===first[i]),english.includes('Forgot to hit Start/Stop?'),texts().join()===first.join()];
   }),[[],true,true]);
+  assert.deepEqual(await page.evaluate(()=>{
+    language='en';translatePage();const english=[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')];
+    language='de';translatePage();return [english,[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')]];
+  }),[['Preview of the page','datenschutz/#en'],['Vorschau des Blatts','datenschutz/']]);
   // A01: the logo explains what MissingMile is for. The large logo stays while the text scrolls.
   {
     const size=page.viewportSize();
@@ -233,6 +237,17 @@ const server=http.createServer((q,r)=>{
         }),[['think'],['draw'],['heights'],['load'],['jog','run']],String(w));
         await page.keyboard.press('Escape');
       }
+      // No mark around the text after a click, but with the first key, and when the keyboard has opened it.
+      const ring=()=>page.evaluate(()=>[document.activeElement.id,getComputedStyle($('aboutText')).outlineStyle]);
+      await page.click('#about');
+      assert.deepEqual(await ring(),['aboutText','none']);
+      await page.keyboard.press('ArrowDown');
+      // Firefox itself shows the mark only when the focus moves on.
+      assert.equal(await page.evaluate(()=>getComputedStyle($('aboutText')).outlineStyle!=='none'||!$('aboutText').matches('.quiet,:focus-visible')),true);
+      await page.keyboard.press('Escape');
+      await page.locator('#about').press('Enter');
+      assert.deepEqual(await ring(),['aboutText','solid']);
+      await page.keyboard.press('Escape');
       // The figures move while the dialog is open, unless somebody asked for less motion.
       await page.click('#about');
       const pose=(name='run')=>page.evaluate(name=>$('aboutTrack').querySelector('[data-figure='+name+'] path').getAttribute('d'),name);
@@ -684,6 +699,12 @@ const server=http.createServer((q,r)=>{
   assert(await page.locator('#strength').isHidden());
   await page.click('#aerial');
   await page.waitForFunction(()=>document.querySelector('.aerial .leaflet-tile-loaded'));
+  assert.deepEqual(await page.evaluate(()=>[
+    getComputedStyle(document.querySelector('.leaflet-control-attribution')).backgroundColor,
+    getComputedStyle(document.querySelector('.leaflet-control-attribution a')).color,
+    getComputedStyle($('openFile')).borderColor,getComputedStyle($('cancelSave')).borderColor,
+    getComputedStyle($('findCancel')).borderColor
+  ]),['rgba(255, 255, 255, 0.94)','rgb(0, 90, 130)',...Array(3).fill('rgb(138, 144, 156)')]);
   assert(hosts.has(imagery));
   assert.equal(imageryReferrer,undefined);
   assert.equal(await landOpacity(),.5);
@@ -1227,6 +1248,8 @@ const server=http.createServer((q,r)=>{
     }
     // Every reason has its own text, and the drawing stays.
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
+    const tooManyFit=fit([[0,{0:['enum',4]}],...Array.from({length:20001},(_,i)=>point([49.55+i*0.000001,11.35],Date.UTC(2026,11,26)+i*1000))]);
+    const tooManyGeoJson=JSON.stringify({type:'LineString',coordinates:Array.from({length:20001},(_,i)=>[11.35+i*0.000001,49.55])});
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
@@ -1239,6 +1262,7 @@ const server=http.createServer((q,r)=>{
       ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
       ['<!DOCTYPE kml [<!ENTITY a "b">]><kml/>',/lässt sich nicht öffnen/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
+      [tooManyFit,/höchstens 20\.000/],[tooManyGeoJson,/20\.001 Punkte/],
       [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
     ]){
       await page.evaluate(()=>{$('hint').textContent=''});
