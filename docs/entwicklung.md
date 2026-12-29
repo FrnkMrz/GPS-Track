@@ -29,8 +29,8 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `lay.js` | Aufzeichnung auf die Wege legen |
 | `direction.js` | Strecke zeichnen, mit Richtungspfeilen und getrenntem Hin- und Rückweg |
 | `save.js` | Speichermenü und GPX-Ausgabe |
-| `about.js` | Infodialog mit der Strecke um die Texte (A01) |
-| `figures.js` | Strichmännchen, auch für spätere Seiten ([Styleguide](styleguide.md#strichmännchen)) |
+| `about.js` | Infodialog mit den beiden Pfaden (A01) |
+| `figures.js` | Strichmännchen, still und bewegt, auch für spätere Seiten ([Styleguide](styleguide.md#strichmännchen)) |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
 | `texts-en.js` | Englische Texte. `check.cjs` meldet fehlende und überflüssige |
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
