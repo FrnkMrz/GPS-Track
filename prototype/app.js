@@ -23,7 +23,7 @@ function home(){
 const MAX_ZOOM=20;
 const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:MAX_ZOOM});
 home();
-// Language and units come first in the line, before the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is filled.
+// Language and units come first in the line, before the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is bold and underlined.
 const choice=(name,chosen,label,values)=>'<span class="choice" role="group" aria-label="'+label+'">'+values.map(([value,short,long])=>'<button type="button" data-'+name+'="'+value+'" aria-pressed="'+(value===chosen)+'" aria-label="'+short+', '+long+'" title="'+long+'"'+(name==='language'?' lang="'+value+'"':'')+'>'+short+'</button>').join('')+'</span>';
 // On a phone the line folds up after a while and leaves its room to the map. The licence of the map stays, one tap brings the rest back.
 let osmCredit=null,folded=false,openSince=Date.now(),lastTouch=0,foldAfter=8000;
