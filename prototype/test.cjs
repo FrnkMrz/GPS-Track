@@ -2145,6 +2145,9 @@ const server=http.createServer((q,r)=>{
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
     assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['true','error']);
+    await page.click('#findCancel');
+    await page.click('#find');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').textContent,$('findNote').className]),['false','','']);
     assert.equal(searches.length,0);
     // Timed where it is sent. A busy machine may deliver a request late, and the next one would seem too early.
     await page.evaluate(()=>{const real=window.fetch;window.sent=[];window.fetch=(url,...rest)=>{if(String(url).startsWith(PLACES))sent.push(performance.now());return real(url,...rest)}});

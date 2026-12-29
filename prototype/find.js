@@ -80,6 +80,8 @@ $('find').onclick=()=>{
   stopLocating();
   delete $('hint').dataset.stay;
   render();
+  $('findText').setAttribute('aria-invalid','false');
+  $('findNote').className='';
   $('findNote').textContent='';
   $('hits').replaceChildren();
   $('findDialog').returnValue='';
