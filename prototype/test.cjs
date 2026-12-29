@@ -1158,7 +1158,12 @@ const server=http.createServer((q,r)=>{
       doc.querySelectorAll('trkseg').forEach(s=>s.replaceChildren());
       return [...doc.documentElement.children].map(show);
     },bytes.toString());
-    const file=(xml,name='x.gpx')=>page.setInputFiles('#file',{name,mimeType:'application/gpx+xml',buffer:Buffer.isBuffer(xml)?xml:Buffer.from(xml)});
+    const file=(xml,name)=>{
+      const buffer=Buffer.isBuffer(xml)?xml:Buffer.from(xml);
+      name||=buffer.subarray(0,2).toString()==='PK'?'x.zip':buffer.subarray(8,12).toString()==='.FIT'?'x.fit':'x.gpx';
+      const mimeType=name.endsWith('.zip')?'application/zip':name.endsWith('.fit')?'application/octet-stream':'application/gpx+xml';
+      return page.setInputFiles('#file',{name,mimeType,buffer});
+    };
     await page.evaluate(()=>{dirty=false});
     await openRecording(rich);
     await page.click('#save');
@@ -1225,9 +1230,10 @@ const server=http.createServer((q,r)=>{
     // Every reason has its own text, and the drawing stays.
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
     const fakeZip=Buffer.alloc(5000000);fakeZip.set(Buffer.from('PK\u0003\u0004'));
-    const badLocal=zip([['lauf.gpx',Buffer.from(recordedXml)]]);badLocal.writeUInt32LE(0,0);
+    const badLocal=zip([['lauf.gpx',Buffer.from(recordedXml)]]);badLocal.writeUInt16LE(0,2);
     let deepGeo={type:'LineString',coordinates:[[11.35,49.55],[11.351,49.551]]};
     for(let i=0;i<17;i++)deepGeo={type:'GeometryCollection',geometries:[deepGeo]};
+    let importCase=0;
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
@@ -1247,7 +1253,8 @@ const server=http.createServer((q,r)=>{
       await page.evaluate(()=>{$('hint').textContent=''});
       await file(xml);
       await page.waitForFunction(()=>$('hint').textContent);
-      assert.match(await page.textContent('#hint'),text);
+      assert.match(await page.textContent('#hint'),text,`Importfall ${importCase}: ${Buffer.isBuffer(xml)?xml.subarray(0,16).toString('hex'):String(xml).slice(0,48)}`);
+      importCase++;
       assert.equal(await page.evaluate(()=>parts.length),2);
     }
     // Dropped on the page. The browser must not leave the app.
