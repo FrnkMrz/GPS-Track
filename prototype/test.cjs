@@ -358,7 +358,8 @@ const server=http.createServer((q,r)=>{
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
           if(what==='drink')check(['WATER','banana'].includes(all[i-1]),'Trinken ohne Wasser');
-          if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
+          if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush','TOILET'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
+          if(what==='TOILET')check(all[i-1]==='urgent','Häuschen ohne Grund');
           if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
           if(what==='GAP')check(all.slice(i,i+3).join()==='GAP,forgotStart,RECORD','vergessene Uhr');
         });
@@ -367,6 +368,7 @@ const server=http.createServer((q,r)=>{
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
         check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','WARNING','trip','HILL'].includes(what)),'am Anfang nur laufen');
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
+        check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read'].includes(all.at(-2)),'Ende');
       }
