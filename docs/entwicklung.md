@@ -107,7 +107,7 @@ Nur nach ausdrücklicher Freigabe des Nutzers, immer von einem sauberen, geprüf
 3. `npx wrangler@4.177.0 deploy` veröffentlicht. Die Anmeldung bei Cloudflare macht der Nutzer selbst, Schlüssel gehören nicht ins Repo.
 4. Danach Karte, Datei öffnen und Speichern auf der Seite mit Testdaten ausprobieren. Zurück geht es mit `npx wrangler@4.177.0 rollback`.
 
-Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind mit `noindex` ausgeschlossen. Der Kartenserver gibt `missingmile.de`, `test.missingmile.de` und die alte Adresse `missingmile.openfiremap.org` frei (CORS, geprüft am 28.12.2026). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
+Einstellungen stehen in `wrangler.jsonc`, die Kopfzeilen in `prototype/site.cjs`. Suchmaschinen sind bis zu einer ausdrücklichen Änderung in `docs/plan-domain.md` mit `noindex` ausgeschlossen. HSTS startet mit einer kurzen Gültigkeit (300 Sekunden); vor einer längeren Laufzeit Cloudflare und alle Subdomains auf HTTPS prüfen. Eine `Cross-Origin-Resource-Policy: same-origin` würde die Kartenbilder anderer Hosts sperren und wird deshalb nicht gesetzt. Der Kartenserver gibt `missingmile.de`, `test.missingmile.de` und die alte Adresse `missingmile.openfiremap.org` frei (CORS, geprüft am 28.12.2026). Ohne Freigabe zeigt eine Webseite nur die OSM-Ersatzkarte, und **Wegen folgen** geht dort nicht.
 
 ## Testversion
 
