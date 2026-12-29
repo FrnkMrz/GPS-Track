@@ -2747,6 +2747,30 @@ const server=http.createServer((q,r)=>{
     }
     if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
     assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='12px'));
+    // A12: the track runs around every section, in both languages. Figures and signs lie on no text, take no tap, and nobody hears of them. No script is needed.
+    const size=side.viewportSize();
+    for(const width of [320,375,900]){
+      await side.setViewportSize({width,height:800});
+      assert.deepEqual(await side.evaluate(()=>{
+        const bad=[],cards=[...document.querySelectorAll('.legal-card')];
+        if(cards.length!==2||document.scripts.length||document.documentElement.scrollWidth>innerWidth)bad.push('Seite');
+        for(const card of cards){
+          const legs=[...card.querySelectorAll('.leg')];
+          if(legs.length!==card.querySelectorAll('h2').length||!legs[0].querySelector('.go')||!legs.at(-1).querySelector('.halt'))bad.push('Strecke');
+          const texts=[],walk=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+          while(walk.nextNode())if(walk.currentNode.data.trim()){const r=document.createRange();r.selectNodeContents(walk.currentNode);texts.push(...r.getClientRects())}
+          for(const svg of card.querySelectorAll('svg')){
+            if(svg.getAttribute('aria-hidden')!=='true'||getComputedStyle(svg).pointerEvents!=='none')bad.push('hörbar oder im Weg');
+            for(const part of svg.querySelectorAll('path,circle')){
+              const a=part.getBoundingClientRect();
+              if(a.left<0||a.right>innerWidth||texts.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom-3&&b.top+3<a.bottom))bad.push(svg.closest('.leg').querySelector('h2').textContent);
+            }
+          }
+        }
+        return bad;
+      }),[],name+' '+width);
+    }
+    await side.setViewportSize(size);
     await side.evaluate(axe);
     for(const colorScheme of ['light','dark']){
       await side.emulateMedia({colorScheme});
