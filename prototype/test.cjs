@@ -129,6 +129,8 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
     allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
   };
+  // A15: the line stays open during the tests. That it folds up is checked on its own.
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{foldAfter=1e9}));
   await start(()=>page.goto(home));
   // In a window made wider the empty map would reach beyond OpenFireMap after a moment, and the OSM tiles would rightly step in.
   const resize=async to=>{
@@ -2726,6 +2728,44 @@ const server=http.createServer((q,r)=>{
     assert.equal(await shown(),false);
     await page.evaluate(()=>{ownVersion='';declined='';dirty=false});
     await page.unroute('**/version.json');
+  }
+  // A15: on a phone the line folds up by itself, the licence stays, and one tap or the keyboard brings it back. On wide screens nothing folds.
+  {
+    const was=page.viewportSize(),line=()=>page.evaluate(()=>[...credit.querySelectorAll('.choice,.legal a,#fold,a[href*="openstreetmap.org/copyright"]')].filter(e=>e.offsetWidth).map(e=>e.className||e.id||e.textContent));
+    const all=['choice','choice','Impressum','Datenschutz'],osm='© OpenStreetMap-Mitwirkende';
+    await page.setViewportSize({width:1280,height:800});
+    await page.evaluate(()=>{foldAfter=0;lastTouch=0});
+    await page.waitForTimeout(2300);
+    assert.deepEqual(await line(),[...all,osm]);
+    for(const [w,h] of [[320,568],[375,667],[667,375]]){
+      await page.evaluate(()=>{foldAfter=1e9;if(folded)foldLine(false)});
+      await page.setViewportSize({width:w,height:h});
+      assert.deepEqual(await line(),[...all,osm]);
+      // Not while somebody touches the screen.
+      await page.evaluate(()=>{foldAfter=0;lastTouch=Date.now()});
+      await page.waitForTimeout(1200);
+      assert.equal(await page.evaluate(()=>folded),false);
+      await page.waitForFunction(()=>folded);
+      assert.deepEqual(await line(),['fold',osm]);
+      // Both heights at the same moment: the credit of the aerial images may arrive in between.
+      const [low,high]=await page.evaluate(()=>{const now=credit.offsetHeight;document.body.classList.remove('folded');const open=credit.offsetHeight;document.body.classList.add('folded');return [now,open]});
+      assert(low<=high&&low<=60&&(w>320||low<high),w+'x'+h+' eingeklappt '+low+' offen '+high);
+      await page.evaluate(()=>{foldAfter=1e9;credit.scrollIntoView({block:'end'})});
+      // Large enough for a finger, and it takes nothing from its neighbours.
+      assert(await page.evaluate(()=>{const b=$('fold').getBoundingClientRect(),x=b.left+b.width/2;return b.width>=44&&b.left>=0&&[b.top-14,b.bottom-2].every(y=>document.elementFromPoint(x,y)===$('fold'))}),w+'x'+h);
+      assert.deepEqual(await checked(),[]);
+      if(w===375)await page.locator('#fold').press('Enter');else await page.click('#fold');
+      assert.deepEqual(await line(),[...all,osm]);
+      // The keyboard focus moves into the line and keeps it open. Safari gives a clicked button no focus.
+      if(w===375){
+        assert.equal(await page.evaluate(()=>document.activeElement.dataset.language),'de');
+        await page.evaluate(()=>{foldAfter=0;lastTouch=0});
+        await page.waitForTimeout(2300);
+        assert.equal(await page.evaluate(()=>folded),false);
+        await page.evaluate(()=>{foldAfter=1e9;document.activeElement.blur()});
+      }
+    }
+    await page.setViewportSize(was);
   }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){
