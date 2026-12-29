@@ -27,7 +27,7 @@ Eine ruhige, bereits sichtbare Karte mit einer kleinen weißen Fläche in der Mi
 - **Öffnen** passt die Karte an den Track an. Anfang und Ende tragen eindeutige Symbole. Antippen bietet „Ergänzen“ oder „Hier kürzen“. Ein Klick in die Mitte setzt die erste Trennstelle, der zweite begrenzt das Stück, „Herausnehmen“ macht daraus eine Lücke. Eine Segmentgrenze bietet direkt „Lücke schließen“. Bei Schleifen helfen Uhrzeit und Laufrichtung, die richtige Passage zu wählen.
 - **Prüfen** zeigt die alte Linie dünn grau und den Vorschlag gestrichelt mit weißer Kontur. „Übernehmen“ ersetzt nur die Auswahl. „Abbrechen“ lässt alles unverändert. Zwischenpunkte bleiben vor dem Übernehmen verschiebbar.
 - **Speichern** öffnet auf dem Handy ein Blatt von unten, am Desktop eine Karte rechts. Zur Wahl stehen „Strecke“ (nur der Weg) und „Aktivität“ (mit Datum und Zeiten). Bei vorhandenen Zeiten ist Aktivität vorgewählt, sonst Strecke. Nur fehlende Angaben abfragen. Ergänzte Enden getrennt von der Aufzeichnung zeigen, geschätzte Dauer als Vorschlag nennen. Das Häkchen „Höhen ergänzen“ nennt vor dem Laden den Datenempfänger und danach Höhenmeter und Quelle. Vorerst nur GPX, weitere Formate später unter „Format“. Abschluss „Datei herunterladen“. Danach bleibt der Editor offen.
-- **Sprache und Einheiten** stehen klein neben Impressum und Datenschutz („Deutsch · km“). Das Fenster dahinter hat vier Karten und wirkt sofort. Es gibt keinen Schalter in der Kopfzeile.
+- **Sprache und Einheiten** stehen klein neben Impressum und Datenschutz als zwei kleine Umschalter, DE/EN und km/mi. Beide Werte sind sichtbar, der aktive ist dunkel gefüllt. Ein Tipp wirkt sofort. Es gibt keinen Schalter in der Kopfzeile.
 
 ## Visuelle und zugängliche Gestaltung
 
