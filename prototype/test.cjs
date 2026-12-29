@@ -493,7 +493,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
-    await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]));
+    await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[48]));
     assert.equal(await page.evaluate(()=>parts[3].free),false);
     for(let i=0;i<2;i++)await page.click('#undo');
     assert.equal(await state(),opened);
@@ -3286,7 +3286,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(axe);
     assert.deepEqual(await checked(),[],name);
     for(const [w,h] of [[320,568],[375,667],[768,700]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       for(const drawing of [false,true]){
         await page.evaluate(drawing=>{if(!drawing)return;$('startNew').click();reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.556,11.356]],free:true}]);dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false;$('tools').style.letterSpacing='.8px'},drawing);
         await page.waitForTimeout(100);
@@ -3296,7 +3296,7 @@ const server=http.createServer((q,r)=>{
       await page.evaluate(()=>{$('tools').style.letterSpacing='';dirty=false});
       await start(()=>page.reload());
     }
-    await page.setViewportSize(size);
+    await resize(size);
   }
   // The credit is written anew once the map is there.
   // And back, with the keyboard. A broken entry in the storage does no harm.
