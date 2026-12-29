@@ -2749,9 +2749,9 @@ const server=http.createServer((q,r)=>{
       await page.waitForTimeout(w===320?3300:1200);
       assert.equal(await page.evaluate(()=>folded),false);
       await finger(w===667?'pointercancel':'pointerup');
-      await page.waitForTimeout(1200);
-      assert.equal(await page.evaluate(()=>folded),false);
+      // The page itself notes both moments. Looking from outside would be too late on a slow machine.
       await page.waitForFunction(()=>folded);
+      assert(await page.evaluate(()=>openSince-lastTouch)>=2000);
       assert.deepEqual(await line(),['fold',osm]);
       // Both heights at the same moment: the credit of the aerial images may arrive in between.
       const [low,high]=await page.evaluate(()=>{const now=credit.offsetHeight;document.body.classList.remove('folded');const open=credit.offsetHeight;document.body.classList.add('folded');return [now,open]});
