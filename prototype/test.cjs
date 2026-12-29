@@ -358,7 +358,7 @@ const server=http.createServer((q,r)=>{
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
           if(what==='drink')check(['WATER','banana'].includes(all[i-1]),'Trinken ohne Wasser');
-          if(what==='urgent')check(all.slice(go,i).includes('drink'),'muss ohne Trinken');
+          if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
           if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
           if(what==='GAP')check(all.slice(i,i+3).join()==='GAP,forgotStart,RECORD','vergessene Uhr');
         });
@@ -370,7 +370,7 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read'].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite'])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite'])if(!seen.has(what))wrong.push('nie: '+what);
       return wrong.slice(0,5);
     }),[]);
     // The M rests, gets up, runs over into the strip, and a new one grows. Then whole rounds, without leaving anything behind.
