@@ -6,7 +6,7 @@ function showFind(){
   const free=!starting&&!parts.length;
   if(!free){
     found=null;stopLocating();
-    delete $('hint').dataset.stay;
+    if($('hint').dataset.stay!=='error')delete $('hint').dataset.stay;
     mark?.remove();
   }
   $('find').hidden=!free;
