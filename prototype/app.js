@@ -52,7 +52,7 @@ function aerialLayer(area){
     bounds:frame?[frame.slice(0,2),frame.slice(2)]:L.latLngBounds(rings).pad(.02),attribution:aerialCredit(area)
   });
   layer.getTileUrl=({x,y})=>aerialTile(area,layer._getZoomForUrl(),x,y);
-  return layer.on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
+  return layer.on('tileerror',()=>{$('hint').dataset.stay='error';$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
 }
 // The area in the middle of the map, or why there is no image.
 function aerialHere(){
@@ -126,7 +126,7 @@ function withWays(groups,edit){
       try{await Promise.race([loadWays(groups()),released])}
       catch(e){
         console.info('Wege nicht geladen:',e.message);
-        if(mine===turn)render(say`Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.`);
+        if(mine===turn)render(say`Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.`,null,true);
         return;
       }
     }
@@ -335,9 +335,9 @@ function insertNow(j,point){
     first=[start,point];second=[point,end];
   }else{
     const target=snap(point);
-    if(target.offset>30)return render(say`Kein Weg in der Nähe. Strecke bleibt unverändert.`);
+    if(target.offset>30)return render(say`Kein Weg in der Nähe. Strecke bleibt unverändert.`,null,true);
     first=connect(start,target.point);second=connect(target.point,end);
-    if(!first||!second)return render(say`Keine Verbindung. Strecke bleibt unverändert.`);
+    if(!first||!second)return render(say`Keine Verbindung. Strecke bleibt unverändert.`,null,true);
   }
   if(distance(start,first.at(-1))<.5||distance(second[0],end)<.5)return render(say`Punkte liegen zu nah zusammen.`);
   return commitParts([...parts.slice(0,j),{...part,line:first},{...part,line:second},...parts.slice(j+1)],say`Punkt eingefügt. Zum Ändern verschieben.`);
@@ -399,7 +399,7 @@ function unpick(){
 }
 $('unpick').onclick=()=>{unpick();$('map').focus({preventScroll:true})};
 const outerEnd=start=>start?{point:parts[0].line[0],part:parts[1]}:{point:parts.at(-1)?.line.at(-1),part:parts.at(-1)};
-function render(message,pick=null){
+function render(message,pick=null,stay=false){
   const refocus=keepFocus();
   const loop=looped();
   if(parts.length<2||loop)atStart=false;
@@ -491,6 +491,7 @@ function render(message,pick=null){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
+  if(stay)$('hint').dataset.stay='error';else delete $('hint').dataset.stay;
   $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:closable(null)?say`Tippe auf einen Weg. Ein Tipp auf den Start schließt die Runde.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
   refocus();
   document.dispatchEvent(new Event('trackchange'));
@@ -505,7 +506,7 @@ const drawnLength=list=>list.flatMap(p=>p.line.length<2?[]:strokes(p)).reduce((s
 function commitParts(next,message){
   const length=drawnLength(next)/1000;
   if(length>ASK_KM&&length>drawnLength(parts)/1000){
-    if(length>MAX_KM)return render(say`Mehr als ${limit(MAX_KM)} lassen sich hier nicht zeichnen. Die Strecke bleibt unverändert.`);
+    if(length>MAX_KM)return render(say`Mehr als ${limit(MAX_KM)} lassen sich hier nicht zeichnen. Die Strecke bleibt unverändert.`,null,true);
     if(!longAllowed)return ask(say`Damit hast du mehr als ${limit(ASK_KM)} gezeichnet. Möglich sind bis zu ${limit(MAX_KM)}. Weiter zeichnen?`,say`Weiter zeichnen`,parts).then(yes=>{
       if(!yes)return render(say`Die Strecke bleibt unverändert.`);
       longAllowed=true;
@@ -1066,7 +1067,7 @@ async function openTrack(file){
   try{
     if(file.size>MAX_BYTES)throw new FileProblem(say`Die Datei ist zu groß. Möglich sind höchstens 5 MB.`);
     await takeTrack(await readTrack(await file.arrayBuffer()),say`Datei geladen.`,false,file.name);
-  }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`)}
+  }catch(e){render(e instanceof FileProblem?e.message:say`Die Datei lässt sich nicht öffnen. Möglich sind Dateien mit einem Track, 2 bis 20.000 Punkten und höchstens 5 MB.`,null,true)}
 }
 // Puts a track that was read in place of the current one, after a question if that is unsaved.
 // known: every break between the segments is an open gap, however short.
@@ -1097,7 +1098,7 @@ for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventLis
   if(type==='dragover')e.dataTransfer.dropEffect=busy?'none':'copy';
   document.body.classList.toggle('dropping',!busy&&(type==='dragenter'||type==='dragover'));
   if(type!=='drop'||busy)return;
-  if(e.dataTransfer.files.length>1)return render(say`Bitte nur eine Datei auf einmal öffnen.`);
+  if(e.dataTransfer.files.length>1)return render(say`Bitte nur eine Datei auf einmal öffnen.`,null,true);
   if(e.dataTransfer.files[0])openTrack(e.dataTransfer.files[0]);
 });
 // Chosen in the credit line, which is written anew with every change.

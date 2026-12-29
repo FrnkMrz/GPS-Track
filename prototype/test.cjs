@@ -2559,6 +2559,11 @@ const server=http.createServer((q,r)=>{
     await faded(false);
     await page.keyboard.press('Escape');
     await faded(true);
+    await page.evaluate(()=>{hintRest=100;$('hint').textContent=''});
+    await page.evaluate(async()=>{await openTrack(new File(['kein XML'],'ungueltig.gpx'))});
+    await page.waitForFunction(()=>$('hint').dataset.stay==='error'&&/beschädigt/.test($('hint').textContent));
+    await page.waitForTimeout(250);
+    assert.deepEqual(await page.evaluate(()=>[$('hint').dataset.stay,$('hint').classList.contains('read'),getComputedStyle($('hint')).visibility]),['error',false,'visible']);
     await page.evaluate(()=>{hintRest=6000});
   }
   // A19: a newer version says so. Nothing is asked for without an own number, in the background or twice in a minute.
