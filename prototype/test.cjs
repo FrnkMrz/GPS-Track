@@ -2990,6 +2990,45 @@ const server=http.createServer((q,r)=>{
     }
     await page.setViewportSize(was);
   }
+  // A01: the help page opens from the info dialog beside the track, in German only. It is complete without a script, and the figures say nothing.
+  {
+    const track=await page.evaluate(()=>JSON.stringify(parts));
+    await page.click('#about');
+    assert.deepEqual(await page.evaluate(()=>LANGUAGES.map(l=>{const was=language;language=l;$('aboutDialog').close();$('about').click();const seen=$('helpLink').offsetWidth>0;language=was;return [l,seen]})),[['de',true],['en',false],['fr',false],['it',false]]);
+    await page.evaluate(()=>{$('aboutDialog').close();$('about').click()});
+    const [help]=await Promise.all([page.waitForEvent('popup'),page.click('#helpLink a')]);
+    await help.waitForLoadState();
+    const faults=[];help.on('pageerror',e=>faults.push(e.message));
+    assert.equal(await help.title(),'Hilfe – MissingMile');
+    for(const width of [320,375,900]){
+      await help.setViewportSize({width,height:800});
+      assert.deepEqual(await help.evaluate(()=>{
+        const bad=[],box=e=>e.getBoundingClientRect();
+        if(document.documentElement.scrollWidth>innerWidth)bad.push('Breite');
+        for(const a of document.querySelectorAll('a[href^="#"]'))if(!document.querySelector(a.getAttribute('href')))bad.push('Ziel '+a.getAttribute('href'));
+        for(const e of document.querySelectorAll('.top a,.cards a,nav a,summary'))if(box(e).height<44)bad.push('klein: '+e.textContent);
+        for(const svg of document.querySelectorAll('[data-items]')){
+          if(svg.getAttribute('aria-hidden')!=='true')bad.push('hörbar');
+          if(svg.querySelectorAll('g[transform]').length<svg.dataset.items.split(' ').length||/NaN|undefined/.test(svg.innerHTML))bad.push('Figur '+svg.dataset.items);
+        }
+        return bad;
+      }),[],'Hilfe '+width);
+    }
+    // The first figure stands still for people who asked for that, and moves for others.
+    const drawing=()=>help.evaluate(()=>document.querySelector('.cards [data-items]').innerHTML);
+    await help.evaluate(()=>scrollTo(0,0));
+    await help.emulateMedia({reducedMotion:'reduce'});await help.waitForTimeout(150);
+    const still=await drawing();await help.waitForTimeout(300);assert.equal(await drawing(),still);
+    await help.emulateMedia({reducedMotion:'no-preference'});
+    await help.waitForFunction(was=>document.querySelector('.cards [data-items]').innerHTML!==was,still);
+    // The policy of the page forbids foreign scripts, so axe comes in as an expression.
+    await help.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')+';0');
+    assert.deepEqual(await help.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
+    assert.deepEqual(faults,[]);
+    await help.close();
+    await page.click('#aboutDialog button');
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),track);
+  }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){
     const box=await page.locator('.legal a',{hasText:name}).boundingBox();

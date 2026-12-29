@@ -1,6 +1,6 @@
 # Anleitung
 
-Für die Basisversion von MissingMile. Gestartet wird sie wie in der [README](../README.md#starten) beschrieben.
+Für die Basisversion von MissingMile. Gestartet wird sie wie in der [README](../README.md#starten) beschrieben. Kürzer und mit Bildern steht das Wichtigste auf der Hilfeseite: Logo antippen, dann **Ausführliche Hilfe**.
 
 ## Aufzeichnung reparieren
 
