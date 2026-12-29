@@ -14,26 +14,37 @@
 <body>
 <header class="top"><a class="logo" href="../"><img src="../favicon.svg" alt="" width="44" height="44"><span>MissingMile</span></a><a class="back" href="../">Zur Karte</a></header>
 <main>
-<h1>Was ist passiert?</h1>
-<p class="lead">Tipp auf das, was zu dir passt. Oder lies einfach von oben nach unten.</p>
+<div class="view" id="anfang">
+<h1>Was möchtest du tun?</h1>
+<svg class="fork" viewBox="0 0 800 74" aria-hidden="true"><path class="b" d="M400 34V40Q400 52 388 52H212Q200 52 200 64V78"/><path class="p" d="M400 34V40Q400 52 412 52H588Q600 52 600 64V78"/><circle cx="400" cy="18" r="15" fill="#1d6b4f"/><path d="M395 10.5 408 18 395 25.5Z" fill="white"/></svg>
+<div class="choice">
+<a class="repair" href="#reparieren"><svg viewBox="-75 -62 150 68" data-items="forgotStart,0" aria-hidden="true"></svg><strong>Lauf reparieren</strong><span>Du hast eine Aufzeichnung, und es fehlt etwas oder es ist zu viel drauf.</span></a>
+<a class="plan" href="#planen"><svg viewBox="-75 -62 150 68" data-items="draw,0" aria-hidden="true"></svg><strong>Neue Strecke planen</strong><span>Du willst vorher wissen, wo es langgeht und wie weit es ist.</span></a>
+</div>
+<p class="more">Nur kurz nachschlagen? <a href="#werkzeuge">Werkzeuge</a> <a href="#linien">Linien auf der Karte</a> <a href="#formate">Dateiformate</a> <a href="#klemmt">Etwas klemmt</a></p>
+</div>
+<div class="view way repair" id="reparieren">
+<nav aria-label="Lauf reparieren"><div><a class="first" href="#anfang">Anfang</a><a href="#oeffnen">Öffnen</a><a href="#passiert">Was ist passiert?</a><a href="#wege">Auf Wege legen</a><a href="#aktivitaet">Speichern</a></div></nav>
+<h1>Lauf reparieren</h1>
+<section class="station" id="oeffnen"><h2><span class="stone">1</span>Datei öffnen</h2>
+<p class="lead">Exportiere deinen Lauf aus deiner Lauf-App oder dem Portal deiner Uhr.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="desk,90 start,240 jog,400 finish,590"><path class="b" d="M230 2.6H600"/></svg>
+<ol>
+<li><b>Datei öffnen</b> wählen oder die Datei auf die Karte ziehen.</li>
+<li>Deine Strecke erscheint. Grün ist der Start, Rot das Ende.</li>
+</ol>
+<p class="note">Es gehen GPX, FIT, TCX, KML, KMZ und GeoJSON, auch das ZIP aus Garmin Connect. Das Original auf deinem Gerät wird nicht verändert.</p>
+</section>
+<section class="station" id="passiert"><h2><span class="stone">2</span>Was ist passiert?</h2>
+<p class="lead">Such dir aus, was zu deinem Lauf passt. Blau ist, was deine Uhr aufgezeichnet hat, Rosa ergänzt du.</p>
 <div class="cards">
 <a href="#start"><svg viewBox="-50 -62 100 68" data-items="forgotStart,0" aria-hidden="true"></svg>Start vergessen</a>
 <a href="#stopp"><svg viewBox="-50 -62 100 68" data-items="press,0" aria-hidden="true"></svg>Zu früh gestoppt</a>
 <a href="#zuspaet"><svg viewBox="-50 -62 100 68" data-items="forgotStop,0" aria-hidden="true"></svg>Stopp vergessen</a>
 <a href="#luecke"><svg viewBox="-50 -62 100 68" data-items="light,0" aria-hidden="true"></svg>Lücke in der Mitte</a>
-<a href="#planen"><svg viewBox="-50 -62 100 68" data-items="draw,0" aria-hidden="true"></svg>Strecke planen</a>
-<a href="#uhr"><svg viewBox="-50 -62 100 68" data-items="load,0" aria-hidden="true"></svg>Auf die Uhr</a>
+<a href="#falsch"><svg viewBox="-50 -62 100 68" data-items="map,0" aria-hidden="true"></svg>Falsches Stück</a>
+<a href="#wege"><svg viewBox="-50 -62 100 68" data-items="jog,0" aria-hidden="true"></svg>Linie zittert</a>
 </div>
-<nav aria-label="Abschnitte"><div><a href="#oeffnen">Öffnen</a><a href="#reparieren">Reparieren</a><a href="#wege">Auf Wege legen</a><a href="#planen">Planen</a><a href="#speichern">Speichern</a><a href="#uhr">Uhr</a><a href="#werkzeuge">Werkzeuge</a><a href="#karte">Karte</a><a href="#klemmt">Es klemmt</a></div></nav>
-<section id="oeffnen">
-<h2>Datei öffnen</h2>
-<p class="lead">Exportiere deinen Lauf aus deiner Lauf-App oder dem Portal deiner Uhr und öffne ihn hier.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="desk,90 start,240 jog,400 finish,590"><path class="b" d="M230 2.6H600"/></svg>
-<ol><li><b>Datei öffnen</b> wählen oder die Datei auf die Karte ziehen.</li><li>Deine Strecke erscheint. Grün ist der Start, Rot das Ende.</li></ol>
-<p class="note">Es gehen GPX, FIT, TCX, KML, KMZ und GeoJSON, auch das ZIP aus Garmin Connect. Die Datei bleibt auf deinem Gerät, das Original wird nicht verändert.</p></section>
-<section id="reparieren">
-<h2>Aufzeichnung reparieren</h2>
-<p class="lead">Such dir aus, was passiert ist. Blau ist, was deine Uhr aufgezeichnet hat, Rosa ergänzt du.</p>
 <article id="start">
 <h3>Start vergessen</h3><p>Du bist losgelaufen und hast erst später gemerkt, dass die Uhr nicht läuft.</p>
 <svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="start,60 jog,170 forgotStart,300 jog,470 finish,590"><path class="p" d="M60 2.6H300"/><path class="b" d="M300 2.6H600"/></svg>
@@ -54,46 +65,92 @@
 <article id="falsch">
 <h3>Falsches Stück in der Mitte</h3><p>Das GPS ist gesprungen und zeigt einen Weg, den du nie gelaufen bist.</p>
 <svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="start,60 jog,150 map,470 finish,590"><path class="b" d="M60 2.6H235"/><path class="g" d="M235 2.6L275-34 320-12 352-46 405 2.6"/><path class="p" d="M235 2.6H405"/><path class="b" d="M405 2.6H600"/></svg>
-<ol><li>Tippe direkt nach dem Öffnen dorthin, wo das falsche Stück beginnt, dann auf sein Ende.</li><li>Stelle es mit den beiden Reglern genau ein und wähle <b>Herausnehmen</b>.</li><li>Tippe auf die Lücke. Sie schließt sich entlang der Wege.</li></ol></article></section>
-<section id="wege">
-<h2>Auf Wege legen</h2>
+<ol><li>Tippe direkt nach dem Öffnen dorthin, wo das falsche Stück beginnt, dann auf sein Ende.</li><li>Stelle es mit den beiden Reglern genau ein und wähle <b>Herausnehmen</b>.</li><li>Tippe auf die Lücke. Sie schließt sich entlang der Wege.</li></ol></article>
+</section>
+<section class="station" id="wege"><h2><span class="stone">3</span>Auf Wege legen, wenn du magst</h2>
 <p class="lead">GPS liegt oft ein paar Meter daneben. So wird eine saubere Linie daraus.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="start,50 jog,330 finish,600"><path class="g" d="M60-8Q90 8 120-6T180-4 240-9 300 3 360-10 420-3 480-9 540-2 600-8"/><path class="b" d="M60 2.6H600"/></svg>
-<ol><li>Tippe auf einen Punkt deiner Aufzeichnung und wähle <b>Auf Wege legen</b>.</li><li>Vergleiche die neue Linie mit der grauen Aufzeichnung.</li><li>Wähle <b>Übernehmen</b> oder <b>Abbrechen</b>.</li></ol>
-<p class="note">Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt die Aufzeichnung, wie sie war.</p></section>
-<section id="planen">
-<h2>Neue Strecke planen</h2>
-<p class="lead">Für eine Runde genügen oft fünf Klicks. Laufen kommt erst danach.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="think,110 draw,320 heights,520"><path class="p" d="M60 2.6H600"/></svg>
-<ol><li>Wähle <b>Strecke planen</b>.</li><li>Mit <b>Mein Standort</b> oder <b>Ort suchen</b> kommst du in deine Gegend.</li><li>Tippe den Start an, dann ein paar Punkte unterwegs. Die Linie folgt den Wegen.</li><li>Führt sie woanders entlang, zieh einen der weißen Griffe auf den richtigen Weg.</li><li>Für eine Runde tippst du zum Schluss auf den grünen Start.</li></ol>
-<p class="note">Vertippt? Der Pfeil nach links macht den letzten Schritt rückgängig.</p></section>
-<section id="speichern">
-<h2>Speichern</h2>
-<p class="lead">Die App speichert nichts von allein. Lade deine Datei herunter, bevor du die Seite schließt.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="load,200 cheer,430"><path class="b" d="M60 2.6H600"/></svg>
-<div class="two"><div>
-<h3>Strecke</h3><p>Nur der Weg, ohne Zeiten. Zum Nachlaufen und Weitergeben.</p></div><div>
-<h3>Aktivität</h3><p>Mit Datum und Zeiten. Das Menü fragt nur, was noch fehlt. Gemessene Zeiten bleiben.</p></div></div>
-<table><caption>Welches Format wofür?</caption>
-<tr><th scope="row">GPX</th><td>Passt fast überall. Nur hier bleiben alle Angaben deiner Datei erhalten.</td></tr>
-<tr><th scope="row">FIT</th><td>Für Aktivitäten auf Garmin und anderen Sportuhren.</td></tr>
-<tr><th scope="row">TCX</th><td>Das ältere Format von Garmin.</td></tr>
-<tr><th scope="row">KML, KMZ</th><td>Für Google My Maps und Google Earth.</td></tr>
-<tr><th scope="row">GeoJSON</th><td>Für Kartenprogramme.</td></tr>
-<tr><th scope="row">PDF, Bild</th><td>Ein A4-Blatt zum Ausdrucken, auf Wunsch mit QR-Code.</td></tr>
-<tr><th scope="row">Link</th><td>Zum Verschicken, ohne Zeiten und Puls.</td></tr></table>
-<p class="note">Fehlen Höhen, kannst du sie mit <b>Höhen ergänzen</b> berechnen lassen.</p>
-<p class="note">Link und QR-Code zeigen den genauen Weg, oft auch, wo du wohnst. Gib sie nur weiter, wem du das zeigen willst.</p></section>
-<section id="uhr">
-<h2>Auf die Uhr bringen</h2>
-<p class="lead">MissingMile spricht nicht selbst mit deiner Uhr. Der Weg führt über das Portal oder die App deiner Uhr.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="load,120 press,330 run,480"><path class="p" d="M60 2.6H330"/><path class="b" d="M330 2.6H600"/></svg>
-<ol><li>Speichere eine geplante Runde als <b>Strecke</b> im Format GPX.</li><li>Importiere die Datei im Portal oder in der App deiner Uhr.</li><li>Übertrage sie von dort auf die Uhr und lauf los.</li></ol>
-<p class="note">Strecken für Garmin Connect lieber als GPX oder TCX speichern, nicht als FIT.</p></section>
-<section id="werkzeuge">
-<h2>Die Werkzeuge</h2>
-<p class="lead">Punkte lassen sich jederzeit ändern. Ein falscher Klick ist schnell zurückgenommen.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="signpost,90 map,250 photo,430"><path class="a" d="M60 2.6H600"/></svg>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="start,50 jog,330 finish,600"><path class="g" d="M60 2.6Q75 -11.2 90 -0.5Q105 9.6 120 -1.5Q135 -14.4 150 -2.5Q165 6.4 180 0Q195 -6.4 210 2Q225 12.8 240 -1Q255 -16 270 -2.5Q285 8 300 -0.5Q315 -9.6 330 0.5Q345 11.2 360 -0.5Q375 -12.8 390 -2.5Q405 4.8 420 -1Q435 -8 450 1.5Q465 12.8 480 -0.5Q495 -14.4 510 -2Q525 8 540 -0.5Q555 -9.6 570 -1Q585 6.4 600 -1.5"/><path class="b" d="M60 2.6H600"/></svg>
+<ol>
+<li>Tippe auf einen Punkt deiner Aufzeichnung und wähle <b>Auf Wege legen</b>.</li>
+<li>Vergleiche die neue Linie mit der grauen Aufzeichnung.</li>
+<li>Wähle <b>Übernehmen</b> oder <b>Abbrechen</b>.</li>
+</ol>
+<p class="note">Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt die Aufzeichnung, wie sie war.</p>
+</section>
+<section class="station" id="aktivitaet"><h2><span class="stone">4</span>Als Aktivität speichern</h2>
+<p class="lead">Damit dein Lauf mit Datum und Zeiten wieder vollständig ist.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="finish,90 load,250 cheer,440"><path class="b" d="M60 2.6H600"/></svg>
+<ol>
+<li>Wähle <b>Speichern</b> und dann <b>Aktivität</b>.</li>
+<li>Das Menü fragt nur, was noch fehlt, zum Beispiel wie lange das ergänzte Stück gedauert hat. Gemessene Zeiten bleiben.</li>
+<li>Wähle das <a href="#formate">Dateiformat</a> und lade die Datei herunter.</li>
+</ol>
+<p class="note">Die App speichert nichts von allein. Lade deine Datei herunter, bevor du die Seite schließt.</p>
+</section>
+<div class="end">
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="finish,90 house,230 kiss,330 wife,349,1 bed,500"><path class="b" d="M60 2.6H230"/><path class="a" d="M230 2.6H600"/></svg>
+<p>Alles repariert? Dann Füße hoch.</p></div>
+<p class="other"><a href="#planen">Neue Strecke planen</a><a href="#nachschlagen">Nachschlagen</a></p>
+</div>
+<div class="view way plan" id="planen">
+<nav aria-label="Neue Strecke planen"><div><a class="first" href="#anfang">Anfang</a><a href="#gegend">Gegend</a><a href="#zeichnen">Antippen</a><a href="#anpassen">Anpassen</a><a href="#strecke">Speichern</a><a href="#uhr">Uhr</a></div></nav>
+<h1>Neue Strecke planen</h1>
+<section class="station" id="gegend"><h2><span class="stone">1</span>Deine Gegend finden</h2>
+<p class="lead">Wähle <b>Strecke planen</b>, dann ist die Karte frei.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="think,110 signpost,320 desk,520"><path class="a" d="M60 2.6H600"/></svg>
+<ol>
+<li>Mit <b>Mein Standort</b> oder <b>Ort suchen</b> kommst du in deine Gegend. Du kannst die Karte auch einfach verschieben.</li>
+<li>Zoome so weit hinein, dass du die Wege siehst.</li>
+</ol>
+<p class="note"><a href="#linien">Was die Linien auf der Karte bedeuten</a>, siehst du unter Nachschlagen.</p>
+</section>
+<section class="station" id="zeichnen"><h2><span class="stone">2</span>Strecke antippen</h2>
+<p class="lead">Für eine Runde genügen oft fünf Klicks.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="draw,150 map,370 think,540"><path class="p" d="M60 2.6H600"/></svg>
+<ol>
+<li>Tippe den Start an, dann ein paar Punkte unterwegs. Die Linie folgt den Wegen.</li>
+<li>Für eine Runde tippst du zum Schluss auf den grünen Start. Sonst hörst du einfach am Ziel auf.</li>
+</ol>
+<p class="note">Oben steht immer, wie lang die Strecke schon ist.</p>
+</section>
+<section class="station" id="anpassen"><h2><span class="stone">3</span>Anpassen</h2>
+<p class="lead">Noch nicht ganz dein Weg? Alles lässt sich ändern.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="heights,150 draw,420"><path class="p" d="M60 2.6H600"/></svg>
+<ol>
+<li>Zieh einen der weißen Griffe auf den Weg, den du lieber laufen willst.</li>
+<li>Tippe auf <b>Höhenprofil</b>, um Anstiege zu sehen.</li>
+<li>Vertippt? Der Pfeil nach links macht den letzten Schritt rückgängig.</li>
+</ol>
+<p class="note">Querfeldein geht es mit <b>Frei</b>. Danach wieder <b>Wegen folgen</b> wählen.</p>
+</section>
+<section class="station" id="strecke"><h2><span class="stone">4</span>Als Strecke speichern</h2>
+<p class="lead">Zum Nachlaufen, Ausdrucken oder Weitergeben.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="load,200 cheer,430"><path class="p" d="M60 2.6H600"/></svg>
+<ol>
+<li>Wähle <b>Speichern</b> und dann <b>Strecke</b>.</li>
+<li>Für die Uhr nimmst du GPX. Zum Mitnehmen auf Papier gibt es PDF oder Bild, zum Verschicken einen Link.</li>
+</ol>
+<p class="note">Link und QR-Code zeigen den genauen Weg, oft auch, wo du wohnst. Gib sie nur weiter, wem du das zeigen willst.</p>
+</section>
+<section class="station" id="uhr"><h2><span class="stone">5</span>Auf die Uhr bringen</h2>
+<p class="lead">MissingMile spricht nicht selbst mit deiner Uhr. Der Weg führt über ihr Portal oder ihre App.</p>
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="load,170 satellite,430"><path class="p" d="M60 2.6H600"/></svg>
+<ol>
+<li>Importiere die GPX-Datei im Portal oder in der App deiner Uhr.</li>
+<li>Übertrage die Strecke von dort auf die Uhr.</li>
+</ol>
+<p class="note">Strecken für Garmin Connect lieber als GPX oder TCX speichern, nicht als FIT.</p>
+</section>
+<div class="end">
+<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="lunge,90 start,200 run,330 jog,470"><path class="a" d="M60 2.6H200"/><path class="b" d="M200 2.6H600"/></svg>
+<p>Fertig geplant? Dann los!</p></div>
+<p class="other"><a href="#reparieren">Lauf reparieren</a><a href="#nachschlagen">Nachschlagen</a></p>
+</div>
+<div class="view" id="nachschlagen">
+<nav aria-label="Nachschlagen"><div><a class="first" href="#anfang">Anfang</a><a href="#werkzeuge">Werkzeuge</a><a href="#linien">Linien</a><a href="#formate">Formate</a><a href="#klemmt">Es klemmt</a></div></nav>
+<h1>Nachschlagen</h1>
+<section class="topic" id="werkzeuge"><h2>Die Werkzeuge</h2>
+<p class="lead">Was die Knöpfe auf der Karte tun.</p>
 <table>
 <tr><th scope="row">Wegen folgen</th><td>Die Linie folgt den Wegen der Karte. Das gibt es in Deutschland und den angrenzenden Gebieten.</td></tr>
 <tr><th scope="row">Frei</th><td>Gerade Linien, zum Beispiel über eine Wiese.</td></tr>
@@ -102,12 +159,12 @@
 <tr><th scope="row">Stück ersetzen</th><td>Nimmt ein Stück heraus, auch wenn du schon weitergezeichnet hast. Tippe dafür einen Messpunkt an.</td></tr>
 <tr><th scope="row">Pfeile</th><td>Rückgängig und Wiederholen.</td></tr>
 <tr><th scope="row">Höhenprofil</th><td>Auf- und Abstieg unter der Karte. Fahr darüber, dann siehst du die Stelle auf der Karte.</td></tr>
-<tr><th scope="row">Luftbild</th><td>Zeigt die Gegend von oben, in Deutschland, Österreich, der Schweiz und Liechtenstein.</td></tr></table>
-<p class="note">Die Zahlen auf der Karte sind die Kilometer. Die kleinen Pfeile in der Linie zeigen, wohin es geht.</p></section>
-<section id="karte">
-<h2>Was die Linien auf der Karte bedeuten</h2>
-<p class="lead">So siehst du beim Planen, ob ein Weg zum Laufen taugt.</p>
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="signpost,90 hike,230 dog,380 tree,520"><path class="a" d="M60 2.6H600"/></svg>
+<tr><th scope="row">Luftbild</th><td>Zeigt die Gegend von oben, in Deutschland, Österreich, der Schweiz und Liechtenstein.</td></tr>
+</table>
+<p class="note">Die Zahlen auf der Karte sind die Kilometer. Die kleinen Pfeile in der Linie zeigen, wohin es geht.</p>
+</section>
+<section class="topic" id="linien"><h2>Linien auf der Karte</h2>
+<p class="lead">So siehst du, ob ein Weg zum Laufen taugt.</p>
 <table class="ways">
 <tr><td><svg viewBox="0 0 90 14" class="way" aria-hidden="true"><path d="M4 7H86" stroke="#a9a9a9" stroke-width="8"/><path d="M4 7H86" stroke="#fff" stroke-width="5"/></svg></td><td>Asphaltierter Feldweg oder Zufahrt</td></tr>
 <tr><td><svg viewBox="0 0 90 14" class="way" aria-hidden="true"><path d="M4 7H86" stroke="#8a5a2b" stroke-width="4" stroke-dasharray="22 4"/></svg></td><td>Fester Schotter</td></tr>
@@ -117,18 +174,32 @@
 <tr><td><svg viewBox="0 0 90 14" class="way" aria-hidden="true"><path d="M4 7H86" stroke="#8a5a2b" stroke-width="1.8" stroke-dasharray="2 5"/></svg></td><td>Oft nur eine Spur in der Wiese</td></tr>
 <tr><td><svg viewBox="0 0 90 14" class="way" aria-hidden="true"><path d="M4 7H86" stroke="#7d7d7d" stroke-width="2" stroke-dasharray="4 4"/></svg></td><td>Pfad. Je weiter die Punkte auseinander, desto schlechter zu erkennen</td></tr>
 <tr><td><svg viewBox="0 0 90 14" class="way" aria-hidden="true"><path d="M4 7H86" stroke="#7d7d7d" stroke-width="8" stroke-dasharray="2 3"/></svg></td><td>Treppe</td></tr></table>
-<p class="note">Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.</p></section>
-<section id="klemmt">
-<h2>Wenn etwas klemmt</h2>
+<p class="note">Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.</p>
+</section>
+<section class="topic" id="formate"><h2>Dateiformate</h2>
+<p class="lead">Im Zweifel GPX.</p>
+<table>
+<tr><th scope="row">GPX</th><td>Passt fast überall. Nur hier bleiben alle Angaben deiner Datei erhalten.</td></tr>
+<tr><th scope="row">FIT</th><td>Für Aktivitäten auf Garmin und anderen Sportuhren.</td></tr>
+<tr><th scope="row">TCX</th><td>Das ältere Format von Garmin.</td></tr>
+<tr><th scope="row">KML, KMZ</th><td>Für Google My Maps und Google Earth, ohne Zeiten.</td></tr>
+<tr><th scope="row">GeoJSON</th><td>Für Kartenprogramme.</td></tr>
+<tr><th scope="row">PDF, Bild</th><td>Ein A4-Blatt zum Ausdrucken, auf Wunsch mit QR-Code.</td></tr>
+<tr><th scope="row">Link</th><td>Zum Verschicken, ohne Zeiten und Puls.</td></tr>
+</table>
+<p class="note">Fehlen Höhen, kannst du sie beim Speichern mit <b>Höhen ergänzen</b> berechnen lassen.</p>
+</section>
+<section class="topic" id="klemmt"><h2>Wenn etwas klemmt</h2>
 <p class="lead">Halb so wild, das haben wir gleich.</p>
 <svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="warning,130 trip,250 blister,430"><path class="b" d="M60 2.6H600"/></svg>
 <details><summary>Der Punkt landet nicht auf dem Weg.</summary><p>Zoome näher heran und tippe direkt auf den Weg, oder wähle <b>Frei</b>.</p></details>
 <details><summary>Es wird kein Weg gefunden.</summary><p>Setze die Punkte enger. Ein Abschnitt darf etwa 6 bis 9 km lang sein. Weiter weg, zum Beispiel in Malmö, gibt es noch keine Wege zum Folgen.</p></details>
 <details><summary>Die Lücke wird nicht angezeigt.</summary><p>Kleine Sprünge gelten nicht als Lücke. Du kannst das Stück herausnehmen und neu zeichnen, siehe <a href="#falsch">Falsches Stück in der Mitte</a>.</p></details>
 <details><summary>Die Datei lässt sich nicht öffnen.</summary><p>Möglich sind Dateien mit einer Strecke, bis 5 MB und 20.000 Punkte.</p></details>
-<details><summary>Wie stelle ich Sprache oder Meilen um?</summary><p>Unten auf der Karte: <b>DE</b>, <b>EN</b>, <b>FR</b>, <b>IT</b> und <b>km</b>, <b>mi</b>.</p></details><p>Nichts dabei? Schreib an <a href="mailto:info@missingmile.de">info@missingmile.de</a>.</p></section>
-<section id="schluss" class="end">
-<svg class="scene" viewBox="0 -62 640 72" aria-hidden="true" data-items="finish,90 house,230 kiss,330 wife,349,1 bed,500"><path class="b" d="M60 2.6H230"/><path class="a" d="M230 2.6H600"/></svg><p>Alles repariert? Dann Füße hoch.</p></section>
+<details><summary>Wie stelle ich Sprache oder Meilen um?</summary><p>Unten auf der Karte: <b>DE</b>, <b>EN</b>, <b>FR</b>, <b>IT</b> und <b>km</b>, <b>mi</b>.</p></details>
+<p>Nichts dabei? Schreib an <a href="mailto:info@missingmile.de">info@missingmile.de</a>.</p>
+</section>
+</div>
 </main>
 <script src="../figures.js"></script>
 <script src="../story-figures.js"></script>

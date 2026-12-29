@@ -3015,30 +3015,44 @@ const server=http.createServer((q,r)=>{
     await help.waitForLoadState();
     const faults=[];help.on('pageerror',e=>faults.push(e.message));
     assert.equal(await help.title(),'Hilfe – MissingMile');
-    for(const width of [320,375,900]){
+    // First the choice, then one of two ways, and a place to look things up. The address says which one is seen.
+    const views=()=>help.evaluate(()=>[...document.querySelectorAll('.view')].filter(e=>e.offsetWidth).map(e=>e.id));
+    assert.deepEqual(await views(),['anfang']);
+    await help.click('.choice .repair');assert.deepEqual(await views(),['reparieren']);
+    await help.click('.cards a[href="#luecke"]');assert.deepEqual(await views(),['reparieren']);
+    await help.goBack();await help.goBack();assert.deepEqual(await views(),['anfang']);
+    await help.click('.choice .plan');assert.deepEqual(await views(),['planen']);
+    await help.click('#planen .other a[href="#nachschlagen"]');assert.deepEqual(await views(),['nachschlagen']);
+    for(const width of [320,375,900])for(const view of ['anfang','reparieren','planen','nachschlagen']){
       await help.setViewportSize({width,height:800});
+      await help.evaluate(view=>location.hash=view,view);
+      assert.deepEqual(await views(),[view]);
       assert.deepEqual(await help.evaluate(()=>{
         const bad=[],box=e=>e.getBoundingClientRect();
+        // Text needs room, and no scene is wider than the page.
+        for(const e of document.querySelectorAll('.lead,li'))if(e.offsetWidth&&box(e).width<200)bad.push('schmal: '+e.textContent.slice(0,30));
         if(document.documentElement.scrollWidth>innerWidth)bad.push('Breite');
         for(const a of document.querySelectorAll('a[href^="#"]'))if(!document.querySelector(a.getAttribute('href')))bad.push('Ziel '+a.getAttribute('href'));
-        for(const e of document.querySelectorAll('.top a,.cards a,nav a,summary'))if(box(e).height<44)bad.push('klein: '+e.textContent);
+        for(const e of document.querySelectorAll('.top a,.choice a,.cards a,nav a,.more a,.other a,summary'))if(e.offsetWidth&&box(e).height<44)bad.push('klein: '+e.textContent);
         for(const svg of document.querySelectorAll('[data-items]')){
           if(svg.getAttribute('aria-hidden')!=='true')bad.push('hörbar');
           if(svg.querySelectorAll('g[transform]').length<svg.dataset.items.split(' ').length||/NaN|undefined/.test(svg.innerHTML))bad.push('Figur '+svg.dataset.items);
         }
         return bad;
-      }),[],'Hilfe '+width);
+      }),[],'Hilfe '+width+' '+view);
+      if(width===375){
+        // The policy of the page forbids foreign scripts, so axe comes in as an expression.
+        await help.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')+';0');
+        assert.deepEqual(await help.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[],view);
+      }
     }
     // The first figure stands still for people who asked for that, and moves for others.
-    const drawing=()=>help.evaluate(()=>document.querySelector('.cards [data-items]').innerHTML);
-    await help.evaluate(()=>scrollTo(0,0));
+    const drawing=()=>help.evaluate(()=>document.querySelector('.choice [data-items]').innerHTML);
+    await help.evaluate(()=>{location.hash='anfang';scrollTo(0,0)});
     await help.emulateMedia({reducedMotion:'reduce'});await help.waitForTimeout(150);
     const still=await drawing();await help.waitForTimeout(300);assert.equal(await drawing(),still);
     await help.emulateMedia({reducedMotion:'no-preference'});
-    await help.waitForFunction(was=>document.querySelector('.cards [data-items]').innerHTML!==was,still);
-    // The policy of the page forbids foreign scripts, so axe comes in as an expression.
-    await help.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')+';0');
-    assert.deepEqual(await help.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
+    await help.waitForFunction(was=>document.querySelector('.choice [data-items]').innerHTML!==was,still);
     assert.deepEqual(faults,[]);
     await help.close();
     await page.click('#aboutDialog button');
