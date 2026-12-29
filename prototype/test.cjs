@@ -156,6 +156,10 @@ const server=http.createServer((q,r)=>{
     language='en';translatePage();const english=texts();language=was;translatePage();
     return [english.filter((t,i)=>t===first[i]),english.includes('Forgot to hit Start/Stop?'),texts().join()===first.join()];
   }),[[],true,true]);
+  assert.deepEqual(await page.evaluate(()=>{
+    language='en';translatePage();const english=[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')];
+    language='de';translatePage();return [english,[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')]];
+  }),[['Preview of the page','datenschutz/#en'],['Vorschau des Blatts','datenschutz/']]);
   // A01: the logo explains what MissingMile is for. The large logo stays while the text scrolls.
   {
     const size=page.viewportSize();
