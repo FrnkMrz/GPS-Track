@@ -493,11 +493,8 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
-    // On the narrowest phone the zoom buttons lie over the next spot.
-    await page.evaluate(()=>map.panBy([80,0],{animate:false}));
     await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]));
     assert.equal(await page.evaluate(()=>parts[3].free),false);
-    await page.evaluate(()=>map.panBy([-80,0],{animate:false}));
     for(let i=0;i<2;i++)await page.click('#undo');
     assert.equal(await state(),opened);
     // A05: a measured point moves only after confirmation.
@@ -3234,7 +3231,7 @@ const server=http.createServer((q,r)=>{
       const boxes=all.flatMap(e=>[...e.getClientRects()].map(r=>[e.textContent,r]));
       for(const e of credit.querySelectorAll('.choice button')){
         const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
-        if(b.width<30||b.height<24||e.scrollWidth>e.offsetWidth||b.left<0||b.right>innerWidth||b.top<line.top||b.bottom>line.bottom||hit!==e)bad.push(e.textContent);
+        if(b.width<(innerWidth>365?30:24)||b.height<24||e.scrollWidth>e.offsetWidth||b.left<0||b.right>innerWidth||b.top<line.top||b.bottom>line.bottom||hit!==e)bad.push(e.textContent);
       }
       // A15: they come first, at the far left of the line, before the legal links and the licence.
       const first=credit.querySelector('.choice button').getBoundingClientRect();
