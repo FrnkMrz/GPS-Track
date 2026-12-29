@@ -331,6 +331,8 @@ const server=http.createServer((q,r)=>{
     for(const w of [1000,1280]){
       await resize({width:w,height:800});
       assert(await page.isVisible('#story'),String(w));
+      // The watch only where it leaves the story enough room.
+      assert.equal(await page.isVisible('#storyWatch'),w>1000);
       await page.waitForFunction(still=>story.moving!==still,still);
       assert.deepEqual(await page.evaluate(()=>{
         const [a,s,n]=['about','story','newTrack'].map(id=>$(id).getBoundingClientRect());
@@ -416,7 +418,7 @@ const server=http.createServer((q,r)=>{
     }),[]);
     // Twelve whole runs, watched closely.
     assert.deepEqual(await page.evaluate(()=>{
-      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','gelato'];let red=0;
+      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato'];let red=0;
       for(let seed=1;seed<=12;seed++){
         const check=(ok,what)=>ok||wrong.add(seed+' '+what);
         story.restart(seed);let s,alone=0,most=0,after=0,met=[],line=null,held=null;const whole=!story.round().includes('GAP');story.restart(seed);
@@ -429,6 +431,7 @@ const server=http.createServer((q,r)=>{
           // At the red light and at the barrier everybody waits.
           if(s.red)red++;
           check(!s.moving,'geht bei Rot');
+          check(!s.stuck,'Flugzeug wartet');
           check(!s.umbrellas||s.wet,'Schirm ohne Regen');
           // The watch counts what is recorded and stands still as long as it is stopped.
           if(s.paused){if(held)check(s.watch===held,'Uhr läuft trotz Stopp');held=s.watch}else held=null;

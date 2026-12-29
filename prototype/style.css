@@ -394,6 +394,7 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .starting #storyWatch{display:grid;flex:none;width:82px;padding:5px 0;border:2px solid var(--ink);border-radius:12px;text-align:center;font-size:13px;line-height:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #storyWatch b{font-size:14px}
 .starting #storyWatch.paused{border-color:#d6006e;color:#d6006e}
+@media(max-width:1099px){.starting #storyWatch{display:none}}
 .starting .story-logo{display:block;position:absolute;left:0;top:0;width:100%;height:71px;pointer-events:none}
 .starting #about svg{transform-origin:50% 100%}
 }
