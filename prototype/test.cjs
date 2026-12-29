@@ -142,7 +142,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^DEEN kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^DEEN kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^DEENFRIT kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^DEENFRIT kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -3277,7 +3277,6 @@ const server=http.createServer((q,r)=>{
   await start(()=>page.reload());
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
   assert.deepEqual(await german(),[]);
-  // The credit is written anew once the map is there.
   // French and Italian: nothing stays German, and the words fit where it is tightest.
   for(const [name,title,units] of [['fr','Oublié d’appuyer sur Start ou Stop\u00a0?','km'],['it','Hai dimenticato di premere Start o Stop?','km']]){
     await view(name,units);
@@ -3298,6 +3297,7 @@ const server=http.createServer((q,r)=>{
     }
     await page.setViewportSize(size);
   }
+  // The credit is written anew once the map is there.
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
