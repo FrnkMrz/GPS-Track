@@ -341,6 +341,7 @@ const server=http.createServer((q,r)=>{
     if(!still)await page.click('#story');
     // Chance only within what belongs together.
     assert.deepEqual(await page.evaluate(()=>{
+      let rain=0,dark=0;
       const wrong=[],seen=new Set(),notice=['forgotStart','slapHead','hammerWatch','pressRunning','lookBack','freakOut'];
       for(let seed=1;seed<=300;seed++){
         story.restart(seed);
@@ -350,7 +351,7 @@ const server=http.createServer((q,r)=>{
         all.forEach((what,i)=>{
           if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
           if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
-          if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
+          if(['selfie','won','dance','kiss','massage','shower','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
           if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
           if(what==='NIGHT')check(all.slice(i,stop).includes('DAY'),'Nacht ohne Ende');
@@ -379,6 +380,7 @@ const server=http.createServer((q,r)=>{
         check(!all.includes('GAP')||all.includes('draw')&&all.lastIndexOf('draw')>stop,'Lücke nicht repariert');
         const gaps=all.flatMap((what,i)=>what==='GAP'?[all[i-1]==='STOP'?all[i-2]:all[i-1]]:[]);
         check(gaps.length<3,'Uhr zu oft vergessen');
+        rain+=all.includes('rain');dark+=all.includes('NIGHT');
         for(const what of gaps)seen.add('vergessen nach '+what);
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
@@ -386,8 +388,11 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      // Rain and night are no rarities.
+      if(rain<120||dark<150)wrong.push('Regen '+rain+', Nacht '+dark);
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
+      for(const what of ['talk','drink','TOILET'])if(!seen.has('vergessen nach '+what))wrong.push('Uhr nie vergessen nach '+what);
       if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
       return wrong.slice(0,5);
     }),[]);
@@ -444,7 +449,7 @@ const server=http.createServer((q,r)=>{
         let s,ends=false,most=0,time=0;
         for(;time<360&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
-        if(!ends||most>70||seen<30||seen>65)wrong.push([seed,time,most,s.told.join(' ')]);
+        if(!ends||most>70||seen<30||seen>80)wrong.push([seed,time,most,s.told.join(' ')]);
         if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
         // Home again: the figure is the letter it came from, and the next round begins with it.
         for(let i=0;i<100&&s.told.length;i++)s=story.advance(200);
