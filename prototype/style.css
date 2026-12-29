@@ -227,6 +227,7 @@ main :focus-visible{outline-offset:0;box-shadow:0 0 0 6px white}
 body{height:auto}
 header{position:static}
 main{flex:none;height:500px}
+#start{top:calc(50% - var(--credit,12px)/2);max-height:calc(100% - var(--credit,12px) - 16px);overflow:auto}
 .dock{width:96%;max-width:none;justify-items:center;left:2%;grid-template-columns:auto}
 .point,.group,#cutPanel{grid-area:auto}
 #cutPanel,#cutPanel:has(#cutTo:not([hidden])){grid-template-columns:1fr 1.4fr;width:min(420px,100%)}
