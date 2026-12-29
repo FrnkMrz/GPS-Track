@@ -294,7 +294,13 @@ const server=http.createServer((q,r)=>{
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }
   await page.evaluate(axe);
-  const checked=selector=>page.evaluate(async selector=>(await axe.run(selector?document.querySelector(selector):document,{rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')),selector);
+  const checked=selector=>page.evaluate(async selector=>{
+    const result=await axe.run(selector?document.querySelector(selector):document,{rules:{'target-size':{enabled:true}}});
+    return result.violations.flatMap(v=>v.nodes.map(n=>{
+      const e=document.querySelector(n.target[0]),b=e?.getBoundingClientRect();
+      return v.id+': '+n.target.join(' ')+' '+(b?`${b.width}×${b.height} bei ${b.left},${b.top} in ${innerWidth}×${innerHeight}`:'ohne Element')+' '+(n.failureSummary||'');
+    }));
+  },selector);
   assert.deepEqual(await checked(),[]);
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
