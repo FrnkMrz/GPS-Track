@@ -648,6 +648,13 @@ const story=(()=>{
   // After a kilometre and a half nobody runs alone for long: wherever a piece of the way stays empty, somebody or something turns up.
   // On every run some of the big scenes stay at home, so that no two runs are alike.
   let resting=new Set();
+  // Where nothing can stand, on a hill for example, one of the ordinary runners comes past instead.
+  let alone=0;
+  const met_=()=>!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&!o.gone&&Math.abs(o.x-X)<240);
+  const visit=dt=>{
+    if(!running||!marks.length||X<marks[0]+KILOMETRE*1.5||told.at(-1)==='urgent'||told.includes('FINISH')||met_()){alone=0;return}
+    if((alone+=dt)>3000){alone=-4000;scene++;overtaker()}
+  };
   let lonely=0,launch=0,rockets=0,flights=0,landing=0,landings=0;
   const company=o=>!o.land&&!o.sky&&!o.grove&&!o.flat&&Math.abs(o.v)<40;
   function fill(dt){
@@ -746,7 +753,7 @@ const story=(()=>{
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;rockets=0;landing=landings=0;resting=new Set([...RUN.people,...RUN.sights].filter(name=>(BIG.has(name.toLowerCase())||moves(name)&&!DRIVE[name]&&!ROAM[name])&&random()<.42));run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;alone=0;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;rockets=0;landing=landings=0;resting=new Set([...RUN.people,...RUN.sights].filter(name=>(BIG.has(name.toLowerCase())||moves(name)&&!DRIVE[name]&&!ROAM[name])&&random()<.42));run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;raining=0;wet=0;sunny=0;hatOn=0;night=0;
   }
@@ -896,7 +903,7 @@ const story=(()=>{
     tip+=Math.max(-dt*.55,Math.min(dt*.45,goal-tip));
     if(tip>=X||!upTo)up=toward(up,upTo,dt/450);
     if(up<.98&&upTo)figTime=Math.min(figTime,1);
-    fill(dt);
+    fill(dt);visit(dt);
     // Once on a run at most a rocket starts far away, where there is a gap in the landscape.
     if(launch&&running&&weather!=='rain'&&X>marks[0]+KILOMETRE*launch){
       // The landscape waits until it has the sky to itself. Far away as it is, it stays in view for long.
