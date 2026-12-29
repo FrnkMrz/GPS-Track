@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const icons={
+  back:'M19 12H5M11 6l-6 6 6 6',
   close:'M6 6l12 12M18 6L6 18',plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   locate:'M12 2v4m0 12v4M2 12h4m12 0h4M6 12a6 6 0 1 0 12 0 6 6 0 1 0-12 0',find:'M4 10.5a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15.5 15.5 21 21',
   open:'M2 19V5h7l3 3h8v3M2 19l3-8h17l-3 8Z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -457,6 +458,10 @@ function render(message,pick=null,stay=false){
   cutting=null;
   if(parts.length)starting=false;
   document.body.classList.toggle('starting',starting);
+  // On an empty map there is nothing to begin anew. The same place leads back to the start page then.
+  const empty=!starting&&!parts.length,left=document.activeElement===$(empty?'newTrack':'home');
+  $('newTrack').hidden=empty;$('home').hidden=!empty;
+  if(left)(empty?$('home'):starting?$('startNew'):$('map')).focus({preventScroll:true});
   $('cutPanel').hidden=true;
   $('tools').hidden=false;
   drawing.clearLayers();
@@ -1066,7 +1071,8 @@ $('cutDone').onclick=()=>{
 };
 const commitCut=()=>commitParts(cutting.next,say`${far(cutting.less)} abgeschnitten. Rückgängig holt sie zurück.`);
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||selected===null&&!cutting||document.querySelector('dialog[open]'))return;
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+  if(selected===null&&!cutting)return goHome();
   if(cutting)dropCut();else unpick();
   $('map').focus({preventScroll:true});
 });
@@ -1104,6 +1110,15 @@ $('free').onclick=()=>{
   render(dropped?say`Letzter Schritt entfällt, die Wege fehlten noch. Du zeichnest jetzt frei.`:undefined,keptEnd());
 };
 $('newTrack').onclick=$('startNew').onclick=()=>reset([]);
+// The second click of a double click on New is not meant for the button that has just taken its place.
+$('home').onclick=e=>{if(e.detail<2)goHome()};
+async function goHome(){
+  // Undone steps can still be brought back, so an unsaved track is asked for here too.
+  if(starting||parts.length||!await reset([]))return;
+  starting=true;
+  render();
+  $('startNew').focus({preventScroll:true});
+}
 $('remove').onclick=()=>{removeAnchor(selected);$('map').focus({preventScroll:true})};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 $('openFile').onclick=$('startOpen').onclick=()=>$('file').click();

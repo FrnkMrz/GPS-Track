@@ -314,10 +314,105 @@ const server=http.createServer((q,r)=>{
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
   await page.waitForFunction(()=>/unbekanntes Format/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
+  // A01: the story in the header, only with room for it and before anything is drawn.
+  {
+    const size=page.viewportSize(),still=await page.evaluate(()=>calm);
+    await resize({width:375,height:667});
+    assert(await page.isHidden('#story'));
+    await page.waitForFunction(()=>!story.moving);
+    for(const w of [1000,1280]){
+      await resize({width:w,height:800});
+      assert(await page.isVisible('#story'),String(w));
+      await page.waitForFunction(still=>story.moving!==still,still);
+      assert.deepEqual(await page.evaluate(()=>{
+        const [a,s,n]=['about','story','newTrack'].map(id=>$(id).getBoundingClientRect());
+        return [s.left>=a.right-1,s.right<=n.left+1,s.width>250,document.documentElement.scrollWidth<=innerWidth];
+      }),[true,true,true,true],String(w));
+    }
+    assert.deepEqual(await checked(),[]);
+    // With the mouse or the keyboard it stops and goes on.
+    const spoken=()=>page.evaluate(()=>[story.playing,$('story').ariaLabel]);
+    const says=on=>[on,on?'Geschichte anhalten':'Geschichte weitererzählen'];
+    assert.deepEqual(await spoken(),says(!still));
+    await page.click('#story');
+    assert.deepEqual(await spoken(),says(still));
+    await page.focus('#story');await page.keyboard.press('Enter');
+    assert.deepEqual(await spoken(),says(!still));
+    if(!still)await page.click('#story');
+    // Chance only within what belongs together.
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[],seen=new Set();
+      for(let seed=1;seed<=300;seed++){
+        story.restart(seed);
+        const all=story.round(),at=what=>all.indexOf(what),go=at('START'),stop=at('FINISH');
+        const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
+        for(const what of all)seen.add(what);
+        all.forEach((what,i)=>{
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','satellite','press'].includes(what))check(i<go||what==='draw'&&i>stop,what+' unterwegs');
+          if(['LIGHT','RED','GREEN','CROSSING','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
+          if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
+          if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
+          if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
+          if(what==='NIGHT')check(all.slice(i,stop).includes('DAY'),'Nacht ohne Ende');
+          if(what==='sausage')check(all[i-1]==='SNACK','Wurst ohne Bude');
+          if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
+          if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
+          if(what==='drink')check(['WATER','banana'].includes(all[i-1]),'Trinken ohne Wasser');
+          if(what==='urgent')check(all.slice(go,i).includes('drink'),'muss ohne Trinken');
+          if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
+          if(what==='GAP')check(all.slice(i,i+3).join()==='GAP,forgotStart,RECORD','vergessene Uhr');
+        });
+        check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
+        // Two kilometres of running, then more and more.
+        const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
+        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','WARNING','trip','HILL'].includes(what)),'am Anfang nur laufen');
+        check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
+        check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
+        check(['bed','eat','read'].includes(all.at(-2)),'Ende');
+      }
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite'])if(!seen.has(what))wrong.push('nie: '+what);
+      return wrong.slice(0,5);
+    }),[]);
+    // The M rests, gets up, runs over into the strip, and a new one grows. Then whole rounds, without leaving anything behind.
+    const opening=await page.evaluate(()=>{
+      const logo=document.querySelector('#about svg'),look=()=>[logo.style.opacity,getComputedStyle(document.querySelector('.story-logo')).display];
+      story.restart(7);const first=look();story.advance(16000);
+      return [first,look(),logo.style.transform];
+    });
+    assert.deepEqual(opening,[['0','block'],['1','none'],'']);
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[],code=Object.keys({...STORY_FIGURES,...STORY_THINGS});
+      // Many more than one round shows.
+      if(code.length<150)wrong.push(code.length+' Motive');
+      for(const seed of [5,34]){
+        story.restart(seed);
+        let s,ends=false,most=0,time=0;
+        for(;time<260&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
+        const seen=new Set([...s.met,...s.told]).size;
+        if(!ends||most>70||seen<30||seen>65)wrong.push([seed,time,most,s.told.join(' ')]);
+        if(/NaN|undefined/.test($('story').innerHTML))wrong.push(seed+' NaN');
+      }
+      return wrong;
+    }),[]);
+    if(!still)await page.click('#story');
+    await resize(size);
+  }
   await page.focus('#startNew');
   await page.keyboard.press('Enter');
   assert(await page.isHidden('#start')&&await page.isVisible('#tools'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'map');
+  // Back to the start page as long as nothing is drawn, with the button in the place of New or with Escape.
+  assert.deepEqual(await page.evaluate(()=>[$('newTrack').hidden,$('home').hidden]),[true,false]);
+  await page.click('#home');
+  assert(await page.isVisible('#start')&&await page.isVisible('#newTrack')&&await page.isHidden('#home')&&await page.isHidden('#tools'));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'startNew');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  assert(await page.isVisible('#start'));
+  // A double click on New leads to the empty map and not back again.
+  await page.dblclick('#newTrack');
+  assert(await page.isHidden('#start')&&await page.isVisible('#home'));
+  await page.focus('#map');
   // Far away a tap or Enter comes closer instead of setting a point somewhere.
   assert.match(await page.textContent('#hint'),/^Tippe auf deine Gegend/);
   allowOsm=true;
@@ -332,13 +427,13 @@ const server=http.createServer((q,r)=>{
   allowOsm=!own;if(own)hosts.delete('tile.openstreetmap.org');
   // A05: the question stands in the page. The safe answer has the focus, Escape means no.
   await page.evaluate(()=>{window.byHand=true;dirty=true});
-  await page.focus('#newTrack');await page.keyboard.press('Enter');
+  await page.focus('#home');await page.keyboard.press('Enter');
   await page.waitForFunction(()=>$('ask').open);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'askNo');
   assert.deepEqual(await checked(),[]);
   await page.keyboard.press('Escape');
   await answered();
-  assert.deepEqual(await page.evaluate(()=>[dirty,document.activeElement.id]),[true,'newTrack']);
+  assert.deepEqual(await page.evaluate(()=>[dirty,document.activeElement.id]),[true,'home']);
   // An answer to a question about a track that has changed meanwhile changes nothing.
   assert.equal(await page.evaluate(async()=>{const q=ask('?','Ja',parts);await new Promise(r=>setTimeout(r));const old=parts;parts=[];$('askYes').click();const a=await q;parts=old;return a}),false);
   await page.evaluate(()=>{delete window.byHand;dirty=false});
@@ -2022,7 +2117,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{dirty=false;reset([])});
     await hang();
     assert.equal(await page.evaluate(()=>waiting),1);
-    await page.click('#newTrack');await answered();
+    await page.click('#home');await page.click('#startNew');
     await sketch();
     await page.waitForFunction(()=>parts.length===2&&!waiting,null,{timeout:2000});
     await settled();

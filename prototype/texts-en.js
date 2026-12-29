@@ -31,6 +31,7 @@ const ENGLISH={
   'MissingMile ist ein privates Projekt von':'MissingMile is a private project by',
   '. Wünsche, Ideen und Fehler gern per E-Mail an':'. Wishes, ideas and bugs are welcome by email to',
   'Neu':'New',
+  'Zurück':'Back',
   'Datei öffnen':'Open file',
   'Was möchtest du tun?':'What would you like to do?',
   'Öffne deine Aufzeichnung. Ergänze, was fehlt, und kürze, was zu viel ist.':'Open your recording. Add what is missing and trim what is too much.',
@@ -420,5 +421,8 @@ const ENGLISH={
   'Höhen berechnet':'Elevation calculated',
   'Höhen teilweise berechnet':'Elevation partly calculated',
   'in Fuß über dem Meer, unten Meilen':'in feet above sea level, miles below',
-  'in Metern über dem Meer, unten Kilometer':'in metres above sea level, kilometres below'
+  'in Metern über dem Meer, unten Kilometer':'in metres above sea level, kilometres below',
+  // The story in the header.
+  'Geschichte anhalten':'Pause the story',
+  'Geschichte weitererzählen':'Go on with the story'
 };

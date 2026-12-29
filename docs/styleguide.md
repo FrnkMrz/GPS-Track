@@ -44,6 +44,8 @@ Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzer
 - Was jemand hält oder trägt, bewegt sich mit Hand oder Kopf. Bei „Bewegung reduzieren“ steht alles still.
 - Vorhanden: `forgot`, `desk`, `watch`, `cheer`, `sprint`, `think`, `draw`, `heights`, `load`, `read`, `sleep`, `flat`, `won`, `jog`, `run`, `lunge`.
 
+Im Kopf der Startseite erzählen sie eine Geschichte (`story.js`). Was in welchem Abschnitt vorkommen darf, steht dort in `BEFORE`, `RUN` und `AFTER`. Die Farben tragen Namen (`COLOURS`), damit es Nacht werden kann. Neue Szenen nur dort eintragen, wohin sie passen, und Zusammengehöriges als eine Folge.
+
 ### Außenwirkung
 
 - **Einstiegs- und Außenwirkung:** Auf Startkarten, Dokumentationsköpfen und Vorschaugrafiken das Signet zusammen mit dem Namen **MissingMile** zeigen, damit das Monogramm eindeutig als `M` / `Mi` gelesen wird.

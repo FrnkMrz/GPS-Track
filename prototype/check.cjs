@@ -432,7 +432,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
   const vmContext = {Intl, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const texts = {Englisch: ['texts-en.js', 'ENGLISH'], Französisch: ['texts-fr.js', 'FRENCH'], Italienisch: ['texts-it.js', 'ITALIAN']}, used = new Set();
   assert.doesNotMatch(read('aerial.js'), /say`/, 'aerial.js nennt nur Quellen im Wortlaut der Anbieter');
-  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
+  for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'story.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');
     texts.forEach(t => used.add(t));

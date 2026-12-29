@@ -48,7 +48,7 @@ Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt 
 
 ## Neue Strecke planen
 
-**Strecke planen** wählen, später **Neu**. **Mein Standort** oder **Ort suchen** bringt die Karte in deine Gegend, oder du tippst darauf, bis die Wege zu sehen sind. Mit **Hier starten** beginnt die Strecke gleich an deinem Standort. Dann Start und Ziel antippen. Führt die Linie woanders entlang, einen der weißen Griffe ziehen oder weitere Punkte setzen. Auf langen Abschnitten liegt spätestens alle 500 m einer, nah herangezoomt sind alle zu sehen.
+**Strecke planen** wählen, später **Neu**. Solange noch nichts gezeichnet ist, führt **Zurück** oben oder die Escape-Taste wieder zur Startseite. **Mein Standort** oder **Ort suchen** bringt die Karte in deine Gegend, oder du tippst darauf, bis die Wege zu sehen sind. Mit **Hier starten** beginnt die Strecke gleich an deinem Standort. Dann Start und Ziel antippen. Führt die Linie woanders entlang, einen der weißen Griffe ziehen oder weitere Punkte setzen. Auf langen Abschnitten liegt spätestens alle 500 m einer, nah herangezoomt sind alle zu sehen.
 
 **Runde schließen:** Ab drei Punkten genügt ein Tipp auf den grünen Start, dann führt die Strecke von selbst dorthin zurück. Oder das Ende auf den Start ziehen, dort rastet es ein. Start und Ziel sind danach ein Punkt, halb grün, halb rot, und lassen sich nur zusammen verschieben. **Punkt entfernen** öffnet die Runde wieder. Um den Start einer offenen Strecke auszuwählen, zuerst einen Punkt in der Mitte antippen, dann den Start.
 
