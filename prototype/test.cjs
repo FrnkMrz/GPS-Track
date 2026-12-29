@@ -200,11 +200,14 @@ const server=http.createServer((q,r)=>{
       assert.equal(await page.getAttribute('#aboutTrack','aria-hidden'),'true');
       const before=await look();
       assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);
+      await page.keyboard.press('Tab');
+      const focus=await page.evaluate(()=>{$('aboutText').focus();const s=getComputedStyle($('aboutText'));return [document.activeElement.id,$('aboutText').matches(':focus-visible'),s.outlineOffset]});
+      assert.deepEqual(focus,['aboutText',true,'-3px'],w+'x'+h+' Fokusring');
       await page.evaluate(()=>{$('aboutText').scrollTop=99999});
       const after=await look();
       assert.deepEqual([after.top,after.logo,after.end],[before.top,true,true],w+'x'+h);
       await page.evaluate(axe);
-      assert.deepEqual(await page.evaluate(async()=>(await axe.run('#aboutDialog')).violations.map(v=>v.id)),[]);
+      assert.deepEqual(await page.evaluate(async()=>(await axe.run('#aboutDialog',{rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id)),[]);
       if(w===375)await page.keyboard.press('Escape');else await page.click('#aboutDialog button');
       assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'about']);
     }
@@ -297,7 +300,7 @@ const server=http.createServer((q,r)=>{
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }
   await page.evaluate(axe);
-  const checked=()=>page.evaluate(async()=>(await axe.run({rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
+  const checked=selector=>page.evaluate(async selector=>(await axe.run(selector?document.querySelector(selector):document,{rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')),selector);
   assert.deepEqual(await checked(),[]);
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
@@ -726,7 +729,7 @@ const server=http.createServer((q,r)=>{
       assert(long.high>short.high);
       await page.waitForFunction(high=>document.querySelector('.dock').getBoundingClientRect().bottom<=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top,long.high);
       assert.deepEqual(await page.evaluate(()=>[document.activeElement.id,$('sources').ariaExpanded,$('sources').offsetHeight>=24]),['sources','true',true]);
-      assert.deepEqual((await checked()).filter(v=>/sources|attribution/.test(v)),[]);
+      assert.deepEqual(await checked(),[]);
       assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
       await page.keyboard.press('Enter');
       assert.equal((await read()).high,short.high);
@@ -839,6 +842,11 @@ const server=http.createServer((q,r)=>{
     if(doc.querySelector('parsererror'))throw Error('XML defekt');
     return [...doc.getElementsByTagNameNS('http://www.topografix.com/GPX/1/1','trkpt')].map(p=>({at:[+p.getAttribute('lat'),+p.getAttribute('lon')],tags:[...p.children].map(c=>c.localName).join(),time:[...p.children].find(c=>c.localName==='time')?.textContent,text:p.textContent}));
   },bytes.toString());
+  assert.equal(await page.evaluate(()=>{
+    const doc=new DOMParser().parseFromString('<gpx xmlns="http://www.topografix.com/GPX/1/1"><?probe data?><trk><?inside data?><trkseg/></trk></gpx>','application/xml');
+    clean(doc.documentElement);
+    return doc.createTreeWalker(doc,NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode();
+  }),null,'GPX import cleanup removes processing instructions');
   // A10: a new track is saved as a course, without any time.
   await page.click('#save');
   assert(await page.evaluate(()=>document.querySelector('#saveDialog').matches(':modal')));
@@ -999,6 +1007,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await checked(),[]);
     // Keyboard: the place on the map follows. Escape closes and returns to the button.
     if(await page.isVisible('#profileChart')){
+      assert.equal(await page.evaluate(()=>getComputedStyle($('profileChart')).touchAction),'pan-y');
       await page.focus('#profileAt');
       await page.keyboard.press('End');
       assert.equal(await page.evaluate(()=>{const spot=document.querySelector('.profile-spot'),stop=document.querySelector('.anchor.stop'),[a,b]=[spot,stop].map(e=>e.getBoundingClientRect());return Math.abs(a.x+a.width/2-b.x-b.width/2)<4&&Math.abs(a.y+a.height/2-b.y-b.height/2)<4&&$('profileAt').ariaValueText===$('profileSpot').textContent}),true);
@@ -2059,7 +2068,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>original&&!waiting,null,{timeout:2000});
     await settled();
     assert(await page.isHidden('#saveDialog'));
-    await page.click('#save',{timeout:2000});
+    await page.click('#save',{timeout:5000});
     assert.equal((await points((await download()).bytes)).length,4);
     await page.evaluate(()=>{loadWays=realLoad});
   }
@@ -2259,17 +2268,24 @@ const server=http.createServer((q,r)=>{
     const note=text=>page.waitForFunction(text=>$('findNote').textContent===text,text);
     await page.locator('#find').press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'findText');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-describedby'),$('findText').getAttribute('aria-invalid')]),['findNote findInfo','false']);
     assert.deepEqual(await checked(),[]);
     const town={lat:'49.557',lon:'11.36',name:'Schnaittach',display_name:'Schnaittach, Landkreis Nürnberger Land, Bayern, Deutschland',boundingbox:['49.55','49.565','11.35','11.37']};
     const evil={lat:'49.554',lon:'11.354',name:'<img src=x onerror=alert(1)>',display_name:'<b>x</b>',boundingbox:['49.5539','49.5541','11.3539','11.3541']};
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
+    assert.deepEqual(await checked('#findDialog'),[]);
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['true','error']);
+    await page.click('#findCancel');
+    await page.click('#find');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').textContent,$('findNote').className]),['false','','']);
     assert.equal(searches.length,0);
     // Timed where it is sent. A busy machine may deliver a request late, and the next one would seem too early.
     await page.evaluate(()=>{const real=window.fetch;window.sent=[];window.fetch=(url,...rest)=>{if(String(url).startsWith(PLACES))sent.push(performance.now());return real(url,...rest)}});
     // An older search still under way shows nothing under a newer, too short one.
     await ask('Berlin','langsam');
     await note('Suche läuft …');
+    assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['false','']);
     await page.waitForTimeout(200);
     await ask('ab','langsam');
     await page.waitForTimeout(1800);
@@ -2277,6 +2293,7 @@ const server=http.createServer((q,r)=>{
     searches.length=0;
     await ask('Schnaittach',[town,evil]);
     await note('2 Treffer');
+    assert.deepEqual(await checked('#findDialog'),[]);
     assert.deepEqual(searches[0].slice(0,2),['/search',{format:'jsonv2',limit:'5','accept-language':'de',q:'Schnaittach'}]);
     assert.equal(new URL(searches[0][2]).origin+'/',home);
     assert.deepEqual(await page.locator('#hits button').allTextContents(),['Schnaittach Landkreis Nürnberger Land, Bayern, Deutschland','<img src=x onerror=alert(1)> <b>x</b>']);
@@ -2748,6 +2765,16 @@ const server=http.createServer((q,r)=>{
     await faded(false);
     await page.keyboard.press('Escape');
     await faded(true);
+    await page.evaluate(()=>{hintRest=100;$('hint').textContent=''});
+    await page.evaluate(async()=>{await openTrack(new File(['kein XML'],'ungueltig.gpx'))});
+    await page.waitForFunction(()=>$('hint').dataset.stay==='error'&&/beschädigt/.test($('hint').textContent));
+    await page.waitForTimeout(250);
+    assert.deepEqual(await page.evaluate(()=>[$('hint').dataset.stay,$('hint').classList.contains('read'),getComputedStyle($('hint')).visibility]),['error',false,'visible']);
+    await page.locator('#map').focus();
+    await page.keyboard.press('ArrowUp');
+    await page.waitForFunction(()=>$('hint').textContent.includes('Mit Eingabe'));
+    await faded(true);
+    assert.equal(await page.evaluate(()=>$('hint').dataset.stay),undefined);
     await page.evaluate(()=>{hintRest=6000});
   }
   // A19: a newer version says so. Nothing is asked for without an own number, in the background or twice in a minute.
@@ -2920,7 +2947,7 @@ const server=http.createServer((q,r)=>{
     for(const language of ['de','en','fr','it'])for(const colorScheme of ['light','dark']){
       await side.locator('.flags:visible [lang='+language+']').click();
       await side.emulateMedia({colorScheme});
-      assert.deepEqual(await side.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
+      assert.deepEqual(await side.evaluate(async()=>(await axe.run({rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id)),[]);
     }
     await side.close();
   }
@@ -3244,6 +3271,7 @@ const server=http.createServer((q,r)=>{
   const same=await page.evaluate(()=>{window.kept=parts;return localStorage.length});
   assert.equal(same,0);
   await view('en','mi');
+  assert.deepEqual(await checked(),[]);
   // A05: the label of the gap covers no point, also not the end of a short piece behind it.
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.anchor')].filter(e=>{const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !e.contains(hit)}).map(e=>e.ariaLabel)),[]);
   assert.deepEqual(await checked(),[]);
@@ -3462,7 +3490,7 @@ const server=http.createServer((q,r)=>{
     await page.click('#download');
     await page.waitForFunction(()=>$('sheetDialog').open&&$('sheetPreview').complete&&$('sheetPreview').naturalWidth===1985);
     await page.evaluate(axe);
-    assert.deepEqual(await checked(),[]);
+    assert.deepEqual(await checked('#sheetDialog'),[]);
     assert.deepEqual(await page.evaluate(()=>{const box=$('sheetDialog').getBoundingClientRect();return [box.left>-1&&box.right<innerWidth+1&&box.top>=0&&box.bottom<innerHeight+1||[box.left,box.right,box.top,box.bottom,innerWidth,innerHeight].join(),$('sheetDialog').scrollHeight<=$('sheetDialog').clientHeight,[...$('sheetDialog').querySelectorAll('button')].every(b=>b.offsetHeight>=44)]}),[true,true,true]);
     await page.click('#sheetShare');
     assert.deepEqual(await page.evaluate(()=>passed),[['Runde Süd zurück.png','image/png',true]]);

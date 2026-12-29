@@ -243,7 +243,7 @@ body:has(#lay:not([hidden])) .zoom{display:block;bottom:calc(var(--credit,12px) 
 #profileNote{grid-column:1/3}
 #profileFacts[hidden]+#profileClose{grid-column:2}
 #profileNote:empty{display:none}
-#profileChart{grid-column:1/3;position:relative;display:grid;grid-template-columns:1fr auto;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;padding-top:22px}
+#profileChart{grid-column:1/3;position:relative;display:grid;grid-template-columns:1fr auto;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-top:22px}
 #profileArea{grid-column:1/3;width:100%;height:92px;display:block;border-bottom:1.5px solid #8a909c;overflow:visible}
 #profileFill{fill:#e4e6f3}
 #profileLine{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
@@ -329,6 +329,7 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 #about:focus-visible::after{outline:3px solid #3a45d6;outline-offset:2px}
 #aboutText.quiet{outline:none}
 #aboutDialog[open]{display:flex;flex-direction:column;width:min(760px,100vw - 24px);margin:auto;padding:0;overflow:hidden}
+#aboutText:focus-visible{outline-offset:-3px}
 .about-head{display:flex;align-items:center;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #e0dfdc}
 .about-head svg{width:96px;height:96px;flex:none}
 .about-head h2{font-size:32px;letter-spacing:-1.2px;line-height:1.1}

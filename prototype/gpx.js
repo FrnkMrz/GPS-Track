@@ -10,6 +10,10 @@ const harmful=e=>active(e.namespaceURI)||/^script$/i.test(e.localName);
 const childrenOf=(node,...tags)=>[...node?.children||[]].filter(c=>tags.includes(c.localName));
 function clean(node){
   for(const e of [...node.querySelectorAll('*')])if(harmful(e))e.remove();
+  const removeInstructions=parent=>{
+    for(const child of [...parent.childNodes])if(child.nodeType===7)child.remove();else removeInstructions(child);
+  };
+  removeInstructions(node);
   for(const e of [node,...node.querySelectorAll('*')])for(const a of [...e.attributes])
     if(/^on/i.test(a.localName)||/^\s*(javascript|vbscript|data):/i.test(a.value)||active(a.namespaceURI))e.removeAttributeNode(a);
   return node;

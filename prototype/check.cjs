@@ -308,6 +308,9 @@ assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down
   assert.ok(pdf.startsWith('%PDF-1.7') && pdf.startsWith('xref\n0 9\n', at));
   [...pdf.slice(at).matchAll(/^(\d{10}) 00000 n $/gm)].forEach((m, i) => assert.ok(pdf.startsWith(i + 1 + ' 0 obj\n', +m[1]), 'Objekt ' + (i + 1)));
   assert.ok(pdf.includes('/Title<FEFF00c40020002800310029>') && pdf.includes('/Length 4>>\nstream\n\u00ff\u00d8\u00ff\u00d9\nendstream'));
+  const escaped = Buffer.concat(toPdf(Uint8Array.from([255, 217]), 10, 20, {title:'x', text:'y', language:'de(\\test)', link:{url:'https://example.test/a(b)\\c',label:'Link',box:[0,0,1,1]}}).map(p=>Buffer.from(p))).toString('latin1');
+  assert.ok(escaped.includes('/Lang(de\\(\\\\test\\))'));
+  assert.ok(escaped.includes('/URI(https://example.test/a\\(b\\)\\\\c)'));
 }
 // The code in the PDF can be clicked. Its place counts from the lower edge there, and the table still names every object.
 {

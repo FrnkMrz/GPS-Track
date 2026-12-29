@@ -21,6 +21,7 @@ Maßstab ist WCAG 2.2, Stufe AA. Geprüft in Chromium mit axe-core 4.14.1, Tasta
 | Rückfragen nutzten Fenster des Browsers, die sich dauerhaft abschalten lassen. | Eigene Rückfragen in der Seite, die sichere Antwort hat den Fokus. |
 | Zeitfelder galten schon vor der ersten Eingabe als falsch, Fehler bei Datum und Uhrzeit waren nicht am Feld erkennbar. | Einheitlich markiert, erst nach einer Eingabe. |
 | Der Hinweis im Speichermenü wurde bei jedem Buchstaben des Namens neu angesagt. | Nur noch bei geändertem Text. |
+| Fehlermeldungen im Hinweisfeld verschwanden nach wenigen Sekunden. | Fehler zu Datei, Wegen, Luftbild und Längenlimit bleiben sichtbar, bis eine neue Meldung sie ersetzt. Normale Hinweise blenden weiter aus. |
 
 Die Karte behält die Rolle „application“. Sonst fangen Screenreader die Pfeiltasten ab, mit denen sich die Karte verschieben lässt.
 
