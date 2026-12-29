@@ -69,7 +69,7 @@ Nur die Jahresgebühr der Domain. Auslieferung, Zone und Weiterleitungen (bis zu
 ## Entscheidungen für den Nutzer
 
 1. **Wann wird veröffentlicht?** Entschieden am 28.12.2026: `test.missingmile.de` nach jedem Merge nach `main`, ohne weitere Rückfrage. `missingmile.de` nur, wenn der Nutzer ein Release ansagt.
-2. **Suchmaschinen:** Vorschlag: `missingmile.de` bleibt vorerst auf `noindex`, bis die Seite angekündigt werden soll.
+2. **Suchmaschinen:** Nutzerentscheidung vom 29.12.2026: `missingmile.de` ist indexierbar; `test.missingmile.de` bleibt immer auf `noindex`.
 
 ## Abnahme
 
