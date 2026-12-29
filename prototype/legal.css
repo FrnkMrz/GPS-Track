@@ -147,3 +147,161 @@ code {
   width: 72px;
   height: 72px;
 }
+
+/* A12: the track of the info dialog, here without any script. Every section draws its own side and half of the crossings above and below.
+   The third one has been added later, so it looks like a closed gap. The figures come from figures.js, standing still. */
+:root {
+  --track: #3a45d6;
+  --added: #d6006e;
+  --ink: #20242f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --track: #8b93ff;
+    --added: #ff7fb8;
+    --ink: #e8eaed;
+  }
+}
+
+.leg {
+  position: relative;
+  padding: 16px 0 20px 34px;
+}
+
+.leg:nth-of-type(even) {
+  padding: 16px 34px 20px 0;
+}
+
+.leg h2 {
+  margin-top: 0;
+}
+
+.leg::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 50%;
+  border: 5px solid var(--track);
+  border-right: 0;
+  border-radius: 18px 0 0 18px;
+  pointer-events: none;
+}
+
+.leg:nth-of-type(even)::before {
+  left: auto;
+  right: 0;
+  border-right: 5px solid var(--track);
+  border-left: 0;
+  border-radius: 0 18px 18px 0;
+}
+
+.leg.mended::before {
+  border-style: double;
+  border-width: 6px 0 6px 6px;
+  border-color: var(--added);
+}
+
+.leg.start {
+  margin-top: 64px;
+}
+
+.leg.start::before {
+  top: -8px;
+  border-top: 0;
+  border-radius: 0 0 0 18px;
+}
+
+.leg.peopled {
+  padding-bottom: 66px;
+}
+
+.folk,
+.mark {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.folk {
+  bottom: 5px;
+  right: 12%;
+}
+
+.leg:nth-of-type(even) .folk {
+  right: auto;
+  left: 14%;
+}
+
+.leg.end .folk {
+  bottom: 0;
+  right: 4%;
+}
+
+.start .mark {
+  top: -44px;
+  left: -10px;
+}
+
+.end .mark {
+  bottom: -10px;
+  left: calc(50% - 12px);
+}
+
+.folk .head,
+.mark .head {
+  fill: var(--added);
+  stroke: none;
+}
+
+.folk .air {
+  stroke: #8b90a0;
+  stroke-width: 2;
+}
+
+.folk .call {
+  stroke: var(--added);
+  stroke-width: 2.2;
+}
+
+.folk .thin {
+  stroke-width: 2;
+}
+
+.folk .paper {
+  fill: var(--surface);
+  stroke-width: 1.8;
+}
+
+.folk .solid {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.mark .ground {
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+
+.mark .go,
+.mark .halt,
+.mark .sign {
+  fill: #1d6b4f;
+  stroke: none;
+}
+
+.mark .halt {
+  fill: #b3261e;
+}
+
+.mark .sign {
+  fill: #ffffff;
+}
