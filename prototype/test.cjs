@@ -348,7 +348,7 @@ const server=http.createServer((q,r)=>{
         const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
-          if(['think','draw','desk','load','lunge','toes','yoga','thigh','satellite','press'].includes(what))check(i<go||what==='draw'&&i>stop,what+' unterwegs');
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press'].includes(what))check(i<go||what==='draw'&&i>stop,what+' unterwegs');
           if(['LIGHT','RED','GREEN','CROSSING','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');

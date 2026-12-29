@@ -62,9 +62,9 @@ const story=(()=>{
   // There is far more than one round shows, so that there is always something new to discover. Chance decides, but only within what belongs together: a cup needs a water station, whoever drank has to go some time later and then finds a tree or a bush at once, and the satellites are looked for before the run only.
   const BEFORE={
     plan:['think','draw','heights','desk'],
-    warm:[['lunge','toes'],['thigh','yoga'],['toes','thigh'],['yoga','lunge'],['lunge','thigh']],
+    warm:[['lunge','toes'],['thigh','yoga'],['toes','thigh'],['yoga','lunge'],['lunge','thigh'],['bend','squat'],['arms','lunge'],['jack','toes'],['squat','arms'],['bend','jack'],['arms','thigh'],['jack','yoga'],['toes','bend']],
     start:['press','forgotStart','satellite'],
-    people:['lunge','toes','yoga','thigh','satellite','press','wave']
+    people:['lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press','wave']
   };
   const DEPTHS=[[.42],[1.36],[.7],[.26],[.6,1.34],[1.36,.4],[.7,.3],[.4,.8,.28],[1.3,.75,1.36]];
   const LANDSCAPE=['tree','cottage','pine','village','cloud','bush','barn','mountains','tree','poplars','fields','pine','skyline','cloud','pylon','bush','pond','cottage','tree'];
@@ -239,7 +239,7 @@ const story=(()=>{
 
   // ---- The next event ----
   const ahead=()=>(width-heroX)*.78;
-  const RUSH={rain:4200,music:4600,cup:3200,chased:3600,sprint:2600,withDog:6500,pram:6000},OVER={puddle:[-22,30],trip:[-6,26]},LONG=['behindTree','massage','think','draw','load','read'];
+  const RUSH={rain:4200,music:4600,cup:3200,chased:3600,sprint:2600,withDog:6500,pram:6000},OVER={puddle:[-22,30],trip:[-6,26]},LONG=['behindTree','think','draw','load','read'];
   const pace=()=>running?random()<.35?FIGS.run:FIGS.jog:FIGS.walk;
   const place=(name,room=60,more)=>{const x=spot=end+room/2;put(x,STORY_THINGS[name],more);end+=room;return x};
   function setLight(thing,on){for(const e of thing.g.querySelectorAll('[data-light]'))e.style.opacity=on.includes(e.dataset.light)?1:.22}
@@ -310,6 +310,13 @@ const story=(()=>{
     // At home somebody has been waiting.
     if(what==='kiss'){now={stop:f,x:X+44,ms:3600};person(X+63,'wife',{left:true});return}
     if(what==='talk'){const x=free(X+70);now={stop:f,x,ms:3600};person(x+34,'listen',{left:true});return}
+    // First sit down on the table, then swing the legs up and lie down. Afterwards the same way back.
+    if(what==='massage'){
+      const x=free(X+80,90);
+      put(x,f.floor,{own:true});person(x+6,'masseur',{back:true});end=Math.max(end,x+80);
+      now={stop:FIGS.tableSit,x,ms:8600,slow:650,during:t=>become(t<1100||t>7700?FIGS.tableSit:t<2000||t>6900?FIGS.tableTurn:f)};
+      return;
+    }
     // What stands on the ground comes along with the world. At a place just passed on the way the hero stops beside it.
     const beside={dance:'BAND',drink:'WATER',banana:told.at(-2)==='WATER'?'WATER':'BAKERY',photo:'FLOWERS',map:'SIGNPOST',sausage:'SNACK',watch:'CHURCH'}[what]===told.at(-2)&&told.length>1;
     // In a hurry: the bush or the tree is close by, with nobody around.
@@ -317,7 +324,7 @@ const story=(()=>{
     const x=hurry?free(X+110,125):beside?spot+({dance:58,photo:-29,drink:36,sausage:46,map:24,watch:0,banana:42}[what]):what==='drink'&&told.at(-2)==='banana'||what==='forgotStart'&&told.includes('GAP')&&told.at(-2)==='GAP'?X:!told[1]?X:running?free(f.floor?end:X+70):free(X+(['bed','eat','draw'].includes(what)?70:48),what==='house'?82:62);
     if(f.floor||beside)end=Math.max(end,x+(hurry?150:70));
     if(what==='behindBush'){put(x,f.air.replace(/<g data-do="follow".*?<\/g>/,''),{front:true});now={stop:{...f,air:''},x,ms:4200};end=Math.max(end,x+150);return}
-    now={stop:f,x,ms:what==='house'?1500:what==='bed'||what==='eat'?7000:LONG.includes(what)?4200:3000};
+    now={stop:f,x,slow:what==='bed'?650:0,ms:what==='house'?1500:what==='bed'||what==='eat'?7000:LONG.includes(what)?4200:3000};
     if(f.floor)put(what==='house'?x-14:x,f.floor,{own:true});
   }
   // Changes from one figure to the next without a jump.
@@ -424,7 +431,7 @@ const story=(()=>{
     X+=speed*dt/1000;
     const [height,rise]=heightAt(X);
     if(!own)become(rise>0?FIGS.uphill:rise<0?FIGS.downhill:gait);
-    mix=Math.min(1,mix+dt/280);
+    mix=Math.min(1,mix+dt/(now?.slow||280));
     const q=smooth(mix),next_=poseAt(fig,figTime);
     pose=from&&mix<1?next_.map((p,i)=>p.map((v,d)=>from[i][d]+(v-from[i][d])*q)):next_;
     // The poses for up and down bring half a step of height themselves.
