@@ -124,7 +124,7 @@ const story=(()=>{
   // One unit is a little more than a pixel. The hero stays at the same place, the world passes.
   const SCALE=1.05,HEIGHT=71,GROUND=2.6,RISE=66;
   let width=600,heroX=250;
-  const svg=piece('svg',{'aria-hidden':'true'}),clip=piece('clipPath',{id:'storyFloor'}),world=piece('g',{'clip-path':'url(#storyFloor)'}),ground=piece('path',{fill:'#c3c7d0'}),recorded=piece('g',{}),tipDot=piece('circle',{r:4.2,fill:'#d6006e'});
+  const svg=piece('svg',{'aria-hidden':'true'}),clip=piece('clipPath',{id:'storyFloor'}),world=piece('g',{'clip-path':'url(#storyFloor)'}),ground=piece('path',{fill:'#c3c7d0'}),recorded=piece('g',{}),missing=piece('path',{class:'missed',fill:'#d6006e'}),tipDot=piece('circle',{r:4.2,fill:'#d6006e'});
   const stage=piece('g',{'clip-path':'url(#storyFloor)'}),hero=piece('g',{}),effects=piece('g',{}),body=line('#20242f',3.6),head=piece('circle',{r:5,fill:'#d6006e'});
   clip.append(piece('rect',{x:-50,y:-90,width:4000,height:92.6}));
   hero.append(body,head,effects);stage.append(hero);
@@ -137,13 +137,13 @@ const story=(()=>{
   const dark=piece('rect',{x:-50,y:-90,width:4000,height:140,fill:'white',opacity:0}),stars=piece('g',{opacity:0,fill:'#f2c230'}),beam=svgPart('path',{fill:'#ffe873',d:'M4-1 74-17V21Z',opacity:0});
   for(let i=0;i<40;i++)stars.append(piece('circle',{cx:i*61.8%1240,cy:-57+i*23.7%34,r:.6+i%3*.3}));
   hero.prepend(beam);
-  svg.append(clip,dark,stars,world,ground,recorded,tipDot,stage,front,flakes);strip.append(svg);
+  svg.append(clip,dark,stars,world,ground,recorded,missing,tipDot,stage,front,flakes);strip.append(svg);
   // The beginning takes place left of the strip: over the logo and past the name.
   const prologue=piece('svg',{'aria-hidden':'true',class:'story-logo'}),thread=line('#c3c7d0',3.4*SCALE),threadDot=piece('circle',{r:4.4,fill:'#d6006e'}),letter=line('#20242f',5.2),letterDot=piece('circle',{fill:'#d6006e'});
   prologue.append(thread,letter,letterDot,threadDot);strip.before(prologue);
 
   // ---- Things and people ----
-  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],stones=0,record=null,done=[],running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
+  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],stones=0,record=null,done=[],missed=[],running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
   const put=(x,html,more={})=>{
     const g=piece('g',{}),thing={x,g,v:0,up:0,...more};
     draw(html,g);
@@ -335,7 +335,7 @@ const story=(()=>{
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;night=0;
   }
@@ -429,6 +429,9 @@ const story=(()=>{
     }
     speed+=(want*(.45+.55*size)-speed)*Math.min(1,dt/160);
     X+=speed*dt/1000;
+    // Running without the watch: this piece will be missing.
+    if(running&&!record){const last=missed.at(-1);if(last?.open)last.b=X;else missed.push({a:X,b:X,open:true})}
+    else if(missed.at(-1)?.open){missed.at(-1).b=X;missed.at(-1).open=false}
     const [height,rise]=heightAt(X);
     if(!own)become(rise>0?FIGS.uphill:rise<0?FIGS.downhill:gait);
     mix=Math.min(1,mix+dt/(now?.slow||280));
@@ -466,7 +469,7 @@ const story=(()=>{
       }else animate(it.g,pose,time);
       return true;
     });
-    // Grey is the way ahead, blue what the watch has recorded.
+    // Grey is the way ahead, blue what the watch has recorded, pink dots what it has missed.
     const way=(a,b)=>{
       a=Math.max(a,left-20);b=Math.min(b,left+width+20,tip);
       if(b<=a)return '';
@@ -476,7 +479,15 @@ const story=(()=>{
       const edge=xs.sort((m,n)=>m-n).map(x=>{const [height,,size]=heightAt(x);return [(x-left).toFixed(1),GROUND-height,1.7*size]});
       return 'M'+edge.map(([x,y,w])=>x+' '+(y-w).toFixed(1)).join('L')+'L'+edge.reverse().map(([x,y,w])=>x+' '+(y+w).toFixed(1)).join('L')+'Z';
     };
-    ground.setAttribute('d',!closing&&way(left-20,tip)||'M-99 0h0');
+    // Where somebody ran without the watch there is no line, only pink dots for what is missing.
+    missed=missed.filter(m=>m.b>left-30);
+    let at=left-20,line='',dots='';
+    for(const {a,b} of missed)if(b-a>6){
+      line+=way(at,a);at=b;
+      for(let x=Math.ceil((a+4)/9)*9;x<b-2;x+=9)if(x>left-20){const [height,,size]=heightAt(x),r=2*size;dots+=`M${(x-left-r).toFixed(1)} ${(GROUND-height).toFixed(1)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`}
+    }
+    ground.setAttribute('d',!closing&&line+way(at,tip)||'M-99 0h0');
+    missing.setAttribute('d',!closing&&dots||'M-99 0h0');
     tipDot.style.opacity=closing?0:1;
     tipDot.setAttribute('cx',(tip-left).toFixed(1));tipDot.setAttribute('cy',(GROUND-heightAt(tip)[0]).toFixed(1));
     done=done.filter(r=>r.b>left-30);hills=hills.filter(h=>h.x+h.length>left-60);

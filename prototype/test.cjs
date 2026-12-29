@@ -373,6 +373,19 @@ const server=http.createServer((q,r)=>{
       for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite'])if(!seen.has(what))wrong.push('nie: '+what);
       return wrong.slice(0,5);
     }),[]);
+    // Running without the watch leaves pink dots.
+    assert.deepEqual(await page.evaluate(()=>{
+      const dots=()=>document.querySelector('#story .missed').getAttribute('d').split('a').length>8;
+      for(let seed=1;seed<40;seed++){
+        story.restart(seed);let s;
+        for(let i=0;i<900;i++){
+          s=story.advance(300);
+          if(s.told.at(-1)==='forgotStart'&&s.told.at(-2)==='GAP')return dots();
+          if(s.told.at(-1)==='END')break;
+        }
+      }
+      return 'keine Lücke';
+    }),true);
     // The M rests, gets up, runs over into the strip, and a new one grows. Then whole rounds, without leaving anything behind.
     const opening=await page.evaluate(()=>{
       const logo=document.querySelector('#about svg'),look=()=>[logo.style.opacity,getComputedStyle(document.querySelector('.story-logo')).display];
