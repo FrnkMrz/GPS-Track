@@ -2822,7 +2822,7 @@ const server=http.createServer((q,r)=>{
     assert.match(await side.title(),new RegExp('^'+name+' – MissingMile$'));
     assert.match(await side.textContent('main'),/Frank März/);
     // The logo stands above the text on every screen.
-    assert(await side.evaluate(()=>{const l=document.querySelector('.logo img'),b=l.getBoundingClientRect();return l.complete&&l.naturalWidth>0&&b.width>=72&&b.left>=0&&b.right<=innerWidth&&b.bottom<=document.querySelector('h1').getBoundingClientRect().top}));
+    assert(await side.evaluate(()=>{const l=document.querySelector('.logo img'),b=l.getBoundingClientRect();return l.complete&&l.naturalWidth>0&&b.width>=38&&b.left>=0&&b.right<=innerWidth&&b.bottom<=document.querySelector('h1').getBoundingClientRect().top}));
     if(name==='Impressum'){
       for(const file of ['LICENSE','TRADEMARKS.md','LICENSES']){
         const href='../dist/'+file+'.txt';
@@ -2833,14 +2833,34 @@ const server=http.createServer((q,r)=>{
       }
     }
     if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
-    assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='12px'));
+    assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='0px 0px 12px 12px'));
     // A12: the track runs around every section, in both languages. Figures and signs lie on no text, take no tap, and nobody hears of them. No script is needed.
     const size=side.viewportSize();
-    for(const width of [320,375,900]){
+    for(const width of [320,375,900])for(const language of ['de','en']){
       await side.setViewportSize({width,height:800});
+      // A15: a flag shows its language alone and says so, the page stays at the top.
+      await side.locator('.flags:visible [lang='+language+']').click();
+      assert.deepEqual(await side.evaluate(()=>[[...document.querySelectorAll('.page')].filter(e=>e.offsetWidth).map(e=>e.id),[...document.querySelectorAll('.flags [aria-current]')].filter(e=>e.offsetWidth).map(e=>e.lang),scrollY]),[[language],[language],0]);
+      // A12: the boards of the signpost lead to the map and to the other page, are big enough, and no figure stands behind their letters.
       assert.deepEqual(await side.evaluate(()=>{
-        const bad=[],cards=[...document.querySelectorAll('.legal-card')];
-        if(cards.length!==2||document.scripts.length||document.documentElement.scrollWidth>innerWidth)bad.push('Seite');
+        const bad=[],shown=[...document.querySelectorAll('.page')].find(e=>e.offsetWidth),links=[...shown.querySelectorAll('header a')];
+        const [home,on]=shown.querySelectorAll('.board'),here=location.pathname.includes('impressum')?'impressum':'datenschutz',other=here==='impressum'?'datenschutz':'impressum';
+        if(new URL(home.href).pathname!==new URL('..',location.href).pathname||new URL(on.href).pathname!==location.pathname.replace(here,other)||new URL(on.href).hash!==(shown.id==='en'?'#en':''))bad.push('Ziel');
+        for(const a of links){
+          const b=a.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+          if(b.width<48||b.height<48||b.left<0||b.right>innerWidth||!a.contains(hit))bad.push(a.textContent);
+          for(const c of links)if(c!==a){const d=c.getBoundingClientRect();if(b.left<d.right-1&&d.left<b.right-1&&b.top<d.bottom-1&&d.top<b.bottom-1)bad.push(a.textContent+' × '+c.textContent)}
+        }
+        for(const board of [home,on]){
+          const range=document.createRange();range.selectNodeContents(board);const t=range.getBoundingClientRect();
+          for(const part of shown.querySelectorAll('.scene svg path,.scene svg circle')){const p=part.getBoundingClientRect();if(p.width&&p.left<t.right&&t.left<p.right&&p.top<t.bottom&&t.top<p.bottom)bad.push('Figur hinter '+board.textContent)}
+        }
+        if([...shown.querySelectorAll('.scene svg')].some(e=>e.getAttribute('aria-hidden')!=='true'))bad.push('hörbar');
+        return bad;
+      }),[],name+' '+width+' '+language);
+      assert.deepEqual(await side.evaluate(()=>{
+        const bad=[],cards=[...document.querySelectorAll('.legal-card')].filter(e=>e.offsetWidth);
+        if(cards.length!==1||document.scripts.length||document.documentElement.scrollWidth>innerWidth)bad.push('Seite');
         for(const card of cards){
           const legs=[...card.querySelectorAll('.leg')];
           if(legs.length!==card.querySelectorAll('h2').length||!legs[0].querySelector('.go')||!legs.at(-1).querySelector('.halt'))bad.push('Strecke');
@@ -2857,9 +2877,16 @@ const server=http.createServer((q,r)=>{
         return bad;
       }),[],name+' '+width);
     }
+    // With less motion one drawing stands still, otherwise one after the other.
+    const drawings=()=>side.evaluate(()=>[...document.querySelectorAll('.runner .frames')].find(e=>e.getBoundingClientRect().width).getAnimations({subtree:true}).length);
+    await side.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await drawings(),8);
+    await side.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await drawings(),0);
     await side.setViewportSize(size);
     await side.evaluate(axe);
-    for(const colorScheme of ['light','dark']){
+    for(const language of ['de','en'])for(const colorScheme of ['light','dark']){
+      await side.locator('.flags:visible [lang='+language+']').click();
       await side.emulateMedia({colorScheme});
       assert.deepEqual(await side.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
     }

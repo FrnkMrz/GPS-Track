@@ -139,7 +139,8 @@ Wege unterscheiden sich nach Zustand durch Breite und Strichmuster (`prototype/b
   - Bestätigungen (`#ask`, `role="alertdialog"`) und Speicherdialog (`#saveDialog`): ausschließlich als natives `<dialog>` mit `.showModal()` öffnen (kein `window.confirm()`, kein eigener Fokus-Trap-Code, `overscroll-behavior: contain` auf `dialog` und `::backdrop`). Sichere Aktion („Abbrechen“) erhält `autofocus`; `Escape` bricht verlustfrei ab und gibt den Fokus an den Auslöser zurück.
   - Formularfelder: `46 px` hoch, `1,5 px solid #8a909c`, `border-radius: 11px`, explizite `for`/`id`-Zuordnung und `<fieldset><legend class="unseen">` für Radiogruppen.
 - **Rechtsseiten (`prototype/datenschutz/`, `prototype/impressum/`, `prototype/legal.css`):**
-  - Unterstützen automatisch hellen und dunklen Systemmodus (`color-scheme: light dark`, Akzent `#c00063` hell / `#ff7fb8` dunkel), strenge CSP ohne Inline-Stile (`style-src 'self'`) und mindestens `48 px` hohe Einzellinks (`.back-link`, `.language-switch a`).
+  - Unterstützen automatisch hellen und dunklen Systemmodus (`color-scheme: light dark`, Akzent `#c00063` hell / `#ff7fb8` dunkel), strenge CSP ohne Inline-Stile (`style-src 'self'`) und mindestens `48 × 48 px` große Links im Kopf (`.logo`, `.flags a`, `.board`).
+  - Der Kopf ist ein Wegweiser zwischen Strichmännchen. Flaggen stehen nie ohne Kürzel, weil eine Flagge ein Land meint und keine Sprache. Zu sehen ist immer nur eine Sprachfassung, ohne Skript über `:target`. Der Läufer und das winkende Männchen bestehen aus acht Zeichnungen, die nacheinander erscheinen, bei „Bewegung reduzieren“ steht die erste still.
 - **Sicherheit im Markup (`Content-Security-Policy`):**
   - Die Seiten erzwingen `style-src 'self'` und `script-src 'self'` ohne `'unsafe-inline'`. Keine `style="..."`-Attribute, keine Inline-Skripte und keine Roh-HTML-Injektion (`innerHTML` / `insertAdjacentHTML`); SVG-Präsentationsattribute (`fill`, `stroke`, `stroke-width`) bleiben erlaubt.
 
