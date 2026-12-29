@@ -4,9 +4,9 @@ function drawAboutTrack(){
   const text=$('aboutText'),track=$('aboutTrack'),legs=[...text.querySelectorAll('.leg')].map(e=>({top:e.offsetTop,bottom:e.offsetTop+e.offsetHeight}));
   const edge=parseFloat(getComputedStyle(text).paddingLeft)+4,left=edge,right=text.clientWidth-edge;
   // Down beside one text, across below it, down on the other side of the next one.
-  const across=legs.slice(1).map(({top})=>top-13),ground=legs.at(-1).bottom+66,goal=left+(right-left)*.2;
+  const across=legs.slice(1).map(({top})=>top-13),ground=legs.at(-1).bottom+66,goal=left+(right-left)*.2,begin=legs[0].top-16;
   const middle=(legs[1].top+legs[1].bottom)/2,again=left+(right-left)*.42;
-  const before=[[left,legs[0].top+10],[left,across[0]],[right,across[0]],[right,middle]];
+  const before=[[goal,begin],[left,begin],[left,across[0]],[right,across[0]],[right,middle]];
   const missing=[[right,middle],[right,across[1]],[again,across[1]]];
   const after=[[again,across[1]],[left,across[1]]];
   across.slice(2).forEach((y,i)=>{const [from,to]=i%2?[right,left]:[left,right];after.push([from,y],[to,y])});
@@ -24,20 +24,24 @@ function drawAboutTrack(){
   const wide=right-left,feet=y=>y-5,rest=(right-goal-52)/3;
   track.setAttribute('height',ground+14);
   track.replaceChildren(
-    svgPart('path',{d:`M${goal+18} ${ground}H${right}`,stroke:'#d5d6da','stroke-width':2.5,'stroke-linecap':'round'}),
+    // The ground beside the way, before the start and behind the finish.
+    svgPart('path',{d:`M${goal+18} ${begin}H${goal+82}M${goal+18} ${ground}H${right}`,stroke:'#d5d6da','stroke-width':2.5,'stroke-linecap':'round'}),
     line(missing,{stroke:'#8b90a0','stroke-width':2.5,'stroke-dasharray':'.5 9'}),
     line(before,{stroke:'#3a45d6','stroke-width':5}),line(after,{stroke:'#3a45d6','stroke-width':5}),
     line(missing,{class:'mending',pathLength:1,stroke:'#d6006e','stroke-width':6}),line(missing,{class:'mending',pathLength:1,stroke:'white','stroke-width':1.6}),
     ...[missing[0],missing.at(-1)].map(([cx,cy])=>svgPart('circle',{class:'joint',cx,cy,r:6.5})),
     sign(before[0],'#1d6b4f','M-3.5-5 5.5 0-3.5 5Z'),sign(after.at(-1),'#b3261e','M-4-4H4V4H-4Z'),
-    // Warming up, and off it goes.
-    stickFigure('lunge',left+wide*.24,feet(across[0])),stickFigure('run',left+wide*.7,feet(across[0])),
+    // Warming up beside the start, and off it goes.
+    stickFigure('lunge',goal+52,begin-4,true),stickFigure('run',left+wide*.7,feet(across[0])),
     // The watch was stopped for a chat and a photo, and nobody started it again.
     group('first',stickFigure('chat',again+34,feet(across[1])),stickFigure('listen',again+72,feet(across[1]),true),
       svgPart('path',{d:'M9-53H27a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H18l-6 5 1-5H9a5 5 0 0 1-5-5v-2a5 5 0 0 1 5-5Z',fill:'white',stroke:'#20242f','stroke-width':1.8,'stroke-linejoin':'round',transform:`translate(${again+35} ${feet(across[1])})`}),
       ...[12,18,24].map(x=>svgPart('circle',{cx:again+35+x,cy:feet(across[1])-47,r:1.6,fill:'#20242f'})),
       stickFigure('photo',again+118,feet(across[1]),true)),
     group('then',stickFigure('cheer',again+34,feet(across[1])),stickFigure('run',again+100,feet(across[1]),true)),
+    // Fast at first, one overtakes the other, and rather tired at the end.
+    stickFigure('jog',left+wide*.72,feet(across[2])),stickFigure('sprint',left+wide*.4,feet(across[2])),
+    stickFigure('walk',left+wide*.45,feet(across[5]),true),
     // Behind the finish. The one who sleeps lies at the very end.
     ...['spent','quad','toes','lie'].map((name,i)=>stickFigure(name,goal+34+rest*i,ground-4))
   );

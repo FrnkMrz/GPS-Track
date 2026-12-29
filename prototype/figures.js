@@ -2,6 +2,10 @@
 // Every figure stands with its feet at 0,0, looks to the right and is about 42 units high.
 const FIGURES={
   run:{head:[7,-36],body:'M4-28 0-15 9-13 7-3 11-3M0-15-5-7-14-9M4-27 10-20 16-25M4-27-5-25-8-17',air:'M-17-24h-7M-18-17h-10M-17-10h-6'},
+  // The same runner slower and faster.
+  jog:{head:[3,-37],body:'M2-29 0-15 7-9 3-1 6-1M0-15-3-7-10-4M2-27 7-21 12-24M2-27-4-22-1-17',air:'M-14-22h-5'},
+  sprint:{head:[12,-33],body:'M8-26 0-14 12-14 14-4 18-4M0-14-9-10-18-14M8-25 15-18 21-23M8-25-2-25-7-18',air:'M-15-27h-11M-20-20h-15M-24-10h-11M-13-4h-13'},
+  walk:{head:[6,-33],body:'M3-26-1-14 4-7 5 0M-1-14-4-7-9 0M3-25 5-13M3-25 1-12',drops:'M13-38l3-3M15-32h4'},
   lunge:{head:[3,-31],body:'M2-23 0-11 11-10 11 0M0-11-9-6-17 0M2-22 12-14M2-22-6-13'},
   quad:{head:[0,-37],body:'M0-29V0M0-15 3-5-8-9M0-27-9-19-8-9M0-27 11-31'},
   toes:{head:[14,-10],body:'M11-18 0-21-4 0M0-21 3 0M11-18 9-2'},

@@ -127,6 +127,8 @@ const server=http.createServer((q,r)=>{
     allowOsm=true;
     await go();
     await page.waitForFunction(own=>base&&(!own||openFireMap&&base===openFireMap.layer),own);
+    // If they did, their last requests may still be on the way when OpenFireMap has taken over.
+    if(own&&hosts.has('tile.openstreetmap.org'))await page.waitForTimeout(1000);
     allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
   };
   await start(()=>page.goto(home));
@@ -204,6 +206,9 @@ const server=http.createServer((q,r)=>{
         assert.deepEqual(await gap(),[false,false,true]);
         await page.keyboard.press('Escape');
       }
+      // Whoever warms up stands beside the start and not on the way.
+      assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),blue=[...$('aboutTrack').querySelectorAll('path[stroke="#3a45d6"]')].filter(p=>p.getAttribute('stroke-width')==='5');
+        return x>start.x+start.width&&blue.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
       // The one who sleeps lies at the very end.
       assert.equal(await page.evaluate(()=>[...$('aboutTrack').querySelectorAll('[data-figure]')].at(-1).dataset.figure),'lie');
       await page.setViewportSize(size);

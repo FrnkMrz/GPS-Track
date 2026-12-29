@@ -41,7 +41,7 @@ Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzer
 - Körper als runde Linie `3,6` in `#20242f`, Kopf als Punkt `r=5` in `#d6006e` wie im Logo, etwa 42 Einheiten hoch. Kein Gesicht, keine weiteren Farben außer Grau `#8b90a0` für Fahrtwind und Blau `#3a45d6` für Schweiß.
 - Sie erzählen etwas zur Sache und verdecken nie Text oder Bedienung. Im Zeichenbereich der Karte kommen sie nicht vor.
 - Reiner Schmuck: `aria-hidden="true"`, nichts Wichtiges steht nur im Bild.
-- Vorhanden: `run`, `lunge`, `quad`, `toes`, `chat`, `listen`, `photo`, `cheer`, `spent`, `lie`.
+- Vorhanden: `walk`, `jog`, `run`, `sprint` (vier Geschwindigkeiten), `lunge`, `quad`, `toes`, `chat`, `listen`, `photo`, `cheer`, `spent`, `lie`.
 
 ### Außenwirkung
 

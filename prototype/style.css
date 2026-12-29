@@ -330,7 +330,8 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .leg{position:relative;margin-bottom:26px;padding-left:var(--side);overflow-wrap:anywhere}
 .leg:nth-of-type(even){padding:0 var(--side) 0 0}
 /* Here people stand on the line. */
-.leg:nth-of-type(-n+2){margin-bottom:76px}
+.leg:nth-of-type(-n+3),.leg:nth-of-type(6){margin-bottom:76px}
+.leg:first-of-type{margin-top:46px}
 .leg:last-of-type{margin-bottom:82px}
 .joint{fill:white;stroke:#3a45d6;stroke-width:3;transition:fill .3s 2.1s,stroke .3s 2.1s}
 .mending{stroke-dasharray:1 2;stroke-dashoffset:1.02;transition:stroke-dashoffset 1.2s 1s}
