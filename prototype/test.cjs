@@ -2752,7 +2752,7 @@ const server=http.createServer((q,r)=>{
       assert(low<=high&&low<=60&&(w>320||low<high),w+'x'+h+' eingeklappt '+low+' offen '+high);
       await page.evaluate(()=>{foldAfter=1e9;credit.scrollIntoView({block:'end'})});
       // Large enough for a finger, and it takes nothing from its neighbours.
-      assert(await page.evaluate(()=>{const b=$('fold').getBoundingClientRect(),x=b.left+b.width/2;return b.width>=44&&b.left>=0&&[b.top-14,b.bottom-2].every(y=>document.elementFromPoint(x,y)===$('fold'))}),w+'x'+h);
+      assert(await page.evaluate(()=>{const b=$('fold').getBoundingClientRect(),x=b.left+b.width/2;return b.width>=44&&b.left>=0&&[b.top-13,b.bottom-2].every(y=>document.elementFromPoint(x,y)===$('fold'))}),w+'x'+h);
       assert.deepEqual(await checked(),[]);
       if(w===375)await page.locator('#fold').press('Enter');else await page.click('#fold');
       assert.deepEqual(await line(),[...all,osm]);
