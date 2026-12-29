@@ -160,6 +160,12 @@ const server=http.createServer((q,r)=>{
     language='en';translatePage();const english=[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')];
     language='de';translatePage();return [english,[$('sheetPreview').alt,document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href')]];
   }),[['Preview of the page','datenschutz/#en'],['Vorschau des Blatts','datenschutz/']]);
+  // A15: the link to the privacy policy and the words while a file is dragged over the page follow every language.
+  assert.deepEqual(await page.evaluate(()=>{
+    document.body.classList.add('dropping');
+    const all=LANGUAGES.map(l=>{language=l;translatePage();return [document.querySelector('#start a[href^="datenschutz/"]').getAttribute('href'),getComputedStyle(document.querySelector('main'),'::after').content]});
+    document.body.classList.remove('dropping');language='de';translatePage();return all;
+  }),[['datenschutz/','"Datei hier ablegen"'],['datenschutz/#en','"Drop the file here"'],['datenschutz/#fr','"Dépose le fichier ici"'],['datenschutz/#it','"Rilascia qui il file"']]);
   // A01: the logo explains what MissingMile is for. The large logo stays while the text scrolls.
   {
     const size=page.viewportSize();

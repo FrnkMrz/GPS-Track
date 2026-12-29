@@ -295,6 +295,8 @@ button:disabled{opacity:1;color:GrayText;border-color:GrayText}
 /* A file is being dragged over the page. */
 .dropping main::after{content:'Datei hier ablegen';position:absolute;inset:12px;z-index:2000;display:grid;place-items:center;border:3px dashed #20242f;border-radius:20px;background:#ffffffd9;color:#20242f;font-size:20px;font-weight:700;pointer-events:none}
 html[lang=en] .dropping main::after{content:'Drop the file here'}
+html[lang=fr] .dropping main::after{content:'Dépose le fichier ici'}
+html[lang=it] .dropping main::after{content:'Rilascia qui il file'}
 /* Sheets and the profile end above the home bar of an installed app. In the browser the inset is 0. */
 #profilePanel{border-bottom:env(safe-area-inset-bottom) solid white}
 @media(max-width:720px){dialog,#ask{border-bottom:env(safe-area-inset-bottom) solid white}}

@@ -48,6 +48,6 @@ function translatePage(){
   document.documentElement.lang=language;
   for(const [german,write] of fixedTexts)write(say(german));
   const privacy=document.querySelector('#start a[href^="datenschutz/"]');
-  if(privacy)privacy.setAttribute('href','datenschutz/'+(language==='de'?'':'#en'));
+  if(privacy)privacy.setAttribute('href','datenschutz/'+(language==='de'?'':'#'+language));
   document.getElementById('unit').textContent=units;
 }
