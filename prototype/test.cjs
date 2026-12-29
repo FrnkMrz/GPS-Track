@@ -555,7 +555,7 @@ const server=http.createServer((q,r)=>{
   }
   // D5: name, slogan, brand mark and adaptive favicon. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
-  assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
+  assert.equal(await page.textContent('.brand'),'MissingMileFix your track. Plan the next one.');
   assert.equal(await page.getAttribute('.brand svg','aria-hidden'),'true');
   assert.match(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),/^image\/svg\+xml\b/);
   const manifestUrl=await page.getAttribute('link[rel=manifest]','href');

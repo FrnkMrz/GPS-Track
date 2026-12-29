@@ -17,7 +17,7 @@ if(trial){
     if(text.split(from).length!==2)throw Error(file+': Stelle für die Testversion fehlt: '+from);
     fs.writeFileSync(at,text.replace(from,()=>to));
   };
-  change('index.html','<span class="slogan" lang="en">Fix your run. Plan the next one.</span>','<span class="slogan" lang="en">Test</span>');
+  change('index.html','<span class="slogan" lang="en">Fix your track. Plan the next one.</span>','<span class="slogan" lang="en">Test</span>');
   change('index.html','<link rel="manifest"','<meta name="apple-mobile-web-app-title" content="MM Test">\n<link rel="manifest"');
   change('manifest.webmanifest','"name": "MissingMile"','"name": "MissingMile Test"');
   change('manifest.webmanifest','"short_name": "MissingMile"','"short_name": "MM Test"');
