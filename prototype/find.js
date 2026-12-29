@@ -127,6 +127,7 @@ $('findForm').onsubmit=async e=>{
   try{hits=await lookUp(text,stop.signal)}catch{}
   clearTimeout(timer);
   if(run===lookups){
+    note.className=hits?'':'error';
     note.textContent=!hits?say`Die Suche antwortet nicht. Versuche es später noch einmal oder verschiebe die Karte.`:!hits.length?say`Nichts gefunden. Prüfe die Schreibweise oder nimm den Ort dazu.`:hits.length===1?say`1 Treffer`:say`${hits.length} Treffer`;
     for(const hit of hits||[]){
       const button=document.createElement('button'),name=document.createElement('b'),rest=document.createElement('span');
