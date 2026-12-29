@@ -201,7 +201,7 @@ const server=http.createServer((q,r)=>{
       const after=await look();
       assert.deepEqual([after.top,after.logo,after.end],[before.top,true,true],w+'x'+h);
       await page.evaluate(axe);
-      assert.deepEqual(await page.evaluate(async()=>(await axe.run('#aboutDialog')).violations.map(v=>v.id)),[]);
+      assert.deepEqual(await page.evaluate(async()=>(await axe.run('#aboutDialog',{rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id)),[]);
       if(w===375)await page.keyboard.press('Escape');else await page.click('#aboutDialog button');
       assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'about']);
     }
@@ -294,7 +294,7 @@ const server=http.createServer((q,r)=>{
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }
   await page.evaluate(axe);
-  const checked=()=>page.evaluate(async()=>(await axe.run({rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')));
+  const checked=selector=>page.evaluate(async selector=>(await axe.run(selector?document.querySelector(selector):document,{rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', ')),selector);
   assert.deepEqual(await checked(),[]);
   const chooser=page.waitForEvent('filechooser');
   await page.click('#startOpen');
@@ -723,7 +723,7 @@ const server=http.createServer((q,r)=>{
       assert(long.high>short.high);
       await page.waitForFunction(high=>document.querySelector('.dock').getBoundingClientRect().bottom<=document.querySelector('.leaflet-control-attribution').getBoundingClientRect().top,long.high);
       assert.deepEqual(await page.evaluate(()=>[document.activeElement.id,$('sources').ariaExpanded,$('sources').offsetHeight>=24]),['sources','true',true]);
-      assert.deepEqual((await checked()).filter(v=>/sources|attribution/.test(v)),[]);
+      assert.deepEqual(await checked(),[]);
       assert.equal(await page.evaluate(()=>JSON.stringify(parts)),before);
       await page.keyboard.press('Enter');
       assert.equal((await read()).high,short.high);
@@ -2263,6 +2263,7 @@ const server=http.createServer((q,r)=>{
     const evil={lat:'49.554',lon:'11.354',name:'<img src=x onerror=alert(1)>',display_name:'<b>x</b>',boundingbox:['49.5539','49.5541','11.3539','11.3541']};
     await ask('ab',[town]);
     await note('Gib mindestens drei Zeichen ein.');
+    assert.deepEqual(await checked('#findDialog'),[]);
     assert.deepEqual(await page.evaluate(()=>[$('findText').getAttribute('aria-invalid'),$('findNote').className]),['true','error']);
     await page.click('#findCancel');
     await page.click('#find');
@@ -2281,6 +2282,7 @@ const server=http.createServer((q,r)=>{
     searches.length=0;
     await ask('Schnaittach',[town,evil]);
     await note('2 Treffer');
+    assert.deepEqual(await checked('#findDialog'),[]);
     assert.deepEqual(searches[0].slice(0,2),['/search',{format:'jsonv2',limit:'5','accept-language':'de',q:'Schnaittach'}]);
     assert.equal(new URL(searches[0][2]).origin+'/',home);
     assert.deepEqual(await page.locator('#hits button').allTextContents(),['Schnaittach Landkreis Nürnberger Land, Bayern, Deutschland','<img src=x onerror=alert(1)> <b>x</b>']);
@@ -2907,7 +2909,7 @@ const server=http.createServer((q,r)=>{
     await side.evaluate(axe);
     for(const colorScheme of ['light','dark']){
       await side.emulateMedia({colorScheme});
-      assert.deepEqual(await side.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
+      assert.deepEqual(await side.evaluate(async()=>(await axe.run({rules:{'target-size':{enabled:true}}})).violations.map(v=>v.id)),[]);
     }
     await side.close();
   }
@@ -3231,6 +3233,7 @@ const server=http.createServer((q,r)=>{
   const same=await page.evaluate(()=>{window.kept=parts;return localStorage.length});
   assert.equal(same,0);
   await view('en','mi');
+  assert.deepEqual(await checked(),[]);
   // A05: the label of the gap covers no point, also not the end of a short piece behind it.
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.anchor')].filter(e=>{const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !e.contains(hit)}).map(e=>e.ariaLabel)),[]);
   assert.deepEqual(await checked(),[]);
@@ -3428,7 +3431,7 @@ const server=http.createServer((q,r)=>{
     await page.click('#download');
     await page.waitForFunction(()=>$('sheetDialog').open&&$('sheetPreview').complete&&$('sheetPreview').naturalWidth===1985);
     await page.evaluate(axe);
-    assert.deepEqual(await checked(),[]);
+    assert.deepEqual(await checked('#sheetDialog'),[]);
     assert.deepEqual(await page.evaluate(()=>{const box=$('sheetDialog').getBoundingClientRect();return [box.left>-1&&box.right<innerWidth+1&&box.top>=0&&box.bottom<innerHeight+1||[box.left,box.right,box.top,box.bottom,innerWidth,innerHeight].join(),$('sheetDialog').scrollHeight<=$('sheetDialog').clientHeight,[...$('sheetDialog').querySelectorAll('button')].every(b=>b.offsetHeight>=44)]}),[true,true,true]);
     await page.click('#sheetShare');
     assert.deepEqual(await page.evaluate(()=>passed),[['Runde Süd zurück.png','image/png',true]]);
