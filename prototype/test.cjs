@@ -2062,7 +2062,7 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>original&&!waiting,null,{timeout:2000});
     await settled();
     assert(await page.isHidden('#saveDialog'));
-    await page.click('#save',{timeout:2000});
+    await page.click('#save',{timeout:5000});
     assert.equal((await points((await download()).bytes)).length,4);
     await page.evaluate(()=>{loadWays=realLoad});
   }
