@@ -5,6 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const html = read('index.html');
+for (const file of ['datenschutz/index.html', 'impressum/index.html']) {
+  const legal = read(file), en = legal.split('id="en"')[1];
+  assert.equal((legal.match(/<h1\b/g) || []).length, 1, file + ' needs one h1');
+  assert.match(en, /<h2[^>]*>[^<]+<\/h2>/, file + ' English section needs an h2');
+  assert.doesNotMatch(en, /<h1\b/, file + ' English section must not add another h1');
+  assert.match(en, /<h3\b/, file + ' English subsections need h3 headings');
+}
 for (const file of ['index.html', 'app.js']) {
   const source = read(file);
   for (const match of source.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/g)) {

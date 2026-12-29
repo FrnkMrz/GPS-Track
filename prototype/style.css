@@ -109,6 +109,7 @@ i{margin:0 2px}
 .legal .choice button{min-width:30px;color:#59606f}
 .legal .choice button:hover{box-shadow:none;color:var(--ink)}
 .legal .choice button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline 2px #d6006e;text-underline-offset:4px}
+@media(pointer:coarse){.legal a,.legal button,#sources{min-height:32px;line-height:32px}.legal .choice{height:32px}.legal .choice button{min-height:32px;line-height:32px}}
 @media(max-width:720px),(max-height:520px){#sources,.folded:not(.starting) #fold{display:inline-block}.folded:not(.starting) .legal>:not(#fold){display:none}.rest:not(.open){display:none}}
 @media(max-width:365px){.brand div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header button{padding:0 6px}#tools button{padding:0 7px}html[lang=en] :is(#magnet,#free) svg{display:none}}
 .anchor{display:grid;place-items:center;cursor:grab}

@@ -247,9 +247,11 @@ function showEnds(except){
 }
 // One field for every closed gap: how long the rest was before going on.
 function showGaps(){
-  $('gaps').replaceChildren(...track.gaps.map(g=>{
+  $('gaps').replaceChildren(...track.gaps.map((g,i)=>{
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='field';
+    input.id='gapPause'+i;
+    label.htmlFor=input.id;
     label.textContent=sharing(g).length>1?say`Pause in der ${sharing(g).indexOf(g)+1}. Lücke ${clock(track.times[g.a],false)} bis ${clock(track.times[g.b],false)}`:say`Pause in der Lücke ${clock(track.times[g.a],false)} bis ${clock(track.times[g.b],false)}`;
     input.setAttribute('aria-describedby','saveNote');
     input.value=formatDuration(g.pause);input.placeholder='min:s';

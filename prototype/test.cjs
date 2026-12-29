@@ -1342,6 +1342,7 @@ const server=http.createServer((q,r)=>{
     assert.match(await page.textContent('#facts'),/Lücke1,\d\d km · \d:\d\d min\/km/);
     const pause=page.locator('#gaps input');
     assert.equal(await pause.count(),1);
+    assert.equal(await page.locator('#gaps label').getAttribute('for'),await pause.getAttribute('id'));
     await pause.fill('12:00');
     assert(await page.locator('#download').isDisabled());
     assert.match(await page.textContent('#saveNote'),/länger als die Lücke/);
