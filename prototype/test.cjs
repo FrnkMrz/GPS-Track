@@ -89,7 +89,12 @@ const server=http.createServer((q,r)=>{
       return places==='langsam'?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{lat:'52.5',lon:'13.4',name:'Berlin',display_name:'Berlin'}]}).catch(()=>{}):places==='defekt'?r.fulfill({status:503}):r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:places});
     }
     if(url.hostname===imagery)imageryReferrer=r.request().headers().referer;
-    if(url.hostname==='tile.openstreetmap.org'&&(!own||allowOsm)||url.hostname===imagery)return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
+    if(url.hostname==='tile.openstreetmap.org'){
+      // The app may retry a CSP-allowed fallback tile after OpenFireMap is ready. Keep every tile synthetic; only expected fallback requests count as a host used by this scenario.
+      if(own&&!allowOsm)hosts.delete(url.hostname);
+      return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
+    }
+    if(url.hostname===imagery)return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
     if(/\/(wms|wms_|dop|ogc|DOP|WMS|adv_dop|truedop|guest|basemap|1\.0\.0)/.test(url.pathname)&&(url.searchParams.get('REQUEST')==='GetMap'||/orthofoto|swissimage/.test(url.pathname))){
       hosts.delete(url.hostname);
       regional.push([url.hostname,r.request().headers().referer]);
