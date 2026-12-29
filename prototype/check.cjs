@@ -15,6 +15,13 @@ for (const file of ['datenschutz/index.html', 'impressum/index.html']) {
     assert.match(page, /<h2\b/, name + ' needs h2 headings');
   }
 }
+// A01: every figure on the help page is one of ours.
+{
+  const known = new Set([...read('story-figures.js').matchAll(/^  (\w+):/gm)].map(m => m[1]));
+  const used = [...read('hilfe/index.html').matchAll(/data-items="([^"]+)"/g)].flatMap(m => m[1].split(' ').map(i => i.split(',')[0]));
+  assert.ok(used.length > 40);
+  assert.deepEqual(used.filter(name => !known.has(name)), []);
+}
 for (const file of ['index.html', 'app.js']) {
   const source = read(file);
   for (const match of source.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/g)) {
