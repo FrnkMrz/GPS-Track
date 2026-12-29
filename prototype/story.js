@@ -34,6 +34,7 @@ const story=(()=>{
   const LIMBS=[[1,2],[2,7,8],[2,9,10],[1,3,4],[1,5,6]];
   const strokes=lines=>lines.map(l=>'M'+l.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')).join('');
   const bodyPath=joints=>strokes(LIMBS.map(l=>l.map(i=>joints[i])));
+  const smooth_=(t,a,b)=>{const q=Math.max(0,Math.min(1,(t-a)/(b-a)));return q*q*(3-2*q)};
   const animate=(target,joints,t)=>{
     for(const [e,what,d] of target.moving||[]){
       const p=+d.p||0;
@@ -59,6 +60,16 @@ const story=(()=>{
       else if(what==='lifted')e.setAttribute('transform',`translate(0 ${(-13*smooth((t-1150)/700)*smooth((3050-t)/700)).toFixed(1)}) rotate(${(7*Math.sin(t/260)*smooth((t-1150)/700)*smooth((3050-t)/700)).toFixed(1)} 0 -8)`);
       // Thrown out of the wardrobe in an arc, and there it lies.
       // Into the washing machine and round and round in there.
+      // A start with the big booster: both rise, part, the ship flies on and the booster comes back to its tower.
+      else if(what==='stack'){
+        const rise=25*smooth_(t,1200,5200)**1.6;let x=0,y=-rise,turn=0;
+        if(d.part==='ship'&&t>5200){const q=(t-5200)/3400;x=60*q*q;y-=6*q+44*q*q;turn=Math.min(42,46*q)}
+        if(d.part==='booster'&&t>5200){const q=Math.min(1,(t-5200)/4800),back=q*q*(3-2*q);x=-16*Math.sin(q*Math.PI);y=-25*(1-back)-5*Math.sin(Math.min(1,q*3)*Math.PI);turn=-46*Math.sin(Math.min(1,q*1.25)*Math.PI)}
+        e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)} 0 ${d.part==='ship'?-22:-9})`);
+      }
+      else if(what==='flame'){const on=d.part==='ship'?t>5350:t>900&&t<5200||t>8300&&t<9950;e.style.opacity=on?.7+.3*Math.sin(t/35):0}
+      else if(what==='smoke'){const q=Math.max(smooth_(t,700,2600)*(1-smooth_(t,3800,6500)),.6*smooth_(t,9000,9900)*(1-smooth_(t,10300,12000)));e.style.opacity=q.toFixed(2);e.setAttribute('transform',`scale(${(.4+.6*q).toFixed(2)})`)}
+      else if(what==='during')e.style.opacity=t>+d.a&&t<+d.b?1:0;
       else if(what==='stuff'){const u=(t-p)/650;e.style.opacity=u>0&&u<1?1:0;e.setAttribute('transform',`translate(${(-36+36*u).toFixed(1)} ${(-24+8*u-66*u*(1-u)).toFixed(1)}) rotate(${(300*u).toFixed(0)}) scale(${(1-.35*u).toFixed(2)})`)}
       else if(what==='tumble'){const q=Math.max(0,Math.min(1,(t-2300)/3000));e.style.opacity=t>900&&t<5500?1:0;e.setAttribute('transform',`translate(0 -15) rotate(${(2160*q*q*(3-2*q)).toFixed(0)})`)}
       else if(what==='fling'){const u=Math.max(0,Math.min(1,(t-p)/750));e.style.opacity=u?1:0;e.setAttribute('transform',`translate(${(d.x*u).toFixed(1)} ${(-24+18*u-88*u*(1-u)).toFixed(1)}) rotate(${(400*u).toFixed(0)})`)}
@@ -107,13 +118,13 @@ const story=(()=>{
   // CITY is a whole row of streets, one close to the next.
   // The landscape changes from region to region, so that what stands next to each other belongs together.
   const REGIONS=[
-    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['willow','pond','poplars','shrubs','bush','broom'],
-    ['windfarm','mobile','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
+    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
+    ['windfarm','mobile','powerplant','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
   ],WARM=[['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
   // Every run has its weather from beginning to end, and only what belongs to it happens on the way.
   const WEATHER=['sun','rain','winter','mixed'];
   const FROST=['SKIER','SNOWMAN','XMAS','SLED','PENGUINS','IGLOO','PLOUGH','SNOWMOBILE','GROOMER','POLAR','ICE','SNOWBALL','MULLED'];
-  const FINE=['PELOTON','BIKEFAMILY','deckchair','kite','BEER','PLAYGROUND','BANANA','WEDDING','FRISBEE','butterflies','beehive','hotAir','tent','KAYAK','fountainJets','FLOWERS','painter','gardener','hoop','balloons','SKATER','SKATEBOARD','SCOOTER','WHEELIE','RACE','FAIR','ROCK','DEMO'];
+  const FINE=['INFLUENCER','PELOTON','BIKEFAMILY','deckchair','kite','BEER','PLAYGROUND','BANANA','WEDDING','FRISBEE','butterflies','beehive','hotAir','tent','KAYAK','fountainJets','FLOWERS','painter','gardener','hoop','balloons','SKATER','SKATEBOARD','SCOOTER','WHEELIE','RACE','FAIR','ROCK','DEMO'];
   const GREEN=['BIKETOUR','bales','frog','snail','hedgehog','mole','ducks','goose','angler','farmer','cow','sheep','scarecrow','dogTree','puddle','rain','fountain','fountainMarket','fountainWell','fountainTrough','KIDS','lifter','rope','caravan','ufo','gnome','tractor','BROKEN'];
   // Ice cream tastes best in the sun.
   const SUMMER=['GELATO','gelato'];
@@ -121,7 +132,7 @@ const story=(()=>{
   // Chooses from the bag until it finds something that goes with the weather.
   const choose=(bag,list,weather)=>{let it;do it=pick(bag,list);while([it].flat().some(what=>UNFIT[weather].has(what)));return it};
   // Half the width of what is wider than a tree.
-  const HALF={mobile:26,pasture:98,windfarm:94,solarfarm:86,wood:56,village:58,mountains:92,fields:72,shrubs:44,cactus:48,soccer:84,tennis:84,padel:84,pingpong:62,skatepark:68,pool:76,railway:345,palms:54,hedge:48};
+  const HALF={powerplant:64,campsite:80,mobile:26,pasture:98,windfarm:94,solarfarm:86,wood:56,village:58,mountains:92,fields:72,shrubs:44,cactus:48,soccer:84,tennis:84,padel:84,pingpong:62,skatepark:68,pool:76,railway:345,palms:54,hedge:48};
   const STREETS=['gables','towers','townhall','shops','crane','dome','towers','gables'];
   const RUN={
     // At first there is only running, with a jump at most.
@@ -138,7 +149,7 @@ const story=(()=>{
 // Whoever stands there, is overtaken, overtakes or comes the other way.
     // The second half of every kilometre.
     extra:[['log'],['barrier'],['HILL'],['FAR'],['drone'],['chased'],['LIGHT'],['phone'],['withDog'],['SIGNPOST','map'],['WARNING','trip','limp'],['bales'],['puddle'],['lace'],['wave']],
-    people:['FAMILY','LAOLA','BIKETOUR','PELOTON','BIKEFAMILY','pram','dog','hike','read','bench','phone','phoneCall','phoneSearch','phoneDeep','phoneWalk','photo','PAIR','behindBush','RUNNER','JOGGER','BACKWARDS','wave','BUS','SKATER','SKATEBOARD','SCOOTER','SUPERHERO','BANANA','poles','rollator','astronaut','CYCLIST','RACE','WHEELIE','lace','juggler','balloons','angler','gardener','painter','hoop','kite','lifter','rope','trumpet','BAND','deckchair','handstand','farmer','KIDS','SNOWBALL','SLED','ICE','PENGUINS','SNOWBALL','SLED','ICE','PLAYGROUND','CHASE','TEAM','TEAM'],
+    people:['PINEAPPLE','JOGGLER','IRONING','GUIDE','INFLUENCER','FAMILY','LAOLA','BIKETOUR','PELOTON','BIKEFAMILY','pram','dog','hike','read','bench','phone','phoneCall','phoneSearch','phoneDeep','phoneWalk','photo','PAIR','behindBush','RUNNER','JOGGER','BACKWARDS','wave','BUS','SKATER','SKATEBOARD','SCOOTER','SUPERHERO','BANANA','poles','rollator','astronaut','CYCLIST','RACE','WHEELIE','lace','juggler','balloons','angler','gardener','painter','hoop','kite','lifter','rope','trumpet','BAND','deckchair','handstand','farmer','KIDS','SNOWBALL','SLED','ICE','PENGUINS','SNOWBALL','SLED','ICE','PLAYGROUND','CHASE','TEAM','TEAM'],
     // Animals, vehicles and what the landscape has to offer.
     sights:['cat','hedgehog','ducks','goose','cow','sheep','rabbit','frog','butterflies','fox','snail','hotAir','plane','windmill','turbine','tent','scarecrow','fountain','fountainJets','fountainMarket','fountainWell','fountainTrough','postbox','bin','bin','gelato','POLAR','SNOWMOBILE','GROOMER','PENGUINS','IGLOO','PLOUGH','MULLED','SNOWMAN','XMAS','hydrant','dogTree','snack','castle','lighthouse','beehive','ufo','pizza','doner','FRISBEE','rainbow','gnome','mole','tractor','car','omnibus','caravan','truck','fire','WORKS','BROKEN','KAYAK','ROCK','DEMO','WEDDING','BEER','FAIR','deer','boars'],
     // After dark there are others about.
@@ -190,16 +201,18 @@ const story=(()=>{
     const missed=start==='forgotStart'||kilometres.some(what=>what.includes('GAP'))||stopLate;
     // On every run, for the sheer joy of it: cartwheels, and somewhere else a somersault or a handstand.
     const wheel=2+Math.floor(random()*6),trick=2+(wheel-1+Math.floor(random()*5))%6,joy=pick('joy',['somersault','handstand']);
+    // Coffee either before the start or at the finish.
+    const early=random()<.5;
     // The way winds into the depth once more, somewhere else than in the middle of something.
     const wind=3+Math.floor(random()*6);
     // Now and then the run begins before sunrise, or it gets dark towards the end.
     return [
-      ...(hour==='morning'?['NIGHT']:[]),pick('plan',BEFORE.plan),...(random()<.7?['WARDROBE']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
+      ...(hour==='morning'?['NIGHT']:[]),pick('plan',BEFORE.plan),...(early?['COFFEE']:[]),...(random()<.7?['WARDROBE']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),{sun:'SUN',rain:'WET',winter:'SNOW',mixed:'RUN'}[weather],
       ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<9?['STONE']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(i===wind&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
       ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.65?some('cool',AFTER.cool,2):[]),
       // The shower belongs to the finish, everything else comes after it.
-      'shower','PEOPLE',...choice('rest',AFTER.rest),...(!fine||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),pick('home',AFTER.home)]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
+      'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),pick('home',AFTER.home)]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
     ].filter((what,i,all)=>what!==all[i-1]).map(what=>what==='forgotStart'?pick('notice',NOTICE):what);
   }
 
@@ -263,6 +276,10 @@ const story=(()=>{
   const TRICKS=['wheelie','stoppie','hop','flip','turn','spin'],TAKES={come:6000,ride:500,wheelie:1700,stoppie:1300,hop:1100,flip:1100,turn:3200,spin:1000};
   const behind=(name,v,size=1,back=0)=>person(X-heroX-30-back,name,{v,size});
   const ONES={
+    PINEAPPLE:()=>behind('pineapple',88),JOGGLER:()=>behind('joggling',84),IRONING:x=>random()<.5?behind('ironing',90):person(x+90,'ironing',{v:-58,left:true}),
+    // Two on one tether: who sees runs ahead of who does not, both in step.
+    GUIDE:()=>{person(X-heroX-30,'guide',{v:86,shift:0});person(X-heroX-54,'blind',{v:86,shift:0})},
+    INFLUENCER:x=>{put(x+34,STORY_THINGS.ringlight);person(x,'influencer')},
     // Umbrellas only when it rains.
     FAMILY:x=>{for(const [i,size] of [1,.6,.94,.52].entries())person(x+i*(raining?31:22),['stroll','strollKid','strollWoman','strollKid'][i]+(raining?'Wet':''),{v:17,size})},
     // The wave goes along the way with the hero.
@@ -294,7 +311,7 @@ const story=(()=>{
     RUNNER:()=>person(X-heroX*.6,'jogWoman',{v:92}),
     JOGGER:x=>person(x+90,'jog',{v:-62,left:true})
   };
-  const ON_FOOT=['stroll','strollWoman','strollKid','jog','jogWoman','run','bananaRunner','hero','hike'];
+  const ON_FOOT=['pineapple','joggling','ironing','blind','guide','stroll','strollWoman','strollKid','jog','jogWoman','run','bananaRunner','hero','hike'];
   const PACE={phoneWalk:15,pram:14,dog:12,hike:13,poles:18,rollator:7,astronaut:16},FACING=['wave','clap','sign','bell','juggler','balloons','hoop','trumpet','lifter','rope','farmer','cheer','photo','map','listen'];
   // How fast a sight moves, to the left with a minus. Vehicles come from behind or towards the hero.
   const DRIVE={car:210,omnibus:125,caravan:150,truck:140,fire:260,tractor:84},ROAM={boars:13,hedgehog:4,ducks:11,goose:15,rabbit:85,fox:-60,snail:1.5,polar:9,frog:9,hotAir:-9,plane:70};
@@ -332,13 +349,13 @@ const story=(()=>{
   // Nobody sunbathes or paints in the dark.
   const DAYLIGHT=['deckchair','kite','painter','gardener','PLAYGROUND','KIDS','balloons','read'];
   // Nothing comes twice on the same run, least of all the big scenes. Only small things may, when there is nothing else left.
-  const BIG=new Set(['family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','demo','wedding','beer','fair','works','broken','team','chase','race','band','crowd','ufo','castle','fire','lighthouse','snack','pizza','doner','xmas','snowman','igloo','plough','mulled','playground','rock','superhero','astronaut','banana','tent','kayak','frisbee','wheelie','rainbow','ghost','ghosts']);
+  const BIG=new Set(['pineapple','joggler','ironing','guide','influencer','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','demo','wedding','beer','fair','works','broken','team','chase','race','band','crowd','ufo','castle','fire','lighthouse','snack','pizza','doner','xmas','snowman','igloo','plough','mulled','playground','rock','superhero','astronaut','banana','tent','kayak','frisbee','wheelie','rainbow','ghost','ghosts']);
   const before_=what=>{what=what.toLowerCase();return [...met,...told,...plan].some(it=>it.toLowerCase()===what)};
   // No more than three wait at the lights or at the barrier. That is why groups do not even set out shortly before, nor anybody else when there are enough.
-  const GROUPS=new Set(['RACE','CHASE','TEAM','FAMILY','BIKETOUR','PELOTON','BIKEFAMILY','DEMO','PENGUINS','GHOSTS','KAYAK']),HALTING=['LIGHT','RED','CROSSING','BARRIER'];
+  const GROUPS=new Set(['GUIDE','RACE','CHASE','TEAM','FAMILY','BIKETOUR','PELOTON','BIKEFAMILY','DEMO','PENGUINS','GHOSTS','KAYAK']),HALTING=['LIGHT','RED','CROSSING','BARRIER'];
   const onTheMove=o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.gone&&(o.act||Math.abs(o.v)>3);
   const halting=()=>red||HALTING.includes(plan[0])&&(now?.pass??0)-X<900||HALTING.includes(plan[1]);
-  const moves=name=>GROUPS.has(name)||name in PACE||name in DRIVE||name in ROAM&&!['plane','hotAir'].includes(name)||/^(RUNNER|JOGGER|BACKWARDS|SKATER|SKATEBOARD|SCOOTER|SUPERHERO|BANANA|CYCLIST|WHEELIE|SLED|PLOUGH|SNOWMOBILE|GROOMER|POLAR|GHOST)$/.test(name);
+  const moves=name=>GROUPS.has(name)||name in PACE||name in DRIVE||name in ROAM&&!['plane','hotAir'].includes(name)||/^(PINEAPPLE|JOGGLER|IRONING|RUNNER|JOGGER|BACKWARDS|SKATER|SKATEBOARD|SCOOTER|SUPERHERO|BANANA|CYCLIST|WHEELIE|SLED|PLOUGH|SNOWMOBILE|GROOMER|POLAR|GHOST)$/.test(name);
   const tooMany=name=>halting()&&(GROUPS.has(name)||moves(name)&&things.filter(onTheMove).length>1);
   const fitting=(bag,list)=>{let name,n=0;do name=choose(bag,list,raining&&weather==='mixed'?'rain':weather);while(tooMany(name)||night&&DAYLIGHT.includes(name)||before_(name)&&(n++<60||BIG.has(name.toLowerCase())));return name};
   const somebody=x=>{const name=fitting('people '+part,{before:BEFORE,run:RUN,after:AFTER}[part].people);met.push(name);if(ONES[name])ONES[name](x);else person(x,name,{v:PACE[name]||0,left:FACING.includes(name)})};
@@ -402,8 +419,8 @@ const story=(()=>{
     lapTime+=dt;
     return Math.max(46,Math.min(122,(stoneAt(n+1)-X)/Math.max(4,LAP-1.5-lapTime/1000)));
   }
-  // A fallen tree: the roots have come out of the ground on one side, the crown lies on the other, and below the trunk there is room.
-  const fallenTree=long=>`<path d="M-14-30-29-42M-15-24-32-27M-15-16-30-11M-13-9-24 0M-10-36-17-49" fill="none" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/><path d="M-9-44Q-21-40-20-22T-10 0Q-3-3-4-22T-9-44Z" fill="#8a5f38" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-6-37Q${long/2}-41 ${long+22}-33V-27Q${long/2}-32-6-26Z" fill="#c58a4a" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M${(long*.35).toFixed(0)}-38l5-9M${(long*.7).toFixed(0)}-37l-3-7" fill="none" stroke="#20242f" stroke-width="2.6" stroke-linecap="round"/><path d="M2-32H${(long*.4).toFixed(0)}M${(long*.5).toFixed(0)}-34H${(long*.85).toFixed(0)}" stroke="#7a5230" stroke-width="1.2" stroke-linecap="round"/><path d="M${long+16} 1q-9-3-5-11-7-6 0-13-4-10 6-13 3-11 14-9 9-7 17 1 12 0 12 11 8 7 2 15 5 9-4 13-2 7-11 6Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M${long+22}-28 ${long+44}-20M${long+30}-25 ${long+36}-34M${long+32}-24 ${long+34}-11" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round"/>`;
+  // The way is closed, but only at the top: there is room to roll through below the beam.
+  const closure=long=>`<path d="M0 1V-38M${long} 1V-38M-7 1H7M${long-7} 1H${long+7}" stroke="#20242f" stroke-width="2.6" stroke-linecap="round"/><path d="M-4-39H${long+4}V-30H-4Z" fill="white"/><path d="${Array.from({length:Math.floor((long-2)/14)},(_,i)=>`M${i*14-2}-30l6-9h7l-6 9Z`).join('')}" fill="#d21f2b"/><path d="M-4-39H${long+4}V-30H-4Z" fill="none" stroke="#20242f" stroke-width="1.7" stroke-linejoin="round"/><circle data-do="pulse" data-p="0" cx="0" cy="-42" r="3" fill="#f2c230" stroke="#20242f" stroke-width="1.1"/><circle data-do="pulse" data-p=".5" cx="${long}" cy="-42" r="3" fill="#f2c230" stroke="#20242f" stroke-width="1.1"/>`;
   // Where something is eaten or drunk there is a bin.
   const LITTER=['water','snack','pizza','doner','gelato'];
   const place=(name,room=60,more)=>{makeRoom(room+56);const x=spot=end+room/2;put(x,STORY_THINGS[name],more);end+=room;if(LITTER.includes(name)){put(x+68,STORY_THINGS.bin,{back:true});end+=36}return x};
@@ -492,6 +509,8 @@ const story=(()=>{
     TRAIN(){now={stop:FIGS.wave,x:X,ms:4600,during:passing(300)}},
     // Getting changed happens behind closed doors, and not everything fits.
     WARDROBE(){const x=free(X+80,90),box=put(x,STORY_THINGS.wardrobe,{age:0,back:true});end=Math.max(end,x+100);now={stop:FIGS.listen,x,ms:4600,during(t){visible=t<350||t>3900;box.age=t;box.shake=t>500&&t<3700&&t%700<420?Math.sin(t/26)*1.6:0}}},
+    // The cup fills, then it is drunk.
+    COFFEE(){const x=free(X+80,90),bar=put(x+32,STORY_THINGS.espresso,{age:0});end=Math.max(end,x+90);now={stop:FIGS.press,x,ms:6400,during(t){bar.age=t;if(t>900)become(t<2700?FIGS.listen:FIGS.coffee,t>=2700&&fig!==FIGS.coffee)}}},
     // What has been worn goes into the washing machine, gets spun and comes out clean into the basket.
     LAUNDRY(){
       const x=free(X+80,90),box=put(x+38,STORY_THINGS.washer,{age:0});put(x+82,STORY_THINGS.basket);end=Math.max(end,x+140);
@@ -521,7 +540,7 @@ const story=(()=>{
     END(){tipOn=0;night=snowing=raining=0;for(const it of things)it.gone=true;now={end:true,t:0}}
   };
   // After a kilometre and a half nobody runs alone for long: wherever a piece of the way stays empty, somebody or something turns up.
-  let lonely=0;
+  let lonely=0,launch=0,rockets=0;
   const company=o=>!o.land&&!o.sky&&!o.grove&&!o.flat&&Math.abs(o.v)<40;
   function fill(dt){
     if((lonely-=dt)>0||!running||!marks.length||X<marks[0]+KILOMETRE*.55||told.at(-1)==='urgent'||told.includes('FINISH'))return;
@@ -543,13 +562,13 @@ const story=(()=>{
     end=Math.max(end,X+(running?ahead()+12:110));
     if(!f)return EVENTS[what]();
     // One to five in a row.
-    // A tree has fallen across the way: rolling through below it, as many times as it is long.
+    // The way is closed: rolling through below the beam, as many times as it is long.
     if(what==='somersault'){
-      const turns=1+Math.floor(random()*3),long=turns*40-6;
+      const turns=2+Math.floor(random()*2),long=turns*40-24;
       makeRoom(long+130);
       const from=end+44;
-      put(from,fallenTree(long),{back:true});
-      now={rush:f,x:from-8,ms:RUSH[what]*turns};end=from+long+100;return;
+      put(from,closure(long),{front:true});
+      now={rush:f,x:from-14,ms:RUSH[what]*turns};end=from+long+100;return;
     }
     if(what==='cartwheel'){now={rush:f,x:X+20,ms:RUSH[what]*(1+Math.floor(random()*5))};return}
     // Half a cartwheel up, stay there for a while, and the other half down again.
@@ -616,7 +635,7 @@ const story=(()=>{
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;lampOn=lamp=0;lonely=0;red=null;run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;rockets=0;run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;raining=0;wet=0;sunny=0;hatOn=0;night=0;
   }
@@ -727,6 +746,7 @@ const story=(()=>{
     // Whoever is slow does not stay in front of a hero who has stopped.
     const stay=now?.stop&&now.t;
     wait(dt);
+    for(const it of things)if(it.distant)it.x+=speed*dt/1000*.72;
     for(const it of things)if(it.ola)it.busy=smooth(1.25-Math.abs(it.x-X-14)/36);
     for(const it of things){if(it.x<=it.until){it.gone=true;it.up=0}if(it.lives&&it.x<tip-30)it.age+=dt;// What stands further ahead sets off when the way has got there.
       it.x+=it.held||!it.hold&&!it.up&&it.x>tip+4?0:(stay&&it.f&&it.v>0&&it.v<40&&Math.abs(it.x-X)<52?it.v+45:it.v)*dt/1000;if(!it.hold||it.gone)it.up=toward(it.up,!it.gone&&it.x<=tip+4?1:0,dt/420)}
@@ -760,6 +780,13 @@ const story=(()=>{
     if(tip>=X||!upTo)up=toward(up,upTo,dt/450);
     if(up<.98&&upTo)figTime=Math.min(figTime,1);
     fill(dt);
+    // Once on a run at most a rocket starts far away, where there is a gap in the landscape.
+    if(launch&&running&&weather!=='rain'&&X>marks[0]+KILOMETRE*launch){
+      // The landscape waits until it has the sky to itself. Far away as it is, it stays in view for long.
+      const x=X+ahead()-60,edge=X+width-heroX+30;
+      grove=Math.max(grove,edge+10);
+      if(!red&&!things.some(o=>(o.land||o.grove)&&o.x+(o.half||20)>x-45)){put(x,STORY_THINGS.starship,{sky:true,flat:true,up:1,hold:true,distant:true,age:0,lives:true});launch=0;rockets++;grove=edge+430;nextFlight=Math.max(nextFlight,14000)}
+    }
     // Now and then something flies past high above, in one direction or the other. Not in the snow, and not at the finish.
     if(running&&!snowing&&weather!=='rain'&&marks.length<9&&(nextFlight-=dt)<0){
       const name=pick('sky',['glider','jet','heli']),back=random()<.4,v={glider:26,jet:120,heli:62}[name];
@@ -869,7 +896,7 @@ const story=(()=>{
 
   // ---- Playing ----
   let playing=!calm,frame=0,before=0,seen=false;
-  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,watch:watch.textContent,run,seconds,paused:watch.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
+  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],rockets,beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,watch:watch.textContent,run,seconds,paused:watch.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
   const loop=at=>{
     const dt=Math.min(50,at-before);
     before=at;

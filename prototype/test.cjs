@@ -369,6 +369,7 @@ const server=http.createServer((q,r)=>{
           if(what==='slice')check(all[i-1]==='PIZZA','Pizza ohne Bude');
           if(what==='kebab')check(all[i-1]==='DONER','Döner ohne Bude');
           if(what==='cone')check(all[i-1]==='GELATO'&&all.includes('SUN'),'Eis ohne Sonne oder Bude');
+          if(what==='COFFEE')check((i<go||i>stop)&&all.indexOf(what)===all.lastIndexOf(what),'Kaffee unterwegs oder doppelt');
           if(what==='LAUNDRY')check(['house','kiss'].includes(all[i-1]),'Waschmaschine nicht daheim');
           if(what==='haunted')check(all.slice(go,i).includes('NIGHT'),'Gespenst am hellen Tag');
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
@@ -384,6 +385,7 @@ const server=http.createServer((q,r)=>{
           if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
+        check(all.includes('COFFEE'),'kein Kaffee');
         check(all.filter(what=>what==='shower').length===1&&at('shower')>stop&&(!all.includes('house')||at('shower')<at('house')-1),'nicht im Ziel geduscht');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
@@ -419,7 +421,7 @@ const server=http.createServer((q,r)=>{
     }),[]);
     // Twelve whole runs, watched closely.
     assert.deepEqual(await page.evaluate(()=>{
-      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato'];let red=0;
+      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer'];let red=0,rockets=0;
       for(let seed=1;seed<=12;seed++){
         const check=(ok,what)=>ok||wrong.add(seed+' '+what);
         story.restart(seed);let s,alone=0,most=0,after=0,met=[],line=null,held=null;const whole=!story.round().includes('GAP');story.restart(seed);
@@ -448,6 +450,7 @@ const server=http.createServer((q,r)=>{
             if(s.told.at(-1)==='END')break;
           }
         }
+        check(s.rockets<2,'mehr als ein Raketenstart');rockets+=s.rockets;
         check(most<=8,'allein '+Math.round(most)+' s');
         // A kilometre is a kilometre: equally long to the unit, and about 45 seconds each.
         const far=s.marks.slice(1).map((x,i)=>Math.round(x-s.marks[i]));
@@ -460,7 +463,7 @@ const server=http.createServer((q,r)=>{
         const all=met.map(what=>what.toLowerCase());
         for(const what of big)check(all.filter(it=>it===what).length<2,'doppelt: '+what);
       }
-      if(!red)wrong.add('nie Rot');
+      if(!red)wrong.add('nie Rot');if(!rockets)wrong.add('nie ein Raketenstart');
       return [...wrong].slice(0,12);
     }),[]);
     // Running without the watch leaves pink dots.
