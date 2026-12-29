@@ -313,7 +313,13 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 /* The icons of the other buttons go on phones, the logo stays. The touch target is larger than the logo without moving the name. */
 #about svg{display:block;flex:none}
 @media(max-width:720px){#about{margin:0 -8.5px}}
-#about:hover{background:#f3f0e9}
+/* The name opens it as well. The heading stays outside the button, so that screen readers still find it. */
+.brand{position:relative}
+#about::after{content:'';position:absolute;inset:-4px 0;border-radius:12px}
+#about:hover{box-shadow:none}
+.brand:has(#about:hover){border-radius:12px;background:#f3f0e9}
+#about:focus-visible{outline:none}
+#about:focus-visible::after{outline:3px solid #3a45d6;outline-offset:2px}
 #aboutDialog[open]{display:flex;flex-direction:column;width:520px;margin:auto;padding:0;overflow:hidden}
 .about-head{display:flex;align-items:center;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #e0dfdc}
 .about-head svg{width:96px;height:96px;flex:none}
