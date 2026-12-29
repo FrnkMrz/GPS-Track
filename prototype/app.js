@@ -25,12 +25,13 @@ const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoo
 home();
 // Language and units come first in the line, before the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is filled.
 const choice=(name,chosen,label,values)=>'<span class="choice" role="group" aria-label="'+label+'">'+values.map(([value,short,long])=>'<button type="button" data-'+name+'="'+value+'" aria-pressed="'+(value===chosen)+'" aria-label="'+short+', '+long+'" title="'+long+'"'+(name==='language'?' lang="'+value+'"':'')+'>'+short+'</button>').join('')+'</span>';
-let osmCredit=null;
+// On a phone the line folds up after a while and leaves its room to the map. The licence of the map stays, one tap brings the rest back.
+let osmCredit=null,folded=false,openSince=Date.now(),lastTouch=0,foldAfter=8000;
 function showCredit(){
   const control=map.attributionControl,page=language==='de'?'':'#en';
   if(osmCredit)control.removeAttribution(osmCredit);
   osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
-  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a></span>').addAttribution(osmCredit);
+  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a><button type="button" id="fold" aria-label="'+say`Sprache, Einheiten, Impressum und Datenschutz zeigen`+'"></button></span>').addAttribution(osmCredit);
 }
 translatePage();
 showCredit();
@@ -69,6 +70,22 @@ function showAerialCredit(){
 }
 // The controls stay above the credit, however many lines it takes and however much space the home bar needs below it.
 const credit=map.attributionControl.getContainer();
+const narrow=matchMedia('(max-width:720px),(max-height:520px)');
+function foldLine(on){
+  const had=credit.contains(document.activeElement);
+  folded=on;openSince=Date.now();
+  document.body.classList.toggle('folded',on);
+  // What has just been hidden cannot keep the focus.
+  if(had)(on?$('fold'):credit.querySelector('.choice button')).focus({preventScroll:true});
+}
+const fingers=new Set();
+addEventListener('pointerdown',e=>{fingers.add(e.pointerId);lastTouch=Date.now();if(credit.contains(e.target))openSince=lastTouch},true);
+for(const name of ['pointerup','pointercancel'])addEventListener(name,e=>{fingers.delete(e.pointerId);lastTouch=Date.now()},true);
+// Time counts from the first map on, not on the start page. Nothing moves under a finger, below the keyboard focus or behind a dialog.
+setInterval(()=>{
+  if(folded||!narrow.matches||document.body.classList.contains('starting'))openSince=Date.now();
+  else if(Date.now()-openSince>=foldAfter&&!fingers.size&&Date.now()-lastTouch>=2000&&!credit.querySelector(':focus-visible')&&!document.querySelector('dialog[open]'))foldLine(true);
+},1000);
 new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit,{box:'border-box'});
 // The ways to follow come from the tiles of OpenFireMap, also while another background is shown.
 // Only the tiles around the points in question are loaded. The dashed line shows where they end.
@@ -1132,6 +1149,7 @@ for(const type of ['dragenter','dragover','dragleave','drop'])window.addEventLis
 });
 // Chosen in the credit line, which is written anew with every change.
 credit.addEventListener('click',e=>{
+  if(e.target.id==='fold'){e.stopPropagation();foldLine(false)}
   if(e.target.closest('#sources')){
     // The line is written anew below. Without its old place in the page the tap would count as one on the map.
     e.stopPropagation();

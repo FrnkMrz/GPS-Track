@@ -319,6 +319,7 @@ const ENGLISH={
   'Später':'Later',
   'Mehr':'More',
   'Weniger':'Less',
+  'Sprache, Einheiten, Impressum und Datenschutz zeigen':'Show language, units, legal notice and privacy',
   'Mehr Quellenangaben':'More credits',
   'Weniger Quellenangaben':'Less credits',
   'Die aufgezeichneten Zeiten bleiben unverändert.':'The recorded times stay unchanged.',
