@@ -366,6 +366,7 @@ const server=http.createServer((q,r)=>{
           if(what==='sausage')check(all[i-1]==='SNACK','Wurst ohne Bude');
           if(what==='slice')check(all[i-1]==='PIZZA','Pizza ohne Bude');
           if(what==='kebab')check(all[i-1]==='DONER','Döner ohne Bude');
+          if(what==='cone')check(all[i-1]==='GELATO'&&all.includes('SUN'),'Eis ohne Sonne oder Bude');
           if(what==='haunted')check(all.slice(go,i).includes('NIGHT'),'Gespenst am hellen Tag');
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
@@ -380,6 +381,7 @@ const server=http.createServer((q,r)=>{
           if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
+        check(all.lastIndexOf('shower')>stop,'nicht geduscht');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
         check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','SNOW','WET','SUN','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
@@ -404,7 +406,7 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO',...notice])if(!seen.has(what))wrong.push('nie: '+what);
       // Every weather gets its turn, and so do morning and evening.
       if(Math.min(rain,snow,shine)<60||dark<90)wrong.push(['Wetter',rain,snow,shine,dark].join(' '));
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
@@ -414,10 +416,10 @@ const server=http.createServer((q,r)=>{
     }),[]);
     // Twelve whole runs, watched closely.
     assert.deepEqual(await page.evaluate(()=>{
-      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts'];let red=0;
+      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','gelato'];let red=0;
       for(let seed=1;seed<=12;seed++){
         const check=(ok,what)=>ok||wrong.add(seed+' '+what);
-        story.restart(seed);let s,alone=0,most=0,after=0,met=[];
+        story.restart(seed);let s,alone=0,most=0,after=0,met=[],line=null,held=null;const whole=!story.round().includes('GAP');story.restart(seed);
         for(let i=0;i<1500;i++){
           s=story.advance(400);
           // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
@@ -427,11 +429,14 @@ const server=http.createServer((q,r)=>{
           // At the red light and at the barrier everybody waits.
           if(s.red)red++;
           check(!s.moving,'geht bei Rot');
+          check(!s.umbrellas||s.wet,'Schirm ohne Regen');
+          // The watch counts what is recorded and stands still as long as it is stopped.
+          if(s.paused){if(held)check(s.watch===held,'Uhr läuft trotz Stopp');held=s.watch}else held=null;
           if(s.part!=='after'){
             met=s.met;
             // Nobody runs alone for long: after a kilometre and a half there is always somebody or something near.
             if(s.marks.length&&s.X>s.marks[0]+2200*1.5)most=Math.max(most,alone=s.company?0:alone+.4);
-          }else if(++after>12){
+          }else if(line??=s,++after>12){
             // Behind the finish there is neither landscape nor anybody from the way.
             check(!s.land,'Landschaft im Ziel');check(!s.strangers,'von der Strecke im Ziel');
             if(after>60)break;
@@ -442,6 +447,9 @@ const server=http.createServer((q,r)=>{
         const far=s.marks.slice(1).map((x,i)=>Math.round(x-s.marks[i]));
         check(far.length===9&&far.every(d=>d===2200),'Kilometer '+far.join(' '));
         check(s.laps.length===10&&s.laps.every(t=>t>36&&t<54),'Zeiten '+s.laps.map(Math.round).join(' '));
+        // About six minutes per kilometre, and all ten of them if the watch was never forgotten.
+        check(!whole||Math.abs(line.run-10)<.15,'gezählt '+line.run);
+        check(line.seconds/line.run>300&&line.seconds/line.run<420,'Tempo '+line.seconds/line.run);
         // The big scenes come once.
         const all=met.map(what=>what.toLowerCase());
         for(const what of big)check(all.filter(it=>it===what).length<2,'doppelt: '+what);

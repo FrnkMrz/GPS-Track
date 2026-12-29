@@ -384,12 +384,16 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 #aboutDialog .actions{padding:8px 18px 10px}
 }
 /* A01: the silent story between name and buttons, only with room for it and before anything is drawn. */
-#story,.story-logo{display:none}
+#story,#storyWatch,.story-logo{display:none}
 @media(min-width:1000px) and (min-height:521px){
 .starting #story{display:block;flex:1;min-width:0;height:71px;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .starting #story:focus-visible{-webkit-mask:none;mask:none;outline-offset:-4px}
 #story svg{display:block;width:100%;height:71px;stroke:none}
 #story text{stroke:none}
+/* The watch beside it counts along. */
+.starting #storyWatch{display:grid;flex:none;width:82px;padding:5px 0;border:2px solid var(--ink);border-radius:12px;text-align:center;font-size:13px;line-height:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#storyWatch b{font-size:14px}
+.starting #storyWatch.paused{border-color:#d6006e;color:#d6006e}
 .starting .story-logo{display:block;position:absolute;left:0;top:0;width:100%;height:71px;pointer-events:none}
 .starting #about svg{transform-origin:50% 100%}
 }
