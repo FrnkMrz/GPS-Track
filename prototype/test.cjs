@@ -349,7 +349,7 @@ const server=http.createServer((q,r)=>{
     if(!still)await page.click('#story');
     // Chance only within what belongs together.
     assert.deepEqual(await page.evaluate(()=>{
-      let rain=0,dark=0;
+      let rain=0,dark=0,snow=0,shine=0;
       const wrong=[],seen=new Set(),notice=['forgotStart','slapHead','hammerWatch','pressRunning','lookBack','freakOut'];
       for(let seed=1;seed<=300;seed++){
         story.restart(seed);
@@ -358,11 +358,11 @@ const server=http.createServer((q,r)=>{
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
           if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
-          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
+          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','shower','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
           if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
-          if(what==='NIGHT')check(all.slice(i,stop).includes('DAY'),'Nacht ohne Ende');
+          if(what==='NIGHT')check(i===0&&all.slice(go,stop).includes('DAY')||i>go+(stop-go)/2&&i<stop&&!all.includes('DAY'),'nur morgens oder abends dunkel');
           if(what==='sausage')check(all[i-1]==='SNACK','Wurst ohne Bude');
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
@@ -379,7 +379,7 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
-        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
+        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','SNOW','WET','SUN','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
         // The way leads into the depth from the very beginning, and again later.
         check(all.indexOf('FAR')<at('STONE')&&all.filter(what=>what==='FAR').length>1,'zu wenig Tiefe');
@@ -388,7 +388,12 @@ const server=http.createServer((q,r)=>{
         check(!all.includes('GAP')||all.includes('draw')&&all.lastIndexOf('draw')>stop,'Lücke nicht repariert');
         const gaps=all.flatMap((what,i)=>what==='GAP'?[all[i-1]==='STOP'?all[i-2]:all[i-1]]:[]);
         check(gaps.length<3,'Uhr zu oft vergessen');
-        rain+=all.includes('rain');dark+=all.includes('NIGHT');
+        rain+=all.includes('WET');dark+=all.includes('NIGHT');snow+=all.includes('SNOW');shine+=all.includes('SUN');
+        // One weather from beginning to end, and only what goes with it.
+        check(['WET','SNOW','SUN'].filter(what=>all.includes(what)).length<2,'zwei Wetter');
+        if(all.includes('SNOW'))check(!['puddle','rain','bales','FLOWERS','WEDDING','deckchair'].some(what=>all.includes(what))&&all.includes('XMAS'),'Sommer im Winter');
+        else check(!['SKIER','SNOWMAN','XMAS'].some(what=>all.includes(what)),'Winter im Sommer');
+        if(all.includes('SUN'))check(!['rain','freeze'].some(what=>all.includes(what)),'Regen bei Sonne');
         for(const what of gaps)seen.add('vergessen nach '+what);
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
@@ -397,8 +402,8 @@ const server=http.createServer((q,r)=>{
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
       for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep',...notice])if(!seen.has(what))wrong.push('nie: '+what);
-      // Rain and night are no rarities.
-      if(rain<120||dark<150)wrong.push('Regen '+rain+', Nacht '+dark);
+      // Every weather gets its turn, and so do morning and evening.
+      if(Math.min(rain,snow,shine)<60||dark<90)wrong.push(['Wetter',rain,snow,shine,dark].join(' '));
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
       for(const what of ['talk','drink','TOILET'])if(!seen.has('vergessen nach '+what))wrong.push('Uhr nie vergessen nach '+what);
       if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
@@ -418,12 +423,26 @@ const server=http.createServer((q,r)=>{
       const wrong=[];
       for(let seed=1;seed<=20;seed++){
         story.restart(seed);let s,packed=0;
-        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.misfit)wrong.push([seed,'im Schnee: '+s.misfit]);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
+        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.misfit)wrong.push([seed,'passt nicht zum Wetter: '+s.misfit]);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
         if(packed)wrong.push([seed,'Hintergrund zu eng',packed]);
         const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
         // Behind the finish there is no landscape any more.
         for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
         if(far.length!==9||far.some(d=>d<740*.7||d>740*1.3))wrong.push([seed,...far.map(Math.round)]);
+      }
+      return wrong;
+    }),[]);
+    // Nobody runs alone for long: after a kilometre and a half there is always somebody or something near.
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[];
+      for(let seed=1;seed<=20;seed++){
+        story.restart(seed);let s,alone=0,most=0;
+        for(let i=0;i<900;i++){
+          s=story.advance(400);
+          if(s.part==='after')break;
+          if(s.marks.length&&s.X>s.marks[0]+740*1.5)most=Math.max(most,alone=s.company?0:alone+.4);
+        }
+        if(most>8)wrong.push([seed,Math.round(most)]);
       }
       return wrong;
     }),[]);
@@ -457,7 +476,7 @@ const server=http.createServer((q,r)=>{
         let s,ends=false,most=0,time=0;
         for(;time<360&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
-        if(!ends||most>70||seen<30||seen>80)wrong.push([seed,time,most,s.told.join(' ')]);
+        if(!ends||most>70||seen<30||seen>110)wrong.push([seed,time,most,s.told.join(' ')]);
         if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
         // Home again: the figure is the letter it came from, and the next round begins with it.
         for(let i=0;i<100&&s.told.length;i++)s=story.advance(200);
