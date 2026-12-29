@@ -70,11 +70,12 @@ function spread(places,taken,size){
 // link: an address and its place on the page, [left, top, width, height] in CSS pixels.
 function toPdf(jpeg,width,height,{title,text,language,link=null}){
   const bytes=t=>Uint8Array.from(t,c=>c.charCodeAt(0));
+  const literal=t=>String(t).replace(/[\\()]/g,'\\$&');
   const words=t=>'<FEFF'+Array.from({length:t.length},(_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>';
   const content='/Figure <</MCID 0>> BDC q 595.28 0 0 841.89 0 0 cm /Page Do Q EMC';
   const [x,y,w,h]=link?.box.map(v=>v*595.28/SHEET.width)||[];
   const objects=[
-    `<</Type/Catalog/Pages 2 0 R/Lang(${language})/MarkInfo<</Marked true>>/StructTreeRoot 7 0 R/ViewerPreferences<</DisplayDocTitle true>>>>`,
+    `<</Type/Catalog/Pages 2 0 R/Lang(${literal(language)})/MarkInfo<</Marked true>>/StructTreeRoot 7 0 R/ViewerPreferences<</DisplayDocTitle true>>>>`,
     '<</Type/Pages/Kids[3 0 R]/Count 1>>',
     '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Page 4 0 R>>>>/Contents 5 0 R/StructParents 0/Tabs/S'+(link?'/Annots[9 0 R]':'')+'>>',
     [`<</Type/XObject/Subtype/Image/Width ${width}/Height ${height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>\nstream\n`,jpeg,'\nendstream'],
@@ -83,7 +84,7 @@ function toPdf(jpeg,width,height,{title,text,language,link=null}){
     `<</Type/StructTreeRoot/K[8 0 R${link?' 10 0 R':''}]/ParentTree<</Nums[0[8 0 R]${link?'1 10 0 R':''}]>>>>`,
     `<</Type/StructElem/S/Figure/P 7 0 R/Pg 3 0 R/K 0/Alt${words(title+'. '+text)}>>`,
     ...link?[
-      `<</Type/Annot/Subtype/Link/Rect[${[x,841.89-y-h,x+w,841.89-y].map(v=>v.toFixed(2)).join(' ')}]/Border[0 0 0]/F 4/StructParent 1/Contents${words(link.label)}/A<</S/URI/URI(${link.url})>>>>`,
+      `<</Type/Annot/Subtype/Link/Rect[${[x,841.89-y-h,x+w,841.89-y].map(v=>v.toFixed(2)).join(' ')}]/Border[0 0 0]/F 4/StructParent 1/Contents${words(link.label)}/A<</S/URI/URI(${literal(link.url)})>>>>`,
       `<</Type/StructElem/S/Link/P 7 0 R/Pg 3 0 R/K<</Type/OBJR/Obj 9 0 R>>/Alt${words(link.label)}>>`
     ]:[]
   ];
