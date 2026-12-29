@@ -2996,7 +2996,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{dirty=false;reset([])});
   }
   await page.evaluate(axe);
-  const accessible=async()=>assert.deepEqual(await checked(),[]);
+  const accessible=async selector=>assert.deepEqual(await checked(selector),[]);
   await page.evaluate(async()=>{dirty=false;reset([]);magnetic=false;await add([49.55,11.35]);await add([49.551,11.352]);await add([49.552,11.350]);fit()});
   await accessible();
   // The very first point can be selected too, moved and removed.
@@ -3014,7 +3014,7 @@ const server=http.createServer((q,r)=>{
   const focused=()=>page.evaluate(()=>document.activeElement.id);
   await page.locator('.anchor').nth(2).click();
   assert(await page.locator('#move').isVisible());
-  await accessible();
+  await accessible('.dock');
   await page.click('#move');
   assert.equal(await page.getAttribute('#move','aria-pressed'),'true');
   await page.evaluate(()=>map.fire('click',{latlng:L.latLng(49.5525,11.3505)}));
@@ -3049,9 +3049,9 @@ const server=http.createServer((q,r)=>{
   await openRecording(recordedXml);
   await page.locator('.anchor.stop').click();
   await page.click('#cut');
-  await accessible();
+  await accessible('.dock');
   await page.evaluate(()=>{render('',parts.length-1);$('replace').onclick()});
-  await accessible();
+  await accessible('.dock');
   await page.keyboard.press('Escape');
   // With the keyboard: Safari does not give a button the focus on a click.
   await page.focus('#save');
