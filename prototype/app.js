@@ -30,7 +30,7 @@ function showCredit(){
   const control=map.attributionControl,page=language==='de'?'':'#en';
   if(osmCredit)control.removeAttribution(osmCredit);
   osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
-  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank">'+say`Datenschutz`+'</a></span>').addAttribution(osmCredit);
+  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a></span>').addAttribution(osmCredit);
 }
 translatePage();
 showCredit();
