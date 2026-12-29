@@ -230,6 +230,17 @@ const server=http.createServer((q,r)=>{
         }),[['think'],['draw'],['heights'],['load'],['jog','run']],String(w));
         await page.keyboard.press('Escape');
       }
+      // No mark around the text after a click, but with the first key, and when the keyboard has opened it.
+      const ring=()=>page.evaluate(()=>[document.activeElement.id,getComputedStyle($('aboutText')).outlineStyle]);
+      await page.click('#about');
+      assert.deepEqual(await ring(),['aboutText','none']);
+      await page.keyboard.press('ArrowDown');
+      // Firefox itself shows the mark only when the focus moves on.
+      assert.equal(await page.evaluate(()=>getComputedStyle($('aboutText')).outlineStyle!=='none'||!$('aboutText').matches('.quiet,:focus-visible')),true);
+      await page.keyboard.press('Escape');
+      await page.locator('#about').press('Enter');
+      assert.deepEqual(await ring(),['aboutText','solid']);
+      await page.keyboard.press('Escape');
       // The figures move while the dialog is open, unless somebody asked for less motion.
       await page.click('#about');
       const pose=(name='run')=>page.evaluate(name=>$('aboutTrack').querySelector('[data-figure='+name+'] path').getAttribute('d'),name);
