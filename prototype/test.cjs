@@ -205,16 +205,45 @@ const server=http.createServer((q,r)=>{
       for(let i=0;i<2;i++){
         await page.click('#about');
         if(!await page.evaluate(()=>calm))assert.deepEqual(await gap(),[true,true,false]);
-        await page.evaluate(()=>document.querySelectorAll('.leg')[1].scrollIntoView({block:'center'}));
+        await page.evaluate(()=>document.querySelectorAll('.station')[2].scrollIntoView({block:'center'}));
         await page.waitForFunction(()=>getComputedStyle($('aboutTrack').querySelector('.then')).opacity==='1',null,{timeout:8000});
         assert.deepEqual(await gap(),[false,false,true]);
         await page.keyboard.press('Escape');
       }
       // Whoever warms up stands beside the start and not on the way.
-      assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),blue=[...$('aboutTrack').querySelectorAll('path[stroke="#3a45d6"]')].filter(p=>p.getAttribute('stroke-width')==='5');
-        return x>start.x+start.width&&blue.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
-      // The one who sleeps lies at the very end.
-      assert.equal(await page.evaluate(()=>[...$('aboutTrack').querySelectorAll('[data-figure]')].at(-1).dataset.figure),'lie');
+      assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),ways=[...$('aboutTrack').querySelectorAll(':scope>path[stroke-width="5"]')];
+        return ways.length===5&&x>start.x+start.width&&ways.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
+      // Repairing on the left and planning on the right, side by side on every screen, step by step.
+      for(const w of [320,375,740,1280]){
+        await resize({width:w,height:667});
+        await page.click('#about');
+        assert(await page.evaluate(()=>{const b=$('aboutDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth}),w+' ragt hinaus');
+        assert.deepEqual(await page.evaluate(()=>{
+          const stops=[...document.querySelectorAll('.station')].map(e=>e.getBoundingClientRect()),middle=$('aboutText').getBoundingClientRect().left+$('aboutText').clientWidth/2;
+          return [stops.length,[[0,4],[1,5],[2,6],[3,7],[8,9],[10,11]].filter(([a,b])=>stops[a].top!==stops[b].top||stops[a].right>middle||stops[b].left<middle)];
+        }),[12,[]],String(w));
+        // Nobody runs while planning. Off they go at the very end.
+        assert.deepEqual(await page.evaluate(()=>{
+          const box=$('aboutTrack').getBoundingClientRect(),stops=[...document.querySelectorAll('.station')].map(e=>e.getBoundingClientRect());
+          const inside=i=>[...$('aboutTrack').querySelectorAll('[data-figure]')].filter(g=>{const [,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(g.getAttribute('transform')).map(Number),b=stops[i];return box.left+x>b.left&&box.left+x<b.right&&box.top+y>b.top&&box.top+y<b.bottom}).map(g=>g.dataset.figure);
+          return [4,5,6,7,11].map(inside);
+        }),[['think'],['draw'],['heights'],['load'],['jog','run']],String(w));
+        await page.keyboard.press('Escape');
+      }
+      // The figures move while the dialog is open, unless somebody asked for less motion.
+      await page.click('#about');
+      const pose=(name='run')=>page.evaluate(name=>$('aboutTrack').querySelector('[data-figure='+name+'] path').getAttribute('d'),name);
+      await page.evaluate(()=>{$('aboutText').scrollTop=99999});
+      await page.waitForTimeout(100);
+      const one=await pose(),hidden=await pose('forgot');
+      await page.waitForTimeout(250);
+      assert.equal(await pose()!==one,!await page.evaluate(()=>calm));
+      assert.equal(await pose('forgot'),hidden);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const still=await pose();
+      await page.waitForTimeout(250);
+      assert.equal(await pose(),still);
       await resize(size);
     }
     assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
