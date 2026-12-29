@@ -104,12 +104,11 @@ i{margin:0 2px}
 /* Larger dots without a taller line. */
 #fold::before{content:"⋯";font-size:16px;line-height:0}
 #fold::after{content:"";position:absolute;inset:-16px 0 0}
-/* Two values side by side, the chosen one dark with white letters. */
-.legal .choice{display:inline-flex;height:24px;vertical-align:top;margin:0 2px;outline:1px solid #6b7280;outline-offset:-1px;border-radius:8px;background:white}
-.legal .choice button{min-width:30px;min-height:24px;padding:0 5px;font-size:12px;line-height:24px;font-weight:600;color:var(--ink);background:white;border:none;border-radius:8px 0 0 8px}
-.legal .choice button+button{border-radius:0 8px 8px 0}
-.legal .choice button:focus-visible{position:relative;z-index:1}
-.legal .choice button[aria-pressed=true]{background:var(--ink);color:white}
+/* Two values side by side in plain letters, the chosen one bold and underlined. */
+.legal .choice{display:inline-flex;vertical-align:top;margin-right:6px}
+.legal .choice button{min-width:30px;color:#59606f}
+.legal .choice button:hover{box-shadow:none;color:var(--ink)}
+.legal .choice button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline 2px #d6006e;text-underline-offset:4px}
 @media(max-width:720px),(max-height:520px){#sources,.folded:not(.starting) #fold{display:inline-block}.folded:not(.starting) .legal>:not(#fold){display:none}.rest:not(.open){display:none}}
 @media(max-width:365px){.brand div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header button{padding:0 6px}#tools button{padding:0 7px}html[lang=en] :is(#magnet,#free) svg{display:none}}
 .anchor{display:grid;place-items:center;cursor:grab}

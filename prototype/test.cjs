@@ -3218,7 +3218,7 @@ const server=http.createServer((q,r)=>{
   const chosen=()=>page.evaluate(()=>[...document.querySelectorAll('.choice [aria-pressed=true]')].map(e=>e.textContent));
   assert.deepEqual(await page.evaluate(()=>[document.activeElement.dataset.units,document.documentElement.lang,parts===kept,JSON.parse(localStorage.getItem('missingmile-ansicht'))]),['mi','en',true,{language:'en',units:'mi'}]);
   assert.deepEqual(await chosen(),['EN','mi']);
-  // Both switches are readable and big enough everywhere, overlap nothing, and the chosen half stands out.
+  // Both switches are readable and big enough everywhere, overlap nothing, and the chosen value stands out.
   for(const [w,h] of [[320,256],[320,568],[375,667],[667,375],[1280,800]]){
     await page.setViewportSize({width:w,height:h});
     await page.waitForFunction(()=>map.getSize().x===$('map').offsetWidth&&map.getSize().y===$('map').offsetHeight);
@@ -3235,8 +3235,9 @@ const server=http.createServer((q,r)=>{
       // A15: they come first, at the far left of the line, before the legal links and the licence.
       const first=credit.querySelector('.choice button').getBoundingClientRect();
       if(all[0].dataset.language!=='de'||boxes.some(([,r])=>r.top<first.bottom-2&&r.left<first.left-1||r.bottom<first.top+2))bad.push('Reihenfolge');
-      const look=v=>getComputedStyle(credit.querySelector('[data-units='+v+']')).backgroundColor;
-      if(look('mi')!=='rgb(32, 36, 47)'||look('km')!=='rgb(255, 255, 255)')bad.push(look('mi')+look('km'));
+      // Plain letters without a box, the chosen one bold and underlined.
+      const look=v=>{const s=getComputedStyle(credit.querySelector('[data-units='+v+']'));return [s.backgroundColor,s.fontWeight,s.textDecorationLine].join(' ')};
+      if(look('mi')!=='rgba(0, 0, 0, 0) 700 underline'||look('km')!=='rgba(0, 0, 0, 0) 400 none')bad.push(look('mi')+' · '+look('km'));
       boxes.forEach(([a,x],i)=>{for(const [b,y] of boxes.slice(i+1))if(x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1)bad.push(a+' × '+b)});
       return bad;
     }),[],w+'x'+h);
