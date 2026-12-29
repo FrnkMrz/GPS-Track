@@ -98,14 +98,19 @@ i{margin:0 2px}
 .legal a,.legal button,#sources{display:inline-block;font-size:12px;line-height:24px;padding:0 4px}
 .legal button,#sources{min-height:24px;min-width:0;background:none;color:#005a82;font-weight:400;border:none;border-radius:4px}
 .leaflet-control-attribution a[href*=openstreetmap]{display:inline-block}
-#sources{display:none}
+#sources,#fold{display:none}
+/* Three dots bring the folded line back. The tap area reaches up into the free strip above. */
+.legal #fold{position:relative;width:44px;padding:0;color:var(--ink);font-weight:700}
+/* Larger dots without a taller line. */
+#fold::before{content:"⋯";font-size:16px;line-height:0}
+#fold::after{content:"";position:absolute;inset:-16px 0 0}
 /* Two values side by side, the chosen one dark with white letters. */
 .legal .choice{display:inline-flex;height:24px;vertical-align:top;margin:0 2px;outline:1px solid #6b7280;outline-offset:-1px;border-radius:8px;background:white}
 .legal .choice button{min-width:30px;min-height:24px;padding:0 5px;font-size:12px;line-height:24px;font-weight:600;color:var(--ink);background:white;border:none;border-radius:8px 0 0 8px}
 .legal .choice button+button{border-radius:0 8px 8px 0}
 .legal .choice button:focus-visible{position:relative;z-index:1}
 .legal .choice button[aria-pressed=true]{background:var(--ink);color:white}
-@media(max-width:720px),(max-height:520px){#sources{display:inline-block}.rest:not(.open){display:none}}
+@media(max-width:720px),(max-height:520px){#sources,.folded:not(.starting) #fold{display:inline-block}.folded:not(.starting) .legal>:not(#fold){display:none}.rest:not(.open){display:none}}
 @media(max-width:365px){.brand div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header button{padding:0 6px}#tools button{padding:0 7px}html[lang=en] :is(#magnet,#free) svg{display:none}}
 .anchor{display:grid;place-items:center;cursor:grab}
 .anchor:active{cursor:grabbing}
@@ -320,15 +325,35 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .brand:has(#about:hover){border-radius:12px;background:#f3f0e9}
 #about:focus-visible{outline:none}
 #about:focus-visible::after{outline:3px solid #3a45d6;outline-offset:2px}
-#aboutDialog[open]{display:flex;flex-direction:column;width:520px;margin:auto;padding:0;overflow:hidden}
+#aboutDialog[open]{display:flex;flex-direction:column;width:min(760px,100vw - 24px);margin:auto;padding:0;overflow:hidden}
 .about-head{display:flex;align-items:center;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #e0dfdc}
 .about-head svg{width:96px;height:96px;flex:none}
 .about-head h2{font-size:32px;letter-spacing:-1.2px;line-height:1.1}
 .about-head span{display:block;margin-top:4px;font-size:15px;color:#5a6170}
-.about-text{overflow-y:auto;padding:18px 26px}
-.about-text h3{margin:16px 0 3px;font-size:16px}
+.about-text{position:relative;overflow-y:auto;padding:18px 34px;--gap:44px;--inset:18px}
+/* Two ways side by side, repairing and planning, see about.js. The room above each text belongs to its figure. */
+#aboutTrack{position:absolute;top:0;left:0;width:100%;pointer-events:none}
+.intro,.who{text-align:center}
+.stations{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:var(--gap);margin-top:74px}
+.station{padding:108px var(--inset) 0;overflow-wrap:anywhere;hyphens:auto}
+.station:nth-child(n+9){grid-row:5}
+.station:nth-child(n+11){grid-row:6}
+.station:nth-child(n+9):nth-child(odd){grid-column:1}
+.station:nth-child(n+9):nth-child(even){grid-column:2}
+.who{margin:26px 0 8px;overflow-wrap:anywhere}
+.joint{fill:white;stroke:#3a45d6;stroke-width:3;transition:fill .3s 2.1s,stroke .3s 2.1s}
+.mending{stroke-dasharray:1 2;stroke-dashoffset:1.02;transition:stroke-dashoffset 1.2s 1s}
+.first,.then{transition:opacity .3s 2.1s}
+.then{opacity:0}
+.mended .joint{fill:#d6006e;stroke:white}
+.mended .mending{stroke-dashoffset:0}
+.mended .first{opacity:0}
+.mended .then{opacity:1}
+@media(prefers-reduced-motion:reduce){.joint,.mending,.first,.then{transition:none}}
+.about-text :is(h3,h4){margin:0 0 3px;font-size:16px;line-height:1.25;hyphens:manual}
+.station:is(:first-child,:nth-child(5)) h3{font-size:19px;letter-spacing:-.3px}
 #aboutDialog .about-text p{font-size:15px;line-height:1.5;color:#3c4250}
-.about-text p:last-child{margin-top:18px!important}
+#aboutDialog .station p{font-size:14px;line-height:1.4}
 #aboutDialog .actions{padding:12px 26px 20px;margin:0}
 @media(max-width:720px){
 #aboutDialog[open]{width:100%;margin:auto 0 0}
@@ -336,13 +361,17 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .about-head svg{width:76px;height:76px}
 .about-head h2{font-size:27px}
 .about-head span{font-size:13px}
-.about-text{padding:14px 18px}
+.about-text{padding:14px 15px;--gap:18px;--inset:11px}
+.stations{margin-top:64px}
+.station{padding-top:90px}
+.about-text :is(h3,h4),.station:is(:first-child,:nth-child(5)) h3{font-size:15px}
+#aboutDialog .station p{font-size:13px;line-height:1.4}
 #aboutDialog .actions{padding:10px 18px 16px}
 }
 @media(max-height:480px){
 .about-head{padding:10px 18px 8px}
 .about-head svg{width:48px;height:48px}
 .about-head h2{font-size:22px}
-.about-text{padding:10px 18px}
+.about-text{padding-top:10px}
 #aboutDialog .actions{padding:8px 18px 10px}
 }

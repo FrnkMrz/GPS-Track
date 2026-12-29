@@ -34,6 +34,18 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 - **Rechtlicher Schutz:** Name, Unterzeilen und alle Logo-/Icon-Dateien sind von der AGPL-3.0-Code-Lizenz ausgenommen (**Alle Rechte vorbehalten**, siehe [TRADEMARKS.md](../TRADEMARKS.md)).
 - **Proportionen und Lücke wahren:** Das Signet niemals verzerren, drehen, mit Schlagschatten versehen oder die Lücke zwischen Linie und Punkt schließen.
 - **Echte Überschrift im DOM behalten:** Im App-Header steht das Signet als dekoratives `<svg aria-hidden="true">` neben echtem HTML-Text (`<h1>MissingMile</h1>` + `<span class="slogan" lang="en">`). Niemals die `<h1>`-Überschrift durch eine reine Pfad-Wortmarke ohne zugänglichen Text ersetzen.
+### Strichmännchen
+
+Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzerwunsch vom 29.12.2026). Sie stehen in `prototype/figures.js` und werden mit `stickFigure(name, x, y, {left, size})` gezeichnet, Fußpunkt bei `x, y`. Ohne weiteren Aufruf stehen sie still, `figure.move(t)` zeigt den Zeitpunkt `t` der Bewegung. Die ganze Sammlung entsteht in #127.
+
+- Körper als runde Linie `3,6` in `#20242f`, Kopf als Punkt `r=5` in `#d6006e` wie im Logo, etwa 42 Einheiten hoch. Kein Gesicht, sonst nur Grau `#8b90a0` für Fahrtwind, Blau `#3a45d6` für Signale, Rot `#d6006e` für Strecke und Ausrufe und wenig Grün `#1d6b4f` für Gras und Start.
+- Sie erzählen etwas zur Sache und verdecken nie Text oder Bedienung. Im Zeichenbereich der Karte kommen sie nicht vor.
+- Reiner Schmuck: `aria-hidden="true"`, nichts Wichtiges steht nur im Bild.
+- Was jemand hält oder trägt, bewegt sich mit Hand oder Kopf. Bei „Bewegung reduzieren“ steht alles still.
+- Vorhanden: `forgot`, `desk`, `watch`, `cheer`, `sprint`, `think`, `draw`, `heights`, `load`, `read`, `sleep`, `flat`, `won`, `jog`, `run`, `lunge`.
+
+### Außenwirkung
+
 - **Einstiegs- und Außenwirkung:** Auf Startkarten, Dokumentationsköpfen und Vorschaugrafiken das Signet zusammen mit dem Namen **MissingMile** zeigen, damit das Monogramm eindeutig als `M` / `Mi` gelesen wird.
 
 ---
