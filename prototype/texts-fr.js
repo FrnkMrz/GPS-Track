@@ -31,6 +31,7 @@ const FRENCH={
   'MissingMile ist ein privates Projekt von':'MissingMile est un projet privé de',
   '. Wünsche, Ideen und Fehler gern per E-Mail an':'. Souhaits, idées et erreurs sont les bienvenus par e-mail à',
   'Neu':'Nouveau',
+  'Zurück':'Retour',
   'Datei öffnen':'Ouvrir',
   'Was möchtest du tun?':'Que veux-tu faire ?',
   'Öffne deine Aufzeichnung. Ergänze, was fehlt, und kürze, was zu viel ist.':'Ouvre ton enregistrement. Ajoute ce qui manque et coupe ce qui est en trop.',
@@ -420,5 +421,8 @@ const FRENCH={
   'Höhen berechnet':'Altitudes calculées',
   'Höhen teilweise berechnet':'Altitudes en partie calculées',
   'in Fuß über dem Meer, unten Meilen':'en pieds au-dessus du niveau de la mer, miles en bas',
-  'in Metern über dem Meer, unten Kilometer':'en mètres au-dessus du niveau de la mer, kilomètres en bas'
+  'in Metern über dem Meer, unten Kilometer':'en mètres au-dessus du niveau de la mer, kilomètres en bas',
+  // The story in the header.
+  'Geschichte anhalten':'Arrêter l’histoire',
+  'Geschichte weitererzählen':'Reprendre l’histoire'
 };

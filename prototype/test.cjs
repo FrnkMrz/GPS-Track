@@ -322,10 +322,170 @@ const server=http.createServer((q,r)=>{
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
   await page.waitForFunction(()=>/unbekanntes Format/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
+  // A01: the story in the header, only with room for it and before anything is drawn.
+  {
+    const size=page.viewportSize(),still=await page.evaluate(()=>calm);
+    await resize({width:375,height:667});
+    assert(await page.isHidden('#story'));
+    await page.waitForFunction(()=>!story.moving);
+    for(const w of [1000,1280]){
+      await resize({width:w,height:800});
+      assert(await page.isVisible('#story'),String(w));
+      await page.waitForFunction(still=>story.moving!==still,still);
+      assert.deepEqual(await page.evaluate(()=>{
+        const [a,s,n]=['about','story','newTrack'].map(id=>$(id).getBoundingClientRect());
+        return [s.left>=a.right-1,s.right<=n.left+1,s.width>250,document.documentElement.scrollWidth<=innerWidth];
+      }),[true,true,true,true],String(w));
+    }
+    assert.deepEqual(await checked(),[]);
+    // With the mouse or the keyboard it stops and goes on.
+    const spoken=()=>page.evaluate(()=>[story.playing,$('story').ariaLabel]);
+    const says=on=>[on,on?'Geschichte anhalten':'Geschichte weitererzählen'];
+    assert.deepEqual(await spoken(),says(!still));
+    await page.click('#story');
+    assert.deepEqual(await spoken(),says(still));
+    await page.focus('#story');await page.keyboard.press('Enter');
+    assert.deepEqual(await spoken(),says(!still));
+    if(!still)await page.click('#story');
+    // Chance only within what belongs together.
+    assert.deepEqual(await page.evaluate(()=>{
+      let rain=0,dark=0;
+      const wrong=[],seen=new Set(),notice=['forgotStart','slapHead','hammerWatch','pressRunning','lookBack','freakOut'];
+      for(let seed=1;seed<=300;seed++){
+        story.restart(seed);
+        const all=story.round(),at=what=>all.indexOf(what),go=at('START'),stop=at('FINISH');
+        const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
+        for(const what of all)seen.add(what);
+        all.forEach((what,i)=>{
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
+          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
+          if(['selfie','won','dance','kiss','massage','shower','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
+          if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
+          if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
+          if(what==='NIGHT')check(all.slice(i,stop).includes('DAY'),'Nacht ohne Ende');
+          if(what==='sausage')check(all[i-1]==='SNACK','Wurst ohne Bude');
+          if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
+          if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
+          if(what==='drink')check(['WATER','banana'].includes(all[i-1]),'Trinken ohne Wasser');
+          if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush','TOILET'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
+          if(what==='TOILET')check(all[i-1]==='urgent','Häuschen ohne Grund');
+          if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
+          if(what==='WARDROBE')check(i<go,'Umziehen unterwegs');
+          if(what==='limp')check(all[i-1]==='trip','humpelt ohne Grund');
+          if(what==='BARRIER')check(all.slice(i,i+3).join()==='BARRIER,STOP,TRAIN'&&['RECORD','GAP'].includes(all[i+3]),'Uhr an der Schranke');
+          if(what==='XMAS')check(all.slice(go,i).includes('SNOW'),'Weihnachtsbaum ohne Schnee');
+          if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
+        });
+        check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
+        // Two kilometres of running, then more and more.
+        const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
+        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
+        check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
+        // The way leads into the depth from the very beginning, and again later.
+        check(all.indexOf('FAR')<at('STONE')&&all.filter(what=>what==='FAR').length>1,'zu wenig Tiefe');
+        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend','sideLunge'].includes(what));
+        check([4,5].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
+        check(!all.includes('GAP')||all.includes('draw')&&all.lastIndexOf('draw')>stop,'Lücke nicht repariert');
+        const gaps=all.flatMap((what,i)=>what==='GAP'?[all[i-1]==='STOP'?all[i-2]:all[i-1]]:[]);
+        check(gaps.length<3,'Uhr zu oft vergessen');
+        rain+=all.includes('rain');dark+=all.includes('NIGHT');
+        for(const what of gaps)seen.add('vergessen nach '+what);
+        check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
+        check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
+        check(all.filter(what=>['somersault','handstand'].includes(what)).length===1,'Kunststück');
+        check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
+        check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
+      }
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      // Rain and night are no rarities.
+      if(rain<120||dark<150)wrong.push('Regen '+rain+', Nacht '+dark);
+      // Not only at the lights and the barrier: it may happen wherever the hero stands.
+      for(const what of ['talk','drink','TOILET'])if(!seen.has('vergessen nach '+what))wrong.push('Uhr nie vergessen nach '+what);
+      if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
+      return wrong.slice(0,5);
+    }),[]);
+    // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[];
+      for(let seed=1;seed<=12;seed++){
+        story.restart(seed);let s;
+        for(let i=0;i<700;i++){s=story.advance(400);if(s.blocked)wrong.push(seed+' '+s.now);if(s.told.at(-1)==='END')break}
+      }
+      return [...new Set(wrong)];
+    }),[]);
+    // A kilometre is a kilometre: the stones stand evenly, whatever happens in between.
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[];
+      for(let seed=1;seed<=20;seed++){
+        story.restart(seed);let s,packed=0;
+        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.misfit)wrong.push([seed,'im Schnee: '+s.misfit]);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
+        if(packed)wrong.push([seed,'Hintergrund zu eng',packed]);
+        const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
+        // Behind the finish there is no landscape any more.
+        for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
+        if(far.length!==9||far.some(d=>d<740*.7||d>740*1.3))wrong.push([seed,...far.map(Math.round)]);
+      }
+      return wrong;
+    }),[]);
+    // Running without the watch leaves pink dots.
+    assert.deepEqual(await page.evaluate(()=>{
+      const dots=()=>document.querySelector('#story .missed').getAttribute('d').split('a').length>8;
+      for(let seed=1;seed<40;seed++){
+        story.restart(seed);let s;
+        for(let i=0;i<900;i++){
+          s=story.advance(300);
+          if(s.told.at(-2)==='GAP')return dots();
+          if(s.told.at(-1)==='END')break;
+        }
+      }
+      return 'keine Lücke';
+    }),true);
+    // The M rests, gets up, runs over into the strip, and a new one grows. Then whole rounds, without leaving anything behind.
+    const opening=await page.evaluate(()=>{
+      const logo=document.querySelector('#about svg'),look=()=>[logo.style.opacity,getComputedStyle(document.querySelector('.story-logo')).display];
+      story.restart(7);const first=look();story.advance(16000);
+      return [first,look(),logo.style.transform];
+    });
+    assert.deepEqual(opening,[['0','block'],['1','none'],'']);
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[],code=Object.keys({...STORY_FIGURES,...STORY_THINGS});
+      // Many more than one round shows.
+      if(code.length<150)wrong.push(code.length+' Motive');
+      // A round takes about four minutes, never six.
+      for(const seed of [5,34]){
+        story.restart(seed);
+        let s,ends=false,most=0,time=0;
+        for(;time<360&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
+        const seen=new Set([...s.met,...s.told]).size;
+        if(!ends||most>70||seen<30||seen>80)wrong.push([seed,time,most,s.told.join(' ')]);
+        if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
+        // Home again: the figure is the letter it came from, and the next round begins with it.
+        for(let i=0;i<100&&s.told.length;i++)s=story.advance(200);
+        const letter=()=>document.querySelector('.story-logo path:nth-of-type(2)').getAttribute('d'),back=letter();
+        story.restart(1);
+        if(s.told.length||back!==letter()||document.querySelector('#about svg').style.opacity!=='0')wrong.push(seed+' nicht zurück im Logo');
+      }
+      return wrong;
+    }),[]);
+    if(!still)await page.click('#story');
+    await resize(size);
+  }
   await page.focus('#startNew');
   await page.keyboard.press('Enter');
   assert(await page.isHidden('#start')&&await page.isVisible('#tools'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'map');
+  // Back to the start page as long as nothing is drawn, with the button in the place of New or with Escape.
+  assert.deepEqual(await page.evaluate(()=>[$('newTrack').hidden,$('home').hidden]),[true,false]);
+  await page.click('#home');
+  assert(await page.isVisible('#start')&&await page.isVisible('#newTrack')&&await page.isHidden('#home')&&await page.isHidden('#tools'));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'startNew');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  assert(await page.isVisible('#start'));
+  // A double click on New leads to the empty map and not back again.
+  await page.dblclick('#newTrack');
+  assert(await page.isHidden('#start')&&await page.isVisible('#home'));
+  await page.focus('#map');
   // Far away a tap or Enter comes closer instead of setting a point somewhere.
   assert.match(await page.textContent('#hint'),/^Tippe auf deine Gegend/);
   allowOsm=true;
@@ -340,13 +500,13 @@ const server=http.createServer((q,r)=>{
   allowOsm=!own;if(own)hosts.delete('tile.openstreetmap.org');
   // A05: the question stands in the page. The safe answer has the focus, Escape means no.
   await page.evaluate(()=>{window.byHand=true;dirty=true});
-  await page.focus('#newTrack');await page.keyboard.press('Enter');
+  await page.focus('#home');await page.keyboard.press('Enter');
   await page.waitForFunction(()=>$('ask').open);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'askNo');
   assert.deepEqual(await checked(),[]);
   await page.keyboard.press('Escape');
   await answered();
-  assert.deepEqual(await page.evaluate(()=>[dirty,document.activeElement.id]),[true,'newTrack']);
+  assert.deepEqual(await page.evaluate(()=>[dirty,document.activeElement.id]),[true,'home']);
   // An answer to a question about a track that has changed meanwhile changes nothing.
   assert.equal(await page.evaluate(async()=>{const q=ask('?','Ja',parts);await new Promise(r=>setTimeout(r));const old=parts;parts=[];$('askYes').click();const a=await q;parts=old;return a}),false);
   await page.evaluate(()=>{delete window.byHand;dirty=false});
@@ -436,7 +596,7 @@ const server=http.createServer((q,r)=>{
   }
   // D5: name, slogan, brand mark and adaptive favicon. Below 366 pixels only the logo fits, screen readers still get the name.
   assert.match(await page.title(),/^MissingMile/);
-  assert.equal(await page.textContent('.brand'),'MissingMileFix your run. Plan the next one.');
+  assert.equal(await page.textContent('.brand'),'MissingMileFix your track. Plan the next one.');
   assert.equal(await page.getAttribute('.brand svg','aria-hidden'),'true');
   assert.match(await page.evaluate(async()=>(await fetch('favicon.svg')).headers.get('content-type')),/^image\/svg\+xml\b/);
   const manifestUrl=await page.getAttribute('link[rel=manifest]','href');
@@ -2032,7 +2192,7 @@ const server=http.createServer((q,r)=>{
     await page.evaluate(()=>{dirty=false;reset([])});
     await hang();
     assert.equal(await page.evaluate(()=>waiting),1);
-    await page.click('#newTrack');await answered();
+    await page.click('#home');await page.click('#startNew');
     await sketch();
     await page.waitForFunction(()=>parts.length===2&&!waiting,null,{timeout:2000});
     await settled();
@@ -2902,6 +3062,59 @@ const server=http.createServer((q,r)=>{
       }
     }
     await page.setViewportSize(was);
+  }
+  // A01: the help page opens from the info dialog beside the track, in German only. It is complete without a script, and the figures say nothing.
+  {
+    const track=await page.evaluate(()=>JSON.stringify(parts));
+    await page.click('#about');
+    assert.deepEqual(await page.evaluate(()=>LANGUAGES.map(l=>{const was=language;language=l;$('aboutDialog').close();$('about').click();const seen=$('helpLink').offsetWidth>0;language=was;return [l,seen]})),[['de',true],['en',false],['fr',false],['it',false]]);
+    await page.evaluate(()=>{$('aboutDialog').close();$('about').click()});
+    const [help]=await Promise.all([page.waitForEvent('popup'),page.click('#helpLink a')]);
+    await help.waitForLoadState();
+    const faults=[];help.on('pageerror',e=>faults.push(e.message));
+    assert.equal(await help.title(),'Hilfe – MissingMile');
+    // First the choice, then one of two ways, and a place to look things up. The address says which one is seen.
+    const views=()=>help.evaluate(()=>[...document.querySelectorAll('.view')].filter(e=>e.offsetWidth).map(e=>e.id));
+    assert.deepEqual(await views(),['anfang']);
+    await help.click('.choice .repair');assert.deepEqual(await views(),['reparieren']);
+    await help.click('.cards a[href="#luecke"]');assert.deepEqual(await views(),['reparieren']);
+    await help.goBack();await help.goBack();assert.deepEqual(await views(),['anfang']);
+    await help.click('.choice .plan');assert.deepEqual(await views(),['planen']);
+    await help.click('#planen .other a[href="#nachschlagen"]');assert.deepEqual(await views(),['nachschlagen']);
+    for(const width of [320,375,900])for(const view of ['anfang','reparieren','planen','nachschlagen']){
+      await help.setViewportSize({width,height:800});
+      await help.evaluate(view=>location.hash=view,view);
+      assert.deepEqual(await views(),[view]);
+      assert.deepEqual(await help.evaluate(()=>{
+        const bad=[],box=e=>e.getBoundingClientRect();
+        // Text needs room, and no scene is wider than the page.
+        for(const e of document.querySelectorAll('.lead,li'))if(e.offsetWidth&&box(e).width<200)bad.push('schmal: '+e.textContent.slice(0,30));
+        if(document.documentElement.scrollWidth>innerWidth)bad.push('Breite');
+        for(const a of document.querySelectorAll('a[href^="#"]'))if(!document.querySelector(a.getAttribute('href')))bad.push('Ziel '+a.getAttribute('href'));
+        for(const e of document.querySelectorAll('.top a,.choice a,.cards a,nav a,.more a,.other a,summary'))if(e.offsetWidth&&box(e).height<44)bad.push('klein: '+e.textContent);
+        for(const svg of document.querySelectorAll('[data-items]')){
+          if(svg.getAttribute('aria-hidden')!=='true')bad.push('hörbar');
+          if(svg.querySelectorAll('g[transform]').length<svg.dataset.items.split(' ').length||/NaN|undefined/.test(svg.innerHTML))bad.push('Figur '+svg.dataset.items);
+        }
+        return bad;
+      }),[],'Hilfe '+width+' '+view);
+      if(width===375){
+        // The policy of the page forbids foreign scripts, so axe comes in as an expression.
+        await help.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')+';0');
+        assert.deepEqual(await help.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[],view);
+      }
+    }
+    // The first figure stands still for people who asked for that, and moves for others.
+    const drawing=()=>help.evaluate(()=>document.querySelector('.choice [data-items]').innerHTML);
+    await help.evaluate(()=>{location.hash='anfang';scrollTo(0,0)});
+    await help.emulateMedia({reducedMotion:'reduce'});await help.waitForTimeout(150);
+    const still=await drawing();await help.waitForTimeout(300);assert.equal(await drawing(),still);
+    await help.emulateMedia({reducedMotion:'no-preference'});
+    await help.waitForFunction(was=>document.querySelector('.choice [data-items]').innerHTML!==was,still);
+    assert.deepEqual(faults,[]);
+    await help.close();
+    await page.click('#aboutDialog button');
+    assert.equal(await page.evaluate(()=>JSON.stringify(parts)),track);
   }
   // A12: legal notice and privacy open beside the track, name every service, and are usable on every screen.
   for(const name of ['Impressum','Datenschutz']){

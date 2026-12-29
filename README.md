@@ -1,6 +1,6 @@
 # MissingMile
 
-*Fix your run. Plan the next one.*
+*Fix your track. Plan the next one.*
 
 **Uhr zu spät gestartet oder vergessen zu stoppen? MissingMile repariert die Aufzeichnung. Und die nächste Runde planst du mit wenigen Klicks.** Fehlende Stücke zeichnest du auf der Karte nach, die Linie folgt dabei den Wegen. Was zu viel ist, schneidest du ab. Ohne Konto, ohne Werbung, und deine Datei bleibt auf deinem Gerät.
 

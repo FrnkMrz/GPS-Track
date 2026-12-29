@@ -31,6 +31,7 @@ const ITALIAN={
   'MissingMile ist ein privates Projekt von':'MissingMile è un progetto privato di',
   '. Wünsche, Ideen und Fehler gern per E-Mail an':'. Desideri, idee ed errori sono benvenuti via e-mail a',
   'Neu':'Nuovo',
+  'Zurück':'Indietro',
   'Datei öffnen':'Apri file',
   'Was möchtest du tun?':'Che cosa vuoi fare?',
   'Öffne deine Aufzeichnung. Ergänze, was fehlt, und kürze, was zu viel ist.':'Apri la tua registrazione. Aggiungi ciò che manca e taglia ciò che è di troppo.',
@@ -420,5 +421,8 @@ const ITALIAN={
   'Höhen berechnet':'Quote calcolate',
   'Höhen teilweise berechnet':'Quote in parte calcolate',
   'in Fuß über dem Meer, unten Meilen':'in piedi sul livello del mare, miglia in basso',
-  'in Metern über dem Meer, unten Kilometer':'in metri sul livello del mare, chilometri in basso'
+  'in Metern über dem Meer, unten Kilometer':'in metri sul livello del mare, chilometri in basso',
+  // The story in the header.
+  'Geschichte anhalten':'Ferma la storia',
+  'Geschichte weitererzählen':'Continua la storia'
 };

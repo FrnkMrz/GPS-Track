@@ -9,7 +9,7 @@ Die [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE) dieses Reposito
 Folgende Marken- und Gestaltungsbestandteile sind **ausdrücklich von der Open-Source-Lizenz ausgenommen** (gemäß AGPL-3.0, Abschnitt 7 Buchstabe e):
 
 - der Name **MissingMile**
-- die Marken-Unterzeilen **„Fix your run. Plan the next one.“** und **„Forgot to hit Start/Stop?“**
+- die Marken-Unterzeilen **„Fix your track. Plan the next one.“** und **„Forgot to hit Start/Stop?“**
 - das **Wegpunkt-Logo** in allen Varianten und Dateiformaten (Bildmarke/Signet, Wortmarke, Kombinationslogos, Favicons `prototype/favicon.svg`, `prototype/favicon-32.png`, `prototype/apple-touch-icon.png` sowie das Inline-SVG-Signet in `prototype/index.html`)
 
 ## Was nicht erlaubt ist
@@ -36,4 +36,4 @@ Anfragen zur Nutzung von Name oder Logo bitte an: [info@missingmile.de](mailto:i
 
 *The German text above is authoritative.*
 
-The [GNU AGPL v3.0](LICENSE) applies **only to the source code** of this repository. Pursuant to Section 7(e) of the AGPL-3.0, the name **MissingMile**, its taglines (*"Fix your run. Plan the next one."*, *"Forgot to hit Start/Stop?"*), and all **Wegpunkt logo assets** (brand mark, wordmark, favicons, app icons, and inline header SVG) are **Copyright © 2026 Frank März — All Rights Reserved** and are not licensed under the AGPL-3.0. Forks, modified versions, or third-party hosted instances must remove and replace the MissingMile name and logo. Factual references and links to the upstream project remain permitted.
+The [GNU AGPL v3.0](LICENSE) applies **only to the source code** of this repository. Pursuant to Section 7(e) of the AGPL-3.0, the name **MissingMile**, its taglines (*"Fix your track. Plan the next one."*, *"Forgot to hit Start/Stop?"*), and all **Wegpunkt logo assets** (brand mark, wordmark, favicons, app icons, and inline header SVG) are **Copyright © 2026 Frank März — All Rights Reserved** and are not licensed under the AGPL-3.0. Forks, modified versions, or third-party hosted instances must remove and replace the MissingMile name and logo. Factual references and links to the upstream project remain permitted.

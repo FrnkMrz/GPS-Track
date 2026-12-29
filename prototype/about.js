@@ -70,6 +70,8 @@ function drawAboutTrack(){
   $('about').onclick=e=>{
     text.classList.toggle('quiet',e.detail>0);
     for(const name of ['impressum','datenschutz'])dialog.querySelector('a[href^='+name+']').href=name+'/'+(language==='de'?'':'#'+language);
+    // The help page is written in German only so far.
+    $('helpLink').hidden=language!=='de';
     dialog.classList.toggle('mended',calm);
     dialog.showModal();
     text.scrollTop=0;

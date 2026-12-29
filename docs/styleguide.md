@@ -14,7 +14,7 @@ Verbindliche Referenz für alle Oberflächenänderungen in MissingMile – gesch
 ## 2. Marke und Logo (`D5`)
 
 - **Name:** `MissingMile` (ein Wort, Binnenmajuskel `M`).
-- **Unterzeile:** `Fix your run. Plan the next one.` im Header (die Frage auf der Einstiegskarte ist übersetzt: „Vergessen, Start oder Stopp zu drücken?“, englisch `Forgot to hit Start/Stop?`) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
+- **Unterzeile:** `Fix your track. Plan the next one.` im Header (die Frage auf der Einstiegskarte ist übersetzt: „Vergessen, Start oder Stopp zu drücken?“, englisch `Forgot to hit Start/Stop?`) – im HTML immer mit `lang="en"` auszeichnen, damit deutsche Screenreader die englische Zeile richtig aussprechen.
 - **Bildmarke („Wegpunkt“):** Ein abgerundetes `M` / `Mi` (`viewBox="0 0 100 100"`, `stroke-width="14.5"`, `stroke-linecap="round"`, `stroke-linejoin="round"`), dessen fehlender rechter Scheitelpunkt durch einen freistehenden kreisrunden Punkt ersetzt ist – Sinnbild für die fehlende Strecke und den gesetzten Wegpunkt.
 
 ### Varianten und Dateien
@@ -43,6 +43,8 @@ Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzer
 - Reiner Schmuck: `aria-hidden="true"`, nichts Wichtiges steht nur im Bild.
 - Was jemand hält oder trägt, bewegt sich mit Hand oder Kopf. Bei „Bewegung reduzieren“ steht alles still.
 - Vorhanden: `forgot`, `desk`, `watch`, `cheer`, `sprint`, `think`, `draw`, `heights`, `load`, `read`, `sleep`, `flat`, `won`, `jog`, `run`, `lunge`.
+
+Im Kopf der Startseite erzählen sie eine Geschichte (`story.js`). Was in welchem Abschnitt vorkommen darf, steht dort in `BEFORE`, `RUN` und `AFTER`. Die Farben tragen Namen (`COLOURS`), damit es Nacht werden kann. Neue Szenen nur dort eintragen, wohin sie passen, und Zusammengehöriges als eine Folge.
 
 ### Außenwirkung
 

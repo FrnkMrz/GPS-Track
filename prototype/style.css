@@ -9,7 +9,7 @@ header{position:sticky;top:0;height:72px;gap:12px;padding:0 24px;background:whit
 .brand svg{width:36px;height:36px}
 .slogan{display:block;font-size:12px;font-weight:500;letter-spacing:0;color:#5a6170}
 h1{margin:0;font:inherit;letter-spacing:inherit}
-#newTrack{margin-left:auto}
+#newTrack,#home{margin-left:auto}
 button{background:white;color:inherit;font-size:14px;font-family:inherit;font-weight:600;gap:8px;cursor:pointer;border:none;justify-content:center;min-height:44px;min-width:44px;border-radius:11px;padding:0 15px;white-space:nowrap}
 button:hover:enabled{box-shadow:inset 0 0 0 99px #5a617026}
 button:disabled{opacity:.33;cursor:default}
@@ -382,4 +382,14 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .about-head h2{font-size:22px}
 .about-text{padding-top:10px}
 #aboutDialog .actions{padding:8px 18px 10px}
+}
+/* A01: the silent story between name and buttons, only with room for it and before anything is drawn. */
+#story,.story-logo{display:none}
+@media(min-width:1000px) and (min-height:521px){
+.starting #story{display:block;flex:1;min-width:0;height:71px;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.starting #story:focus-visible{-webkit-mask:none;mask:none;outline-offset:-4px}
+#story svg{display:block;width:100%;height:71px;stroke:none}
+#story text{stroke:none}
+.starting .story-logo{display:block;position:absolute;left:0;top:0;width:100%;height:71px;pointer-events:none}
+.starting #about svg{transform-origin:50% 100%}
 }
