@@ -1235,6 +1235,8 @@ const server=http.createServer((q,r)=>{
     }
     // Every reason has its own text, and the drawing stays.
     const root=inside=>'<gpx version="1.1" xmlns="'+NS+'">'+inside+'</gpx>';
+    const tooManyFit=fit([[0,{0:['enum',4]}],...Array.from({length:20001},(_,i)=>point([49.55+i*0.000001,11.35],Date.UTC(2026,11,26)+i*1000))]);
+    const tooManyGeoJson=JSON.stringify({type:'LineString',coordinates:Array.from({length:20001},(_,i)=>[11.35+i*0.000001,49.55])});
     for(const [xml,text] of [
       [root('<wpt lat="1" lon="1"/>'),/nur Wegpunkte/],[root('<rte><rtept lat="1" lon="1"/></rte>'),/nur eine geplante Route/],
       ['<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"/>',/keine Strecke/],['<kml xmlns="http://www.opengis.net/kml/2.2"/>',/KML-Datei enthält keine Linie/],
@@ -1247,6 +1249,7 @@ const server=http.createServer((q,r)=>{
       ['<kml xmlns="http://www.opengis.net/kml/2.2">'+'<Placemark><LineString><coordinates>1,2 3,4</coordinates></LineString></Placemark>'.repeat(2)+'</kml>',/mehrere Strecken/],
       ['<!DOCTYPE kml [<!ENTITY a "b">]><kml/>',/lässt sich nicht öffnen/],
       [Buffer.alloc(5000001,32),/zu groß/],['kein XML',/beschädigt/],[root(''),/lässt sich nicht öffnen/],
+      [tooManyFit,/höchstens 20\.000/],[tooManyGeoJson,/20\.001 Punkte/],
       [root('<trk><trkseg>'+'<trkpt lat="1" lon="1"/>'.repeat(20001)+'</trkseg></trk>'),/20\.001 Punkte/]
     ]){
       await page.evaluate(()=>{$('hint').textContent=''});
