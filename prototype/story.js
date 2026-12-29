@@ -723,7 +723,12 @@ const story=(()=>{
       now={stop:f,x:told.at(-2)==='GAP'?X:free(X+70),ms:3100,during(t){if(t>1700&&fig!==FIGS.press)become(FIGS.press)}};
       return;
     }
-    if(what==='talk'){const x=free(X+70);now={stop:f,x,ms:3600};person(x+34,'listen',{left:true});return}
+    // Room for two: whoever stops for a chat does not stand inside somebody else, not even behind the way.
+    if(what==='talk'){
+      let x=free(X+70,80);
+      for(let i=0,q;i<8&&(q=things.find(o=>stays(o)&&o.x>x-24&&o.x<x+84));i++)x=free(q.x+75,80);
+      now={stop:f,x,ms:3600};person(x+34,'listen',{left:true});return;
+    }
     // Behind the curtain only the head can be seen.
     if(what==='shower'){const x=free(X+80,70);put(x,STORY_THINGS.curtain,{front:true,cabin:true});end=Math.max(end,x+80);now={stop:f,x,ms:5200};return}
     // First sit down on the table, then swing the legs up and lie down. Afterwards the same way back.
