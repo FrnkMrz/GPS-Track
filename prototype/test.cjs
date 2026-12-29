@@ -369,6 +369,7 @@ const server=http.createServer((q,r)=>{
           if(what==='slice')check(all[i-1]==='PIZZA','Pizza ohne Bude');
           if(what==='kebab')check(all[i-1]==='DONER','Döner ohne Bude');
           if(what==='cone')check(all[i-1]==='GELATO'&&all.includes('SUN'),'Eis ohne Sonne oder Bude');
+          if(what==='LAUNDRY')check(['house','kiss'].includes(all[i-1]),'Waschmaschine nicht daheim');
           if(what==='haunted')check(all.slice(go,i).includes('NIGHT'),'Gespenst am hellen Tag');
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
@@ -408,7 +409,7 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO','LAUNDRY',...notice])if(!seen.has(what))wrong.push('nie: '+what);
       // Every weather gets its turn, and so do morning and evening.
       if(Math.min(rain,snow,shine)<60||dark<90)wrong.push(['Wetter',rain,snow,shine,dark].join(' '));
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
