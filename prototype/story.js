@@ -392,10 +392,12 @@ const story=(()=>{
   let run=0,seconds=0,lost=false,repaired=false,shownWatch='';
   function count(dt){
     if(told.at(-1)==='draw'&&part==='after'&&now?.t>2000)repaired=true;
-    if(record||lost){run+=speed*dt/1000/KILOMETRE;seconds+=dt/1000*(units==='mi'?580:360)/LAP}
+    if(record||lost){run+=speed*dt/1000/KILOMETRE;seconds+=dt/1000*360/LAP}
   }
   function showWatch(){
-    const [value,time_]=repaired?[10,units==='mi'?5800:3600]:[run,seconds],two=n=>String(Math.floor(n)).padStart(2,'0');
+    const [value,taken]=repaired?[10,3600]:[run,seconds],two=n=>String(Math.floor(n)).padStart(2,'0');
+    // The stones count miles where miles are shown, so it is ten of them then. The time follows the unit, also when it is changed on the way.
+    const time_=taken*(units==='mi'?1.61:1);
     const h=Math.floor(time_/3600),text=[value.toLocaleString(language,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+units,(h?h+':'+two(time_/60%60):Math.floor(time_/60))+':'+two(time_%60),running&&!record&&!lost].join('|');
     if(text===shownWatch)return;
     shownWatch=text;
