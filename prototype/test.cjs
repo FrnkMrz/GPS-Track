@@ -383,7 +383,7 @@ const server=http.createServer((q,r)=>{
           if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
-        check(all.lastIndexOf('shower')>stop,'nicht geduscht');
+        check(all.filter(what=>what==='shower').length===1&&at('shower')>stop&&(!all.includes('house')||at('shower')<at('house')-1),'nicht im Ziel geduscht');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
         check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','SNOW','WET','SUN','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
@@ -443,7 +443,8 @@ const server=http.createServer((q,r)=>{
           }else if(line??=s,++after>12){
             // Behind the finish there is neither landscape nor anybody from the way.
             check(!s.land,'Landschaft im Ziel');check(!s.strangers,'von der Strecke im Ziel');
-            if(after>60)break;
+            check(!s.beside,'Dusche beim Haus');
+            if(s.told.at(-1)==='END')break;
           }
         }
         check(most<=8,'allein '+Math.round(most)+' s');
