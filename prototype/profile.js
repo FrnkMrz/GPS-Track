@@ -51,6 +51,19 @@ function stonePlaces(parts,unit,distance){
   while(out.length&&done-out.length*unit<=unit*.02)out.pop();
   return out;
 }
+// A stone at every kilometre or mile. Only where they would cover each other some are left out, zoomed in they are all there.
+// The handles keep clear of them.
+let placedStones=[],placedFor=null;
+function shownStones(){
+  if(placedFor?.parts!==parts||placedFor.units!==units){
+    // Measured like the length shown and the profile, or stone 100 would lie 100 m beside it.
+    placedStones=stonePlaces(parts,perUnit(),map.distance.bind(map));
+    placedFor={parts,units};
+  }
+  if(!placedStones.length)return [];
+  const pixel=40075017*Math.cos(placedStones[0][0]*Math.PI/180)/2**(map.getZoom()+8),step=[1,2,5,10,20,50].find(s=>s*perUnit()/pixel>=28)||100;
+  return placedStones.map((point,i)=>({point,number:i+1})).filter(s=>s.number%step===0);
+}
 // In a scope of its own: names like draw belong to app.js.
 if(typeof document!=='undefined')(()=>{
   const spot=L.layerGroup().addTo(map),stones=L.layerGroup().addTo(map);
@@ -178,20 +191,10 @@ if(typeof document!=='undefined')(()=>{
   matchMedia('(max-width:720px)').addEventListener('change',()=>{if(isOpen())render()});
   // The map gets lower or higher whenever the profile does.
   new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
-  // A stone at every kilometre or mile, also without the profile. Only where they would cover each other some are left out, zoomed in they are all there.
-  let placed=[],placedFor=null;
+  // Also without the profile.
   function showStones(){
-    if(placedFor?.parts!==parts||placedFor.units!==units){
-      // Measured like the length shown and the profile, or stone 100 would lie 100 m beside it.
-      placed=stonePlaces(parts,perUnit(),map.distance.bind(map));
-      placedFor={parts,units};
-    }
     stones.clearLayers();
-    if(!placed.length)return;
-    const pixel=40075017*Math.cos(placed[0][0]*Math.PI/180)/2**(map.getZoom()+8),step=[1,2,5,10,20,50].find(s=>s*perUnit()/pixel>=28)||100;
-    placed.forEach((point,i)=>{
-      if((i+1)%step===0)L.marker(point,{interactive:false,keyboard:false,zIndexOffset:-200,icon:L.divIcon({className:'milestone',html:String(i+1),iconSize:[24,24]})}).addTo(stones);
-    });
+    for(const {point,number} of shownStones())L.marker(point,{interactive:false,keyboard:false,zIndexOffset:-200,icon:L.divIcon({className:'milestone',html:String(number),iconSize:[24,24]})}).addTo(stones);
   }
   map.on('zoomend',showStones);
   // Every change of the track arrives here.
