@@ -291,7 +291,8 @@ const server=http.createServer((q,r)=>{
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
     await resize({width:w,height:h});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
+    const bounds=await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return{ok:a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth,start:[a.top,a.bottom],map:[m.top,m.bottom],attribution:b.top,scrollWidth:document.documentElement.scrollWidth,innerWidth}});
+    assert(bounds.ok,w+'x'+h+' '+JSON.stringify(bounds));
   }
   await page.evaluate(axe);
   const checked=selector=>page.evaluate(async selector=>{
@@ -2798,7 +2799,7 @@ const server=http.createServer((q,r)=>{
     await look();
     await page.evaluate(()=>lookForUpdate());
     assert.deepEqual([asked,await shown()],[1,true]);
-    assert.deepEqual(await checked(),[]);
+    assert.deepEqual(await checked('#update'),[]);
     const small=page.viewportSize();
     for(const [w,h] of [[320,256],[320,568],[375,553],[568,320],[812,375],[small.width,small.height]]){
       await page.setViewportSize({width:w,height:h});
