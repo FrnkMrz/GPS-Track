@@ -40,7 +40,7 @@ function drawAboutTrack(){
     sign(start,'#1d6b4f','M-4-5.5 6 0-4 5.5Z'),sign(end,'#b3261e','M-4.5-4.5H4.5V4.5H-4.5Z'),
     // Warming up beside the start.
     stickFigure('lunge',middle+(wide?58:50),start-1.5,{left:true,size:size*.85}),
-    stand('forgot',-1,0,0,true),stand('desk',-1,1),first,then,stand('bike',-1,3),
+    stand('forgot',-1,0,0,true),stand('desk',-1,1),first,then,stand('sprint',-1,3),
     // Nobody runs while planning.
     stand('think',1,0),stand('draw',1,1,0,true),stand('heights',1,2),stand('load',1,3,0,true),
     stand('read',-1,4),stand('sleep',1,4),

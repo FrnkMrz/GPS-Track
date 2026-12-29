@@ -1,7 +1,7 @@
 // Stick figures in the style of the logo: dark round strokes, and a head like the dot in the logo. Used wherever MissingMile may smile (docs/styleguide.md).
 // Every figure stands with its feet at 0,0, looks to the right and is about 42 units high.
 // A pose names head, shoulder, hip, twice elbow and hand, twice knee and foot. The figure moves from one pose to the next, once around in `time` milliseconds.
-// `extra` is what belongs to it: b, x, l, r, a lines, f filled, w with a white face. data-at follows that joint, data-pulse fades, data-spin turns, data-tail and data-bob bounce.
+// `extra` is what belongs to it: b, x, l, r, a lines, f filled, w with a white face. data-at follows that joint, data-pulse fades, data-tail and data-bob bounce.
 const FIGURES={
   forgot:{time:1100,extra:'<g data-at="4"><circle class="w" cx="1" r="4"/><path class="x" stroke-width="1.3" d="M1-2.200V0"/></g><path class="r" data-pulse="0" d="M20-46v-7M20-42h0M26-44v-7M26-40h0"/>',poses:[
     '4,-38 2,-30 0,-16 9,-23 11,-32 -5,-24 -2,-18 7,-10 4,-1 -3,-8 -11,-5','5.5,-36 2,-29 0,-14 9,-22 11,-30 -5,-24 -2,-18 3,-7 1,0 1,-7 -6,-7','4,-38 2,-30 0,-16 9,-23 11,-33 -5,-24 -2,-18 -3,-8 -11,-5 7,-10 4,-1','5.5,-36 2,-29 0,-14 9,-23 11,-30 -5,-24 -2,-18 3,-8 -5,-8 3,-7 1,0']},
@@ -9,8 +9,8 @@ const FIGURES={
     '-3,-33 -5,-25 -7,-11 1,-19 7,-18 0,-17 7,-16 4,-11 4,0 3,-10 2,0','-3,-33 -5,-25 -7,-11 1,-19 7,-20 0,-17 7,-14 4,-11 4,0 3,-10 2,0']},
   watch:{time:900,extra:'<circle class="w" data-at="4" cx="1" cy="-1" r="3.4"/>',poses:['1,-36 0,-29 0,-15 6,-22 3,-29 -7,-22 -2,-17 -2,-8 -4,0 2,-8 4,0','2,-35 0,-29 0,-15 6,-22 3,-30 -7,-22 -2,-17 -2,-8 -4,0 3,-9 5,-2']},
   cheer:{time:650,extra:'<path class="a" d="M-6-1H6"/>',poses:['0,-41 0,-33 0,-20 -6,-37 -10,-43 6,-37 10,-43 -7,-14 -5,-6 7,-14 5,-6','0,-34 0,-26 0,-12 -7,-22 -11,-28 7,-22 11,-28 -6,-7 -4,0 6,-7 4,0']},
-  bike:{time:900,extra:[-14,15].map(x=>`<circle class="x" stroke-width="2.6" cx="${x}" cy="-7.5" r="7.5"/><path class="x" stroke-width="1.1" data-spin="${x},-7.5,7.5" d="M-7 0H7M0-7V7"/>`).join('')+'<path class="x" stroke-width="2.6" d="M-14-7.500-5-19H9L15-7.500M-5-19 1-7.500H-14M1-7.500 9-19 11-26M-8-21H-2"/><path class="l" data-pulse="0" d="M15-32l3-3M17-27h4M12-34v-4"/>',poses:[
-    '3,-44 1,-36 -5,-22 6,-28 11,-26 5,-29 11,-25 4.5,-17.8 5,-7.5 2.5,-17.8 -3,-7.5','3,-44 1,-36 -5,-22 6,-28 11,-26 5,-29 11,-25 2.5,-15.8 1,-3.5 2.5,-19.8 1,-11.5','3,-44 1,-36 -5,-22 6,-28 11,-26 5,-29 11,-25 2.5,-17.8 -3,-7.5 4.5,-17.8 5,-7.5','3,-44 1,-36 -5,-22 6,-28 11,-26 5,-29 11,-25 2.5,-19.8 1,-11.5 2.5,-15.8 1,-3.5']},
+  sprint:{time:420,extra:'<path class="a" d="M-16-28h-11M-21-21h-12M-24-9h-9"/>',poses:[
+    '12,-34 8,-27 0,-15 15,-19 21,-24 -2,-26 -8,-19 12,-15 15,-5 -9,-10 -18,-14','12,-32 8,-25 0,-13 8,-17 14,-17 3,-18 6,-13 5,-7 -1,0 5,-10 -7,-11','12,-34 8,-27 0,-15 -2,-26 -8,-19 15,-19 21,-24 -9,-10 -18,-14 12,-15 15,-5','12,-32 8,-25 0,-13 3,-18 6,-13 8,-17 14,-17 5,-10 -7,-11 5,-7 -1,0']},
   think:{time:2200,extra:'<path class="x" d="M-17-11H9M-15-11V0M7-11V0M-15-11V-24M-17-24h4"/><circle class="w" stroke-width="1.5" cx="5" cy="-39" r="1.3"/><circle class="w" stroke-width="1.6" cx="9" cy="-42" r="2"/><rect class="w" x="7" y="-59" width="25" height="15" rx="6.5"/><path class="r" data-pulse="0" d="M12-49q3-6 7-3t7-3"/>',poses:[
     '-3,-35 -5,-27 -7,-13 2,-18 0,-29 -1,-18 5,-14 4,-13 4,0 6,-13 8,0','-1.8,-34.2 -5,-27 -7,-13 2,-18 0,-29 -1,-18 5,-14 4,-13 4,0 6,-13 8,0','-3,-35 -5,-27 -7,-13 2,-18 0,-29 -1,-18 5,-14 4,-13 4,0 6,-13 8,0','-4,-35.8 -5,-27 -7,-13 2,-18 0,-29 -1,-18 5,-14 4,-13 4,0 6,-13 8,0']},
   // The dog has fetched the lead already and waits.
@@ -55,7 +55,7 @@ function stickFigure(name,x,y,{left=false,size=1}={}){
     e.removeAttribute('class');
   }
   const marked=key=>[...figure.querySelectorAll('[data-'+key+']')].map(e=>[e,...e.dataset[key].split(',').map(Number)]);
-  const at=marked('at'),pulse=marked('pulse'),spin=marked('spin'),tail=marked('tail'),bob=marked('bob'),wag=marked('wag');
+  const at=marked('at'),pulse=marked('pulse'),tail=marked('tail'),bob=marked('bob'),wag=marked('wag');
   const place=t=>{
     const n=keys.length,q=t%time/time*n,i=Math.floor(q),part=q-i,s=n>2?part:(1-Math.cos(part*Math.PI))/2;
     const joints=keys[i].map((p,k)=>p.map((v,d)=>+(v+(keys[(i+1)%n][k][d]-v)*s).toFixed(2))),[h,sh,hip,e1,h1,e2,h2,k1,f1,k2,f2]=joints;
@@ -66,12 +66,11 @@ function stickFigure(name,x,y,{left=false,size=1}={}){
   figure.move=t=>{
     place(t);
     for(const [e,start] of pulse){const q=(t/1500-start+1)%1;e.style.opacity=q<.5?1-q*1.4:.15}
-    for(const [e,cx,cy,r] of spin)e.setAttribute('transform',`translate(${cx} ${cy}) rotate(${(t*2.2/r%360).toFixed(1)})`);
     for(const [e] of tail)e.setAttribute('transform',`rotate(${(9*Math.sin(4*Math.PI*t/time)).toFixed(1)} -4 -1.5)`);
     for(const [e] of bob)e.setAttribute('transform',`translate(0 ${(-Math.abs(Math.sin(t/420))*1.3).toFixed(2)})`);
     for(const [e,cx,cy] of wag)e.setAttribute('transform',`translate(${cx} ${cy}) rotate(${(18*Math.sin(t/90)).toFixed(1)})`);
   };
   place(0);
-  for(const [e,cx,cy] of [...spin,...wag])e.setAttribute('transform',`translate(${cx} ${cy})`);
+  for(const [e,cx,cy] of wag)e.setAttribute('transform',`translate(${cx} ${cy})`);
   return figure;
 }

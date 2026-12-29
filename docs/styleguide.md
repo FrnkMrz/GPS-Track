@@ -42,7 +42,7 @@ Stilmittel für MissingMile, im Infodialog und später in Hilfe und Doku (Nutzer
 - Sie erzählen etwas zur Sache und verdecken nie Text oder Bedienung. Im Zeichenbereich der Karte kommen sie nicht vor.
 - Reiner Schmuck: `aria-hidden="true"`, nichts Wichtiges steht nur im Bild.
 - Was jemand hält oder trägt, bewegt sich mit Hand oder Kopf. Bei „Bewegung reduzieren“ steht alles still.
-- Vorhanden: `forgot`, `desk`, `watch`, `cheer`, `bike`, `think`, `draw`, `heights`, `load`, `read`, `sleep`, `flat`, `won`, `jog`, `run`, `lunge`.
+- Vorhanden: `forgot`, `desk`, `watch`, `cheer`, `sprint`, `think`, `draw`, `heights`, `load`, `read`, `sleep`, `flat`, `won`, `jog`, `run`, `lunge`.
 
 ### Außenwirkung
 
