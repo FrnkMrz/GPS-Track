@@ -312,7 +312,7 @@ const story=(()=>{
     ROCK:x=>{put(x+10,STORY_THINGS.rock,{back:true});person(x-1,'climber',{back:true});return 130}
   };
   const sight=x=>{
-    const name=night?met.includes('GHOSTS')?fitting('dark',RUN.dark):'GHOSTS':fitting('sights',RUN.sights);
+    const name=night?met.includes('GHOSTS')||halting()?fitting('dark',RUN.dark):'GHOSTS':fitting('sights',RUN.sights);
     met.push(name);
     if(SIGHTS[name])return SIGHTS[name](x);
     const html=STORY_THINGS[name];
@@ -330,7 +330,13 @@ const story=(()=>{
   // Nothing comes twice on the same run, least of all the big scenes. Only small things may, when there is nothing else left.
   const BIG=new Set(['family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','demo','wedding','beer','fair','works','broken','team','chase','race','band','crowd','ufo','castle','fire','lighthouse','snack','pizza','doner','xmas','snowman','igloo','plough','mulled','playground','rock','superhero','astronaut','banana','tent','kayak','frisbee','wheelie','rainbow','ghost','ghosts']);
   const before_=what=>{what=what.toLowerCase();return [...met,...told,...plan].some(it=>it.toLowerCase()===what)};
-  const fitting=(bag,list)=>{let name,n=0;do name=choose(bag,list,raining&&weather==='mixed'?'rain':weather);while(night&&DAYLIGHT.includes(name)||before_(name)&&(n++<60||BIG.has(name.toLowerCase())));return name};
+  // No more than three wait at the lights or at the barrier. That is why groups do not even set out shortly before, nor anybody else when there are enough.
+  const GROUPS=new Set(['RACE','CHASE','TEAM','FAMILY','BIKETOUR','PELOTON','BIKEFAMILY','DEMO','PENGUINS','GHOSTS','KAYAK']),HALTING=['LIGHT','RED','CROSSING','BARRIER'];
+  const onTheMove=o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.gone&&(o.act||Math.abs(o.v)>3);
+  const halting=()=>red||HALTING.includes(plan[0])&&(now?.pass??0)-X<900||HALTING.includes(plan[1]);
+  const moves=name=>GROUPS.has(name)||name in PACE||name in DRIVE||name in ROAM&&!['plane','hotAir'].includes(name)||/^(RUNNER|JOGGER|BACKWARDS|SKATER|SKATEBOARD|SCOOTER|SUPERHERO|BANANA|CYCLIST|WHEELIE|SLED|PLOUGH|SNOWMOBILE|GROOMER|POLAR|GHOST)$/.test(name);
+  const tooMany=name=>halting()&&(GROUPS.has(name)||moves(name)&&things.filter(onTheMove).length>1);
+  const fitting=(bag,list)=>{let name,n=0;do name=choose(bag,list,raining&&weather==='mixed'?'rain':weather);while(tooMany(name)||night&&DAYLIGHT.includes(name)||before_(name)&&(n++<60||BIG.has(name.toLowerCase())));return name};
   const somebody=x=>{const name=fitting('people '+part,{before:BEFORE,run:RUN,after:AFTER}[part].people);met.push(name);if(ONES[name])ONES[name](x);else person(x,name,{v:PACE[name]||0,left:FACING.includes(name)})};
   // Height above the ground, the slope and the size: a hill has straight sides, a bridge is an arch, and now and then the way leads into the distance and back.
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -401,13 +407,18 @@ const story=(()=>{
   function setArm(thing,open){const e=thing.g.querySelector('[data-arm]'),[x,y]=e.dataset.arm.split(',');e.setAttribute('transform',`translate(${x} ${y}) rotate(${(-78*open).toFixed(1)})`)}
   // While it is red everybody waits, from both sides, one behind the other.
   let red=null;
-  const lights=()=>{makeRoom(190);const x=place('light',34),light=things.at(-1);setLight(light,['red']);zebra=place('zebra',76,{back:true,street:[-38,38]});red={left:x-24,right:zebra+46};return [x-24,light]};
+  const lights=()=>{end+=110;makeRoom(190);const x=place('light',34),light=things.at(-1);setLight(light,['red']);zebra=place('zebra',76,{back:true,street:[-38,38]});red={left:x-24,right:zebra+46};return [x-24,light]};
   const turnGreen=(light,t)=>{setLight(light,t<2300?['red']:t<2900?['red','amber']:['green']);if(t>=2900)red=null};
   function wait(dt){
     for(const it of things)it.held=false;
+    if(red){
+      // Whoever comes fourth does not come at all.
+      const near=things.filter(o=>onTheMove(o)&&(o.act||o.v>0?o.x<red.left+20:o.x>red.right-34)).map(o=>[o,o.act||o.v>0?red.left-o.x:o.x-red.right]).sort((a,b)=>a[1]-b[1]);
+      for(const [it] of near.slice(3))it.gone=true;
+    }
     if(red)for(const side of [1,-1]){
       let line=side>0?red.left-14:red.right;
-      for(const it of things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&(o.act?9:o.v)*side>3&&(o.x-line)*side<34).sort((a,b)=>(b.x-a.x)*side)){
+      for(const it of things.filter(o=>onTheMove(o)&&(o.act?9:o.v)*side>3&&(o.x-line)*side<34).sort((a,b)=>(b.x-a.x)*side)){
         const half=(it.long||(!it.f?70:ON_FOOT.includes(it.f.name)?30:52))/2,spot=line-side*half;
         it.held=(it.x-spot)*side>=-1;line=spot-side*(half+4);
       }
@@ -421,7 +432,7 @@ const story=(()=>{
   // A level crossing: the barrier is down, the train comes and goes, the barrier opens.
   let gate=null,train=null;
   const barrier=()=>{
-    makeRoom(220);const x=place('crossing',64,{street:[-20,62]});red={left:x-30,right:x+74};
+    end+=110;makeRoom(220);const x=place('crossing',64,{street:[-20,62]});red={left:x-30,right:x+74};
     gate=things.at(-1);train=put(x+40,STORY_THINGS.train,{up:0,hold:true,back:true});setArm(gate,0);
     // Whatever comes next stands well behind the barrier.
     end+=70;
@@ -504,12 +515,10 @@ const story=(()=>{
   let lonely=0;
   const company=o=>!o.land&&!o.sky&&!o.grove&&!o.flat&&Math.abs(o.v)<40;
   function fill(dt){
-    // Enough are waiting already.
-    if(red&&things.filter(o=>o.held||Math.abs(o.v)>3&&!o.sky&&!o.land&&!o.air).length>3)return;
     if((lonely-=dt)>0||!running||!marks.length||X<marks[0]+KILOMETRE*.55||told.at(-1)==='urgent'||told.includes('FINISH'))return;
-    const limit=Math.min(Math.max(end,now?.pass||0)-(plan[0]==='urgent'?260:90),X+ahead()+60);
+    const limit=Math.min(Math.max(end,now?.pass||0)-(plan[0]==='urgent'?260:HALTING.includes(plan[0])?250:90),X+ahead()+60);
     for(let x=X+170;x<limit;x+=30){
-      if(Math.abs(x+30-nearest(x))<100||things.some(o=>company(o)&&Math.abs(o.x-x-30)<(o.stone?75:o.wide?330:210)||o.street&&Math.abs(o.x-x-30)<190)||hills.some(h=>!h.far&&x+90>h.x&&x-30<h.x+h.length))continue;
+      if(red&&x+30>red.left-170&&x+30<red.right+60||Math.abs(x+30-nearest(x))<100||things.some(o=>company(o)&&Math.abs(o.x-x-30)<(o.stone?75:o.wide?330:210)||o.street&&Math.abs(o.x-x-30)<190)||hills.some(h=>!h.far&&x+90>h.x&&x-30<h.x+h.length))continue;
       const before=things.length;
       if(limit-x>240&&random()<.68)sight(x+20);else somebody(x+20);
       // Whoever only rushes past is no company for long.
@@ -849,7 +858,7 @@ const story=(()=>{
 
   // ---- Playing ----
   let playing=!calm,frame=0,before=0,seen=false;
-  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,watch:watch.textContent,run,seconds,paused:watch.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
+  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],waiting:things.filter(o=>o.held).length,stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,watch:watch.textContent,run,seconds,paused:watch.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
   const loop=at=>{
     const dt=Math.min(50,at-before);
     before=at;

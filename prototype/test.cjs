@@ -432,6 +432,7 @@ const server=http.createServer((q,r)=>{
           if(s.red)red++;
           check(!s.moving,'geht bei Rot');
           check(!s.stuck,'Flugzeug wartet');
+          check(s.waiting<4,'Stau: '+s.waiting);
           check(!s.umbrellas||s.wet,'Schirm ohne Regen');
           // The watch counts what is recorded and stands still as long as it is stopped.
           if(s.paused){if(held)check(s.watch===held,'Uhr läuft trotz Stopp');held=s.watch}else held=null;
