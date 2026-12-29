@@ -2933,14 +2933,14 @@ const server=http.createServer((q,r)=>{
         if(cards.length!==1||document.scripts.length||document.documentElement.scrollWidth>innerWidth)bad.push('Seite');
         for(const card of cards){
           const legs=[...card.querySelectorAll('.leg')];
-          if(legs.length!==card.querySelectorAll('h2').length||!legs[0].querySelector('.go')||!legs.at(-1).querySelector('.halt'))bad.push('Strecke');
+          if(legs.length!==card.querySelectorAll('.leg > h2,.leg > h3').length||!legs[0].querySelector('.go')||!legs.at(-1).querySelector('.halt'))bad.push('Strecke');
           const texts=[],walk=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
           while(walk.nextNode())if(walk.currentNode.data.trim()){const r=document.createRange();r.selectNodeContents(walk.currentNode);texts.push(...r.getClientRects())}
           for(const svg of card.querySelectorAll('svg')){
             if(svg.getAttribute('aria-hidden')!=='true'||getComputedStyle(svg).pointerEvents!=='none')bad.push('hörbar oder im Weg');
             for(const part of svg.querySelectorAll('path,circle')){
               const a=part.getBoundingClientRect();
-              if(a.left<0||a.right>innerWidth||texts.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom-3&&b.top+3<a.bottom))bad.push(svg.closest('.leg').querySelector('h2').textContent);
+            if(a.left<0||a.right>innerWidth||texts.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom-3&&b.top+3<a.bottom))bad.push(svg.closest('.leg').querySelector('h2,h3').textContent);
             }
           }
         }
