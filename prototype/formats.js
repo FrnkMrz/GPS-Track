@@ -5,6 +5,8 @@ const SPORTS={1:'running',2:'cycling',11:'walking',17:'hiking',Running:'running'
 const isNumber=v=>typeof v==='number'&&Number.isFinite(v);
 // lines: the parts of one track, each a list of points {lat, lon, time, height, temperature, pulse, steps, power}.
 function toGpx({name='',sport,lines,lost}){
+  const count=lines.reduce((n,line)=>n+line.length,0);
+  if(count>MAX_POINTS)throw new FileProblem(say`Der Track hat ${count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);
   lines=lines.filter(l=>l.length);
   if(lines.flat().length<2)throw new FileProblem(say`Diese Datei enthält keine Strecke.`);
   const POINT='http://www.garmin.com/xmlschemas/TrackPointExtension/v1',POWER='http://www.garmin.com/xmlschemas/PowerExtension/v1';
@@ -42,7 +44,7 @@ const several=()=>new FileProblem(say`Diese Datei enthält mehrere Strecken. Öf
 function openFit(buffer){
   let fit;
   try{fit=readFit(new Uint8Array(buffer))}
-  catch{throw new FileProblem(say`Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.`)}
+  catch(e){if(e instanceof FitPointLimitError)throw new FileProblem(say`Der Track hat ${e.count.toLocaleString(language)} Punkte. Möglich sind höchstens 20.000.`);throw new FileProblem(say`Die FIT-Datei ist beschädigt oder unvollständig. Deine Strecke bleibt unverändert.`)}
   // Joined files are separate tracks. A line from one to the next was never recorded.
   if(fit.tracks>1)throw several();
   const lines=[];

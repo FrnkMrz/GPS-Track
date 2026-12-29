@@ -178,6 +178,9 @@ assert.deepEqual(plain(fillTimes([0, 100, 200, 300, 400], [0, null, null, null, 
   assert.deepEqual(plain(own.points.map(p => [p.pulse, p.temperature, p.power, +p.lat.toFixed(6), +p.lon.toFixed(6)])), [[null, -5, null, -33.5, -70.25], [140, 12, null, -33.5, -70.25]]);
   const course = readFit(new Uint8Array(fit([[0, {0: ['enum', 6]}], [31, {5: ['string', 'Runde']}], [20, {253: ['uint32', 77], 0: ['sint32', 1], 1: ['sint32', 1]}]])));
   assert.deepEqual([course.course, course.name, course.points[0].time], [true, 'Runde', null]);
+  const manyPoints = count => fit([[0, {0: ['enum', 4]}], ...Array.from({length: count}, (_, i) => point([49.55 + i * 0.000001, 11.35], t + i * 1000))]);
+  assert.equal(readFit(new Uint8Array(manyPoints(20000))).points.length, 20000, 'genau 20.000 Punkte bleiben zulässig');
+  assert.throws(() => readFit(new Uint8Array(manyPoints(20001))), e => e.name === 'FitPointLimitError');
   // Every cut and every changed byte is noticed, and nothing runs for ever.
   for (let n = 1; n < file.length; n++) assert.throws(() => readFit(new Uint8Array(file.subarray(0, n))), undefined, 'gekürzt auf ' + n);
   for (let n = 0; n < file.length; n++) {const bad = new Uint8Array(file); bad[n] ^= 0x15; assert.throws(() => readFit(bad), undefined, 'Byte ' + n)}
