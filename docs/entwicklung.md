@@ -32,7 +32,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `about.js` | Infodialog mit den beiden Pfaden (A01) |
 | `figures.js` | Strichmännchen, still und bewegt, auch für spätere Seiten ([Styleguide](styleguide.md#strichmännchen)) |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
-| `texts-en.js` | Englische Texte. `check.cjs` meldet fehlende und überflüssige |
+| `texts-en.js`, `texts-fr.js`, `texts-it.js` | Englische, französische und italienische Texte. `check.cjs` meldet fehlende und überflüssige |
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
 | `vendor/`, `fonts/` | Leaflet und Kartenschriften |
 | `basemap/qr.js` | QR-Code zeichnen mit `qrcode-generator` (MIT). In den Tests liest `jsqr` (Apache 2.0) ihn zurück |
@@ -96,7 +96,7 @@ Nur erfundene Testtracks einchecken, keine echten Läufe. Alle Regeln stehen in 
 
 ## Neuer Dienst oder neue Adresse
 
-Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der Sicherheitsregel (`Content-Security-Policy`) stehen. Kommt ein Dienst dazu, dort ergänzen und in `prototype/datenschutz/index.html` auf Deutsch und Englisch beschreiben, mit neuem Stand. Ein Test vergleicht beides.
+Die Seite darf nur die Adressen erreichen, die in `prototype/index.html` in der Sicherheitsregel (`Content-Security-Policy`) stehen. Kommt ein Dienst dazu, dort ergänzen und in `prototype/datenschutz/index.html` in allen vier Sprachen beschreiben, mit neuem Stand. Ein Test vergleicht beides.
 
 ## Webseite veröffentlichen
 

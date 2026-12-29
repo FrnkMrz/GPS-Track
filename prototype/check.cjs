@@ -411,10 +411,10 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
   assert.ok(page.includes('app.js') && page.includes('direction.js'));
   new vm.Script(page.map(read).join('\n;\n'), {filename: 'alle Skripte der Seite'});
 }
-// A15: every text has an English form with the same values, and none is left over. The fixed page is compared in the browser as well.
+// A15: every text has an English, French and Italian form with the same values, and none is left over. The fixed page is compared in the browser as well.
 {
-  const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
-  const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
+  const vmContext = {Intl, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
+  const texts = {Englisch: ['texts-en.js', 'ENGLISH'], Französisch: ['texts-fr.js', 'FRENCH'], Italienisch: ['texts-it.js', 'ITALIAN']}, used = new Set();
   assert.doesNotMatch(read('aerial.js'), /say`/, 'aerial.js nennt nur Quellen im Wortlaut der Anbieter');
   for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
@@ -426,19 +426,24 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
       assert.doesNotMatch(rest, /'[^']*(?:[äöüß„]|\b(?:der|die|das|nicht|Punkt|Strecke|Datei)\b)[^']*'/, file + ': ' + line.trim());
     }
   }
-  for (const text of used) assert.ok(english[text], 'Englisch fehlt: ' + text);
   const holes = t => (t.match(/\{\d?\}/g) || []).length;
-  for (const [german, text] of Object.entries(english)) {
-    assert.ok(used.has(german) || html.includes(german), 'Text wird nicht mehr gebraucht: ' + german);
-    assert.equal(holes(text), holes(german), german);
-    assert.doesNotMatch(text.replace('offene Daten Österreichs', ''), /[äöüß„]/, german);
+  for (const [name, [file, constant]] of Object.entries(texts)) {
+    const all = vm.runInNewContext(read(file) + '\n' + constant, {});
+    for (const text of used) assert.ok(all[text], name + ' fehlt: ' + text);
+    for (const [german, text] of Object.entries(all)) {
+      assert.ok(used.has(german) || html.includes(german), 'Text wird nicht mehr gebraucht: ' + german);
+      assert.equal(holes(text), holes(german), name + ': ' + german);
+      assert.doesNotMatch(text.replace('offene Daten Österreichs', ''), /[äöüß„]/, name + ': ' + german);
+    }
   }
-  const {browserView, view} = vm.runInNewContext(read('texts-en.js').replace('const ENGLISH', 'ENGLISH') + read('language.js') + `
+  const {browserView, view} = vm.runInNewContext(read('texts-en.js') + read('texts-fr.js') + read('texts-it.js') + read('language.js') + `
 ({browserView, view: (l, u) => {language = l; units = u; return [km(10000), far(1609.344), near(30), near(4), near(151), height(100), pace(300000, 1000), say\`Von \${1} bis \${2}, \${'{}'}.\`, say\`Neu\`]}})`, vmContext);
-  for (const [tag, ...expected] of [['de-DE', 'de', 'km'], ['de', 'de', 'km'], ['de-US', 'de', 'mi'], ['en-US', 'en', 'mi'], ['en-GB', 'en', 'mi'], ['en-AU', 'en', 'km'], ['fr-FR', 'en', 'km'], ['sv', 'en', 'km'], ['', 'en', 'km'], ['??', 'en', 'km']])
+  for (const [tag, ...expected] of [['de-DE', 'de', 'km'], ['de', 'de', 'km'], ['de-US', 'de', 'mi'], ['en-US', 'en', 'mi'], ['en-GB', 'en', 'mi'], ['en-AU', 'en', 'km'], ['fr-FR', 'fr', 'km'], ['fr-CH', 'fr', 'km'], ['de-CH', 'de', 'km'], ['it-CH', 'it', 'km'], ['it-IT', 'it', 'km'], ['fr-CA', 'fr', 'km'], ['es-ES', 'en', 'km'], ['sv', 'en', 'km'], ['', 'en', 'km'], ['??', 'en', 'km']])
     assert.deepEqual(plain(Object.values(browserView(tag))), expected, tag);
   assert.deepEqual(plain(view('de', 'km')), ['10,00', '1,61 km', '30 m', '4 m', '151 m', '100 m', '300000 min/km', 'Von 1 bis 2, {}.', 'Neu']);
   assert.deepEqual(plain(view('en', 'mi')), ['6.21', '1.00 mi', '100 ft', '13 ft', '500 ft', '328 ft', '482803.2 min/mi', 'From 1 to 2, {}.', 'New']);
+  assert.deepEqual(plain(view('fr', 'km')), ['10,00', '1,61 km', '30 m', '4 m', '151 m', '100 m', '300000 min/km', 'De 1 à 2, {}.', 'Nouveau']);
+  assert.deepEqual(plain(view('it', 'km')), ['10,00', '1,61 km', '30 m', '4 m', '151 m', '100 m', '300000 min/km', 'Da 1 a 2, {}.', 'Nuovo']);
 }
 console.log('Zeiten und Höhen geprüft');
 const network = () => vm.runInNewContext(read('routing.js') + read('lay.js') + '\n({layLine, besideLine, toPoint, snap, route, match, ease, distance, addTile, tilesAround, nodes, loaded, edges})');

@@ -120,8 +120,8 @@ code {
 
 /* A15: one language at a time, German first. The flags are plain links, so no script is needed. */
 @supports selector(:has(*)) {
-  body:has(#en:target) #de,
-  body:not(:has(#en:target)) #en {
+  .page:not(:target, #de),
+  body:has(.page:not(#de):target) #de {
     display: none;
   }
 }

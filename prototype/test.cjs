@@ -2826,17 +2826,17 @@ const server=http.createServer((q,r)=>{
     if(name==='Impressum'){
       for(const file of ['LICENSE','TRADEMARKS.md','LICENSES']){
         const href='../dist/'+file+'.txt';
-        assert.equal(await side.locator('a[href="'+href+'"]').count(),2);
+        assert.equal(await side.locator('a[href="'+href+'"]').count(),4);
         const response=await side.request.get(new URL(href,side.url()).href);
         assert.equal(response.status(),200);
         if(file!=='LICENSES')assert.equal(await response.text(),fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
       }
     }
-    if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,3,host);
+    if(name==='Datenschutz')for(const host of (await page.getAttribute('meta[http-equiv]','content')).match(/(?<=https:\/\/)[^ ;]+/g))assert.equal((await side.textContent('main')).split(host).length,5,host);
     assert(await side.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.legal-card')).borderRadius==='0px 0px 12px 12px'));
     // A12: the track runs around every section, in both languages. Figures and signs lie on no text, take no tap, and nobody hears of them. No script is needed.
     const size=side.viewportSize();
-    for(const width of [320,375,900])for(const language of ['de','en']){
+    for(const width of [320,375,900])for(const language of ['de','en','fr','it']){
       await side.setViewportSize({width,height:800});
       // A15: a flag shows its language alone and says so, the page stays at the top.
       await side.locator('.flags:visible [lang='+language+']').click();
@@ -2845,7 +2845,7 @@ const server=http.createServer((q,r)=>{
       assert.deepEqual(await side.evaluate(()=>{
         const bad=[],shown=[...document.querySelectorAll('.page')].find(e=>e.offsetWidth),links=[...shown.querySelectorAll('header a')];
         const [home,on]=shown.querySelectorAll('.board'),here=location.pathname.includes('impressum')?'impressum':'datenschutz',other=here==='impressum'?'datenschutz':'impressum';
-        if(new URL(home.href).pathname!==new URL('..',location.href).pathname||new URL(on.href).pathname!==location.pathname.replace(here,other)||new URL(on.href).hash!==(shown.id==='en'?'#en':''))bad.push('Ziel');
+        if(new URL(home.href).pathname!==new URL('..',location.href).pathname||new URL(on.href).pathname!==location.pathname.replace(here,other)||new URL(on.href).hash!==(shown.id==='de'?'':'#'+shown.id))bad.push('Ziel');
         for(const a of links){
           const b=a.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
           if(b.width<48||b.height<48||b.left<0||b.right>innerWidth||!a.contains(hit))bad.push(a.textContent);
@@ -2885,7 +2885,7 @@ const server=http.createServer((q,r)=>{
     assert.equal(await drawings(),0);
     await side.setViewportSize(size);
     await side.evaluate(axe);
-    for(const language of ['de','en'])for(const colorScheme of ['light','dark']){
+    for(const language of ['de','en','fr','it'])for(const colorScheme of ['light','dark']){
       await side.locator('.flags:visible [lang='+language+']').click();
       await side.emulateMedia({colorScheme});
       assert.deepEqual(await side.evaluate(async()=>(await axe.run()).violations.map(v=>v.id)),[]);
@@ -3278,10 +3278,30 @@ const server=http.createServer((q,r)=>{
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,document.title,$('startNew').textContent.trim(),$('unit').textContent]),['en','MissingMile · Repair a recording, plan a route','Plan a route','mi']);
   assert.deepEqual(await german(),[]);
   // The credit is written anew once the map is there.
+  // French and Italian: nothing stays German, and the words fit where it is tightest.
+  for(const [name,title,units] of [['fr','Oublié d’appuyer sur Start ou Stop\u00a0?','km'],['it','Hai dimenticato di premere Start o Stop?','km']]){
+    await view(name,units);
+    assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,JSON.parse(localStorage.getItem('missingmile-ansicht')).language]),[name,name]);
+    assert((await page.textContent('#start')).includes(title),name);
+    assert.deepEqual(await german(),[],name);
+    assert.deepEqual(await checked(),[],name);
+    for(const [w,h] of [[320,568],[375,667],[768,700]]){
+      await page.setViewportSize({width:w,height:h});
+      for(const drawing of [false,true]){
+        await page.evaluate(drawing=>{if(!drawing)return;$('startNew').click();reset([{line:[[49.55,11.35]]},{line:[[49.55,11.35],[49.556,11.356]],free:true}]);dirty=false;fit();render('',0);$('join').hidden=true;$('cut').hidden=$('replace').hidden=$('move').hidden=false;$('tools').style.letterSpacing='.8px'},drawing);
+        await page.waitForTimeout(100);
+        assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('header button,main button,#hint,.leaflet-control-attribution')].filter(e=>e.offsetWidth).filter(e=>{const b=e.getBoundingClientRect();return b.left<-1||b.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.id||e.className)),[],name+' '+w+' '+drawing);
+        if(drawing)assert.deepEqual(await german(),[],name);
+      }
+      await page.evaluate(()=>{$('tools').style.letterSpacing='';dirty=false});
+      await start(()=>page.reload());
+    }
+    await page.setViewportSize(size);
+  }
   // And back, with the keyboard. A broken entry in the storage does no harm.
   await view('de','km',true);
   assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,$('startNew').textContent.trim(),$('unit').textContent,document.title]),['de','Strecke planen','km','MissingMile · Aufzeichnung reparieren, Strecke planen']);
-  for(const bad of ['{','null','{"language":"fr","units":3}']){
+  for(const bad of ['{','null','{"language":"xx","units":3}']){
     await page.evaluate(bad=>localStorage.setItem('missingmile-ansicht',bad),bad);
     await start(()=>page.reload());
     assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
@@ -3769,7 +3789,7 @@ const server=http.createServer((q,r)=>{
   await page.close();
  };
  // A15: without a choice the page follows the browser.
- for(const [locale,...expected] of [['en-US','en','mi','EN · mi'],['sv-SE','en','km','EN · km'],['de-AT','de','km','DE · km']]){
+ for(const [locale,...expected] of [['en-US','en','mi','EN · mi'],['sv-SE','en','km','EN · km'],['de-AT','de','km','DE · km'],['fr-CH','fr','km','FR · km'],['it-IT','it','km','IT · km']]){
   const guest=await browser.newPage({locale});
   await guest.route(u=>!u.href.startsWith(home),r=>r.abort());
   await guest.goto(home);

@@ -28,10 +28,10 @@ const choice=(name,chosen,label,values)=>'<span class="choice" role="group" aria
 // On a phone the line folds up after a while and leaves its room to the map. The licence of the map stays, one tap brings the rest back.
 let osmCredit=null,folded=false,openSince=Date.now(),lastTouch=0,foldAfter=8000;
 function showCredit(){
-  const control=map.attributionControl,page=language==='de'?'':'#en';
+  const control=map.attributionControl,page=language==='de'?'':'#'+language;
   if(osmCredit)control.removeAttribution(osmCredit);
   osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
-  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a><button type="button" id="fold" aria-label="'+say`Sprache, Einheiten, Impressum und Datenschutz zeigen`+'"></button></span>').addAttribution(osmCredit);
+  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English'],['fr','FR','Français'],['it','IT','Italiano']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a><button type="button" id="fold" aria-label="'+say`Sprache, Einheiten, Impressum und Datenschutz zeigen`+'"></button></span>').addAttribution(osmCredit);
 }
 translatePage();
 showCredit();

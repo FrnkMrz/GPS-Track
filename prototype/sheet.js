@@ -98,7 +98,7 @@ function toPdf(jpeg,width,height,{title,text,language,link=null}){
 }
 // What stands on the page besides the map. times: one per point, or null for a route without times.
 function sheetFacts(track,times){
-  const {along,breaks}=track,open=track.parts.filter(p=>p.gap&&!p.rest).length,total=along.at(-1),locale=language==='de'?'de-DE':units==='mi'?'en-US':'en-GB';
+  const {along,breaks}=track,open=track.parts.filter(p=>p.gap&&!p.rest).length,total=along.at(-1),locale=language!=='en'?language:units==='mi'?'en-US':'en-GB';
   const day=t=>new Intl.DateTimeFormat(locale,{dateStyle:times?'full':'long'}).format(t),time=t=>new Intl.DateTimeFormat(locale,{timeStyle:'short'}).format(t);
   const facts=[[say`Länge`,far(total)]],notes=[];
   let kind,when;
