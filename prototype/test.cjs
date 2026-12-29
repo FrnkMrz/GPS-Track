@@ -129,6 +129,11 @@ const server=http.createServer((q,r)=>{
     allowOsm=before;if(own)hosts.delete('tile.openstreetmap.org');
   };
   await start(()=>page.goto(home));
+  // In a window made wider the empty map would reach beyond OpenFireMap after a moment, and the OSM tiles would rightly step in.
+  const resize=async to=>{
+    await page.setViewportSize(to);
+    await page.evaluate(()=>{map.invalidateSize({debounceMoveend:true});home()});
+  };
   await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>2||(openFireMap&&base===openFireMap.layer&&base.getMaplibreMap().loaded()));
   assert.equal(await page.evaluate(()=>!!openFireMap),own);
   assert.equal(lost>0,mode==='OSM nach Ausfall');
@@ -153,10 +158,34 @@ const server=http.createServer((q,r)=>{
   {
     const size=page.viewportSize();
     for(const [w,h] of [[320,256],[568,320],[375,667],[size.width,size.height]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       if(w===375)await page.locator('#about').press('Enter');else await page.click('#about');
       const look=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),d=box($('aboutDialog')),l=box($('aboutDialog').querySelector('svg')),t=$('aboutText'),b=box($('aboutDialog').querySelector('button'));
         return {open:$('aboutDialog').open,top:l.top,logo:l.width>=48&&l.top>=0&&l.bottom<=box(t).top,button:b.bottom<=innerHeight&&b.height>=44,room:t.clientHeight>=60,wide:d.left>=0&&d.right<=innerWidth&&t.scrollWidth<=t.clientWidth,end:t.scrollTop+t.clientHeight>=t.scrollHeight-1}});
+      // The track lies beside and between the texts, never on them, and the figures neither. Also in English and with large letters, which are wider on other systems.
+      const covered=()=>page.evaluate(()=>{
+        const words=[],walker=document.createTreeWalker($('aboutText'),NodeFilter.SHOW_TEXT);
+        for(let n;n=walker.nextNode();)if(n.data.trim()){const r=document.createRange();r.selectNodeContents(n);words.push(...[...r.getClientRects()].map(b=>[n.data.trim().slice(0,20),b]))}
+        const hits=(l,t,r,b)=>words.filter(([,w])=>l<w.right&&r>w.left&&t<w.bottom-2&&b>w.top+2).map(([t])=>t),out=[],o=$('aboutTrack').getBoundingClientRect();
+        for(const path of $('aboutTrack').querySelectorAll(':scope>path')){
+          const half=path.getAttribute('stroke-width')/2,length=path.getTotalLength();
+          if(!(length>20))out.push('Linie ohne Länge');
+          for(let i=0;i<=length;i+=4){const q=path.getPointAtLength(i);out.push(...hits(o.left+q.x-half,o.top+q.y-half,o.left+q.x+half,o.top+q.y+half))}
+        }
+        for(const g of $('aboutTrack').querySelectorAll('g')){
+          const b=g.getBoundingClientRect();
+          out.push(...hits(b.left,b.top,b.right,b.bottom));
+          if(b.left<o.left||b.right>o.right||b.bottom>o.bottom)out.push('ragt hinaus '+(g.dataset.figure||g.className.baseVal));
+        }
+        return [...new Set(out)];
+      });
+      assert.deepEqual(await covered(),[],w+'x'+h);
+      const spoken=await page.evaluate(()=>{const was=language;language=was==='de'?'en':'de';translatePage();drawAboutTrack();return was});
+      assert.deepEqual(await covered(),[],w+'x'+h+' andere Sprache');
+      await page.evaluate(was=>{language=was;translatePage();for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.setProperty('font-size','30px','important');$('aboutText').style.letterSpacing='1.5px';drawAboutTrack()},spoken);
+      assert.deepEqual(await covered(),[],w+'x'+h+' große Schrift');
+      await page.evaluate(()=>{for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.removeProperty('font-size');$('aboutText').style.letterSpacing='';drawAboutTrack()});
+      assert.equal(await page.getAttribute('#aboutTrack','aria-hidden'),'true');
       const before=await look();
       assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);
       await page.evaluate(()=>{$('aboutText').scrollTop=99999});
@@ -167,12 +196,31 @@ const server=http.createServer((q,r)=>{
       if(w===375)await page.keyboard.press('Escape');else await page.click('#aboutDialog button');
       assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'about']);
     }
+    // The gap is open at first and closes once it is seen. Next time it starts with the gap again. Without motion it is closed at once.
+    {
+      await resize({width:375,height:667});
+      const gap=()=>page.evaluate(()=>['.mending','.first','.then'].map(q=>{const s=getComputedStyle($('aboutTrack').querySelector(q));return q==='.mending'?parseFloat(s.strokeDashoffset)>.5:s.opacity>.5}));
+      for(let i=0;i<2;i++){
+        await page.click('#about');
+        if(!await page.evaluate(()=>calm))assert.deepEqual(await gap(),[true,true,false]);
+        await page.evaluate(()=>document.querySelectorAll('.leg')[1].scrollIntoView({block:'center'}));
+        await page.waitForFunction(()=>getComputedStyle($('aboutTrack').querySelector('.then')).opacity==='1',null,{timeout:8000});
+        assert.deepEqual(await gap(),[false,false,true]);
+        await page.keyboard.press('Escape');
+      }
+      // Whoever warms up stands beside the start and not on the way.
+      assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),blue=[...$('aboutTrack').querySelectorAll('path[stroke="#3a45d6"]')].filter(p=>p.getAttribute('stroke-width')==='5');
+        return x>start.x+start.width&&blue.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
+      // The one who sleeps lies at the very end.
+      assert.equal(await page.evaluate(()=>[...$('aboutTrack').querySelectorAll('[data-figure]')].at(-1).dataset.figure),'lie');
+      await resize(size);
+    }
     assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
     const box=await page.locator('#about').boundingBox();
     assert(box.width>=44&&box.height>=44);
     // The name belongs to it: a click on any part of the brand opens the same dialog, and it stays one stop for the keyboard.
     for(const [w,h] of [[320,568],[375,667],[1280,800]]){
-      await page.setViewportSize({width:w,height:h});
+      await resize({width:w,height:h});
       const spots=await page.evaluate(()=>(innerWidth>365?['.brand svg','.brand h1','.brand .slogan']:['.brand svg']).map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left+b.width/2,b.top+b.height/2]));
       assert.equal(spots.length,w>365?3:1);
       for(const [x,y] of spots){
@@ -184,7 +232,7 @@ const server=http.createServer((q,r)=>{
       // The larger area takes nothing from the button beside it.
       assert(await page.evaluate(()=>[...document.querySelectorAll('header>button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.left+1,b.top+b.height/2))})));
     }
-    await page.setViewportSize(size);
+    await resize(size);
     const logo=await page.locator('#about svg').boundingBox();
     assert(logo&&logo.width>=27&&logo.x>=8,JSON.stringify(logo));
   }
@@ -192,7 +240,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await page.getByText('Prototyp').count(),0);
   // The choice never hides the legal notice, also on a phone held sideways.
   for(const [w,h] of [[812,375],[667,320],[320,568],[320,256],[width,780]]){
-    await page.setViewportSize({width:w,height:h});
+    await resize({width:w,height:h});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert(await page.evaluate(()=>{const a=$('start').getBoundingClientRect(),b=document.querySelector('.leaflet-control-attribution').getBoundingClientRect(),m=$('map').getBoundingClientRect();return a.top>=m.top&&a.bottom<=b.top&&document.documentElement.scrollWidth<=innerWidth}),w+'x'+h);
   }

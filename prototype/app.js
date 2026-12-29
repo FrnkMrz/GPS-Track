@@ -1153,11 +1153,3 @@ credit.addEventListener('click',e=>{
 });
 render();
 startBackground();
-// A01: what MissingMile is for, behind the logo.
-$('about').onclick=()=>{
-  for(const name of ['impressum','datenschutz'])$('aboutDialog').querySelector('a[href^='+name+']').href=name+'/'+(language==='de'?'':'#en');
-  $('aboutDialog').showModal();
-  $('aboutText').scrollTop=0;
-};
-// Safari does not focus a clicked button, so it would not find its way back.
-$('aboutDialog').onclose=()=>$('about').focus();
