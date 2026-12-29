@@ -117,7 +117,7 @@ const story=(()=>{
     // The watch is stopped at the red light. Sometimes nobody thinks of it when it turns green.
     light:[['LIGHT'],['RED','STOP','GREEN','RECORD'],['RED','STOP','GREEN','GAP','forgotStart','RECORD']],
     jump:[['puddle','log'],['bales'],['bales','RUN','log'],['barrier','RUN','log'],['WARNING','trip','limp','blister'],['rain','puddle','freeze'],['WARNING','trip','limp','lace']],
-    place:[['CROSSING'],['BARRIER','STOP','TRAIN','GAP','forgotStart','RECORD'],['BRIDGE'],['BARRIER','STOP','TRAIN','RECORD'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['CROWD'],['bales'],['TUNNEL'],['TUNNEL']],
+    place:[['CROSSING'],['BARRIER','STOP','TRAIN','GAP','forgotStart','RECORD'],['BRIDGE'],['BARRIER','STOP','TRAIN','RECORD'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['CROWD'],['bales'],['WEDDING','photo'],['TUNNEL'],['TUNNEL']],
     // Skiing needs snow.
     far:[['SNOW','SKIER','SNOWMAN','XMAS','FAR'],['FAR'],['SNOW','SNOWMAN','XMAS','FAR','SKIER','freeze']],
     water:[['WATER','drink'],['WATER','cup'],['WATER','banana','drink']],
@@ -165,7 +165,7 @@ const story=(()=>{
     const wheel=2+Math.floor(random()*6),trick=2+(wheel-1+Math.floor(random()*5))%6,joy=pick('joy',['somersault','handstand']);
     // The way winds into the depth once more, somewhere else than in the middle of something.
     const wind=3+Math.floor(random()*6);
-    const late=random()<.35?3+Math.floor(random()*5):-1;
+    const late=random()<.65?3+Math.floor(random()*5):-1;
     return [
       pick('plan',BEFORE.plan),...(random()<.7?['WARDROBE']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,4),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),
@@ -351,6 +351,8 @@ const story=(()=>{
     RUN(){now={pass:X+520,then(){}}},
     BAND(){makeRoom(110,110);spot=end+20;ONES.BAND(spot);end+=80},
     SIGHT(){makeRoom(130,130);end+=sight(end+30)},
+    // The couple stands in front of the church, so that there is a picture to take.
+    WEDDING(){makeRoom(170);spot=end+50;person(spot,'bride');person(spot+30,'groom',{left:true});put(spot+15,STORY_THINGS.heart);put(spot+74,STORY_THINGS.church,{back:true});end+=180},
     XMAS(){makeRoom(90,90);put(end+30,STORY_THINGS.xmas);end+=78},
     SNOWMAN(){put(end+20,STORY_THINGS.snowman);end+=70},
     CROWD(){makeRoom(130,130);ONES.CROWD(end+16);end+=120},
@@ -466,10 +468,10 @@ const story=(()=>{
       return;
     }
     // What stands on the ground comes along with the world. At a place just passed on the way the hero stops beside it.
-    const beside={dance:'BAND',drink:'WATER',banana:told.at(-2)==='WATER'?'WATER':'BAKERY',photo:'FLOWERS',map:'SIGNPOST',sausage:'SNACK',watch:'CHURCH'}[what]===told.at(-2)&&told.length>1;
+    const beside={dance:'BAND',drink:'WATER',banana:told.at(-2)==='WATER'?'WATER':'BAKERY',photo:told.at(-2)==='WEDDING'?'WEDDING':'FLOWERS',map:'SIGNPOST',sausage:'SNACK',watch:'CHURCH'}[what]===told.at(-2)&&told.length>1;
     // In a hurry: the bush or the tree is close by, with nobody around.
     const hurry=told.at(-2)==='urgent';
-    const x=hurry?free(X+110,125):beside?spot+({dance:58,photo:-29,drink:36,sausage:46,map:24,watch:0,banana:42}[what]):what==='drink'&&told.at(-2)==='banana'||NOTICE.includes(what)&&told.at(-2)==='GAP'?X:!told[1]?X:running?free(f.floor?end:X+70):free(X+(['bed','eat','draw'].includes(what)?70:48),what==='house'?82:62);
+    const x=hurry?free(X+110,125):beside?spot+({dance:58,photo:told.at(-2)==='WEDDING'?-42:-29,drink:36,sausage:46,map:24,watch:0,banana:42}[what]):what==='drink'&&told.at(-2)==='banana'||NOTICE.includes(what)&&told.at(-2)==='GAP'?X:!told[1]?X:running?free(f.floor?end:X+70):free(X+(['bed','eat','draw'].includes(what)?70:48),what==='house'?82:62);
     if(f.floor||beside)end=Math.max(end,x+(hurry?150:70));
     if(what==='behindBush'){put(x,f.air.replace(/<g data-do="follow".*?<\/g>/,''),{front:true});now={stop:{...f,air:''},x,ms:4200};end=Math.max(end,x+150);return}
     now={stop:f,x,slow:what==='bed'?650:0,ms:what==='house'?1500:what==='bed'||what==='eat'?7000:LONG.includes(what)?4200:BEFORE.warm.includes(what)?2600:3000};
