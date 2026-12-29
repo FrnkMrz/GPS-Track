@@ -26,9 +26,9 @@ Stand 28.12.2026. Gehört zu [#9](https://github.com/FrnkMrz/MissingMile/issues/
 | 3 | Nutzer | Bei Cloudflare in den CORS-Regeln des Kartenspeichers `https://missingmile.de` und `https://test.missingmile.de` **ergänzen**. Die bestehenden Adressen bleiben. |
 | 4 | Claude | Pull Request: zweite Umgebung in `wrangler.jsonc`, Kennzeichnung der Testversion, Anleitung und README anpassen |
 | 5 | Claude | Testversion veröffentlichen und prüfen: Karte, Wegen folgen, Ort suchen, Standort, Öffnen, Speichern, Hinweis auf neue Version |
-| 6 | Claude, nach Freigabe | `missingmile.de` veröffentlichen, dieselbe Prüfung. Die alte Adresse läuft weiter. |
-| 7 | Nutzer | Weiterleitungen für `www` und die alte Adresse bei Cloudflare anlegen, genaue Werte liefert Claude |
-| 8 | Nutzer | DNSSEC bei Cloudflare einschalten und den angezeigten DS-Eintrag bei United Domains hinterlegen |
+| 6 | Claude, nach Freigabe | `missingmile.de` veröffentlichen, dieselbe Prüfung. Die alte Adresse läuft weiter. Erledigt am 28.12.2026 mit Version 26.12.4 |
+| 7 | Claude, im Auftrag des Nutzers | Weiterleitungen für `www` und die alte Adresse bei Cloudflare. Erledigt am 28.12.2026, vorerst mit 302. Umstellung auf 301 ab dem 04.01.2027, nach Zustimmung |
+| 8 | entfällt | DNSSEC kostet bei United Domains extra. Der Nutzer verzichtet darauf (28.12.2026) |
 
 Schritt 4 ist unabhängig und kann schon laufen, während die Domain umzieht. Zurück geht es bis Schritt 6 jederzeit, weil die alte Adresse unverändert weiterläuft.
 

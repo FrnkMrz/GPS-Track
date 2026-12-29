@@ -130,3 +130,20 @@ code {
 code {
   font-size: 0.92em;
 }
+
+/* A12: the logo of MissingMile on both pages. favicon.svg brings its own colours for the dark mode. */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.logo img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
