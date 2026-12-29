@@ -23,14 +23,14 @@ function home(){
 const MAX_ZOOM=20;
 const map=L.map('map',{zoomAnimation:!calm,fadeAnimation:!calm,inertia:!calm,zoomControl:false,preferCanvas:true,doubleClickZoom:false,minZoom:5,maxZoom:MAX_ZOOM});
 home();
-// Language and units stand beside the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is filled.
+// Language and units come first in the line, before the legal links: rarely needed, but always at the same place. Both choices are visible, the chosen one is filled.
 const choice=(name,chosen,label,values)=>'<span class="choice" role="group" aria-label="'+label+'">'+values.map(([value,short,long])=>'<button type="button" data-'+name+'="'+value+'" aria-pressed="'+(value===chosen)+'" aria-label="'+short+', '+long+'" title="'+long+'"'+(name==='language'?' lang="'+value+'"':'')+'>'+short+'</button>').join('')+'</span>';
 let osmCredit=null;
 function showCredit(){
   const control=map.attributionControl,page=language==='de'?'':'#en';
   if(osmCredit)control.removeAttribution(osmCredit);
   osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
-  control.setPrefix('<span class="legal"><a href="impressum/'+page+'" target="_blank">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank">'+say`Datenschutz`+'</a> '+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+'</span>').addAttribution(osmCredit);
+  control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank">'+say`Datenschutz`+'</a></span>').addAttribution(osmCredit);
 }
 translatePage();
 showCredit();
