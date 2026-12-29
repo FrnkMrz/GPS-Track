@@ -836,6 +836,11 @@ const server=http.createServer((q,r)=>{
     if(doc.querySelector('parsererror'))throw Error('XML defekt');
     return [...doc.getElementsByTagNameNS('http://www.topografix.com/GPX/1/1','trkpt')].map(p=>({at:[+p.getAttribute('lat'),+p.getAttribute('lon')],tags:[...p.children].map(c=>c.localName).join(),time:[...p.children].find(c=>c.localName==='time')?.textContent,text:p.textContent}));
   },bytes.toString());
+  assert.equal(await page.evaluate(()=>{
+    const doc=new DOMParser().parseFromString('<gpx xmlns="http://www.topografix.com/GPX/1/1"><?probe data?><trk><?inside data?><trkseg/></trk></gpx>','application/xml');
+    clean(doc.documentElement);
+    return doc.createTreeWalker(doc,NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode();
+  }),null,'GPX import cleanup removes processing instructions');
   // A10: a new track is saved as a course, without any time.
   await page.click('#save');
   assert(await page.evaluate(()=>document.querySelector('#saveDialog').matches(':modal')));
