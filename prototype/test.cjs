@@ -390,7 +390,12 @@ const server=http.createServer((q,r)=>{
         for(;time<260&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
         if(!ends||most>70||seen<30||seen>65)wrong.push([seed,time,most,s.told.join(' ')]);
-        if(/NaN|undefined/.test($('story').innerHTML))wrong.push(seed+' NaN');
+        if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
+        // Home again: the figure is the letter it came from, and the next round begins with it.
+        for(let i=0;i<100&&s.told.length;i++)s=story.advance(200);
+        const letter=()=>document.querySelector('.story-logo path:nth-of-type(2)').getAttribute('d'),back=letter();
+        story.restart(1);
+        if(s.told.length||back!==letter()||document.querySelector('#about svg').style.opacity!=='0')wrong.push(seed+' nicht zurück im Logo');
       }
       return wrong;
     }),[]);

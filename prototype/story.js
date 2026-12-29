@@ -297,7 +297,7 @@ const story=(()=>{
       for(const [away,size,name,shift] of [[-78,.88,'jog',250],[-40,1,'jogWoman',420],[42,.94,'jog',90],[80,1.04,'jogWoman',610]])person(X+away,name,{v:62,size,shift,group:true});
       now={rush:FIGS.jog,group:true,x:X,ms:6500};
     },
-    END(){upTo=0;tipOn=0;for(const it of things)it.gone=true;now={end:true}}
+    END(){tipOn=0;for(const it of things)it.gone=true;now={end:true,t:0}}
   };
   function next(){
     if(!plan.length)plan=round();
@@ -330,7 +330,7 @@ const story=(()=>{
     for(const it of things)it.g.remove();
     things=[];hills=[];done=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
-    gait=FIGS.walk;become(gait);from=null;opening=0;arrived=false;snowing=0;snow=0;night=0;
+    gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;night=0;
   }
 
   // ---- The M gets up ----
@@ -338,33 +338,41 @@ const story=(()=>{
   const LETTER=[[[32,25],[51.5,72]],[[32,25],[20,52],[10,77]],[[86,47],[88,62],[90,77]],[[51.5,72],[58,62],[65.5,50]],[[51.5,72],[58,62],[65.5,50]]];
   // First it is only the logo. Then it wakes up, waves, and runs over to its story.
   const WAKE=2600,CHANGE=3600,CHANGED=5400,OFF=6700,PACE_OUT=.135;
-  let opened=OFF+3500;
+  // At the end it waves, runs back the same way and turns into the letter again.
+  const FAREWELL=1500,TURN=350,BACK=1700,REST=250;
+  let opened=OFF+3500,closing=0,closed=9000;
   function drawOpening(){
-    const t=opening,on=t<opened+600;
+    const t=opening,c=closing,on=t<opened+600||c>0;
     prologue.style.display=on?'':'none';
     if(!on){logo.style.opacity=1;logo.style.transform='';return}
     const box=prologue.parentElement.getBoundingClientRect(),l=logo.parentElement.getBoundingClientRect(),place=strip.getBoundingClientRect(),size=logo.clientWidth||36,left=l.left-box.left+(l.width-size)/2,top=l.top-box.top+(l.height-size)/2;
-    const zero=place.top-box.top+60.5*SCALE,home=left+size/2,goal=place.left-box.left+heroX*SCALE,x=Math.min(goal,home+Math.max(0,t-OFF)*PACE_OUT),q=smooth((t-CHANGE)/(CHANGED-CHANGE));
-    opened=OFF+(goal-home)/PACE_OUT;
-    // When the figure has left, a new letter grows in the empty place.
-    const grow=smooth((t-OFF-700)/900);
+    const zero=place.top-box.top+60.5*SCALE,home=left+size/2,goal=place.left-box.left+heroX*SCALE,way=(goal-home)/PACE_OUT,there_=FAREWELL+way;
+    opened=OFF+way;closed=there_+TURN+BACK+REST;
+    // How far the figure is, how much it is one, how much it runs and which way it looks.
+    const x=c?Math.max(home,goal-Math.max(0,c-FAREWELL)*PACE_OUT):Math.min(goal,home+Math.max(0,t-OFF)*PACE_OUT);
+    const q=c?1-smooth((c-there_-TURN)/BACK):smooth((t-CHANGE)/(CHANGED-CHANGE));
+    const go=c?smooth((c-FAREWELL)/300)*(1-smooth((c-there_)/TURN)):smooth((t-OFF)/350);
+    const side=c?1-2*smooth((c-FAREWELL+150)/300)+2*smooth((c-there_)/TURN):1;
+    // When the figure has left, a new letter grows in the empty place. It makes room when the figure comes back.
+    const grow=c?1-smooth((c-there_+900)/700):smooth((t-OFF-700)/900);
     logo.style.opacity=grow?1:0;
     logo.style.transform=grow&&grow<1?`translateY(${(1-grow)*30}px) scaleY(${.1+.9*grow})`:'';
     // Awake: first the dot looks around, then the strokes let go of each other.
-    const wave=poseAt(FIGS.wave,Math.max(0,t-CHANGED)),jog=poseAt(FIGS.jog,Math.max(0,t-OFF)),go=smooth((t-OFF)/350),k=size/100;
+    const wave=poseAt(FIGS.wave,c||Math.max(0,t-CHANGED)),jog=poseAt(FIGS.jog,Math.max(0,c?c-FAREWELL:t-OFF)),k=size/100;
     const now=wave.map((p,i)=>p.map((v,d)=>v+(jog[i][d]-v)*go)),mixed=(a,b)=>a.map((v,d)=>v+(b[d]-v)*q);
-    const there=p=>[x+p[0]*SCALE,zero+p[1]*SCALE],here=p=>[left+p[0]*k,top+p[1]*k];
+    const there=p=>[x+p[0]*side*SCALE,zero+p[1]*SCALE],here=p=>[left+p[0]*k,top+p[1]*k];
     const hop=q>0&&q<1?-Math.sin(q*Math.PI)*7:0;
     letter.setAttribute('d',strokes(LETTER.map((l,i)=>l.map((p,j)=>{const m=mixed(here(p),there(now[LIMBS[i][Math.min(j,LIMBS[i].length-1)]]));return [m[0],m[1]+hop]}))));
     letter.setAttribute('stroke-width',(14.5*k+(3.6*SCALE-14.5*k)*q).toFixed(2));
-    const look=t>WAKE&&t<CHANGE?-Math.abs(Math.sin((t-WAKE)/(CHANGE-WAKE)*Math.PI*2))*3:0,dot=mixed(here([78,23]),there(now[0]));
+    const look=!c&&t>WAKE&&t<CHANGE?-Math.abs(Math.sin((t-WAKE)/(CHANGE-WAKE)*Math.PI*2))*3:0,dot=mixed(here([78,23]),there(now[0]));
     letterDot.setAttribute('cx',dot[0].toFixed(1));letterDot.setAttribute('cy',(dot[1]+look+hop*1.6).toFixed(1));letterDot.setAttribute('r',(11.5*k+(5*SCALE-11.5*k)*q).toFixed(2));
-    // The line runs ahead, below the name and on into the strip.
-    const ahead=x+26*smooth((t-OFF+500)/500),floor=zero+GROUND*SCALE;
-    letter.style.opacity=letterDot.style.opacity=threadDot.style.opacity=t<opened?1:0;
-    thread.setAttribute('d',t>OFF-500?`M${home-14} ${floor}H${ahead.toFixed(1)}`:'M-99 0h0');
-    thread.style.opacity=1-smooth((t-opened)/600);
-    threadDot.setAttribute('cx',t>OFF-500?ahead.toFixed(1):-99);threadDot.setAttribute('cy',floor);
+    // The line runs ahead, below the name and on into the strip. On the way back it follows and is gone in the end.
+    const lead=c?26-40*smooth((c-there_)/TURN):26*smooth((t-OFF+500)/500),end=x+lead,floor=zero+GROUND*SCALE,line=c?c<there_+TURN:t>OFF-500;
+    letter.style.opacity=letterDot.style.opacity=c?1:t<opened?1:0;
+    threadDot.style.opacity=line&&(c||t<opened)?1:0;
+    thread.setAttribute('d',line?`M${home-14} ${floor}H${end.toFixed(1)}`:'M-99 0h0');
+    thread.style.opacity=c?1:1-smooth((t-opened)/600);
+    threadDot.setAttribute('cx',end.toFixed(1));threadDot.setAttribute('cy',floor);
   }
 
   // ---- Time ----
@@ -386,7 +394,15 @@ const story=(()=>{
       if(act.t){own=true;want=speed=0;if(up>.98)act.t+=dt;act.during?.(act.t);if(act.t>act.ms){visible=true;now=null;own=false;gait=pace()}}
       else want=Math.min(want,Math.max(14,(act.x-X)*3.2));
     }else if(act.pass!==undefined){if(X>=act.pass){now=null;act.then()}}
-    else if(act.end){own=true;want=speed=0;if(!up&&tip<=X-heroX-9)return begin()}
+    else if(act.end){
+      own=true;want=speed=0;act.t+=dt;
+      if(!act.t0){act.t0=1;become(FIGS.wave)}
+      // As soon as the stage is empty, the figure goes home into the logo.
+      if(act.t>1300&&Math.abs(tip-X-26/SCALE)<1){
+        closing+=dt;
+        if(closing>=closed)return begin();
+      }
+    }
     else if(act.over){
       own=X-act.x>act.range[0];
       if(X-act.x>act.range[1]){now=null;own=false}else if(own){become(act.over);want=60}
@@ -416,14 +432,14 @@ const story=(()=>{
     // Whoever is slow does not stay in front of a hero who has stopped.
     const stay=now?.stop&&now.t;
     for(const it of things){if(it.drift)it.x+=speed*it.drift*dt/1000;it.x+=(stay&&it.f&&it.v>0&&it.v<40&&Math.abs(it.x-X)<52?it.v+45:it.v)*dt/1000;if(!it.hold||it.gone)it.up=toward(it.up,!it.gone&&it.x<=tip+4?1:0,dt/420)}
-    const goal=tipOn?X+ahead():X-heroX-20;
+    const goal=tipOn?X+ahead():X+26/SCALE;
     tip+=Math.max(-dt*.55,Math.min(dt*.45,goal-tip));
     if(tip>=X||!upTo)up=toward(up,upTo,dt/450);
     if(up<.98&&upTo)figTime=Math.min(figTime,1);
     // The landscape behind. What is far away passes more slowly.
     if(X+width-heroX+90>grove){
       const x=X+width-heroX+90,name=snowing?pick('white',['pine','cottage','mountains','pine']):pick('grove',LANDSCAPE);
-      if(running||x>width)put(x,STORY_THINGS[name],{back:true,land:true,drift:{mountains:.55,cloud:.6,skyline:.45,village:.3,fields:.25}[name]||0});
+        if((running||x>width)&&!now?.end)put(x,STORY_THINGS[name],{back:true,land:true,drift:{mountains:.55,cloud:.6,skyline:.45,village:.3,fields:.25}[name]||0});
       grove=x+150+random()*170;
     }
   }
@@ -453,7 +469,8 @@ const story=(()=>{
       const edge=xs.sort((m,n)=>m-n).map(x=>{const [height,,size]=heightAt(x);return [(x-left).toFixed(1),GROUND-height,1.7*size]});
       return 'M'+edge.map(([x,y,w])=>x+' '+(y-w).toFixed(1)).join('L')+'L'+edge.reverse().map(([x,y,w])=>x+' '+(y+w).toFixed(1)).join('L')+'Z';
     };
-    ground.setAttribute('d',way(left-20,tip)||'M-99 0h0');
+    ground.setAttribute('d',!closing&&way(left-20,tip)||'M-99 0h0');
+    tipDot.style.opacity=closing?0:1;
     tipDot.setAttribute('cx',(tip-left).toFixed(1));tipDot.setAttribute('cy',(GROUND-heightAt(tip)[0]).toFixed(1));
     done=done.filter(r=>r.b>left-30);hills=hills.filter(h=>h.x+h.length>left-60);
     const all=record?[...done,{a:record.a,b:X}]:done;
@@ -463,7 +480,7 @@ const story=(()=>{
     body.setAttribute('d',bodyPath(pose));
     head.setAttribute('cx',pose[0][0].toFixed(1));head.setAttribute('cy',pose[0][1].toFixed(1));
     hero.setAttribute('transform',`translate(${heroX.toFixed(1)} ${(-lift+(1-up)**2*RISE).toFixed(1)}) scale(${heightAt(X)[2].toFixed(3)})`);
-    hero.style.opacity=visible&&opening>=opened?1:0;
+    hero.style.opacity=visible&&opening>=opened&&!closing?1:0;
     effects.style.opacity=mix;
     animate(effects,pose,time);
     // Night: light lines on dark ground, neon clothes and a lamp on the head.
