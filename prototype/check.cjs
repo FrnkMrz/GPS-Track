@@ -5,6 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const html = read('index.html');
+for (const file of ['index.html', 'app.js']) {
+  const source = read(file);
+  for (const match of source.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/g)) {
+    assert.match(match[0], /\brel=["'][^"']*\bnoopener\b[^"']*["']/i, file + ' target=_blank needs rel=noopener');
+    if (/href=["']https?:/i.test(match[0])) assert.match(match[0], /\brel=["'][^"']*\bnoreferrer\b[^"']*["']/i, file + ' external target=_blank needs rel=noreferrer');
+  }
+}
 for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file.replace(/\/$/, '/index.html')).length, file);
 }
