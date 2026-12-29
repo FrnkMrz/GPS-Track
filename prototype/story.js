@@ -157,7 +157,7 @@ const story=(()=>{
     const f=FIGS[name],thing=put(x,'',{f,shift:random()*2000,...more}),inner=piece('g',{transform:`scale(${left?-size:size} ${size})`}),extra=piece('g',{});
     if(more.back&&thing.g.previousSibling)things.findLast(o=>o.back&&!o.land&&o!==thing)?.g.after(thing.g);
     thing.body=line('#20242f',3.6);thing.head=piece('circle',{r:5,fill:'#d6006e'});thing.extra=draw(f.floor+f.air,extra);
-    inner.append(thing.body,thing.head,extra);thing.g.append(inner);
+    thing.inner=inner;inner.append(thing.body,thing.head,extra);thing.g.append(inner);
     return thing;
   };
   // A place where nobody stands, and nobody slow will come along while the hero stays there.
@@ -197,7 +197,7 @@ const story=(()=>{
   const SIGHTS={
     WORKS:x=>{put(x-26,STORY_THINGS.fence);person(x+6,'worker');put(x+58,STORY_THINGS.digger);return 170},
     BROKEN:x=>{put(x+16,STORY_THINGS.tractor);put(x+16,STORY_THINGS.smoke);person(x-28,'farmer');return 120},
-    KAYAK:x=>{put(x+110,STORY_THINGS.stream,{back:true,room:140});person(x+30,'kayak',{v:34,back:true});return 270},
+    KAYAK:x=>{put(x+110,STORY_THINGS.stream,{back:true,room:140});person(x+30,'kayak',{v:34,back:true,shore:[x+8,x+212]});return 270},
     DEMO:x=>{for(let i=0;i<4;i++)person(x+i*27,i===3?'drummer':'protest',{v:-13,left:true});return 150},
     WEDDING:x=>{put(x+4,STORY_THINGS.church,{back:true});person(x+46,'bride');person(x+76,'groom',{left:true});put(x+61,STORY_THINGS.heart);return 150},
     BEER:x=>{put(x+24,STORY_THINGS.chestnut,{back:true});person(x,'toast');put(x+24,STORY_THINGS.beer);person(x+48,'toast',{left:true});return 130},
@@ -444,6 +444,15 @@ const story=(()=>{
     // Whoever is slow does not stay in front of a hero who has stopped.
     const stay=now?.stop&&now.t;
     for(const it of things){if(it.drift)it.x+=speed*it.drift*dt/1000;it.x+=(stay&&it.f&&it.v>0&&it.v<40&&Math.abs(it.x-X)<52?it.v+45:it.v)*dt/1000;if(!it.hold||it.gone)it.up=toward(it.up,!it.gone&&it.x<=tip+4?1:0,dt/420)}
+    // A boat needs water. At the shore it turns round and paddles back.
+    for(const it of things)if(it.shore){
+      const [a,b]=it.shore;
+      it.way??=1;it.face??=1;
+      if(it.x>=b)it.way=-1;else if(it.x<=a)it.way=1;
+      it.x=Math.max(a,Math.min(b,it.x));
+      it.face=toward(it.face,it.way,dt/350);it.v=34*it.face;
+      it.inner.setAttribute('transform',`scale(${(it.face||.01).toFixed(2)} 1)`);
+    }
     const goal=tipOn?X+ahead():X+26/SCALE;
     tip+=Math.max(-dt*.55,Math.min(dt*.45,goal-tip));
     if(tip>=X||!upTo)up=toward(up,upTo,dt/450);
