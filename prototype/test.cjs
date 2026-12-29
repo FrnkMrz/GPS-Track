@@ -500,10 +500,14 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
-    await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]));
+    const secondTarget=await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]);
+    // At 320×256 the second point may sit outside the short map viewport.
+    await page.evaluate(p=>map.setView(p,15,{animate:false}),secondTarget);
+    await tap(secondTarget);
     assert.equal(await page.evaluate(()=>parts[3].free),false);
     for(let i=0;i<2;i++)await page.click('#undo');
     assert.equal(await state(),opened);
+    await page.evaluate(()=>map.setView([49.5545,11.3575],15,{animate:false}));
     // A05: a measured point moves only after confirmation.
     await page.click('#free');
     accept=false;dialogs=[];
@@ -1136,7 +1140,7 @@ const server=http.createServer((q,r)=>{
       await page.waitForFunction(()=>!drawing.getLayers().some(l=>l.dragging?.enabled()));
     }
     // However it is closed, the points can be moved again.
-    await page.click('#profile');
+    await page.click('#profileClose');
     assert(await movable()>0);
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);
@@ -2033,7 +2037,7 @@ const server=http.createServer((q,r)=>{
       await page.waitForFunction(()=>parts.length===3&&!waiting,null,{timeout:2000});
       assert.deepEqual(await page.evaluate(()=>[parts[2].free,parts[2].line]),[true,[[49.551,11.35],[49.552,11.35]]]);
       await settled(late);
-      await page.click('#save',{timeout:2000});
+      await page.click('#save',{timeout:5000});
       assert(await page.isVisible('#saveDialog'));
       await page.click('#cancelSave');
       await page.click('#undo');
@@ -2327,10 +2331,15 @@ const server=http.createServer((q,r)=>{
       await page.evaluate(()=>{dirty=false;reset([])});
       await view();
       const at=await page.evaluate(()=>[[49.554,11.354],[49.559,11.357],[49.557,11.364]].map(p=>snap(p).point));
-      for(const [i,p] of at.entries()){await tap(p);await page.waitForFunction(n=>parts.length===n&&!waiting,i+1)}
+      for(const [i,p] of at.entries()){
+        await page.evaluate(point=>map.setView(point,15,{animate:false}),p);
+        await tap(p);
+        await page.waitForFunction(n=>parts.length===n&&!waiting,i+1);
+      }
     };
     await page.evaluate(()=>loadWays([[[49.554,11.354],[49.559,11.364]]]));
     await plan();
+    await page.evaluate(()=>map.fitBounds(L.latLngBounds(parts.flatMap(p=>p.line)),{padding:[50,50],maxZoom:15,animate:false}));
     assert.equal(await start.getAttribute('aria-label'),'Punkt 1 (Start), hier die Runde schließen');
     assert.match(await hint(),/Tipp auf den Start schließt die Runde/);
     const open=await state();

@@ -223,7 +223,7 @@ main :focus-visible{outline-offset:0;box-shadow:0 0 0 6px white}
 #start>p{grid-column:1/3}
 }
 /* Too small for all of it at once. The page scrolls instead of stacking the controls. */
-@media(max-height:520px) and (max-width:499px){
+@media(max-height:520px) and (max-width:580px){
 body{height:auto}
 header{position:static}
 main{flex:none;height:500px}
