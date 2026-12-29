@@ -493,8 +493,11 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(joined[2].line[0],track.at(-1));
     assert.deepEqual(joined[1].line,track);
     assert.match(await hint(),/lag \d+ m neben dem Weg/);
-    await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[48]));
+    // On the narrowest phone the zoom buttons lie over the next spot.
+    await page.evaluate(()=>map.panBy([80,0],{animate:false}));
+    await tap(await page.evaluate(()=>route(snap([49.554,11.354]),snap([49.559,11.365]))[55]));
     assert.equal(await page.evaluate(()=>parts[3].free),false);
+    await page.evaluate(()=>map.panBy([-80,0],{animate:false}));
     for(let i=0;i<2;i++)await page.click('#undo');
     assert.equal(await state(),opened);
     // A05: a measured point moves only after confirmation.
