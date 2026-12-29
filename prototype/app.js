@@ -223,10 +223,10 @@ function strokes(p){
     to<last&&last>from&&{line:p.line.slice(-2),kind:'free'}
   ].filter(Boolean);
 }
-// Point halfway along a line, and the index of the node before it.
-function middle(line){
+// Point halfway along a line or at another share of its length, and the index of the node before it.
+function middle(line,share=.5){
   const steps=line.slice(1).map((p,i)=>distance(line[i],p));
-  let rest=steps.reduce((a,b)=>a+b,0)/2,i=0;
+  let rest=steps.reduce((a,b)=>a+b,0)*share,i=0;
   while(i<steps.length-1&&rest>steps[i])rest-=steps[i++];
   const f=steps[i]?rest/steps[i]:0,[a,b]=[line[i],line[i+1]];
   return {i,point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
@@ -257,31 +257,61 @@ function keepFocus(){
 }
 // When a point was let go. Its marker is drawn anew then, and Firefox counts the release as a click on the map.
 let letGo=-1000;
-// A handle in the middle of every added part inserts a point there. Recorded parts have none.
+// A05: handles on every added part insert a point there: one in the middle, from a kilometre on at least one every 500 m. Recorded parts have none.
+// In equal pieces. The first one is the one in the middle, it is always shown.
+function handleShares(length){
+  const n=length<1000?2:Math.ceil(length/500-.001),middle=n>>1;
+  return [middle,...Array.from({length:n-1},(_,i)=>i+1).filter(i=>i!==middle)].map(i=>i/n);
+}
 const handles=L.layerGroup().addTo(map);
 function showHandles(){
   const refocus=keepFocus();
   handles.clearLayers();
   if(cutting)return;
-  const draggable=!viewing();
+  const draggable=!viewing(),wanted=[];
+  // A finger is less exact than a mouse.
+  const small=matchMedia('(pointer:coarse)').matches?32:24;
+  const pixel=p=>map.latLngToContainerPoint(p),near=(list,q,room)=>list.some(o=>Math.abs(o.x-q.x)<room&&o.distanceTo(q)<room);
   parts.forEach((p,j)=>{
     if(p.gap&&!p.rest)return showGap(p,j);
     if(!j||p.source||p.gap)return;
     const box=L.latLngBounds(p.line.map(q=>map.latLngToContainerPoint(q)).map(q=>[q.y,q.x]));
     if(Math.hypot(box.getNorth()-box.getSouth(),box.getEast()-box.getWest())<110)return;
-    const marker=L.marker(middle(p.line).point,{
+    const length=lineLength(p.line);
+    handleShares(length).forEach((share,k)=>wanted.push({p,j,share,length,extra:k>0}));
+  });
+  if(!wanted.length)return refocus();
+  // The middle ones first. The others only where there is room, so that they take no taps meant for points and ways beside them.
+  const stones=shownStones().map(s=>pixel(s.point)),points=parts.map(p=>pixel(p.line.at(-1))),placed=[];
+  const meter=map.distance(...[[0,0],[0,100]].map(q=>map.containerPointToLatLng(q)))/100;
+  for(const {p,j,share,length,extra} of wanted.sort((a,b)=>a.extra-b.extra)){
+    // A kilometre stone stays readable: the handle moves on along the line.
+    let at=share,point=middle(p.line,at).point;
+    const clear=q=>Math.min(22,...stones.map(o=>o.distanceTo(pixel(q))));
+    // The nearest free place. Between two stones close together there is none, then the one farthest from both.
+    if(clear(point)<22)for(const step of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+      const other=share+step*8*meter/length,q=middle(p.line,other).point;
+      if(other>0&&other<1&&clear(q)>clear(point)){at=other;point=q}
+      if(clear(point)>=22)break;
+    }
+    const q=pixel(point);
+    if(extra&&(near(placed,q,44)||near(points,q,36)||near(stones,q,22)))continue;
+    placed.push(q);
+    const marker=L.marker(point,{
+      // With the Tab key one handle for each part is enough, a long route would have dozens.
+      keyboard:!extra, zIndexOffset:extra?-100:0,
       draggable, bubblingMouseEvents:false, autoPanOnFocus:false,
       title:say`Punkt zwischen ${j} und ${j+1} einfügen`,
-      // Not larger: it would catch taps on the ways beside it.
-      icon:L.divIcon({className:'handle',iconSize:[40,40]})
+      // Not larger: it would catch taps on the ways beside it. Close together the added ones take only taps on themselves.
+      icon:L.divIcon({className:'handle',iconSize:extra&&500/meter<300?[small,small]:[40,40]})
     }).addTo(handles);
-    onPress(marker,()=>insertAnchor(j));
+    onPress(marker,()=>insertAnchor(j,null,at));
     marker.on('dragend',()=>{
       letGo=performance.now();
       const {lat,lng}=marker.getLatLng();
       insertAnchor(j,[lat,lng]);
     });
-  });
+  }
   refocus();
 }
 function showGap(p,j){
@@ -320,15 +350,15 @@ function closeGap(j,straight=false){
 map.on('zoomend',showHandles);
 map.on('moveend',redrawTrack);
 // Without a new position the line stays exactly as it is.
-function insertAnchor(j,point){
+function insertAnchor(j,point,share){
   const {line,free}=parts[j];
-  return editWithWays(point&&!free?[[line[0],point],[point,line.at(-1)]]:[],()=>insertNow(j,point));
+  return editWithWays(point&&!free?[[line[0],point],[point,line.at(-1)]]:[],()=>insertNow(j,point,share));
 }
-function insertNow(j,point){
+function insertNow(j,point,share){
   const part=parts[j],start=part.line[0],end=part.line.at(-1);
   let first,second;
   if(!point){
-    const m=middle(part.line);
+    const m=middle(part.line,share);
     first=[...part.line.slice(0,m.i+1),m.point];
     second=[m.point,...part.line.slice(m.i+1)];
   }else if(part.free){

@@ -531,8 +531,9 @@ const server=http.createServer((q,r)=>{
   }
   // A05: a handle inserts a point, the button removes it. Neighbouring parts stay as they are.
   const untouched=await page.evaluate(()=>JSON.stringify(parts));
-  assert.equal(await page.locator('.handle').count(),1);
-  await page.locator('.handle').click();
+  // 1.5 to 2 km long: a handle every 500 m at the latest, the one in the middle comes first.
+  assert.deepEqual(await page.evaluate(()=>[Math.ceil(lineLength(parts[1].line)/500),document.querySelectorAll('.handle').length]),[4,3]);
+  await page.locator('.handle').first().click();
   let cut=await page.evaluate(()=>parts);
   assert.equal(cut.length,3);
   assert.deepEqual(cut[1].line.at(-1),cut[2].line[0]);
@@ -742,6 +743,8 @@ const server=http.createServer((q,r)=>{
   await tap([49.556,11.362]);
   assert(await page.evaluate(()=>parts.at(-1).free&&parts.at(-1).line.length===2));
   await page.click('#magnet');
+  // This place lies on the edge of a handle by chance. Here the tap is meant for the way below it.
+  await page.evaluate(()=>handles.clearLayers());
   await tap([49.556267,11.365174]);
   await tap([49.5524,11.36085]);
   assert(await page.evaluate(()=>parts.length===5&&parts[3].free&&!parts[4].free&&parts[4].line.length>15));
@@ -973,6 +976,56 @@ const server=http.createServer((q,r)=>{
       const off=await page.evaluate(()=>{const all=parts,from=[49.55,11.35];parts=[{line:[from]},{line:[from,[50.45,11.35]],free:true}];render();map.setView([50,11.35],14,{animate:false});const out=[];map.eachLayer(l=>{if(l.options.icon?.options.className==='milestone')out.push(Math.abs(map.distance(from,l.getLatLng())-1000*l.options.icon.options.html))});parts=all;render();return [out.length,Math.max(...out)]});
       assert(off[0]===100&&off[1]<2,off.join());
       await page.evaluate(([c,z])=>map.setView(c,z,{animate:false}),view);
+    }
+    // A05: below a kilometre one handle in the middle, from there on at least one every 500 m, in equal pieces.
+    {
+      const view=await page.evaluate(()=>{window.kept05=[parts,past,future,dirty];return [map.getCenter(),map.getZoom()]});
+      // A line of this length to the east, drawn freely, and the handles on it in metres from its start.
+      const handled=(meters,zoom,middle)=>page.evaluate(([meters,zoom,middle])=>{
+        const from=[49.55,11.35],east=m=>[49.55,11.35+m/map.distance(from,[49.55,11.36])*.01];
+        parts=[{line:[from]},{line:[from,east(meters)],free:true}];past=[];future=[];
+        map.setView(east(middle??meters/2),zoom,{animate:false});render();
+        const out=[];
+        handles.eachLayer(l=>{const e=l.getElement(),b=e.getBoundingClientRect();out.push({at:map.distance(from,l.getLatLng()),x:b.left+b.width/2,y:b.top+b.height/2,tab:e.tabIndex})});
+        out.sort((a,b)=>a.at-b.at);
+        const stones=[...document.querySelectorAll('.milestone')].map(e=>{const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]}),far=(a,b)=>Math.hypot(a.x-b[0],a.y-b[1]);
+        return {at:out.map(o=>o.at),count:out.length,widest:Math.max(...[0,...out.map(o=>o.at),meters].map((m,i,all)=>i?m-all[i-1]:0)),tabs:out.filter(o=>o.tab>=0).length,clear:out.every((o,i)=>stones.every(s=>far(o,s)>=(zoom<13?15:21))&&(!i||far(o,[out[i-1].x,out[i-1].y])>=40))};
+      },[meters,zoom,middle]);
+      for(const [meters,count] of [[900,1],[1000,1],[1200,2],[4600,9]]){
+        const got=await handled(meters,17);
+        assert.deepEqual([got.count,got.tabs,got.clear],[count,1,true],meters+' m');
+        // Moved aside for a stone it is a few metres more.
+        assert(got.widest<=530,meters+' m: '+got.widest);
+      }
+      assert(Math.abs((await handled(900,17)).at[0]-450)<2);
+      // Far away only those with room, close up all again. A stone is never covered.
+      for(const zoom of [9,11,12,13,14,15]){
+        const got=await handled(30000,zoom);
+        assert(got.clear&&got.count<=59&&got.tabs===(got.count?1:0),zoom+': '+JSON.stringify(got));
+      }
+      assert.equal((await handled(30000,16)).count,59);
+      // From afar the added ones leave the ways beside them free, close up they are as large as the one in the middle.
+      const sizes=()=>page.evaluate(()=>[...document.querySelectorAll('.handle')].map(e=>e.offsetWidth).filter((w,i,all)=>all.indexOf(w)===i).sort());
+      await handled(4600,14);
+      assert.deepEqual(await sizes(),[await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)?32:24,40]);
+      await handled(4600,17);
+      assert.deepEqual(await sizes(),[40]);
+      // The longest track that can be drawn does not slow anything down.
+      assert.equal((await handled(99900,16)).count,199);
+      assert(await page.evaluate(()=>{const t=performance.now();for(let i=0;i<5;i++)render();return performance.now()-t<2500}));
+      // A tap on the last of several inserts a point there. The way stays as it was, and undo brings it back.
+      const {at}=await handled(1900,16,1425);
+      assert.equal(at.length,3);
+      const before=await state();
+      await page.evaluate(()=>{magnetic=false});
+      const last=page.locator('.handle').nth(await page.evaluate(()=>{const x=[...document.querySelectorAll('.handle')].map(e=>e.getBoundingClientRect().left);return x.indexOf(Math.max(...x))}));
+      const spot=await last.boundingBox();
+      await page.mouse.click(spot.x+spot.width/2,spot.y+spot.height/2);
+      await page.waitForFunction(()=>parts.length===3);
+      assert(await page.evaluate(m=>Math.abs(map.distance(parts[0].line[0],parts[1].line.at(-1))-m)<2&&same(parts[1].line.at(-1),parts[2].line[0]),at[2]));
+      await page.evaluate(()=>undo.click());
+      assert.equal(await state(),before);
+      await page.evaluate(([c,z])=>{[parts,past,future,dirty]=kept05;delete window.kept05;map.setView(c,z,{animate:false});render()},view);
     }
     await page.click('#profile');
     await page.waitForFunction(()=>!$('profileFacts').hidden);
