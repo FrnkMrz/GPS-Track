@@ -158,7 +158,7 @@ const server=http.createServer((q,r)=>{
       if(w===375)await page.locator('#about').press('Enter');else await page.click('#about');
       const look=()=>page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),d=box($('aboutDialog')),l=box($('aboutDialog').querySelector('svg')),t=$('aboutText'),b=box($('aboutDialog').querySelector('button'));
         return {open:$('aboutDialog').open,top:l.top,logo:l.width>=48&&l.top>=0&&l.bottom<=box(t).top,button:b.bottom<=innerHeight&&b.height>=44,room:t.clientHeight>=60,wide:d.left>=0&&d.right<=innerWidth&&t.scrollWidth<=t.clientWidth,end:t.scrollTop+t.clientHeight>=t.scrollHeight-1}});
-      // The track lies beside and between the texts, never on them, and the figures neither. Also in English and with large letters.
+      // The track lies beside and between the texts, never on them, and the figures neither. Also in English and with large letters, which are wider on other systems.
       const covered=()=>page.evaluate(()=>{
         const words=[],walker=document.createTreeWalker($('aboutText'),NodeFilter.SHOW_TEXT);
         for(let n;n=walker.nextNode();)if(n.data.trim()){const r=document.createRange();r.selectNodeContents(n);words.push(...[...r.getClientRects()].map(b=>[n.data.trim().slice(0,20),b]))}
@@ -178,9 +178,9 @@ const server=http.createServer((q,r)=>{
       assert.deepEqual(await covered(),[],w+'x'+h);
       const spoken=await page.evaluate(()=>{const was=language;language=was==='de'?'en':'de';translatePage();drawAboutTrack();return was});
       assert.deepEqual(await covered(),[],w+'x'+h+' andere Sprache');
-      await page.evaluate(was=>{language=was;translatePage();for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.setProperty('font-size','30px','important');drawAboutTrack()},spoken);
+      await page.evaluate(was=>{language=was;translatePage();for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.setProperty('font-size','30px','important');$('aboutText').style.letterSpacing='1.5px';drawAboutTrack()},spoken);
       assert.deepEqual(await covered(),[],w+'x'+h+' große Schrift');
-      await page.evaluate(()=>{for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.removeProperty('font-size');drawAboutTrack()});
+      await page.evaluate(()=>{for(const e of $('aboutText').querySelectorAll('h3,p'))e.style.removeProperty('font-size');$('aboutText').style.letterSpacing='';drawAboutTrack()});
       assert.equal(await page.getAttribute('#aboutTrack','aria-hidden'),'true');
       const before=await look();
       assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);

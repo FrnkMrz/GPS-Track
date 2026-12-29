@@ -326,7 +326,8 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 .about-text{position:relative;overflow-y:auto;padding:18px 26px;--side:56px}
 /* The track runs around the texts, see about.js. Each leaves it one side free, and there is room between them. */
 #aboutTrack{position:absolute;top:0;left:0;width:100%;pointer-events:none}
-.leg{position:relative;margin-bottom:26px;padding-left:var(--side)}
+/* A long address breaks rather than running into the line. */
+.leg{position:relative;margin-bottom:26px;padding-left:var(--side);overflow-wrap:anywhere}
 .leg:nth-of-type(even){padding:0 var(--side) 0 0}
 /* Here people stand on the line. */
 .leg:nth-of-type(-n+2){margin-bottom:76px}
