@@ -19,6 +19,7 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `export.js` | FIT, TCX, KML, KMZ und GeoJSON aus dem fertigen GPX schreiben |
 | `times.js` | Zeiten lesen und verteilen |
 | `elevation.js` | Höhen aus Geländekacheln |
+| `aerial.js`, `aerial.json` | Luftbilddienste je Gebiet, Auswahl nach Kartenmitte und Gebietsgrenzen |
 | `profile.js` | Höhenprofil unter der Karte, Marken je Kilometer oder Meile |
 | `sheet.js` | A4-Blatt zeichnen, als PDF oder Bild ausgeben |
 | `link.js` | Strecke als Text für Link und QR-Code, lesen und schreiben (A21) |

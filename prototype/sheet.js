@@ -135,9 +135,9 @@ async function sheetProfile(track,calculate){
   return profile;
 }
 const blank=(width,height)=>Object.assign(document.createElement('canvas'),{width,height});
-// Map images around the view, toned like on the screen (style.css). Returns null if there is nothing to see: none of them came, or they are all white, as the aerial images beyond Bavaria.
-async function sheetTiles(view,{address,most,finer,referrer,tone:[saturate,brighten,contrast]}){
-  const k=SHEET.scale,z=Math.max(0,Math.min(most,Math.round(Math.log2(view.size/256)+finer))),n=2**z,edge=view.size/n;
+// Map images around the view, toned like on the screen (style.css). Returns null if there is nothing to see: none of them came, or they are all white, as the aerial images beyond their area.
+async function sheetTiles(view,{address,least=0,most,finer,referrer,tone:[saturate,brighten,contrast]}){
+  const k=SHEET.scale,z=Math.max(least,Math.min(most,Math.round(Math.log2(view.size/256)+finer))),n=2**z,edge=view.size/n;
   const left=view.x*view.size-view.width/2,top=view.y*view.size-view.height/2,jobs=[];
   for(let x=Math.floor(left/edge);x*edge<left+view.width;x++)for(let y=Math.max(0,Math.floor(top/edge));y<n&&y*edge<top+view.height;y++){
     jobs.push(new Promise(done=>{
@@ -169,7 +169,13 @@ async function sheetTiles(view,{address,most,finer,referrer,tone:[saturate,brigh
   return {canvas,complete:tiles.length===jobs.length};
 }
 const OSM_TILES={address:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,most:19,finer:.4,referrer:'strict-origin-when-cross-origin',tone:[.55,1.06,.85]};
-const AERIAL_TILES={address:(z,x,y)=>`https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/${z}/${x}/${y}`,most:18,finer:1,referrer:'no-referrer',tone:[.45,1.12,.8]};
+const aerialTiles=area=>({address:(z,x,y)=>aerialTile(area,z,x,y),least:AERIALS[area].least,most:AERIALS[area].most||AERIAL_MOST,finer:1,referrer:'no-referrer',tone:[.45,1.12,.8]});
+// The area in the middle of the way. None if the way is so long that the images would be far too many or show several areas.
+async function sheetArea(view){
+  try{await loadBorders()}catch{return null}
+  const area=areaAt(aerialBorders,...view.center),zoom=Math.log2(view.size/256);
+  return area&&zoom>=Math.max(AERIAL_FROM,(AERIALS[area].least||0)-1)-.5?area:null;
+}
 const freeCanvas=canvas=>{if(canvas)canvas.width=canvas.height=0};
 // The whole page. Throws if there is no map to draw.
 // code: what trackCode in share.js gives, or null. It never costs the map any room: beside the profile, or without one beside the name.
@@ -225,10 +231,12 @@ async function drawSheet({track,times,name,calculate,code=null,aerial=null,ownMa
   const credits=[say`Karte: © OpenStreetMap-Mitwirkende (openstreetmap.org/copyright)`],PROFILE=160;
   let low=H-M+6;
   const rough=sheetView(lines,inner,400,46),within=(a,b)=>a[0][0]>=b[0][0]&&a[0][1]>=b[0][1]&&a[1][0]<=b[1][0]&&a[1][1]<=b[1][1];
+  const area=aerial&&await sheetArea(rough);
+  if(!area)aerial=null;
   // A little more room than the final view, as its height is not known yet.
   const own=ownMap&&openFireMap&&within(sheetView(lines,inner,700,46).bounds,openFireMap.bounds)&&within(rough.bounds,openFireMap.bounds);
   if(own)credits[0]+=', OpenFireMap, © Protomaps';
-  if(aerial)credits.push(say`Luftbild: © Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), CC BY 4.0, Farben verändert`);
+  if(aerial)credits.push(area!=='BY'?say`Luftbild: ${aerialSource(area)}, Farben verändert`:say`Luftbild: © Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), CC BY 4.0, Farben verändert`);
   if(profile?.calculated)credits.push((profile.calculated==='all'?say`Höhen berechnet`:say`Höhen teilweise berechnet`)+': Mapzen Terrain Tiles (Copernicus EU-DEM, © offene Daten Österreichs DGM, USGS SRTM)');
   if(code&&!cells)credits.push(say`Ohne QR-Code: Die Strecke ist dafür zu lang.`);
   const rows=width=>credits.flatMap(t=>wrapText(t,width,s=>measure(s,10))),wideRows=rows(inner).length,small=rows(cells&&profile?beside:inner);
@@ -244,7 +252,7 @@ async function drawSheet({track,times,name,calculate,code=null,aerial=null,ownMa
   const view=sheetView(lines,inner,low-top,46);
   // The map itself.
   const land=aerial?1-aerial.strength/100:1;
-  const photo=aerial&&await sheetTiles(view,AERIAL_TILES);
+  const photo=aerial&&await sheetTiles(view,aerialTiles(area));
   if(aerial&&!photo){freeCanvas(sheet);return drawSheet({track,times,name,calculate,code,ownMap})}
   let ground=null;
   try{if(own)ground=await (await module()).drawOpenFireMap({...view,land,ratio:K})}

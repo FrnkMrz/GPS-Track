@@ -203,6 +203,31 @@ assert.deepEqual(plain(climb([100, 102, 100, 101, 110, 108, 104])), {up: 10, dow
 // What lies between two segments was not walked: two flat ones at different heights have no climb.
 assert.deepEqual(plain(climb([100, 100, 600, 600], new Set([2]))), {up: 0, down: 0});
 assert.deepEqual(plain(climb([100, 110, 600, 590], new Set([2]))), {up: 10, down: 10});
+// A02: the centre of the map finds the right aerial service in every area, also in enclaves and close to a border.
+{
+  const {AERIALS, readBorders, areaAt, aerialTile, aerialSource} = vm.runInNewContext(read('aerial.js') + '\n({AERIALS, readBorders, areaAt, aerialTile, aerialSource})', {});
+  const borders = readBorders(JSON.parse(read('aerial.json'))), found = new Set();
+  for (const [area, lat, lon] of [
+    ['BW', 48.776, 9.183], ['BY', 48.137, 11.575], ['BB', 52.52, 13.405], ['BB', 52.4, 13.06], ['HB', 53.076, 8.807], ['BHV', 53.54, 8.58],
+    ['HH', 53.55, 9.99], ['HE', 50.11, 8.68], ['HE', 51.315, 9.49], ['HE', 50.08, 8.24], ['MV', 53.63, 11.41], ['NI', 52.37, 9.74], ['NW', 51.228, 6.774],
+    ['RP', 49.99, 8.25], ['SL', 49.234, 6.996], ['SN', 51.05, 13.74], ['ST', 52.13, 11.63], ['SH', 54.32, 10.14], ['TH', 50.98, 11.03],
+    ['AUT', 48.208, 16.374], ['AUT', 47.268, 11.393], ['AUT', 47.24, 9.6], ['CHE', 46.948, 7.447], ['CHE', 47.053, 9.44], ['LI', 47.14, 9.52],
+    // Büsingen is German in the middle of Switzerland, Heligoland an island, Jungholz Austrian behind Bavaria.
+    ['BW', 47.697, 8.69], ['SH', 54.181, 7.886], ['AUT', 47.574, 10.447],
+    [null, 49.61, 6.13], [null, 48.857, 2.352], [null, 50.075, 14.437], [null, 45.5, 9.19], [null, 0, 0],
+  ]) {
+    assert.equal(areaAt(borders, lat, lon), area, area + ' ' + lat + ' ' + lon);
+    if (area) found.add(area);
+  }
+  assert.deepEqual([...found].sort(), Object.keys(AERIALS).sort());
+  // The page may load images from exactly these servers, and every credit names its source.
+  const policy = html.match(/img-src ([^;]+)/)[1].split(' ').filter(h => h.startsWith('https:') && !h.includes('openstreetmap'));
+  assert.deepEqual([...new Set(Object.keys(AERIALS).map(a => new URL(aerialTile(a, 16, 34600, 22400)).origin))].sort(), policy.sort());
+  for (const area of Object.keys(AERIALS)) assert.match(aerialSource(area), /^(© |Datenquelle: |Plangrundlage: © ).{5}/);
+  assert.equal(aerialSource('LI'), 'Plangrundlage: © Liechtensteinische Landesverwaltung, CC BY 4.0');
+  const box = new URL(aerialTile('SN', 1, 1, 0)).searchParams.get('BBOX').split(',').map(Number);
+  assert.deepEqual(box.map(v => Math.round(v)), [0, 0, 20037508, 20037508]);
+}
 // A17: the profile. Missing heights get points in between, a break stays a break, a flat route stays flat.
 {
   const {profilePoints, profileShape, profileAt, milestones, stonePlaces} = vm.runInNewContext(read('profile.js') + '\n({profilePoints, profileShape, profileAt, milestones, stonePlaces})');
@@ -383,6 +408,7 @@ assert.equal(minutes('2026-12-26T14:30:00+01:00', '14:30', 1), 0);
 {
   const vmContext = {Intl, ENGLISH: null, navigator: {language: 'de-DE'}, localStorage: {getItem: () => null}, formatDuration: ms => String(ms)};
   const english = vm.runInNewContext(read('texts-en.js') + '\nENGLISH', {}), used = new Set();
+  assert.doesNotMatch(read('aerial.js'), /say`/, 'aerial.js nennt nur Quellen im Wortlaut der Anbieter');
   for (const file of ['app.js', 'gpx.js', 'formats.js', 'export.js', 'save.js', 'fit.js', 'times.js', 'gaps.js', 'elevation.js', 'routing.js', 'lay.js', 'direction.js', 'profile.js', 'sheet.js', 'find.js', 'update.js', 'link.js', 'share.js']) {
     const code = read(file), texts = [...code.matchAll(/say`((?:[^`$]|\$\{[^{}`]*\})*)`/g)].map(m => m[1].replace(/\$\{[^{}]*\}/g, '{}'));
     assert.equal(texts.length, code.split('say`').length - 1, file + ': Text nicht lesbar');

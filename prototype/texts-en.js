@@ -98,6 +98,10 @@ const ENGLISH={
   'Sprache und Einheiten ändern':'change language and units',
   // Map and drawing
   'Luftbild nicht vollständig verfügbar.':'Aerial view not completely available.',
+  'Vergrößere die Karte, dann erscheint das Luftbild.':'Zoom in and the aerial view will appear.',
+  'Für diese Gegend gibt es kein Luftbild.':'There is no aerial view for this area.',
+  'Farben verändert':'colours changed',
+  'Luftbild: {}, Farben verändert':'Aerial image: {}, colours changed',
   'Wege werden geladen …':'Loading paths …',
   'Die Wege konnten nicht geladen werden. Tippe noch einmal oder wähle „Frei“.':'The paths could not be loaded. Tap again or choose “Freehand”.',
   'Die Strecke hat sich inzwischen geändert. Bitte noch einmal.':'The route has changed in the meantime. Please try again.',

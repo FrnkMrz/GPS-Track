@@ -33,20 +33,38 @@ function showCredit(){
 }
 translatePage();
 showCredit();
-// Aerial view below the map, only in Bavaria. Requested once it is switched on. The credit is required on every screen.
+// Aerial view below the map, see aerial.js for the services. Requested once it is switched on. The credit is required on every screen.
 map.createPane('aerial').style.zIndex=150;
-// On a phone the first line of its credit is shown, the rest after a tap. Wide screens show all of it.
+let aerial=null,aerialArea=null,aerialGap='',aerialBorders=null,bordersAsked=null;
+const loadBorders=()=>bordersAsked||=fetch('aerial.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(json=>aerialBorders=readBorders(json)).catch(e=>{bordersAsked=null;throw e});
+// On a phone the source is shown, the rest of its credit after a tap. Wide screens show all of it.
 let allSources=false;
-const aerialCredit=()=>({attribution:'<a href="https://geodaten.bayern.de/opengeodata/">© <span class="rest'+(allSources?' open':'')+'">Datenquellen: </span>Bayerische Vermessungsverwaltung</a><span class="rest'+(allSources?' open':'')+'">, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG), <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Farben verändert</span> <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>'});
-const aerial=L.tileLayer('https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',{
-  pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',maxNativeZoom:18,maxZoom:MAX_ZOOM,bounds:[[47.2,8.9],[50.6,13.9]],
-  ...aerialCredit()
-}).on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
+function aerialCredit(area){
+  const {sign='© ',before='',name,link,more='',licence}=AERIALS[area],rest=text=>'<span class="rest'+(allSources?' open':'')+'">'+text+'</span>';
+  const source=sign+(before&&rest(before))+name;
+  return (link?'<a href="'+link+'">'+source+'</a>':source)+rest(more+(licence?', <a href="'+licence[1]+'">'+licence[0]+'</a>':'')+', '+say`Farben verändert`)+' <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>';
+}
+function aerialLayer(area){
+  const {most=AERIAL_MOST,least=0}=AERIALS[area],frame=AREA_FRAMES[area],rings=aerialBorders.find(([name])=>name===area)?.[1].flat(2).map(([y,x])=>[y/1e4,x/1e4]);
+  const layer=L.tileLayer('',{
+    pane:'aerial',className:'aerial',referrerPolicy:'no-referrer',minNativeZoom:least,maxNativeZoom:most,maxZoom:MAX_ZOOM,
+    bounds:frame?[frame.slice(0,2),frame.slice(2)]:L.latLngBounds(rings).pad(.02),attribution:aerialCredit(area)
+  });
+  layer.getTileUrl=({x,y})=>aerialTile(area,layer._getZoomForUrl(),x,y);
+  return layer.on('tileerror',()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
+}
+// The area in the middle of the map, or why there is no image.
+function aerialHere(){
+  const {lat,lng}=map.getCenter(),zoom=map.getZoom(),area=areaAt(aerialBorders,lat,lng);
+  // Far out the middle says little about what somebody wants to see.
+  if(zoom<AERIAL_FROM||area&&zoom<(AERIALS[area].least||0)-1)return [null,say`Vergrößere die Karte, dann erscheint das Luftbild.`];
+  return area?[area,'']:[null,say`Für diese Gegend gibt es kein Luftbild.`];
+}
 function showAerialCredit(){
-  const control=map.attributionControl,on=map.hasLayer(aerial);
-  if(on)control.removeAttribution(aerial.options.attribution);
-  Object.assign(aerial.options,aerialCredit());
-  if(on)control.addAttribution(aerial.options.attribution);
+  if(!aerial)return;
+  map.attributionControl.removeAttribution(aerial.options.attribution);
+  aerial.options.attribution=aerialCredit(aerialArea);
+  map.attributionControl.addAttribution(aerial.options.attribution);
 }
 // The controls stay above the credit, however many lines it takes and however much space the home bar needs below it.
 const credit=map.attributionControl.getContainer();
@@ -131,14 +149,28 @@ function show(next){
   base=next.addTo(map);
   showAerial();
 }
-// The land turns transparent, ways and names of OpenFireMap stay. OSM tiles are images and fade as a whole.
+// The land turns transparent, ways and names of OpenFireMap stay. OSM tiles are images and fade as a whole. Without an image nothing fades.
 function showAerial(){
-  const on=$('aerial').ariaPressed==='true',land=on?1-$('strength').value/100:1;
-  if(on)aerial.addTo(map);else aerial.remove();
+  const on=$('aerial').ariaPressed==='true';
+  if(on&&!aerialBorders)loadBorders().then(showAerial,()=>{$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
+  const [area,gap]=on&&aerialBorders?aerialHere():[null,''],land=area?1-$('strength').value/100:1;
+  if(area!==aerialArea){
+    aerial?.remove();
+    aerialArea=area;
+    aerial=area&&aerialLayer(area).addTo(map);
+  }
+  // Named once per reason, and gone with it. Other hints stay.
+  if(gap!==aerialGap&&(gap||$('hint').textContent===aerialGap))$('hint').textContent=gap||(parts.length?'':firstStep());
+  aerialGap=gap;
   $('strength').hidden=!on;
   openFireMap?.setLand(land);
   if(base instanceof L.TileLayer)base.setOpacity(Math.max(.3,land));
 }
+map.on('moveend',()=>{
+  if($('aerial').ariaPressed!=='true'||!aerialBorders)return;
+  const [area,gap]=aerialHere();
+  if(area!==aerialArea||gap!==aerialGap)showAerial();
+});
 function tiles(url,options){
   return L.tileLayer(url,options).on('tileerror',()=>{$('hint').textContent=say`Hintergrundkarte nicht verfügbar. Du kannst weiter zeichnen.`});
 }

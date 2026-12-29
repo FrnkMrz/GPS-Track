@@ -52,7 +52,7 @@ Jeder Fall muss bestehen. Als Ziel bei 30 zulässigen Testanfragen über eine do
 1. FIT zunächst auf Erhalt von Sensoren und Runden prüfen. Komoot über Dateiimport testen, weitere Formate über D2 hinaus nach Bedarf.
 2. Hydranten als einzeln zuschaltbares Overlay prüfen. Quellen, Rechte und mobile Lesbarkeit je Ebene bewerten.
 3. Schnittstellen erst nach Prüfung von Partnerzugang, Einwilligung, Tokenverwaltung und Widerruf planen. Der kontofreie Dateiaustausch bleibt unabhängig nutzbar.
-4. Luftbild auch außerhalb Bayerns. Voraussetzung sind geklärte Nutzungsrechte je Anbieter.
+4. Luftbild auch in Luxemburg, sobald der Dienst erreichbar und seine Nutzung geklärt ist. Die übrigen Nachbargebiete gibt es seit dem 28.12.2026 (A02).
 5. Gelände in 3D anzeigen. Bis dahin bleibt die Karte flach, nach Norden ausgerichtet und nicht drehbar (Nutzerentscheidung vom 26.12.2026). Fehlende Höhen lassen sich schon beim Speichern ergänzen (A13).
 
 ## Erweiterte Version
