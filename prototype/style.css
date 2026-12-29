@@ -326,6 +326,7 @@ body:has(#update:not([hidden])) .summary{bottom:calc(100% + 66px)}
 #about:focus-visible::after{outline:3px solid #3a45d6;outline-offset:2px}
 #aboutText.quiet{outline:none}
 #aboutDialog[open]{display:flex;flex-direction:column;width:min(760px,100vw - 24px);margin:auto;padding:0;overflow:hidden}
+#aboutText:focus-visible{outline-offset:-3px}
 .about-head{display:flex;align-items:center;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #e0dfdc}
 .about-head svg{width:96px;height:96px;flex:none}
 .about-head h2{font-size:32px;letter-spacing:-1.2px;line-height:1.1}

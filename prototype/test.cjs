@@ -194,6 +194,9 @@ const server=http.createServer((q,r)=>{
       assert.equal(await page.getAttribute('#aboutTrack','aria-hidden'),'true');
       const before=await look();
       assert.deepEqual({...before,top:0,end:0},{open:true,top:0,logo:true,button:true,room:true,wide:true,end:0},w+'x'+h);
+      await page.keyboard.press('Tab');
+      const focus=await page.evaluate(()=>{$('aboutText').focus();const s=getComputedStyle($('aboutText'));return [document.activeElement.id,$('aboutText').matches(':focus-visible'),s.outlineOffset]});
+      assert.deepEqual(focus,['aboutText',true,'-3px'],w+'x'+h+' Fokusring');
       await page.evaluate(()=>{$('aboutText').scrollTop=99999});
       const after=await look();
       assert.deepEqual([after.top,after.logo,after.end],[before.top,true,true],w+'x'+h);
