@@ -4,8 +4,7 @@ const engine=process.env.ENGINE||'chromium',{[engine]:launcher}=require('playwri
 // On a Mac, Safari leaves out buttons unless the option key is held, or the system setting says otherwise.
 const TAB=engine==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
 const assert=require('node:assert/strict');
-const http=require('node:http'),path=require('node:path');
-const fs=require('node:fs');
+const http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 // Its table is wrong for codes of 109 cells: the standard says 78, not 74. Apple's reader takes those codes as they are.
 const jsqr=fs.readFileSync(require.resolve('jsqr'),'utf8').replace('[6, 30, 54, 74, 102]','[6, 30, 54, 78, 102]');
 assert(jsqr.includes('[6, 30, 54, 78, 102],'));
