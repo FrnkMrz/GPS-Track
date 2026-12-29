@@ -2710,6 +2710,11 @@ const server=http.createServer((q,r)=>{
     await page.waitForFunction(()=>$('hint').dataset.stay==='error'&&/beschädigt/.test($('hint').textContent));
     await page.waitForTimeout(250);
     assert.deepEqual(await page.evaluate(()=>[$('hint').dataset.stay,$('hint').classList.contains('read'),getComputedStyle($('hint')).visibility]),['error',false,'visible']);
+    await page.locator('#map').focus();
+    await page.keyboard.press('ArrowUp');
+    await page.waitForFunction(()=>$('hint').textContent.includes('Mit Eingabe'));
+    await faded(true);
+    assert.equal(await page.evaluate(()=>$('hint').dataset.stay),undefined);
     await page.evaluate(()=>{hintRest=6000});
   }
   // A19: a newer version says so. Nothing is asked for without an own number, in the background or twice in a minute.

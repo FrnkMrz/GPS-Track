@@ -53,7 +53,7 @@ function aerialLayer(area){
     bounds:frame?[frame.slice(0,2),frame.slice(2)]:L.latLngBounds(rings).pad(.02),attribution:aerialCredit(area)
   });
   layer.getTileUrl=({x,y})=>aerialTile(area,layer._getZoomForUrl(),x,y);
-  return layer.on('tileerror',()=>{$('hint').dataset.stay='error';$('hint').textContent=say`Luftbild nicht vollständig verfügbar.`});
+  return layer.on('tileerror',()=>{const hint=$('hint');hint.textContent=say`Luftbild nicht vollständig verfügbar.`;hint.dataset.stay='error';persistentHint=hint.textContent});
 }
 // The area in the middle of the map, or why there is no image.
 function aerialHere(){
@@ -538,8 +538,9 @@ function render(message,pick=null,stay=false){
   $('save').disabled=!length;
   $('magnet').ariaPressed=String(magnetic);
   $('free').ariaPressed=String(!magnetic);
-  if(stay)$('hint').dataset.stay='error';else delete $('hint').dataset.stay;
-  $('hint').textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:closable(null)?say`Tippe auf einen Weg. Ein Tipp auf den Start schließt die Runde.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
+  const hint=$('hint');
+  hint.textContent=message||(starting?'':!parts.length?firstStep():inGap?say`Setze Punkte bis zum rosa Ring oder wähle „Verbinden“.`:magnetic?(activeEnd().part.free&&offWay(activeEnd().point)?abroad(activeEnd().point)?noWays():say`Tippe auf den Weg, an dem dein freier Abschnitt endet.`:atStart?say`Tippe auf einen Weg, um am Start zu verlängern.`:closable(null)?say`Tippe auf einen Weg. Ein Tipp auf den Start schließt die Runde.`:parts.length>1&&distance(parts[0].line[0],activeEnd().point)>=.5?say`Tippe auf einen Weg oder zuerst auf das andere Ende.`:say`Tippe auf einen Weg, um die Strecke zu verlängern.`):say`Frei zeichnen · Setze Punkte quer über die Wiese.`);
+  if(stay){hint.dataset.stay='error';persistentHint=hint.textContent}else{delete hint.dataset.stay;persistentHint=''}
   refocus();
   document.dispatchEvent(new Event('trackchange'));
 }
@@ -792,10 +793,11 @@ $('map').addEventListener('keydown',e=>{
 const NEAR_ZOOM=14,comeCloser=()=>say`Tippe auf deine Gegend, um sie zu vergrößern.`,setStart=()=>say`Setze deinen Startpunkt auf der Karte.`;
 // A hint leaves the map again once there was time to read it. The next one shows itself, also if it says the same.
 // It stays while something is loading or cut, or a point waits for its new place: then it says what is going on.
-let hintRest=6000,hintTimer=0;
+let hintRest=6000,hintTimer=0,persistentHint='';
 const reading=text=>hintRest*(1+text.length/75);
 new MutationObserver(()=>{
   const hint=$('hint');
+  if(hint.dataset.stay==='error'&&hint.textContent!==persistentHint){delete hint.dataset.stay;persistentHint=''}
   clearTimeout(hintTimer);
   hint.classList.remove('read');
   const leave=()=>{
