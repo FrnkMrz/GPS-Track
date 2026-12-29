@@ -212,9 +212,10 @@ const server=http.createServer((q,r)=>{
       assert(await page.evaluate(()=>{const start=$('aboutTrack').querySelector('.sign').getBBox(),man=$('aboutTrack').querySelector('[data-figure=lunge]'),[,x,y]=/translate\(([\d.]+) ([\d.]+)\)/.exec(man.getAttribute('transform')).map(Number),ways=[...$('aboutTrack').querySelectorAll(':scope>path[stroke-width="5"]')];
         return ways.length===5&&x>start.x+start.width&&ways.every(p=>{for(let i=0,l=p.getTotalLength();i<=l;i+=3){const q=p.getPointAtLength(i);if(Math.abs(q.x-x)<20&&q.y>y-40&&q.y<y+8)return false}return true})}));
       // Repairing on the left and planning on the right, side by side on every screen, step by step.
-      for(const w of [320,375,1280]){
+      for(const w of [320,375,740,1280]){
         await resize({width:w,height:667});
         await page.click('#about');
+        assert(await page.evaluate(()=>{const b=$('aboutDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth}),w+' ragt hinaus');
         assert.deepEqual(await page.evaluate(()=>{
           const stops=[...document.querySelectorAll('.station')].map(e=>e.getBoundingClientRect()),middle=$('aboutText').getBoundingClientRect().left+$('aboutText').clientWidth/2;
           return [stops.length,[[0,4],[1,5],[2,6],[3,7],[8,9],[10,11]].filter(([a,b])=>stops[a].top!==stops[b].top||stops[a].right>middle||stops[b].left<middle)];
