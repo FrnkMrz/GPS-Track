@@ -21,8 +21,8 @@ if(trial){
   change('index.html','<link rel="manifest"','<meta name="apple-mobile-web-app-title" content="MM Test">\n<link rel="manifest"');
   change('manifest.webmanifest','"name": "MissingMile"','"name": "MissingMile Test"');
   change('manifest.webmanifest','"short_name": "MissingMile"','"short_name": "MM Test"');
-  // The stripe also shows where narrow phones have no room for the name.
-  fs.appendFileSync(path.join(site,'style.css'),'\nheader{box-shadow:inset 0 -4px #d6006e}\n.slogan{font-weight:700;color:#d6006e}\n');
+  // The stripe also shows where narrow phones have no room for the name. It is at the top, away from the line of the story.
+  fs.appendFileSync(path.join(site,'style.css'),'\nheader{box-shadow:inset 0 4px #d6006e}\n.slogan{font-weight:700;color:#d6006e}\n');
   for(const f of ['apple-touch-icon.png','icons/app-192.png','icons/app-512.png','icons/maskable-512.png'])
     fs.copyFileSync(path.join(__dirname,'test-icons',path.basename(f)),path.join(site,f));
 }

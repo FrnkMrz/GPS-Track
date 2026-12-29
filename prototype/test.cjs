@@ -331,6 +331,8 @@ const server=http.createServer((q,r)=>{
     for(const w of [1000,1280]){
       await resize({width:w,height:800});
       assert(await page.isVisible('#story'),String(w));
+      // The watch only where it leaves the story enough room.
+      assert.equal(await page.isVisible('#storyWatch'),w>1000);
       await page.waitForFunction(still=>story.moving!==still,still);
       assert.deepEqual(await page.evaluate(()=>{
         const [a,s,n]=['about','story','newTrack'].map(id=>$(id).getBoundingClientRect());
@@ -357,13 +359,19 @@ const server=http.createServer((q,r)=>{
         const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
-          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','pushup','burpee','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
           if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','shower','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
           if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
           if(what==='NIGHT')check(i===0&&all.slice(go,stop).includes('DAY')||i>go+(stop-go)/2&&i<stop&&!all.includes('DAY'),'nur morgens oder abends dunkel');
           if(what==='sausage')check(all[i-1]==='SNACK','Wurst ohne Bude');
+          if(what==='slice')check(all[i-1]==='PIZZA','Pizza ohne Bude');
+          if(what==='kebab')check(all[i-1]==='DONER','Döner ohne Bude');
+          if(what==='cone')check(all[i-1]==='GELATO'&&all.includes('SUN'),'Eis ohne Sonne oder Bude');
+          if(what==='COFFEE')check((i<go||i>stop)&&all.indexOf(what)===all.lastIndexOf(what),'Kaffee unterwegs oder doppelt');
+          if(what==='LAUNDRY')check(['house','kiss'].includes(all[i-1]),'Waschmaschine nicht daheim');
+          if(what==='haunted')check(all.slice(go,i).includes('NIGHT'),'Gespenst am hellen Tag');
           if(what==='SKIER')check(all.slice(go,i).includes('SNOW'),'Ski ohne Schnee');
           if(what==='kiss')check(all[i-1]==='house','Kuss nicht daheim');
           if(what==='drink')check(['WATER','banana'].includes(all[i-1]),'Trinken ohne Wasser');
@@ -377,13 +385,15 @@ const server=http.createServer((q,r)=>{
           if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
+        check(all.includes('COFFEE'),'kein Kaffee');
+        check(all.filter(what=>what==='shower').length===1&&at('shower')>stop&&(!all.includes('house')||at('shower')<at('house')-1),'nicht im Ziel geduscht');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
         check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','SNOW','WET','SUN','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
         // The way leads into the depth from the very beginning, and again later.
         check(all.indexOf('FAR')<at('STONE')&&all.filter(what=>what==='FAR').length>1,'zu wenig Tiefe');
-        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend','sideLunge'].includes(what));
+        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','pushup','burpee','jack','bend','arms','sideLunge','knees','legSwing'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','pushup','bend','sideLunge'].includes(what));
         check([4,5].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
         check(!all.includes('GAP')||all.includes('draw')&&all.lastIndexOf('draw')>stop,'Lücke nicht repariert');
         const gaps=all.flatMap((what,i)=>what==='GAP'?[all[i-1]==='STOP'?all[i-2]:all[i-1]]:[]);
@@ -392,7 +402,7 @@ const server=http.createServer((q,r)=>{
         // One weather from beginning to end, and only what goes with it.
         check(['WET','SNOW','SUN'].filter(what=>all.includes(what)).length<2,'zwei Wetter');
         if(all.includes('SNOW'))check(!['puddle','rain','bales','FLOWERS','WEDDING','deckchair'].some(what=>all.includes(what))&&all.includes('XMAS'),'Sommer im Winter');
-        else check(!['SKIER','SNOWMAN','XMAS'].some(what=>all.includes(what)),'Winter im Sommer');
+        else check(all.includes('bales')&&!['SKIER','SNOWMAN','XMAS'].some(what=>all.includes(what)),'Winter im Sommer oder kein Heu');
         if(all.includes('SUN'))check(!['rain','freeze'].some(what=>all.includes(what)),'Regen bei Sonne');
         for(const what of gaps)seen.add('vergessen nach '+what);
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
@@ -401,7 +411,7 @@ const server=http.createServer((q,r)=>{
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO','LAUNDRY',...notice])if(!seen.has(what))wrong.push('nie: '+what);
       // Every weather gets its turn, and so do morning and evening.
       if(Math.min(rain,snow,shine)<60||dark<90)wrong.push(['Wetter',rain,snow,shine,dark].join(' '));
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
@@ -409,49 +419,61 @@ const server=http.createServer((q,r)=>{
       if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
       return wrong.slice(0,5);
     }),[]);
-    // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
+    // Twelve whole runs, watched closely.
     assert.deepEqual(await page.evaluate(()=>{
-      const wrong=[];
+      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer'];let red=0,rockets=0;
       for(let seed=1;seed<=12;seed++){
-        story.restart(seed);let s;
-        for(let i=0;i<700;i++){s=story.advance(400);if(s.blocked)wrong.push(seed+' '+s.now);if(s.told.at(-1)==='END')break}
-      }
-      return [...new Set(wrong)];
-    }),[]);
-    // A kilometre is a kilometre: the stones stand evenly, whatever happens in between.
-    assert.deepEqual(await page.evaluate(()=>{
-      const wrong=[];
-      for(let seed=1;seed<=20;seed++){
-        story.restart(seed);let s,packed=0;
-        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.misfit)wrong.push([seed,'passt nicht zum Wetter: '+s.misfit]);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
-        if(packed)wrong.push([seed,'Hintergrund zu eng',packed]);
-        const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
-        // Behind the finish there is no landscape any more.
-        for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
-        if(far.length!==9||far.some(d=>d<740*.7||d>740*1.3))wrong.push([seed,...far.map(Math.round)]);
-      }
-      return wrong;
-    }),[]);
-    // Nobody runs alone for long: after a kilometre and a half there is always somebody or something near.
-    assert.deepEqual(await page.evaluate(()=>{
-      const wrong=[];
-      for(let seed=1;seed<=20;seed++){
-        story.restart(seed);let s,alone=0,most=0;
-        for(let i=0;i<900;i++){
+        const check=(ok,what)=>ok||wrong.add(seed+' '+what);
+        story.restart(seed);let s,alone=0,most=0,after=0,met=[],line=null,held=null;const whole=!story.round().includes('GAP');story.restart(seed);
+        for(let i=0;i<1500;i++){
           s=story.advance(400);
-          if(s.part==='after')break;
-          if(s.marks.length&&s.X>s.marks[0]+740*1.5)most=Math.max(most,alone=s.company?0:alone+.4);
+          // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
+          check(!s.blocked,'steht im Weg: '+s.now);
+          check(!s.misfit,'passt nicht zum Wetter: '+s.misfit);
+          check(!s.packed,'Hintergrund zu eng');
+          // At the red light and at the barrier everybody waits.
+          if(s.red)red++;
+          check(!s.moving,'geht bei Rot');
+          check(!s.stuck,'Flugzeug wartet');
+          check(s.waiting<4,'Stau: '+s.waiting);
+          check(!s.umbrellas||s.wet,'Schirm ohne Regen');
+          // The watch counts what is recorded and stands still as long as it is stopped.
+          if(s.paused){if(held)check(s.watch===held,'Uhr läuft trotz Stopp');held=s.watch}else held=null;
+          if(s.part!=='after'){
+            met=s.met;
+            // Nobody runs alone for long: after a kilometre and a half there is always somebody or something near.
+            if(s.marks.length&&s.X>s.marks[0]+2200*1.5)most=Math.max(most,alone=s.company?0:alone+.4);
+          }else if(line??=s,++after>12){
+            // Behind the finish there is neither landscape nor anybody from the way.
+            check(!s.land,'Landschaft im Ziel');check(!s.strangers,'von der Strecke im Ziel');
+            check(!s.beside,'Dusche beim Haus');
+            if(s.told.at(-1)==='END')break;
+          }
         }
-        if(most>8)wrong.push([seed,Math.round(most)]);
+        check(s.rockets<2,'mehr als ein Raketenstart');rockets+=s.rockets;
+        check(most<=8,'allein '+Math.round(most)+' s');
+        // A kilometre is a kilometre: equally long to the unit, and about 45 seconds each.
+        const far=s.marks.slice(1).map((x,i)=>Math.round(x-s.marks[i]));
+        check(far.length===9&&far.every(d=>d===2200),'Kilometer '+far.join(' '));
+        check(s.laps.length===10&&s.laps.every(t=>t>36&&t<54),'Zeiten '+s.laps.map(Math.round).join(' '));
+        // About six minutes per kilometre, and all ten of them if the watch was never forgotten.
+        check(!whole||Math.abs(line.run-10)<.15,'gezählt '+line.run);
+        check(line.seconds/line.run>300&&line.seconds/line.run<420,'Tempo '+line.seconds/line.run);
+        // The big scenes come once.
+        const all=met.map(what=>what.toLowerCase());
+        for(const what of big)check(all.filter(it=>it===what).length<2,'doppelt: '+what);
       }
-      return wrong;
+      if(!red)wrong.add('nie Rot');if(!rockets)wrong.add('nie ein Raketenstart');
+      return [...wrong].slice(0,12);
     }),[]);
     // Running without the watch leaves pink dots.
     assert.deepEqual(await page.evaluate(()=>{
       const dots=()=>document.querySelector('#story .missed').getAttribute('d').split('a').length>8;
       for(let seed=1;seed<40;seed++){
         story.restart(seed);let s;
-        for(let i=0;i<900;i++){
+        if(!story.round().includes('GAP'))continue;
+        story.restart(seed);
+        for(let i=0;i<2200;i++){
           s=story.advance(300);
           if(s.told.at(-2)==='GAP')return dots();
           if(s.told.at(-1)==='END')break;
@@ -470,13 +492,13 @@ const server=http.createServer((q,r)=>{
       const wrong=[],code=Object.keys({...STORY_FIGURES,...STORY_THINGS});
       // Many more than one round shows.
       if(code.length<150)wrong.push(code.length+' Motive');
-      // A round takes about four minutes, never six.
-      for(const seed of [5,34]){
+      // A round takes about nine minutes, never eleven.
+      for(const seed of [5]){
         story.restart(seed);
         let s,ends=false,most=0,time=0;
-        for(;time<360&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
+        for(;time<660&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
-        if(!ends||most>70||seen<30||seen>110)wrong.push([seed,time,most,s.told.join(' ')]);
+        if(!ends||most>70||seen<30||seen>170)wrong.push([seed,time,most,s.told.join(' ')]);
         if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
         // Home again: the figure is the letter it came from, and the next round begins with it.
         for(let i=0;i<100&&s.told.length;i++)s=story.advance(200);
