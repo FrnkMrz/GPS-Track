@@ -348,7 +348,7 @@ const server=http.createServer((q,r)=>{
         const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
-          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','satellite','press'].includes(what),what+' unterwegs');
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
           if(['LIGHT','RED','GREEN','CROSSING','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
@@ -370,8 +370,8 @@ const server=http.createServer((q,r)=>{
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
         // The way leads into the depth from the very beginning, and again later.
         check(all.indexOf('FAR')<at('STONE')&&all.filter(what=>what==='FAR').length>1,'zu wenig Tiefe');
-        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend'].includes(what));
-        check([2,3].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
+        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend','sideLunge'].includes(what));
+        check([4,5].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
         check(all.filter(what=>['somersault','handstand'].includes(what)).length===1,'Kunststück');
@@ -397,6 +397,8 @@ const server=http.createServer((q,r)=>{
         story.restart(seed);let s;
         for(let i=0;i<900;i++){s=story.advance(400);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
         const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
+        // Behind the finish there is no landscape any more.
+        for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
         if(far.length!==9||far.some(d=>d<740*.7||d>740*1.3))wrong.push([seed,...far.map(Math.round)]);
       }
       return wrong;
