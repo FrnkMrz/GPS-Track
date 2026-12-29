@@ -160,7 +160,7 @@ export async function createOpenFireMap(){
   const fade=()=>fadeLand(layer.getMaplibreMap(),fills,land,!!removeWays);
   const layer=window.L.maplibreGL({
     style,
-    attributionControl:{customAttribution:'<a href="https://protomaps.com">© Protomaps</a>'},
+    attributionControl:{customAttribution:'<a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">© Protomaps</a>'},
     interactive:false
   });
   layer.on('add',()=>{

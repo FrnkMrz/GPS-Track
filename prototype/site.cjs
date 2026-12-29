@@ -51,10 +51,11 @@ ${trial?'  X-Robots-Tag: noindex\n':''}  X-Content-Type-Options: nosniff
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
   Strict-Transport-Security: max-age=300; includeSubDomains
   Permissions-Policy: camera=(), geolocation=(self), microphone=()
 `;
-for(const required of ['X-Content-Type-Options: nosniff','Referrer-Policy: strict-origin-when-cross-origin',"Content-Security-Policy: frame-ancestors 'none'",'X-Frame-Options: DENY','Cross-Origin-Opener-Policy: same-origin-allow-popups','Strict-Transport-Security: max-age=300; includeSubDomains','Permissions-Policy: camera=(), geolocation=(self), microphone=()'])
+for(const required of ['X-Content-Type-Options: nosniff','Referrer-Policy: strict-origin-when-cross-origin',"Content-Security-Policy: frame-ancestors 'none'",'X-Frame-Options: DENY','Cross-Origin-Opener-Policy: same-origin-allow-popups','Cross-Origin-Resource-Policy: same-origin','Strict-Transport-Security: max-age=300; includeSubDomains','Permissions-Policy: camera=(), geolocation=(self), microphone=()'])
   if(!headers.includes(required))throw Error('Sicherheits-Header fehlt: '+required);
 if(trial?!headers.includes('X-Robots-Tag: noindex'):headers.includes('X-Robots-Tag: noindex'))throw Error('noindex muss nur auf der Testseite gesetzt sein');
 fs.writeFileSync(path.join(site,'_headers'),headers);
