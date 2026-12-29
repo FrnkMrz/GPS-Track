@@ -136,7 +136,7 @@ const server=http.createServer((q,r)=>{
   if(own)assert(await page.evaluate(()=>['poi-church','poi-station','level-crossing'].every(id=>base.getMaplibreMap().hasImage(id))));
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
-  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^Impressum Datenschutz DEEN kmmi \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^Impressum Datenschutz DEEN kmmi \| © OpenStreetMap-Mitwirkende$/);
+  assert.match(await page.textContent('.leaflet-control-attribution'),own?/^DEEN kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^DEEN kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -171,6 +171,21 @@ const server=http.createServer((q,r)=>{
     assert.match(await page.textContent('#aboutText'),/Frank März.*info@missingmile\.de/);
     const box=await page.locator('#about').boundingBox();
     assert(box.width>=44&&box.height>=44);
+    // The name belongs to it: a click on any part of the brand opens the same dialog, and it stays one stop for the keyboard.
+    for(const [w,h] of [[320,568],[375,667],[1280,800]]){
+      await page.setViewportSize({width:w,height:h});
+      const spots=await page.evaluate(()=>(innerWidth>365?['.brand svg','.brand h1','.brand .slogan']:['.brand svg']).map(q=>document.querySelector(q).getBoundingClientRect()).map(b=>[b.left+b.width/2,b.top+b.height/2]));
+      assert.equal(spots.length,w>365?3:1);
+      for(const [x,y] of spots){
+        await page.mouse.click(x,y);
+        assert(await page.evaluate(()=>$('aboutDialog').open),w+' '+x+' '+y);
+        await page.keyboard.press('Escape');
+      }
+      assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('.brand :is(button,a,[tabindex])').length,document.querySelector('.brand h1').closest('button')]),[1,null]);
+      // The larger area takes nothing from the button beside it.
+      assert(await page.evaluate(()=>[...document.querySelectorAll('header>button')].filter(e=>e.offsetWidth).every(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.left+1,b.top+b.height/2))})));
+    }
+    await page.setViewportSize(size);
     const logo=await page.locator('#about svg').boundingBox();
     assert(logo&&logo.width>=27&&logo.x>=8,JSON.stringify(logo));
   }
@@ -2980,6 +2995,9 @@ const server=http.createServer((q,r)=>{
         const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
         if(b.width<30||b.height<24||e.scrollWidth>e.offsetWidth||b.left<0||b.right>innerWidth||b.top<line.top||b.bottom>line.bottom||hit!==e)bad.push(e.textContent);
       }
+      // A15: they come first, at the far left of the line, before the legal links and the licence.
+      const first=credit.querySelector('.choice button').getBoundingClientRect();
+      if(all[0].dataset.language!=='de'||boxes.some(([,r])=>r.top<first.bottom-2&&r.left<first.left-1||r.bottom<first.top+2))bad.push('Reihenfolge');
       const look=v=>getComputedStyle(credit.querySelector('[data-units='+v+']')).backgroundColor;
       if(look('mi')!=='rgb(32, 36, 47)'||look('km')!=='rgb(255, 255, 255)')bad.push(look('mi')+look('km'));
       boxes.forEach(([a,x],i)=>{for(const [b,y] of boxes.slice(i+1))if(x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1)bad.push(a+' × '+b)});
