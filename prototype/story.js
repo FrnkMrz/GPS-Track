@@ -101,7 +101,12 @@ const story=(()=>{
   };
   const DEPTHS=[[.42],[1.36],[.7,1.2],[.26],[.6,1.34],[1.36,.4],[.7,.3,.8],[.4,.8,.28],[1.3,.75,1.36],[.55,.9,.5,1.25],[1.2,.62,1.1,.35],[.34,.62,.3]],GENTLE=[[.74,1.14],[1.16,.7],[.66,.95,.72],[.6]];
   // CITY is a whole row of streets, one close to the next.
-  const LANDSCAPE=['oak','cottage','wood','village','cloud','birches','barn','mountains','willow','tree','poplars','fields','apple','cloud','pylon','bush','palm','shrubs','cactus','pond','cottage','autumn','pine','soccer','tennis','padel','pingpong','skatepark','pool','windfarm','railway','solarfarm','palms','hedge','broom','CITY'];
+  // The landscape changes from region to region, so that what stands next to each other belongs together.
+  const REGIONS=[
+    ['oak','cottage','village','barn','fields','apple','hedge','cloud'],['wood','mountains','pine','birches','cloud','cottage'],['willow','pond','poplars','shrubs','bush','broom'],
+    ['windfarm','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['railway','tree','barn'],['CITY']
+  ],WARM=[['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=['pine','cottage','mountains','wood'];
+  const SUMMER=['deckchair','angler','gardener','kite','bananaRunner','butterflies','frog','snail','hedgehog','mole','ducks','beehive','hotAir','rainbow','tent','KAYAK','BEER','FRISBEE','HAY','PLAYGROUND','BANANA','fountain','fountainJets','fountainMarket','fountainWell','fountainTrough'];
   // Half the width of what is wider than a tree.
   const HALF={windfarm:94,solarfarm:86,wood:56,village:58,mountains:92,fields:72,shrubs:44,cactus:48,soccer:84,tennis:84,padel:84,pingpong:62,skatepark:68,pool:76,railway:345,palms:54,hedge:48};
   const STREETS=['gables','towers','townhall','shops','crane','dome','towers','gables'];
@@ -193,7 +198,7 @@ const story=(()=>{
   prologue.append(thread,letter,letterDot,threadDot);strip.before(prologue);
 
   // ---- Things and people ----
-  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],record=null,done=[],missed=[],streets=[],marks=[],lampOn=0,lamp=0,nextFlight=0,running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
+  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],record=null,done=[],missed=[],streets=[],region=[],marks=[],lampOn=0,lamp=0,nextFlight=0,running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[];
   const put=(x,html,more={})=>{
     const g=piece('g',{}),thing={x,g,v:0,up:0,...more};
     draw(html,g);
@@ -260,7 +265,7 @@ const story=(()=>{
     ROCK:x=>{put(x+10,STORY_THINGS.rock,{back:true});person(x-1,'climber',{back:true});return 130}
   };
   const sight=x=>{
-    const name=night?pick('dark',RUN.dark):pick('sights',RUN.sights);
+    const name=night?fitting('dark',RUN.dark):fitting('sights',RUN.sights);
     met.push(name);
     if(SIGHTS[name])return SIGHTS[name](x);
     const html=STORY_THINGS[name];
@@ -273,7 +278,10 @@ const story=(()=>{
     put(v>50?X-heroX-40:x,v<-20||name==='cow'&&random()<.5?mirrored(html):html,{v,ride:!!v,back:true});
     return 95;
   };
-  const somebody=x=>{const name=pick('people '+part,{before:BEFORE,run:RUN,after:AFTER}[part].people);met.push(name);if(ONES[name])ONES[name](x);else person(x,name,{v:PACE[name]||0,left:FACING.includes(name)})};
+  // Nobody lies in a deckchair while it snows or is about to.
+  const cold=()=>snowing||snow>0||plan.slice(0,7).includes('SNOW');
+  const fitting=(bag,list)=>{let name;do name=pick(bag,list);while(cold()&&SUMMER.includes(name));return name};
+  const somebody=x=>{const name=fitting('people '+part,{before:BEFORE,run:RUN,after:AFTER}[part].people);met.push(name);if(ONES[name])ONES[name](x);else person(x,name,{v:PACE[name]||0,left:FACING.includes(name)})};
   // Height above the ground, the slope and the size: a hill has straight sides, a bridge is an arch, and now and then the way leads into the distance and back.
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const BEND=[150,230];
@@ -383,7 +391,7 @@ const story=(()=>{
     FAR(){
       const x=end+10,first=!told.slice(0,-1).includes('FAR'),far=first?pick('gentle',GENTLE):pick('depth',DEPTHS),bend=BEND[0]+random()*(BEND[1]-BEND[0]),length=(far.length+1)*bend;
       hills.push({x,length,far,bend});
-      for(let d=150;d<length-110;d+=68)if(!things.some(o=>o.land&&Math.abs(o.x-x-d)<o.half+44))put(x+d,STORY_THINGS[pick('grove',['tree','bush','pine','shrubs','tree','broom'])],{back:true,grove:true});
+      for(let d=150;d<length-110;d+=130)if(!things.some(o=>o.land&&Math.abs(o.x-x-d)<o.half+44))put(x+d,STORY_THINGS[pick('grove',['tree','bush','pine','shrubs','tree','broom'])],{back:true,grove:true});
       now={pass:x+length+6,then(){}};end=x+length+24;
     },
     // Off without the watch. It takes a while until that is noticed.
@@ -426,7 +434,7 @@ const story=(()=>{
     if(OVER[what]){
       // Barriers come in twos or threes, as in a hurdle race, and so do bales of hay. The farmer stands behind those with the tractor.
       const field=what==='bales',row=field?2:what==='barrier'?2+Math.floor(random()*2):1,gap=98;
-      if(field)makeRoom(row*gap+130);else makeRoom(row*gap,row*gap);
+      if(field)makeRoom(row*gap+130);else makeRoom(row*gap,Math.min(row*gap,190));
       const from=end+(row>1?30:10);
       for(let i=0;i<row;i++)put(from+i*gap,f.floor);
       now={over:f,x:from,range:OVER[what],more:row-1,gap};end=from+(row-1)*gap+60;
@@ -475,7 +483,7 @@ const story=(()=>{
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];missed=[];streets=[];marks=[];nextFlight=9000+random()*14000;lampOn=lamp=0;record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;lampOn=lamp=0;record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;night=0;
   }
@@ -606,13 +614,15 @@ const story=(()=>{
     // The landscape behind, piece after piece with a gap in between. Only a town stands close together.
     const edge=X+width-heroX+30;
     if(edge>grove){
-      let name=streets.shift()||(snowing?pick('white',['pine','cottage','mountains','wood']):pick('grove',LANDSCAPE));
+      // Palms and playing fields come only when there is no snow any more on this run.
+      if(!streets.length&&!region.length&&!snowing){const warm=!snow&&!plan.includes('SNOW')&&random()<.4,place=warm?pick('warm',WARM):pick('region',REGIONS);region=warm||place.length>3?[...some('region '+place[0],place,Math.min(3,place.length-1))]:[...place]}
+      let name=streets.shift()||(snowing?pick('white',WINTER):region.shift());
       if(name==='CITY'){streets=STREETS.map(()=>pick('street',STREETS));name=streets.shift()}
       const half=HALF[name]||(STREETS.includes(name)?56:30),x=Math.max(edge,grove)+half,trees=things.find(o=>o.grove&&Math.abs(o.x-x)<half+44);
       if(trees)grove=trees.x+45;
       else{
         if((running||x>width)&&!now?.end&&!told.includes('FINISH'))put(x,STORY_THINGS[name],{back:true,land:true,name,half});
-        grove=x+half+(streets.length?2:50+random()*130);
+        grove=x+half+(streets.length?2:170+random()*200);
       }
     }
   }
@@ -683,7 +693,7 @@ const story=(()=>{
 
   // ---- Playing ----
   let playing=!calm,frame=0,before=0,seen=false;
-  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],marks:[...marks],land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half:q.grove&&Math.abs(q.x-o.x)<o.half+20))),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
+  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],marks:[...marks],land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),misfit:snow>.05?things.filter(o=>o.land&&WARM.flat().includes(o.name)&&o.x-o.half<X+width-heroX).map(o=>o.name).join():'',crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
   const loop=at=>{
     const dt=Math.min(50,at-before);
     before=at;

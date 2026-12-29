@@ -405,8 +405,8 @@ const server=http.createServer((q,r)=>{
       const wrong=[];
       for(let seed=1;seed<=20;seed++){
         story.restart(seed);let s,packed=0;
-        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
-        if(packed)wrong.push([seed,'Hintergrund überschneidet sich',packed]);
+        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.misfit)wrong.push([seed,'im Schnee: '+s.misfit]);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
+        if(packed)wrong.push([seed,'Hintergrund zu eng',packed]);
         const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
         // Behind the finish there is no landscape any more.
         for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
