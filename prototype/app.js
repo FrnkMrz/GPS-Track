@@ -31,7 +31,7 @@ let osmCredit=null,folded=false,openSince=Date.now(),lastTouch=0,foldAfter=8000;
 function showCredit(){
   const control=map.attributionControl,page=language==='de'?'':'#'+language;
   if(osmCredit)control.removeAttribution(osmCredit);
-  osmCredit='<a href="https://www.openstreetmap.org/copyright">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
+  osmCredit='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">'+say`© OpenStreetMap-Mitwirkende`+'</a>';
   control.setPrefix('<span class="legal">'+choice('language',language,say`Sprache`,[['de','DE','Deutsch'],['en','EN','English'],['fr','FR','Français'],['it','IT','Italiano']])+' '+choice('units',units,say`Einheiten`,[['km','km',say`Kilometer`],['mi','mi',say`Meilen`]])+' <a href="impressum/'+page+'" target="_blank" rel="noopener">'+say`Impressum`+'</a> <a href="datenschutz/'+page+'" target="_blank" rel="noopener">'+say`Datenschutz`+'</a><button type="button" id="fold" aria-label="'+say`Sprache, Einheiten, Impressum und Datenschutz zeigen`+'"></button></span>').addAttribution(osmCredit);
 }
 translatePage();
@@ -45,7 +45,7 @@ let allSources=false;
 function aerialCredit(area){
   const {sign='© ',before='',name,link,more='',licence}=AERIALS[area],rest=text=>'<span class="rest'+(allSources?' open':'')+'">'+text+'</span>';
   const source=sign+(before&&rest(before))+name;
-  return (link?'<a href="'+link+'">'+source+'</a>':source)+rest(more+(licence?', <a href="'+licence[1]+'">'+licence[0]+'</a>':'')+', '+say`Farben verändert`)+' <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>';
+  return (link?'<a href="'+link+'" target="_blank" rel="noopener noreferrer">'+source+'</a>':source)+rest(more+(licence?', <a href="'+licence[1]+'" target="_blank" rel="noopener noreferrer">'+licence[0]+'</a>':'')+', '+say`Farben verändert`)+' <button type="button" id="sources" aria-expanded="'+allSources+'" aria-label="'+(allSources?say`Weniger Quellenangaben`:say`Mehr Quellenangaben`)+'">'+(allSources?say`Weniger`:say`Mehr`)+'</button>';
 }
 function aerialLayer(area){
   const {most=AERIAL_MOST,least=0}=AERIALS[area],frame=AREA_FRAMES[area],rings=aerialBorders.find(([name])=>name===area)?.[1].flat(2).map(([y,x])=>[y/1e4,x/1e4]);

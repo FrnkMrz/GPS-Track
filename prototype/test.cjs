@@ -143,6 +143,14 @@ const server=http.createServer((q,r)=>{
   // Only what helps to find the way: no house numbers, no signs for drivers.
   if(own)assert.deepEqual(await page.evaluate(()=>base.getMaplibreMap().getStyle().layers.map(l=>l.id).filter(id=>/^poi-|housenumbers|oneway|crossings|^road-labels|^places-locality$/.test(id)).sort()),['level-crossings','places-locality','poi-church','poi-station','road-labels-major','road-labels-minor']);
   assert.match(await page.textContent('.leaflet-control-attribution'),own?/^DEENFRIT kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende, © Protomaps$/:/^DEENFRIT kmmi Impressum Datenschutz \| © OpenStreetMap-Mitwirkende$/);
+  const externalCredits=()=>page.locator('.leaflet-control-attribution a[href^="https://"]').evaluateAll(links=>links.map(a=>({href:a.href,target:a.getAttribute('target'),rel:a.getAttribute('rel')})));
+  const checkExternalCredits=async expected=>{
+    const links=await externalCredits();
+    assert(links.length, 'Quellenzeile enthält externe Links');
+    assert(links.every(a=>a.target==='_blank'&&a.rel==='noopener noreferrer'),JSON.stringify(links));
+    for(const href of expected)assert(links.some(a=>a.href===new URL(href).href),href+' fehlt in '+JSON.stringify(links));
+  };
+  await checkExternalCredits([own?'https://protomaps.com':'https://www.openstreetmap.org/copyright']);
   // A01: an empty map and a choice, nothing else. No ways are loaded and nothing beyond the own map is asked for.
   assert.deepEqual(await page.evaluate(()=>[parts.length,loaded.size,$('hint').textContent,map.getZoom()<10]),[0,0,'',true]);
   for(const id of ['#start','#startOpen','#startNew'])assert(await page.isVisible(id),id);
@@ -905,6 +913,8 @@ const server=http.createServer((q,r)=>{
   assert.equal(imageryReferrer,undefined);
   assert.equal(await landOpacity(),.5);
   assert.match(await page.textContent('.leaflet-control-attribution'),/OpenStreetMap.*Bayerische Vermessungsverwaltung.*Sentinel-2.*CC BY 4\.0/);
+  const aerialLinks=await page.evaluate(()=>[AERIALS.BY.link,AERIALS.BY.licence[1]]);
+  await checkExternalCredits(aerialLinks);
   // On a phone the long credit of the aerial view opens with a tap, wide screens show it at once. OpenStreetMap is always named.
   {
     const read=()=>page.evaluate(()=>({text:document.querySelector('.leaflet-control-attribution').innerText,high:document.querySelector('.leaflet-control-attribution').offsetHeight,room:$('map').getBoundingClientRect().bottom-document.querySelector('.dock').getBoundingClientRect().bottom}));
@@ -2495,11 +2505,14 @@ const server=http.createServer((q,r)=>{
     assert.equal(searches.length,1);
     await ask('Nirgendwo',[]);
     await note('Nichts gefunden. Prüfe die Schreibweise oder nimm den Ort dazu.');
+    assert.equal(await page.locator('#findNote').getAttribute('class'),'');
     await ask('Schnaittach Markt','defekt');
     await note('Die Suche antwortet nicht. Versuche es später noch einmal oder verschiebe die Karte.');
+    assert.equal(await page.locator('#findNote').getAttribute('class'),'error');
     // A failure is not kept, and there is at least a second between two requests.
     await ask('Schnaittach Markt',[town]);
     await note('1 Treffer');
+    assert.equal(await page.locator('#findNote').getAttribute('class'),'');
     assert.equal(searches.length,4);
     const sent=await page.evaluate(()=>window.sent);
     assert(sent.length===5&&sent.every((t,i)=>!i||t-sent[i-1]>=990),sent.map(Math.round).join());
