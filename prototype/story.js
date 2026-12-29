@@ -59,7 +59,7 @@ const story=(()=>{
   };
 
   // ---- What may happen when ----
-  // There is far more than one round shows, so that there is always something new to discover. Chance decides, but only within what belongs together: a cup needs a water station, whoever drank has to go some time later and then finds a tree or a bush at once, and the satellites are looked for before the run only.
+  // There is far more than one round shows, so that there is always something new to discover. Chance decides, but only within what belongs together: a cup needs a water station, whoever drank has to go some time later and then finds a tree, a bush or a toilet at once, and the satellites are looked for before the run only.
   const BEFORE={
     plan:['think','draw','heights','desk'],
     warm:[['lunge','toes'],['thigh','yoga'],['toes','thigh'],['yoga','lunge'],['lunge','thigh'],['bend','squat'],['arms','lunge'],['jack','toes'],['squat','arms'],['bend','jack'],['arms','thigh'],['jack','yoga'],['toes','bend']],
@@ -75,12 +75,12 @@ const story=(()=>{
     // The watch is stopped at the red light. Sometimes nobody thinks of it when it turns green.
     light:[['LIGHT'],['RED','STOP','GREEN','RECORD'],['RED','STOP','GREEN','GAP','forgotStart','RECORD']],
     jump:[['puddle'],['WARNING','trip','blister'],['rain','puddle','freeze'],['WARNING','trip','lace']],
-    place:[['CROSSING'],['BRIDGE'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['CROWD'],['TUNNEL'],['TUNNEL'],['TOILET']],
+    place:[['CROSSING'],['BRIDGE'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['CROWD'],['TUNNEL'],['TUNNEL']],
     // Skiing needs snow.
     far:[['SNOW','SKIER','SNOWMAN','FAR'],['FAR'],['SNOW','SNOWMAN','SKIER','freeze']],
     water:[['WATER','drink'],['WATER','cup'],['WATER','banana','drink']],
     photo:[['FLOWERS','photo'],['phone'],['FLOWERS','photo'],['music'],['withDog'],['withDog','wave'],['pram']],
-    relief:[['urgent','behindTree'],['urgent','behindBush']],
+    relief:[['urgent','behindTree'],['urgent','behindBush'],['urgent','TOILET']],
 // Whoever stands there, is overtaken, overtakes or comes the other way.
     people:['pram','dog','hike','read','bench','phone','photo','PAIR','behindBush','RUNNER','JOGGER','BACKWARDS','wave','BUS','SKATER','SKATEBOARD','SCOOTER','SUPERHERO','BANANA','poles','rollator','astronaut','CYCLIST','RACE','WHEELIE','lace','juggler','balloons','angler','gardener','painter','hoop','kite','lifter','rope','trumpet','BAND','deckchair','handstand','farmer','KIDS','PLAYGROUND','CHASE','TEAM','TEAM'],
     // Animals, vehicles and what the landscape has to offer.
@@ -105,16 +105,18 @@ const story=(()=>{
     const relief=water.includes('drink')?pick('relief',RUN.relief):pick('place',RUN.place);
     middle.splice(at+3+Math.floor(random()*2),0,relief);
     const kilometres=[['RUN'],[...pick('easy',RUN.easy),'RUN'],...middle.slice(0,7),['talk','GROUP']];
-    // The longer it takes, the more there is to see.
-    const about=i=>i<2?[]:i<5?[i%2?'PEOPLE':'SIGHT']:['PEOPLE','SIGHT'];
+    // The longer it takes, the more there is to see. Nobody stands around where somebody is in a hurry.
+    const about=i=>i<2||kilometres[i+1]?.[0]==='urgent'?[]:i<5?[i%2?'PEOPLE':'SIGHT']:['PEOPLE','SIGHT'];
     // Whatever the watch has missed is put right at the computer in the evening.
     const missed=start==='forgotStart'||light.includes('GAP')||stopLate;
     // Night falls now and then, and two kilometres later it is day again.
+    // Once on every run, for the sheer joy of it: a cartwheel.
+    const wheel=2+Math.floor(random()*6);
     const late=random()<.35?3+Math.floor(random()*5):-1;
     return [
       pick('plan',BEFORE.plan),...(random()<.6?['load']:[]),...pick('warm',BEFORE.warm),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),
-      ...kilometres.flatMap((what,i)=>[...(i===late?['NIGHT']:i===late+2&&late>0?['DAY']:[]),...what,...(i<9?['STONE']:[]),...about(i)]),'CROWD','sprint',
+      ...kilometres.flatMap((what,i)=>[...(i===late?['NIGHT']:i===late+2&&late>0?['DAY']:[]),...what,...(i<9?['STONE']:[]),...(i===wheel?['cartwheel']:[]),...about(i)]),'CROWD','sprint',
       ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),
       'PEOPLE',...pick('rest',AFTER.rest),'house',...(random()<.75?['kiss']:[]),...(missed?['draw']:[]),pick('home',AFTER.home),'END'
     ].filter((what,i,all)=>what!==all[i-1]);
@@ -239,7 +241,7 @@ const story=(()=>{
 
   // ---- The next event ----
   const ahead=()=>(width-heroX)*.78;
-  const RUSH={rain:4200,music:4600,cup:3200,chased:3600,sprint:2600,withDog:6500,pram:6000},OVER={puddle:[-22,30],trip:[-6,26]},LONG=['behindTree','think','draw','load','read'];
+  const RUSH={rain:4200,music:4600,cup:3200,chased:3600,sprint:2600,withDog:6500,pram:6000,cartwheel:1300},OVER={puddle:[-22,30],trip:[-6,26]},LONG=['behindTree','think','draw','load','read'];
   const pace=()=>running?random()<.35?FIGS.run:FIGS.jog:FIGS.walk;
   const place=(name,room=60,more)=>{const x=spot=end+room/2;put(x,STORY_THINGS[name],more);end+=room;return x};
   function setLight(thing,on){for(const e of thing.g.querySelectorAll('[data-light]'))e.style.opacity=on.includes(e.dataset.light)?1:.22}
@@ -277,7 +279,7 @@ const story=(()=>{
       const x=place('crossing',64),gate=things.at(-1),train=put(x+40,STORY_THINGS.train,{up:0,hold:true,back:true});setArm(gate,0);
       now={stop:FIGS.watch,x:x-30,ms:4600,during(t){const q=Math.max(0,Math.min(1,(t-900)/700,(3300-t)/500));train.up=q;train.shake=q>.9?Math.sin(t/28)*.7:0;setArm(gate,Math.max(0,Math.min(1,(t-3700)/700)))}};
     },
-    TOILET(){const x=place('toilet',60),hut=things.at(-1);now={stop:FIGS.listen,x,ms:4200,during(t){visible=t<500||t>3500;hut.shake=t>900&&t<3000&&t%900<350?Math.sin(t/30):0}}},
+    TOILET(){const x=free(X+110,125),hut=put(x,STORY_THINGS.toilet);end=Math.max(end,x+150);now={stop:FIGS.listen,x,ms:4200,during(t){visible=t<500||t>3500;hut.shake=t>900&&t<3000&&t%900<350?Math.sin(t/30):0}}},
     // Into the distance, where everything gets smaller and higher up, or towards the reader, where it gets bigger.
     FAR(){
       const x=end+10,far=pick('depth',DEPTHS),length=far.length*BEND+BOW;
@@ -416,7 +418,7 @@ const story=(()=>{
     }else if(act.rush){
       if(!act.t&&X>=act.x){act.t=1;become(act.rush,!act.group);if(act.rush===FIGS.music)fig={...FIGS.jog,air:FIGS.music.air}}
       if(act.t){
-        own=true;act.t+=dt;want={withDog:78,pram:58,chased:130,sprint:130,cup:95}[act.rush.name]||62;
+        own=true;act.t+=dt;want={withDog:78,pram:58,chased:130,sprint:130,cup:95,cartwheel:70}[act.rush.name]||62;
         // The dog comes from behind and gives up again.
         if(act.rush===FIGS.chased)effects.setAttribute('transform',`translate(${(-150*Math.max(0,1-act.t/900)-190*Math.max(0,(act.t-act.ms+700)/700)).toFixed(1)} 0)`);
         // This one keeps company for a while and then runs ahead.
