@@ -1,29 +1,30 @@
 // Language and units. Both follow the browser until somebody chooses at the lower edge of the map.
-// German stands in the code and in index.html, the English texts in texts-en.js. check.cjs reports a missing one.
+// German stands in the code and in index.html, the other languages in texts-en.js, texts-fr.js and texts-it.js. check.cjs reports a missing one.
+const TEXTS={en:ENGLISH,fr:FRENCH,it:ITALIAN},LANGUAGES=['de',...Object.keys(TEXTS)];
 const VIEW_KEY='missingmile-ansicht';
 // Plain function without page access, checked by check.cjs. Miles where road signs show them.
 function browserView(tag){
   let locale;
   try{locale=new Intl.Locale(tag).maximize()}catch{locale=new Intl.Locale('en')}
-  return {language:locale.language==='de'?'de':'en',units:['US','GB','LR'].includes(locale.region)?'mi':'km'};
+  return {language:LANGUAGES.includes(locale.language)?locale.language:'en',units:['US','GB','LR'].includes(locale.region)?'mi':'km'};
 }
 let {language,units}=browserView(navigator.language);
 try{
   // Only what was chosen is stored, and only known values are taken over.
   const chosen=JSON.parse(localStorage.getItem(VIEW_KEY));
-  if(['de','en'].includes(chosen?.language))language=chosen.language;
+  if(LANGUAGES.includes(chosen?.language))language=chosen.language;
   if(['km','mi'].includes(chosen?.units))units=chosen.units;
 }catch{}
-// say`Lücke ${n}` gives the text in the chosen language. Its English form has {} at the same place, or {1}, {2} in another order.
+// say`Lücke ${n}` gives the text in the chosen language. Its other forms have {} at the same place, or {1}, {2} in another order.
 function say(parts,...values){
   const german=typeof parts==='string'?parts:parts.join('{}');
   let next=0;
-  return (language==='de'?german:ENGLISH[german]??german).replace(/\{(\d?)\}/g,(_,n)=>values[n?n-1:next++]);
+  return (TEXTS[language]?.[german]??german).replace(/\{(\d?)\}/g,(_,n)=>values[n?n-1:next++]);
 }
 const MILE=1609.344,FOOT=.3048;
 const perUnit=()=>units==='mi'?MILE:1000;
 // The number alone, for the large display. far adds the unit.
-const km=meters=>(meters/perUnit()).toFixed(2).replace('.',language==='de'?',':'.');
+const km=meters=>(meters/perUnit()).toFixed(2).replace('.',language==='en'?'.':',');
 const far=meters=>km(meters)+' '+units;
 // Short distances. Feet are rounded, since a threshold of 30 m is no exact number of feet.
 const near=meters=>units==='mi'?(meters<15?Math.round(meters/FOOT):Math.round(meters/FOOT/10)*10)+' ft':Math.round(meters)+' m';
@@ -47,6 +48,6 @@ function translatePage(){
   document.documentElement.lang=language;
   for(const [german,write] of fixedTexts)write(say(german));
   const privacy=document.querySelector('#start a[href^="datenschutz/"]');
-  if(privacy)privacy.setAttribute('href','datenschutz/'+(language==='de'?'':'#en'));
+  if(privacy)privacy.setAttribute('href','datenschutz/'+(language==='de'?'':'#'+language));
   document.getElementById('unit').textContent=units;
 }

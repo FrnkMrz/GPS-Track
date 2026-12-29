@@ -120,8 +120,8 @@ code {
 
 /* A15: one language at a time, German first. The flags are plain links, so no script is needed. */
 @supports selector(:has(*)) {
-  body:has(#en:target) #de,
-  body:not(:has(#en:target)) #en {
+  .page:not(:target, #de),
+  body:has(.page:not(#de):target) #de {
     display: none;
   }
 }
@@ -271,15 +271,15 @@ header + .legal-card {
 }
 
 .reader {
-  left: 73%;
+  left: 77%;
 }
 
 .waver {
-  left: 84%;
+  left: 87%;
 }
 
 .far {
-  left: 95%;
+  left: 96%;
 }
 
 /* Eight drawings one after the other. */
@@ -460,18 +460,36 @@ header + .legal-card {
     display: none;
   }
 
+  /* The signs are longer in French, the figures keep their distance. */
+  .post {
+    left: 46%;
+  }
+
   .runner {
-    left: 13%;
+    left: 11%;
   }
 
   .waver {
-    left: 95%;
+    left: 96%;
   }
 }
 
 @media (max-width: 365px) {
   .waver {
     display: none;
+  }
+
+  /* Four flags leave no room for the name beside them. It is still read out. */
+  .logo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .logo {
+    min-width: 48px;
   }
 }
 

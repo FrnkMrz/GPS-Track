@@ -112,7 +112,7 @@ Das Original auf deinem Gerät wird nicht verändert. Die App speichert nichts a
 
 ## Sprache und Einheiten
 
-MissingMile richtet sich nach der Sprache des Browsers. Zum Umstellen unten auf der Karte neben Datenschutz auf **DE** oder **EN** und auf **km** oder **mi** tippen. Das Gewählte ist fett und unterstrichen. Der Browser merkt sich die Auswahl.
+MissingMile richtet sich nach der Sprache des Browsers. Zum Umstellen unten auf der Karte neben Datenschutz auf **DE**, **EN**, **FR** oder **IT** und auf **km** oder **mi** tippen. Das Gewählte ist fett und unterstrichen. Der Browser merkt sich die Auswahl.
 
 ## Neue Version
 
