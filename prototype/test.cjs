@@ -2739,10 +2739,17 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await line(),[...all,osm]);
     for(const [w,h] of [[320,568],[375,667],[667,375]]){
       await page.evaluate(()=>{foldAfter=1e9;if(folded)foldLine(false)});
+      // The view fits the track again, so that no point ends up behind the controls.
       await page.setViewportSize({width:w,height:h});
+      await page.evaluate(()=>{map.invalidateSize({debounceMoveend:true});fit()});
       assert.deepEqual(await line(),[...all,osm]);
-      // Not while somebody touches the screen.
-      await page.evaluate(()=>{foldAfter=0;lastTouch=Date.now()});
+      // Not while somebody touches the screen, however long that takes, nor right after it.
+      const finger=type=>page.evaluate(type=>{document.body.dispatchEvent(new PointerEvent(type,{pointerId:77,bubbles:true}))},type);
+      await finger('pointerdown');
+      await page.evaluate(()=>{foldAfter=0});
+      await page.waitForTimeout(w===320?3300:1200);
+      assert.equal(await page.evaluate(()=>folded),false);
+      await finger(w===667?'pointercancel':'pointerup');
       await page.waitForTimeout(1200);
       assert.equal(await page.evaluate(()=>folded),false);
       await page.waitForFunction(()=>folded);

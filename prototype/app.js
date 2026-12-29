@@ -78,11 +78,13 @@ function foldLine(on){
   // What has just been hidden cannot keep the focus.
   if(had)(on?$('fold'):credit.querySelector('.choice button')).focus({preventScroll:true});
 }
-addEventListener('pointerdown',e=>{lastTouch=Date.now();if(credit.contains(e.target))openSince=lastTouch},true);
+const fingers=new Set();
+addEventListener('pointerdown',e=>{fingers.add(e.pointerId);lastTouch=Date.now();if(credit.contains(e.target))openSince=lastTouch},true);
+for(const name of ['pointerup','pointercancel'])addEventListener(name,e=>{fingers.delete(e.pointerId);lastTouch=Date.now()},true);
 // Time counts from the first map on, not on the start page. Nothing moves under a finger, below the keyboard focus or behind a dialog.
 setInterval(()=>{
   if(folded||!narrow.matches||document.body.classList.contains('starting'))openSince=Date.now();
-  else if(Date.now()-openSince>=foldAfter&&Date.now()-lastTouch>=2000&&!credit.querySelector(':focus-visible')&&!document.querySelector('dialog[open]'))foldLine(true);
+  else if(Date.now()-openSince>=foldAfter&&!fingers.size&&Date.now()-lastTouch>=2000&&!credit.querySelector(':focus-visible')&&!document.querySelector('dialog[open]'))foldLine(true);
 },1000);
 new ResizeObserver(()=>document.body.style.setProperty('--credit',credit.offsetHeight+'px')).observe(credit,{box:'border-box'});
 // The ways to follow come from the tiles of OpenFireMap, also while another background is shown.
