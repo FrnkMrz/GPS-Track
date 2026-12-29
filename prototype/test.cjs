@@ -348,7 +348,7 @@ const server=http.createServer((q,r)=>{
         const check=(ok,what)=>ok||wrong.push(seed+' '+what+': '+all.join(' '));
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
-          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press'].includes(what))check(i<go||what==='draw'&&i>stop,what+' unterwegs');
+          if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','satellite','press'].includes(what),what+' unterwegs');
           if(['LIGHT','RED','GREEN','CROSSING','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
@@ -368,12 +368,24 @@ const server=http.createServer((q,r)=>{
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
         check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','WARNING','trip','HILL'].includes(what)),'am Anfang nur laufen');
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
+        const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend'].includes(what));
+        check([2,3].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
+        check(all.filter(what=>['somersault','handstand'].includes(what)).length===1,'Kunststück');
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read'].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite'])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand'])if(!seen.has(what))wrong.push('nie: '+what);
       return wrong.slice(0,5);
+    }),[]);
+    // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
+    assert.deepEqual(await page.evaluate(()=>{
+      const wrong=[];
+      for(let seed=1;seed<=12;seed++){
+        story.restart(seed);let s;
+        for(let i=0;i<700;i++){s=story.advance(400);if(s.blocked)wrong.push(seed+' '+s.now);if(s.told.at(-1)==='END')break}
+      }
+      return [...new Set(wrong)];
     }),[]);
     // Running without the watch leaves pink dots.
     assert.deepEqual(await page.evaluate(()=>{
