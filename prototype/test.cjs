@@ -341,7 +341,7 @@ const server=http.createServer((q,r)=>{
     if(!still)await page.click('#story');
     // Chance only within what belongs together.
     assert.deepEqual(await page.evaluate(()=>{
-      const wrong=[],seen=new Set();
+      const wrong=[],seen=new Set(),notice=['forgotStart','slapHead','hammerWatch','pressRunning','lookBack','freakOut'];
       for(let seed=1;seed<=300;seed++){
         story.restart(seed);
         const all=story.round(),at=what=>all.indexOf(what),go=at('START'),stop=at('FINISH');
@@ -349,7 +349,7 @@ const server=http.createServer((q,r)=>{
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
           if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
-          if(['LIGHT','RED','GREEN','CROSSING','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
+          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','NIGHT','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
           if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
@@ -361,24 +361,34 @@ const server=http.createServer((q,r)=>{
           if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush','TOILET'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
           if(what==='TOILET')check(all[i-1]==='urgent','Häuschen ohne Grund');
           if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
-          if(what==='GAP')check(all.slice(i,i+3).join()==='GAP,forgotStart,RECORD','vergessene Uhr');
+          if(what==='WARDROBE')check(i<go,'Umziehen unterwegs');
+          if(what==='limp')check(all[i-1]==='trip','humpelt ohne Grund');
+          if(what==='BARRIER')check(all.slice(i,i+3).join()==='BARRIER,STOP,TRAIN'&&['RECORD','GAP'].includes(all[i+3]),'Uhr an der Schranke');
+          if(what==='XMAS')check(all.slice(go,i).includes('SNOW'),'Weihnachtsbaum ohne Schnee');
+          if(what==='GAP')check(notice.includes(all[i+1])&&all[i+2]==='RECORD','vergessene Uhr');
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT'].includes(what)).length;
-        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','log','barrier','WARNING','trip','HILL','FAR'].includes(what)),'am Anfang nur laufen');
+        check(all.slice(all.indexOf('RECORD')+1,second).every(what=>['RUN','STONE','puddle','log','barrier','WARNING','trip','limp','HILL','FAR'].includes(what)),'am Anfang nur laufen');
         check(busy(second,go+(stop-go)/2)<busy(go+(stop-go)/2,stop),'es wird nicht mehr');
         // The way leads into the depth from the very beginning, and again later.
         check(all.indexOf('FAR')<at('STONE')&&all.filter(what=>what==='FAR').length>1,'zu wenig Tiefe');
         const stretches=all.slice(0,go).filter(what=>['lunge','toes','yoga','thigh','squat','jack','bend','arms','sideLunge','knees','legSwing'].includes(what)),after=all.slice(stop).filter(what=>['lunge','toes','yoga','thigh','squat','bend','sideLunge'].includes(what));
         check([4,5].includes(stretches.length)&&new Set(stretches).size===stretches.length&&[0,2,3].includes(after.length)&&new Set(after).size===after.length,'Dehnen');
+        check(!all.includes('GAP')||all.includes('draw')&&all.lastIndexOf('draw')>stop,'Lücke nicht repariert');
+        const gaps=all.flatMap((what,i)=>what==='GAP'?[all[i-1]==='STOP'?all[i-2]:all[i-1]]:[]);
+        check(gaps.length<3,'Uhr zu oft vergessen');
+        for(const what of gaps)seen.add('vergessen nach '+what);
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
         check(all.filter(what=>['somersault','handstand'].includes(what)).length===1,'Kunststück');
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
-        check(['bed','eat','read'].includes(all.at(-2)),'Ende');
+        check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA'])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      // Not only at the lights and the barrier: it may happen wherever the hero stands.
+      if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
       return wrong.slice(0,5);
     }),[]);
     // Whoever stops does so beside the road: never on the zebra crossing, the tracks, a bridge or a slope.
@@ -394,8 +404,9 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await page.evaluate(()=>{
       const wrong=[];
       for(let seed=1;seed<=20;seed++){
-        story.restart(seed);let s;
-        for(let i=0;i<900;i++){s=story.advance(400);if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
+        story.restart(seed);let s,packed=0;
+        for(let i=0;i<900;i++){s=story.advance(400);packed+=s.packed;if(s.told.includes('STOP')&&s.told.includes('FINISH')&&s.part==='after')break}
+        if(packed)wrong.push([seed,'Hintergrund überschneidet sich',packed]);
         const far=s.marks.slice(1).map((x,i)=>x-s.marks[i]);
         // Behind the finish there is no landscape any more.
         for(let i=0;i<60;i++){s=story.advance(400);if(s.land)wrong.push([seed,'Landschaft im Ziel'])}
@@ -410,7 +421,7 @@ const server=http.createServer((q,r)=>{
         story.restart(seed);let s;
         for(let i=0;i<900;i++){
           s=story.advance(300);
-          if(s.told.at(-1)==='forgotStart'&&s.told.at(-2)==='GAP')return dots();
+          if(s.told.at(-2)==='GAP')return dots();
           if(s.told.at(-1)==='END')break;
         }
       }
@@ -427,10 +438,11 @@ const server=http.createServer((q,r)=>{
       const wrong=[],code=Object.keys({...STORY_FIGURES,...STORY_THINGS});
       // Many more than one round shows.
       if(code.length<150)wrong.push(code.length+' Motive');
+      // A round takes about four minutes, never six.
       for(const seed of [5,34]){
         story.restart(seed);
         let s,ends=false,most=0,time=0;
-        for(;time<260&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
+        for(;time<360&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
         if(!ends||most>70||seen<30||seen>65)wrong.push([seed,time,most,s.told.join(' ')]);
         if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.story-logo').innerHTML))wrong.push(seed+' NaN');
