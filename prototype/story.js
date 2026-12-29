@@ -548,8 +548,12 @@ const story=(()=>{
         it.held=(it.x-spot)*side>=-1;line=spot-side*(half+4);
       }
     }
+    // Whoever strolls along stops in front of others instead of walking into them, and a group stops together.
+    const calm_=things.filter(o=>stays(o)&&!o.gone),strolling=calm_.filter(o=>o.f&&!o.hold&&Math.abs(o.v)>3),full=new Set();
+    for(const o of strolling)if(!full.has(o.scene)&&calm_.some(q=>{const d=(q.x-o.x)*Math.sign(o.v);return q.scene!==o.scene&&!q.minor&&d>0&&d<(q.f?32:46)}))full.add(o.scene);
+    for(const o of strolling)o.rests=full.has(o.scene);
     // Who waits stands still, legs and wheels too.
-    for(const it of things)if(it.held||it.calm){if(it.held)it.shift=(it.shift||0)-dt;it.calm=toward(it.calm||0,it.held?1:0,dt/300)}
+    for(const it of things)if(it.held||it.rests||it.calm){if(it.held||it.rests)it.shift=(it.shift||0)-dt;it.calm=toward(it.calm||0,it.held||it.rests?1:0,dt/300)}
   }
 
   const clear=(x,length)=>{things=things.filter(it=>{const gone=it.back&&!it.up&&it.x>x-20&&it.x<x+length+20;if(gone)it.g.remove();return !gone})};
@@ -873,7 +877,7 @@ const story=(()=>{
     // Whoever has run away over the end of the line does not wait there to be met again.
     for(const it of things)if(!it.hold&&it.x>tip+4&&it.v>FAST&&(it.passed||=it.up>.5))it.gone=true;
     for(const it of things){if(it.x<=it.until){it.gone=true;it.up=0}if(it.lives&&it.x<tip-30)it.age+=dt;// What stands further ahead sets off when the way has got there.
-      it.x+=it.held||!it.hold&&!it.up&&it.x>tip+4?0:(stay&&it.f&&it.v>0&&it.v<40&&Math.abs(it.x-X)<52?it.v+45:it.act||it.hold?it.v:past(it.v))*dt/1000;if(!it.hold||it.gone)it.up=toward(it.up,!it.gone&&it.x<=tip+4?1:0,dt/420)}
+      it.x+=it.held||it.rests||!it.hold&&!it.up&&it.x>tip+4?0:(stay&&it.f&&it.v>0&&it.v<40&&Math.abs(it.x-X)<52?it.v+45:it.act||it.hold?it.v:past(it.v))*dt/1000;if(!it.hold||it.gone)it.up=toward(it.up,!it.gone&&it.x<=tip+4?1:0,dt/420)}
     for(const it of things)if(it.act){
       const what=it.act[0],long=TAKES[what]||0;it.at+=dt;
       if(what==='come'&&it.x>X-heroX*.55)it.at=long;

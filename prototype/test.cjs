@@ -420,8 +420,8 @@ const server=http.createServer((q,r)=>{
       if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
       return wrong.slice(0,5);
     }),[]);
-    // Twelve whole runs, watched closely.
-    assert.deepEqual(await page.evaluate(()=>{
+    // Twelve whole runs, watched closely. They are the same in every pass, so once for each browser is enough.
+    if(width===1200)assert.deepEqual(await page.evaluate(()=>{
       const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer','kindergarten','drums','strings','brass','grill','trex','waiter','unicycle','stilts','bubbles','chess','surfer','kitesurfer','jam','crash','yeti','mower'];let red=0,rockets=0,landings=0;
       for(let seed=1;seed<=12;seed++){
         const check=(ok,what)=>ok||wrong.add(seed+' '+what);
