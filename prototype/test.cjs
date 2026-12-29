@@ -2864,7 +2864,8 @@ const server=http.createServer((q,r)=>{
       assert.deepEqual(await line(),['fold',osm]);
       // Both heights at the same moment: the credit of the aerial images may arrive in between.
       const [low,high]=await page.evaluate(()=>{const now=credit.offsetHeight;document.body.classList.remove('folded');const open=credit.offsetHeight;document.body.classList.add('folded');return [now,open]});
-      assert(low<=high&&low<=60&&(w>320||low<high),w+'x'+h+' eingeklappt '+low+' offen '+high);
+      // On the narrowest touch screen, two 32 px target rows need 64 px; they still fold below the full line.
+      assert(low<=high&&low<=68&&(w>320||low<high),w+'x'+h+' eingeklappt '+low+' offen '+high);
       await page.evaluate(()=>{foldAfter=1e9;credit.scrollIntoView({block:'end'})});
       // Large enough for a finger, and it takes nothing from its neighbours.
       assert(await page.evaluate(()=>{const b=$('fold').getBoundingClientRect(),x=b.left+b.width/2;return b.width>=44&&b.left>=0&&[b.top-13,b.bottom-2].every(y=>document.elementFromPoint(x,y)===$('fold'))}),w+'x'+h);
