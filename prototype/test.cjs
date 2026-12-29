@@ -466,6 +466,16 @@ const server=http.createServer((q,r)=>{
       if(!red)wrong.add('nie Rot');if(!rockets)wrong.add('nie ein Raketenstart');
       return [...wrong].slice(0,12);
     }),[]);
+    // Changing the unit on the way changes the whole time, not only what is still to come: about six minutes per kilometre, a good nine and a half per mile.
+    assert.deepEqual(await page.evaluate(()=>{
+      const before=units,pace=unit=>{
+        units=unit;const [far,time]=[...document.querySelectorAll('#storyWatch>*')].map(e=>(story.advance(0),e.textContent));
+        return [far.endsWith(' '+unit),time.split(':').reduce((sum,n)=>sum*60+ +n,0)/parseFloat(far.replace(',','.'))];
+      };
+      story.restart(1);let s;do s=story.advance(1000);while(s.run<3);
+      const [km,kmPace]=pace('km'),[mi,miPace]=pace('mi');units=before;story.advance(0);
+      return [km,mi,kmPace>300&&kmPace<420,Math.abs(miPace/kmPace-1.61)<.02];
+    }),[true,true,true,true]);
     // Running without the watch leaves pink dots.
     assert.deepEqual(await page.evaluate(()=>{
       const dots=()=>document.querySelector('#story .missed').getAttribute('d').split('a').length>8;
