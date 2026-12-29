@@ -587,6 +587,12 @@ const server=http.createServer((q,r)=>{
   assert(await page.locator('#strength').isHidden());
   await page.click('#aerial');
   await page.waitForFunction(()=>document.querySelector('.aerial .leaflet-tile-loaded'));
+  assert.deepEqual(await page.evaluate(()=>[
+    getComputedStyle(document.querySelector('.leaflet-control-attribution')).backgroundColor,
+    getComputedStyle(document.querySelector('.leaflet-control-attribution a')).color,
+    getComputedStyle($('openFile')).borderColor,getComputedStyle($('cancelSave')).borderColor,
+    getComputedStyle($('findCancel')).borderColor
+  ]),['rgba(255, 255, 255, 0.94)','rgb(0, 90, 130)',...Array(3).fill('rgb(138, 144, 156)')]);
   assert(hosts.has(imagery));
   assert.equal(imageryReferrer,undefined);
   assert.equal(await landOpacity(),.5);

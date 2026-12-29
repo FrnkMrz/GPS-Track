@@ -34,6 +34,8 @@ Verlangt sind 4,5:1 für Text und 3:1 für Bedienelemente.
 | Magenta und Fehlerrot als Text auf Weiß | 5,1 · 6,5 |
 | Text auf der gewählten Fläche, klein und normal | 7,5 · 11,6 |
 | Rand der Eingabefelder, Fokusrahmen auf Weiß | 3,2 · 7,0 |
+| Kartenquellen `#005a82` auf der deckenden Quellenfläche (`rgba(255,255,255,.94)`), auch über schwarzem Luftbild | mindestens 6,6 |
+| Rahmen der Sekundär-Buttons `#8a909c` auf Weiß | 3,2 |
 
 Aufgezeichnet, ergänzt, frei und Lücke unterscheiden sich auch durch die Linienart, Start und Ende durch das Symbol.
 
