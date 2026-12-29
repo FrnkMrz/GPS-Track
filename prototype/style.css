@@ -99,8 +99,9 @@ i{margin:0 2px}
 .leaflet-control-attribution a[href*=openstreetmap]{display:inline-block}
 #sources,#fold{display:none}
 /* Three dots bring the folded line back. The tap area reaches up into the free strip above. */
-.legal #fold{position:relative;vertical-align:top;width:44px;padding:0;color:var(--ink);font-size:16px;font-weight:700}
-#fold::before{content:"⋯"}
+.legal #fold{position:relative;width:44px;padding:0;color:var(--ink);font-weight:700}
+/* Larger dots without a taller line. */
+#fold::before{content:"⋯";font-size:16px;line-height:0}
 #fold::after{content:"";position:absolute;inset:-16px 0 0}
 /* Two values side by side, the chosen one dark with white letters. */
 .legal .choice{display:inline-flex;height:24px;vertical-align:top;margin:0 2px;outline:1px solid #6b7280;outline-offset:-1px;border-radius:8px;background:white}
