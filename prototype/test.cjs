@@ -427,6 +427,17 @@ const server=http.createServer((q,r)=>{
       if([...seen].filter(what=>what.startsWith('vergessen nach ')).length<8)wrong.push('Uhr nur selten vergessen');
       return wrong.slice(0,5);
     }),[]);
+    // Trying on shoes: every pose has to play, not start anew with each frame.
+    if(width===1200)assert.deepEqual(await page.evaluate(()=>{
+      for(let seed=1;seed<=100;seed++){
+        story.restart(seed);if(!story.round().includes('SHOES'))continue;
+        story.restart(seed);let s,tries=0;const best={ponder:0,cheer:0};
+        do s=story.advance(16);while(s.told.at(-1)!=='SHOES'&&++tries<5000);
+        while(s.told.at(-1)==='SHOES'&&++tries<6000){if(s.figure in best)best[s.figure]=Math.max(best[s.figure],s.moved);s=story.advance(16)}
+        return Object.entries(best).filter(([,ms])=>ms<500).map(([name,ms])=>name+' '+ms);
+      }
+      return ['nie eine Schuhwahl'];
+    }),[]);
     // Twelve whole runs, watched closely. They are the same in every pass, so once for each browser is enough.
     if(width===1200)assert.deepEqual(await page.evaluate(()=>{
       const wrong=new Set(),big=['bank','atm','workshop','radar','gas','firehouse','recycling','woodpile','camping','easterwell','camper','suv','slurry','nightcall','shotput','discus','javelin','sprintstart','relay','motorbike','simson','lemonade','grandparents','shellgame','yoyo','pramdog','handcart','pramjog','figureskater','windsurfer','fibre','turtle','demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer','kindergarten','drums','strings','brass','grill','trex','waiter','unicycle','stilts','bubbles','chess','surfer','kitesurfer','jam','crash','yeti','mower'];let red=0,rockets=0,landings=0,eclipses=0;const ships=new Set();
