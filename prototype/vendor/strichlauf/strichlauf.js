@@ -635,7 +635,8 @@ motif("Trinkflasche füllen",{
 });
 motif('Ziel',{
   things:{
-    finish:'<path class="x" d="M0 1V-26"/><circle cy="-34" r="9" fill="#b3261e"/><path d="M-3.5-37.5h7v7h-7Z" fill="white"/>'
+    finish:'<path class="x" d="M0 1V-26"/><circle cy="-34" r="9" fill="#b3261e"/><path d="M-3.5-37.5h7v7h-7Z" fill="white"/>',
+    finishBanner:'<path d="M-30 1V-52H-24V1ZM24 1V-52H30V1Z" fill="#dfe2ea" stroke="#20242f" stroke-width="1.8"/><rect x="-32" y="-56" width="64" height="14" rx="2.5" fill="#d6006e" stroke="#20242f" stroke-width="1.8"/><text x="0" y="-45.5" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="1.5" fill="white">ZIEL</text><path d="M-28-56V-60M28-56V-60" fill="none" stroke="#20242f" stroke-width="1.6"/>'
   }
 });
 motif('Flach auf dem Boden',{
@@ -1493,6 +1494,15 @@ motif('Selfie',{
     ],
       floor:'<path class="x" d="M25 0V-50"/><path class="w" d="M25-50H11V-41H25Z"/><path class="f" d="M25-50h-3.5v3H25ZM18-50h-3.5v3H18ZM21.5-47H18v3h3.5ZM14.5-47H11v3h3.5ZM25-44h-3.5v3H25ZM18-44h-3.5v3H18Z"/>',
       air:'<path class="r" d="M-8-29-5-22-2-29"/><circle cx="-5" cy="-20" r="2.8" fill="#d6006e"/><g data-do="follow" data-j="4"><rect class="f" x="-1" y="-6" width="4" height="8" rx="1"/><path class="l" data-do="pulse" data-p="0" d="M-4-8l-3-3M-5-3h-3"/></g>'}
+  }
+});
+// An underpass where the path dips down below the crossing road and climbs back up.
+motif('Unterführung (Abtauchen)',{
+  things:{
+    senke:'<path d="M-86 1L-54 1V-14H54V1H86" fill="none" stroke="#8b90a0" stroke-width="2" stroke-linecap="round"/><rect x="-54" y="-14" width="108" height="15" fill="#d5d9e4" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-54-14H54M-52-20H52M-46-20V-14M-24-20V-14M0-20V-14M24-20V-14M46-20V-14" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round"/><g data-do="cross" data-w="44"><path d="M-9-15V-18.5L-5-19-3-22.5H4L6-19 9-18V-15Z" fill="#d6006e" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><circle cx="-5" cy="-15" r="1.8" fill="#20242f"/><circle cx="5" cy="-15" r="1.8" fill="#20242f"/></g>'
+  },
+  rules:{
+    senke:{shown:'DIP'}
   }
 });
 motif("Schattenboxen",{
@@ -3795,18 +3805,6 @@ motif("Bogenschütze",{
     archer:{people:1,once:true}
   }
 });
-motif('Astronaut',{
-  figures:{
-    astronaut:{time:1900,poses:[
-      '2,-37 0,-28 -1,-14 7,-25 11,-20 -7,-24 -9,-18 5,-9 6,-1 -5,-8 -9,-2',
-      '2,-45 0,-36 -1,-22 8,-34 14,-34 -8,-33 -12,-29 4,-15 8,-9 -4,-14 -8,-8'
-    ],
-      air:'<g data-do="follow" data-j="1"><path class="w" d="M-9-2h5V11h-5Z"/></g><g data-do="follow" data-j="0"><circle r="8.5" fill="#3a45d6" fill-opacity=".15" stroke="#20242f" stroke-width="1.8"/></g>'}
-  },
-  rules:{
-    astronaut:{people:1,once:true,walk:16}
-  }
-});
 motif("Im Rucksack kramen",{
   figures:{
     backpackDig:{"time":750,"poses":["6,-26 2,-22 -4,-13 6,-16 10,-9 4,-16 8,-8 3,-7 4,0 -5,-7 -6,0","6,-25 2,-22 -4,-13 6,-15 11,-7 4,-15 9,-6 3,-7 4,0 -5,-7 -6,0"],"floor":"<rect x=\"7\" y=\"-11\" width=\"10\" height=\"11\" rx=\"2\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"}
@@ -3822,12 +3820,28 @@ motif('Rückwärtsläufer',{
     }
   }
 });
+motif("Federballspieler",{
+  figures:{
+    badminton:{"time":700,"poses":["1,-36 0,-29 0,-15 8,-28 13,-38 -6,-22 -9,-16 4,-8 6,0 -4,-8 -5,0","1,-36 0,-29 0,-15 9,-24 16,-22 -6,-22 -9,-16 4,-8 6,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0 6-8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\"/><ellipse cx=\"8\" cy=\"-10\" rx=\"3.5\" ry=\"4.5\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.3\"/></g><g data-do=\"bob\"><path d=\"M18-44 21-48 23-44Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    badminton:{people:1,once:true,}
+  }
+});
 motif("Bäcker mit Riesen-Baguette",{
   figures:{
     baeckereiBaguette:{"time":900,"poses":["0,-36 0,-29 0,-15 7,-22 10,-20 -7,-22 -10,-20 4,-8 5,0 -4,-8 -5,0","0,-37 0,-30 0,-16 7,-23 10,-21 -7,-23 -10,-21 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-5-2H5V-8Q0-12-5-8Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"2\"><rect x=\"-22\" y=\"-7\" width=\"44\" height=\"5\" rx=\"2.5\" fill=\"#e6b06b\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
   },
   rules:{
     baeckereiBaguette:{people:1,once:true}
+  }
+});
+motif("Auf Mäuerchen balancieren",{
+  figures:{
+    balancieren:{"time":900,"poses":["0,-44 0,-37 0,-23 10,-36 18,-38 -10,-36 -18,-34 3,-16 4,-9 -3,-16 -4,-9","0,-44 0,-37 0,-23 10,-36 18,-34 -10,-36 -18,-38 3,-16 4,-9 -3,-16 -4,-9"],"floor":"<rect x=\"-18\" y=\"-9\" width=\"36\" height=\"9\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"}
+  },
+  rules:{
+    balancieren:{people:1,once:true,}
   }
 });
 motif("Ballett-Pirouette",{
@@ -4002,11 +4016,43 @@ motif('Radgruppe',{
     }
   }
 });
+motif("Bouldern am Felsen",{
+  figures:{
+    bouldern:{"time":1000,"poses":["0,-40 0,-33 0,-20 8,-36 12,-44 -8,-30 -12,-34 7,-13 10,-6 -7,-15 -10,-8","0,-42 0,-35 0,-22 8,-34 12,-38 -8,-36 -12,-44 7,-15 10,-8 -7,-13 -10,-6"],"floor":"<path d=\"M-20 0-16-48 16-48 20 0Z\" fill=\"#dfe2ea\" fill-opacity=\".35\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-36\" r=\"2.2\" fill=\"#d6006e\"/><circle cx=\"10\" cy=\"-42\" r=\"2.2\" fill=\"#3a45d6\"/><circle cx=\"-8\" cy=\"-12\" r=\"2.2\" fill=\"#f2c230\"/><circle cx=\"9\" cy=\"-10\" r=\"2.2\" fill=\"#2d9a59\"/>"}
+  },
+  rules:{
+    bouldern:{people:1,once:true,}
+  }
+});
+motif("Boule-Spieler",{
+  figures:{
+    bouleSpieler:{"time":1000,"poses":["4,-26 1,-20 -4,-11 6,-15 11,-8 -4,-15 -8,-10 3,-6 5,0 -4,-6 -6,0","5,-26 2,-20 -4,-11 8,-16 15,-12 -4,-15 -8,-10 3,-6 5,0 -4,-6 -6,0"],"floor":"<circle cx=\"24\" cy=\"-2.5\" r=\"2.5\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1\"/><circle cx=\"30\" cy=\"-1.5\" r=\"1.5\" fill=\"#d21f2b\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><circle r=\"2.4\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    bouleSpieler:{people:1,once:true,}
+  }
+});
 motif('Trompetengruppe',{
   rules:{
     BRASS:{people:1,once:true,
       scene(x,{person}){for(let i=0;i<3;i++)person(x+i*30,'trumpet',{left:true,size:[1,.9,1.04][i]})}
     }
+  }
+});
+motif("Breakdancer",{
+  figures:{
+    breakdance:{"time":520,"poses":["0,-10 0,-18 0,-30 8,-14 14,-8 -8,-14 -14,-8 10,-34 16,-40 -10,-34 -16,-40","0,-10 0,-18 0,-30 6,-12 10,-2 -6,-12 -10,-2 6,-38 14,-34 -6,-38 -14,-34"],"floor":"<path d=\"M-18 0H18\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"2.6\"/>"}
+  },
+  rules:{
+    breakdance:{people:1,once:true,}
+  }
+});
+motif("Brücke turnen",{
+  figures:{
+    brueckeTurnen:{"time":1300,"poses":["-12,-14 -6,-20 6,-20 -14,-10 -14,0 -11,-10 -11,0 12,-10 14,0 9,-10 11,0","-12,-16 -6,-23 6,-23 -14,-11 -14,0 -11,-11 -11,0 12,-11 14,0 9,-11 11,0"]}
+  },
+  rules:{
+    brueckeTurnen:{people:1,once:true,}
   }
 });
 motif('Seifenblasen',{
@@ -4021,6 +4067,14 @@ motif('Seifenblasen',{
     BUBBLES:{people:1,weather:['sun','mixed'],day:true,once:true,
       scene(x,{person}){person(x,'bubbles',{size:.8});person(x+44,'kid',{size:.6,left:true})}
     }
+  }
+});
+motif("Bumerang-Werfer",{
+  figures:{
+    bumerang:{"time":850,"poses":["-1,-36 0,-29 0,-15 -6,-26 -11,-34 6,-22 10,-16 4,-8 5,0 -4,-8 -5,0","2,-36 1,-29 0,-15 9,-27 16,-32 -6,-22 -10,-16 5,-8 7,0 -4,-8 -6,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-4-2 2-6 6 2\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    bumerang:{people:1,once:true,}
   }
 });
 motif('Bushaltestelle',{
@@ -4162,6 +4216,14 @@ motif('Mit Hund',{
     dog:{people:1,walk:12}
   }
 });
+motif("Lenkdrachen",{
+  figures:{
+    drachenLenken:{"time":900,"poses":["1,-36 0,-29 0,-15 8,-25 14,-30 -6,-24 -10,-28 4,-8 6,0 -4,-8 -6,0","2,-36 1,-29 0,-15 9,-23 15,-25 -6,-26 -10,-32 4,-8 6,0 -4,-8 -6,0"],"air":"<path d=\"M14-30 30-50M-10-28 24-48\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\".9\"/><path d=\"M20-48 32-54 34-44Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"}
+  },
+  rules:{
+    drachenLenken:{people:1,once:true,day:true,weather:['sun','mixed']}
+  }
+});
 motif("Drehorgelspieler",{
   figures:{
     drehorgel:{"time":550,"poses":["1,-36 0,-29 0,-15 8,-22 14,-20 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-24 14,-25 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"12\" y=\"-26\" width=\"16\" height=\"14\" rx=\"1.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path class=\"x\" d=\"M20-12V0\"/><circle cx=\"15\" cy=\"-5\" r=\"5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/>","air":"<path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M24-32V-40L29-38\"/>"}
@@ -4207,6 +4269,14 @@ motif("Enten füttern",{
   },
   rules:{
     duckFeed:{people:1,once:true}
+  }
+});
+motif("Eierlaufen",{
+  figures:{
+    eierlaufen:{"time":650,"poses":["1,-36 0,-29 0,-15 8,-24 15,-24 -6,-22 -9,-16 4,-8 6,0 -4,-8 -5,0","1,-37 0,-30 0,-16 8,-25 15,-25 -6,-23 -9,-17 -4,-8 -5,0 4,-8 6,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2 0H9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><ellipse cx=\"7\" cy=\"-3\" rx=\"2.4\" ry=\"3.2\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.1\"/></g>"}
+  },
+  rules:{
+    eierlaufen:{people:1,once:true,}
   }
 });
 motif("Ein-Mann-Band",{
@@ -4514,6 +4584,14 @@ motif("Am Kopf kratzen",{
     headScratch:{people:1,once:true}
   }
 });
+motif("Kastanien sammeln",{
+  figures:{
+    herbstDrachen:{"time":950,"poses":["6,-22 2,-18 -4,-10 7,-12 11,-2 -4,-12 -8,-8 3,-6 5,0 -4,-6 -6,0","5,-24 1,-19 -4,-10 7,-14 10,-6 -4,-12 -8,-8 3,-6 5,0 -4,-6 -6,0"],"floor":"<circle cx=\"15\" cy=\"-2\" r=\"2.2\" fill=\"#8a5a33\"/><circle cx=\"21\" cy=\"-2\" r=\"2.2\" fill=\"#8a5a33\"/>"}
+  },
+  rules:{
+    herbstDrachen:{people:1,once:true,}
+  }
+});
 motif('Wanderer',{
   figures:{
     hike:{time:1300,poses:[
@@ -4538,6 +4616,14 @@ motif('Hula-Hoop',{
   },
   rules:{
     hoop:{people:1,weather:['sun','mixed'],faces:true}
+  }
+});
+motif("Dreifach-Hula-Hoop",{
+  figures:{
+    hulaDrei:{"time":480,"poses":["0,-36 0,-29 3,-15 8,-25 12,-30 -8,-25 -12,-30 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 -3,-15 8,-25 12,-30 -8,-25 -12,-30 4,-8 5,0 -4,-8 -5,0"],"air":"<ellipse cx=\"0\" cy=\"-16\" rx=\"12\" ry=\"2.6\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-21\" rx=\"11\" ry=\"2.4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-26\" rx=\"10\" ry=\"2.2\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.6\"/>"}
+  },
+  rules:{
+    hulaDrei:{people:1,once:true,}
   }
 });
 motif('Eisfläche',{
@@ -4639,6 +4725,14 @@ motif('Jonglierender Läufer',{
     joggling:{foot:true}
   }
 });
+motif("Keulen-Jonglage",{
+  figures:{
+    jonglageKeulen:{"time":560,"poses":["0,-36 0,-29 0,-15 8,-22 13,-24 -8,-22 -13,-20 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-22 13,-20 -8,-22 -13,-24 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"bob\"><path d=\"M-8-46-6-38M0-50 0-42M8-46 6-38\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    jonglageKeulen:{people:1,once:true,}
+  }
+});
 motif('Kampfrichter',{
   figures:{
     judge:{time:3600,poses:[
@@ -4648,8 +4742,8 @@ motif('Kampfrichter',{
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
-      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
-      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
@@ -4671,6 +4765,22 @@ motif('Jongleur',{
   },
   rules:{
     juggler:{people:1,faces:true}
+  }
+});
+motif("Karnevals-Clown",{
+  figures:{
+    karnevalClown:{"time":600,"poses":["0,-36 0,-29 0,-15 9,-26 15,-34 -9,-26 -15,-34 5,-8 7,0 -5,-8 -7,0","0,-39 0,-32 0,-18 10,-29 16,-38 -10,-29 -16,-38 5,-11 7,-2 -5,-11 -7,-2"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-4-2 0-11 4-2Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.1\"/><circle cx=\"0\" cy=\"-12\" r=\"1.8\" fill=\"#f2c230\"/></g><circle cx=\"16\" cy=\"-42\" r=\"1.6\" fill=\"#d6006e\"/><circle cx=\"-15\" cy=\"-44\" r=\"1.6\" fill=\"#f2c230\"/><circle cx=\"10\" cy=\"-46\" r=\"1.6\" fill=\"#2d9a59\"/>"}
+  },
+  rules:{
+    karnevalClown:{people:1,once:true,}
+  }
+});
+motif("Outdoor-Kegeln",{
+  figures:{
+    kegelStrike:{"time":900,"poses":["3,-32 0,-25 -2,-13 6,-17 11,-8 -5,-19 -10,-22 4,-7 6,0 -5,-7 -8,0","4,-33 1,-26 -1,-13 9,-20 16,-14 -5,-19 -10,-22 4,-7 6,0 -5,-7 -8,0"],"floor":"<path d=\"M26 0V-11M31 0V-11M36 0V-11\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M26 0V-11M31 0V-11M36 0V-11\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>","air":"<circle cx=\"19\" cy=\"-3.5\" r=\"3.5\" fill=\"#20242f\"/>"}
+  },
+  rules:{
+    kegelStrike:{people:1,once:true,}
   }
 });
 motif('Kind',{
@@ -4730,6 +4840,22 @@ motif('Drachen steigen lassen',{
   },
   rules:{
     kite:{people:1,weather:['sun','mixed'],day:true}
+  }
+});
+motif("Klimmzüge am Ast",{
+  figures:{
+    klimmzuege:{"time":1100,"poses":["0,-34 0,-28 0,-16 6,-36 6,-46 -6,-36 -6,-46 3,-9 4,-2 -3,-9 -4,-2","0,-44 0,-38 0,-26 8,-40 6,-46 -8,-40 -6,-46 3,-18 4,-10 -3,-18 -4,-10"],"floor":"<path class=\"x\" d=\"M-16 0V-46H16V0\"/>"}
+  },
+  rules:{
+    klimmzuege:{people:1,once:true,}
+  }
+});
+motif("Kopfstand",{
+  figures:{
+    kopfstand:{"time":950,"poses":["0,-4 0,-12 0,-26 6,-8 8,0 -6,-8 -8,0 2,-36 3,-46 -2,-36 -3,-46","0,-4 0,-12 0,-26 6,-8 8,0 -6,-8 -8,0 8,-34 14,-42 -8,-34 -14,-42"]}
+  },
+  rules:{
+    kopfstand:{people:1,once:true,}
   }
 });
 // Arms up when the wave comes along.
@@ -4843,6 +4969,22 @@ motif("Zeitungsleser",{
     newspaper:{people:1,faces:true,day:true}
   }
 });
+motif("Nikolaus mit Sack",{
+  figures:{
+    nikolaus:{"time":1000,"poses":["0,-36 0,-29 0,-15 7,-22 11,-24 -7,-22 -10,-26 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 7,-23 11,-26 -7,-23 -10,-27 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-5-2 0-12 5-2Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"2\"><path d=\"M-6-12H6L8 12H-8Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g><g data-do=\"follow\" data-j=\"6\"><circle cx=\"-4\" cy=\"-2\" r=\"5.5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
+  },
+  rules:{
+    nikolaus:{people:1,once:true,weather:['winter'],}
+  }
+});
+motif("Biergarten-Bedienung",{
+  figures:{
+    oktoberfestMass:{"time":850,"poses":["0,-36 0,-29 0,-15 8,-22 13,-23 -8,-22 -13,-23 4,-8 5,0 -4,-8 -5,0","0,-37 0,-30 0,-16 8,-23 13,-24 -8,-23 -13,-24 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"-3\" y=\"-7\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-3\" y=\"-9\" width=\"6\" height=\"2.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g data-do=\"follow\" data-j=\"6\"><rect x=\"-3\" y=\"-7\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-3\" y=\"-9\" width=\"6\" height=\"2.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    oktoberfestMass:{people:1,once:true,}
+  }
+});
 motif('Entgegenkommender Läufer',{
   rules:{
     ONCOMING:{people:1,moves:true,
@@ -4860,6 +5002,14 @@ motif("Ordnungsamt",{
   },
   rules:{
     ordnungsamt:{people:1,faces:true,once:true}
+  }
+});
+motif("Osterhase mit Korb",{
+  figures:{
+    osterhase:{"time":750,"poses":["0,-36 0,-29 0,-15 7,-22 11,-20 -6,-22 -9,-16 4,-8 5,0 -4,-8 -5,0","0,-40 0,-33 0,-19 7,-26 11,-24 -6,-26 -9,-20 4,-12 5,-3 -4,-12 -5,-3"],"air":"<g data-do=\"follow\" data-j=\"0\"><ellipse cx=\"-2\" cy=\"-9\" rx=\"1.6\" ry=\"5.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/><ellipse cx=\"2\" cy=\"-9\" rx=\"1.6\" ry=\"5.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"4\"><path d=\"M-4 0H4L3 6H-3Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-1.5\" cy=\"-1\" r=\"1.6\" fill=\"#f2c230\"/><circle cx=\"1.5\" cy=\"-1\" r=\"1.6\" fill=\"#3a45d6\"/></g>"}
+  },
+  rules:{
+    osterhase:{people:1,once:true,day:true,weather:['sun','mixed'],}
   }
 });
 motif('Überholender Läufer',{
@@ -4896,6 +5046,14 @@ motif("Lebende Statue",{
   },
   rules:{
     pantomimeStatue:{people:1,once:true}
+  }
+});
+motif("Park-Yoga",{
+  figures:{
+    parkYoga:{"time":1600,"poses":["0,-34 0,-27 0,-14 10,-27 18,-27 -10,-27 -18,-27 8,-8 12,0 -8,-7 -13,0","0,-35 0,-28 0,-15 10,-30 16,-38 -10,-30 -16,-38 8,-8 12,0 -8,-7 -13,0"],"floor":"<path d=\"M-18 0H18\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>"}
+  },
+  rules:{
+    parkYoga:{people:1,once:true,}
   }
 });
 motif('Radrennen, großes Feld',{
@@ -5247,12 +5405,28 @@ motif('Läufer von hinten',{
     }
   }
 });
+motif("Sackhüpfen",{
+  figures:{
+    sackhuepfen:{"time":520,"poses":["0,-36 0,-29 0,-15 6,-22 6,-15 -6,-22 -6,-15 2,-8 2,0 -2,-8 -2,0","0,-43 0,-36 0,-22 7,-29 7,-22 -7,-29 -7,-22 2,-15 2,-7 -2,-15 -2,-7"],"air":"<g data-do=\"follow\" data-j=\"2\"><path d=\"M-7-1H7L8 15H-8Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    sackhuepfen:{people:1,once:true,}
+  }
+});
 motif("Saxophonist",{
   figures:{
     saxophone:{"time":850,"poses":["2,-36 0,-29 -1,-15 7,-23 11,-24 -3,-23 6,-22 4,-8 5,0 -4,-8 -5,0","4,-35 1,-29 -1,-15 8,-24 12,-26 -2,-23 7,-23 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-4-7L2 4Q6 8 9 3L7-1\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M18-36V-44L23-42\"/>"}
   },
   rules:{
     saxophone:{people:1,once:true}
+  }
+});
+motif("Schneeflocken fangen",{
+  figures:{
+    schneeflockenFanger:{"time":1000,"poses":["-1,-36 0,-29 0,-15 9,-27 16,-35 -9,-27 -16,-35 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 10,-28 17,-37 -10,-28 -17,-37 4,-8 5,0 -4,-8 -5,0"],"air":"<circle cx=\"-12\" cy=\"-44\" r=\"1.8\" fill=\"#cfe4fb\"/><circle cx=\"0\" cy=\"-48\" r=\"1.8\" fill=\"#cfe4fb\"/><circle cx=\"14\" cy=\"-43\" r=\"1.8\" fill=\"#cfe4fb\"/>"}
+  },
+  rules:{
+    schneeflockenFanger:{people:1,once:true,weather:['winter'],}
   }
 });
 motif("Schuhplattler",{
@@ -5430,6 +5604,22 @@ motif("Balljongleur",{
     soccerJuggle:{people:1,faces:true,day:true,weather:["sun","mixed"]}
   }
 });
+motif("Sonnenhut & Eiskaffee",{
+  figures:{
+    sommerEisbecher:{"time":1100,"poses":["0,-36 0,-29 0,-15 7,-23 11,-27 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 7,-24 9,-30 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-11-2H11M-5-2Q0-8 5-2Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"4\"><rect x=\"-2\" y=\"-5\" width=\"5\" height=\"7\" rx=\"1\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.1\"/><path d=\"M1-5 3-9\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    sommerEisbecher:{people:1,once:true,day:true,weather:['sun'],}
+  }
+});
+motif("Spagat-Versuch",{
+  figures:{
+    spagat:{"time":1200,"poses":["0,-26 0,-19 0,-6 8,-22 14,-28 -8,-22 -14,-28 9,-3 18,0 -9,-3 -18,0","0,-24 0,-17 0,-4 8,-24 14,-32 -8,-24 -14,-32 10,-1 20,0 -10,-1 -20,0"]}
+  },
+  rules:{
+    spagat:{people:1,once:true,}
+  }
+});
 motif('Stelzenläufer',{
   figures:{
     stilts:{time:1300,poses:[
@@ -5499,6 +5689,14 @@ motif('Superheld',{
     hero:{foot:true}
   }
 });
+motif("Tai-Chi im Park",{
+  figures:{
+    taiChi:{"time":1800,"poses":["0,-34 0,-27 0,-14 8,-24 15,-28 -7,-21 -12,-18 6,-8 9,0 -6,-8 -9,0","0,-34 0,-27 0,-14 7,-21 12,-18 -8,-24 -15,-28 6,-8 9,0 -6,-8 -9,0"]}
+  },
+  rules:{
+    taiChi:{people:1,once:true,}
+  }
+});
 motif("Tamburin-Tänzer",{
   figures:{
     tambourine:{"time":520,"poses":["0,-37 0,-30 0,-16 8,-28 11,-38 -7,-22 -10,-16 5,-9 7,0 -5,-8 -6,-1","0,-36 0,-29 0,-15 6,-24 9,-32 -8,-25 -12,-31 4,-8 5,-1 -5,-9 -7,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><circle r=\"4.2\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.4\"/></g>"}
@@ -5554,6 +5752,14 @@ motif('Noch ein Läufer entgegen',{
     }
   }
 });
+motif("Trampolin-Salto",{
+  figures:{
+    trampolinSalto:{"time":750,"poses":["0,-38 0,-31 0,-17 7,-27 12,-33 -7,-27 -12,-33 4,-11 5,-6 -4,-11 -5,-6","0,-50 0,-43 0,-31 9,-43 13,-50 -9,-43 -13,-50 6,-25 3,-20 -6,-25 -3,-20"],"floor":"<path class=\"x\" d=\"M-14-6H14M-11-6V0M11-6V0\"/><ellipse cx=\"0\" cy=\"-6\" rx=\"14\" ry=\"2.5\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"}
+  },
+  rules:{
+    trampolinSalto:{people:1,once:true,}
+  }
+});
 motif('Läufer im Saurierkostüm',{
   figures:{
     trex:{time:720,poses:[
@@ -5581,6 +5787,14 @@ motif('Trompete',{
   },
   rules:{
     trumpet:{people:1,faces:true}
+  }
+});
+motif("Tischtennis-Schmetterball",{
+  figures:{
+    ttSchmetter:{"time":550,"poses":["2,-35 0,-28 -1,-14 8,-22 14,-20 -5,-22 -9,-18 5,-8 7,0 -4,-8 -6,0","3,-35 1,-28 -1,-14 9,-27 16,-31 -5,-22 -9,-18 5,-8 7,0 -4,-8 -6,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><circle cx=\"3\" cy=\"-2\" r=\"3.4\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.1\"/></g><circle cx=\"24\" cy=\"-32\" r=\"2\" fill=\"#f2c230\"/>"}
+  },
+  rules:{
+    ttSchmetter:{people:1,once:true,}
   }
 });
 motif("Twist-Tänzer",{
@@ -5782,6 +5996,15 @@ motif('Nürnberg',{
   },
   rules:{
     nuernberg:{half:96}
+  }
+});
+// Franconian village Rollhofen (Neunkirchen am Sand): brewery, factory, roundabout and the Gemeindezentrum with its slender spire & fire-station wing.
+motif('Rollhofen',{
+  things:{
+    rollhofen:'<path d="M-96 1V-20H-74V-12H-62V1Z" fill="#dfe2ea"/><path d="M-98-20-85-31-72-20Z" fill="#c3c7d0"/><path d="M-76-20V-40H-70V-20Z" fill="#8b90a0"/><path d="M-60 1V-22L-46-30V-22L-32-30V1Z" fill="#c3c7d0"/><ellipse cx="-16" cy="-3" rx="13" ry="3.5" fill="none" stroke="#8b90a0" stroke-width="2"/><ellipse cx="-16" cy="-3" rx="5.5" ry="1.8" fill="#a9cdb8"/><path d="M-16-4V-12" fill="none" stroke="#8b90a0" stroke-width="1.6"/><circle cx="-16" cy="-14" r="3" fill="#a9cdb8"/><path d="M2 1V-18H56V1Z" fill="#dfe2ea"/><path d="M0-18 12-32H34L44-18Z" fill="#efd2d9"/><path d="M38-18 46-26H62L66-18Z" fill="#efd2d9"/><path d="M14-31V-42H22V-31Z" fill="#8b90a0"/><circle cx="18" cy="-38" r="2.2" fill="white"/><path d="M13-42 18-59 23-42Z" fill="#a9cdb8"/><path d="M18-59V-61" fill="none" stroke="#8b90a0" stroke-width="1.2"/><path d="M56 1V-14H82V1Z" fill="#dfe2ea"/><path d="M54-14 58-22H80L84-14Z" fill="#efd2d9"/><rect x="64" y="-9" width="10" height="10" fill="#efd2d9"/><path d="M62-22V-28M59-27 65-27" fill="none" stroke="#8b90a0" stroke-width="1.4"/><path d="M82 1V-14L90-22 98-14V1Z" fill="#c3c7d0"/>'
+  },
+  rules:{
+    rollhofen:{half:100}
   }
 });
 motif('Festung Rothenberg',{
@@ -6774,6 +6997,14 @@ motif('Mülleimer',{
     bin:{sights:2}
   }
 });
+motif("Blumenfahrrad",{
+  things:{
+    blumenfahrrad:"<circle cx=\"-16\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-16-8-4-20H10L16-8M-4-20 2-8H-16\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\"/><rect x=\"10\" y=\"-26\" width=\"12\" height=\"8\" rx=\"1.5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"13\" cy=\"-29\" r=\"3\" fill=\"#d6006e\"/><circle cx=\"18\" cy=\"-30\" r=\"3\" fill=\"#f2c230\"/><circle cx=\"22\" cy=\"-28\" r=\"2.8\" fill=\"#f7a8b8\"/>"
+  },
+  rules:{
+    BLUMENFAHRRAD:{sights:1,once:true,scene(x,{put,things}){put(x+38,things.blumenfahrrad,{back:true,room:76});return 106;}}
+  }
+});
 motif('Wildschweine',{
   things:{
     boars:'<g transform="translate(24) scale(1)"><path d="M-17-6q-2-13 12-14 9-1 14 4l10 6v5l-8 2q-4 4-8 3H-14Z" fill="#6d5543" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path class="b" stroke-width="3" d="M-11-1V1M-4-1V1M4-1V1M9-2V1"/><path class="x" d="M-14-19l2-3M-9-20l1-4M-3-20l2-4M-17-11q-4-2-3-6"/><path d="M15-5q3 0 3-5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="-11" r="1.2" fill="white"/></g><g data-do="bob"><g transform="translate(-6) scale(0.5)"><path d="M-17-6q-2-13 12-14 9-1 14 4l10 6v5l-8 2q-4 4-8 3H-14Z" fill="#6d5543" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path class="b" stroke-width="3" d="M-11-1V1M-4-1V1M4-1V1M9-2V1"/><path class="x" d="M-14-19l2-3M-9-20l1-4M-3-20l2-4M-17-11q-4-2-3-6"/><path d="M15-5q3 0 3-5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="-11" r="1.2" fill="white"/></g><g transform="translate(-26) scale(0.5)"><path d="M-17-6q-2-13 12-14 9-1 14 4l10 6v5l-8 2q-4 4-8 3H-14Z" fill="#6d5543" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path class="b" stroke-width="3" d="M-11-1V1M-4-1V1M4-1V1M9-2V1"/><path class="x" d="M-14-19l2-3M-9-20l1-4M-3-20l2-4M-17-11q-4-2-3-6"/><path d="M15-5q3 0 3-5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="-11" r="1.2" fill="white"/></g></g><g transform="translate(-46) scale(0.5)"><path d="M-17-6q-2-13 12-14 9-1 14 4l10 6v5l-8 2q-4 4-8 3H-14Z" fill="#6d5543" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path class="b" stroke-width="3" d="M-11-1V1M-4-1V1M4-1V1M9-2V1"/><path class="x" d="M-14-19l2-3M-9-20l1-4M-3-20l2-4M-17-11q-4-2-3-6"/><path d="M15-5q3 0 3-5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="-11" r="1.2" fill="white"/></g>'
@@ -6863,6 +7094,14 @@ motif('Camping mit Wohnwagen',{
     }
   }
 });
+motif("Capoeira-Duo",{
+  things:{
+    capoeiraDuo:"<g transform=\"translate(-20 0)\"><circle cx=\"4\" cy=\"-14\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M4-18 0-30M4-12 6 0M4-12-4 0M0-30 14-38M0-30-10-40\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(20 0)\"><circle cx=\"-2\" cy=\"-34\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M-2-30 0-15M-2-24-12-28M0-15-14-24M0-15 6 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    CAPOEIRADUO:{sights:1,once:true,scene(x,{put,things}){put(x+46,things.capoeiraDuo,{back:true,room:92});return 122;}}
+  }
+});
 motif('Auto',{
   things:{
     car:'<path class="w" stroke-width="3" stroke-linejoin="round" d="M-32-6V-15Q-32-19-27-19L-17-20-9-32H9L19-20 28-18Q32-17 32-12V-6Z"/><path class="x" d="M-14-20H16L8-29H-7ZM2-29V-20"/><circle cx="8" cy="-23.5" r="3.6" fill="#d6006e"/><path class="l" d="M-32-12H32"/><circle cx="-18" cy="-5" r="6" fill="#20242f"/><circle cx="-18" cy="-5" r="2.4" fill="white"/><path data-do="spin" data-x="-18" data-y="-5" data-r="6" d="M-4 0H4M0-4V4" stroke="#8b90a0" stroke-width="1.2"/><circle cx="18" cy="-5" r="6" fill="#20242f"/><circle cx="18" cy="-5" r="2.4" fill="white"/><path data-do="spin" data-x="18" data-y="-5" data-r="6" d="M-4 0H4M0-4V4" stroke="#8b90a0" stroke-width="1.2"/>'
@@ -6893,6 +7132,14 @@ motif('Katze',{
   },
   rules:{
     cat:{sights:1,dark:1,leap:true}
+  }
+});
+motif("Chorgruppe",{
+  things:{
+    chorgruppe:"<g transform=\"translate(-28 0)\"><circle cx=\"0\" cy=\"-35\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-31V-15M0-24 8-22M0-15 4 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"-26\" width=\"6\" height=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g transform=\"translate(0 0)\"><circle cx=\"0\" cy=\"-36\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-32V-15M0-24 8-22M0-15 4 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"-26\" width=\"6\" height=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g transform=\"translate(28 0)\"><circle cx=\"0\" cy=\"-35\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-31V-15M0-24 8-22M0-15 4 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"-26\" width=\"6\" height=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"
+  },
+  rules:{
+    CHORGRUPPE:{sights:1,once:true,scene(x,{put,things}){put(x+52,things.chorgruppe,{back:true,room:104});return 134;}}
   }
 });
 motif('Kuh',{
@@ -6968,7 +7215,7 @@ motif("Lieferroboter",{
     deliveryBot:"<rect x=\"-13\" y=\"-16\" width=\"26\" height=\"12\" rx=\"3\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-13-10H13\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.6\"/><circle cx=\"-8\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><circle cx=\"0\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><circle cx=\"8\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><path d=\"M-10-16V-32L-2-29-10-26\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
   },
   rules:{
-    deliveryBot:{sights:1,once:true,drive:32}
+    deliveryBot:{sights:1,once:true,roam:22}
   }
 });
 motif('Demonstration',{
@@ -6983,6 +7230,14 @@ motif('Demonstration',{
     DEMO:{sights:1,weather:['sun','mixed'],once:true,wide:true,group:true,slow:true,
       scene(x,{person}){for(let i=0;i<4;i++)person(x+i*27,i===3?'drummer':'protest',{v:-13,left:true});return 150}
     }
+  }
+});
+motif("Hongkong Ding-Ding",{
+  things:{
+    dingDing:"<rect x=\"-24\" y=\"-48\" width=\"48\" height=\"40\" rx=\"3\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"2\"/><rect x=\"-24\" y=\"-48\" width=\"48\" height=\"6\" rx=\"2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-24-26H24\" fill=\"none\" stroke=\"#fff1c2\" stroke-width=\"2.4\"/><rect x=\"-19\" y=\"-40\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"-9\" y=\"-40\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"1\" y=\"-40\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"11\" y=\"-40\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"-19\" y=\"-22\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"-9\" y=\"-22\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"1\" y=\"-22\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"11\" y=\"-22\" width=\"8\" height=\"11\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.1\"/><path d=\"M-6-48 0-56 6-48M-6-56H6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"-13\" cy=\"-5\" r=\"4.5\" fill=\"#20242f\"/><circle cx=\"13\" cy=\"-5\" r=\"4.5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    dingDing:{sights:1,once:true,drive:82}
   }
 });
 motif('Diskuswerfen',{
@@ -7001,11 +7256,11 @@ motif('Diskuswerfen',{
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0'
     ],
-      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#d6006e" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1800"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g></g><g data-do="along" data-t="3600" data-path="1800 17 -36 -12|2050 42 -48 -8|2300 66 -46 0|2550 86 -30 8|2800 102 -2 0|3500 106 -2 0"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g>'}
+      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#d6006e" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1800"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g></g><g data-do="along" data-t="3600" data-path="1800 17 -36 -12|2050 64 -52 -8|2300 116 -54 0|2550 164 -38 8|2800 202 -2 0|3500 210 -2 0"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g>'}
   },
   rules:{
     DISCUS:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
-      scene(x,{throwing}){throwing(x,'discus',128)}
+      scene(x,{throwing}){throwing(x,'discus',235)}
     }
   }
 });
@@ -7443,11 +7698,11 @@ motif('Speerwerfen',{
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0'
     ],
-      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1560"><g transform="rotate(-14)"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g data-do="along" data-t="3600" data-path="1560 17 -41 -16|1850 46 -53 -8|2150 76 -50 6|2450 103 -34 24|2700 121 -13 38|3500 121 -13 38"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'}
+      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1560"><g transform="rotate(-14)"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g data-do="along" data-t="3600" data-path="1560 17 -41 -16|1850 72 -55 -10|2150 132 -54 4|2450 188 -36 22|2720 238 -11 42|3500 238 -11 42"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'}
   },
   rules:{
     JAVELIN:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
-      scene(x,{throwing}){throwing(x,'javelin',146)}
+      scene(x,{throwing}){throwing(x,'javelin',265)}
     }
   }
 });
@@ -7459,12 +7714,28 @@ motif("Kabelbrücke",{
     kabelbruecke:{leap:true,}
   }
 });
+motif("Techniker am Kabelverzweiger",{
+  things:{
+    kabelverzweiger:"<rect x=\"-26\" y=\"-28\" width=\"20\" height=\"28\" rx=\"1.5\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-6-26 3-23V-3L-6 0Z\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-22-22H-10M-22-17H-10M-22-12H-10\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.4\"/><path d=\"M-20-22V-8M-16-22V-8M-12-22V-8\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.2\"/><path d=\"M-18-16Q-12-10-8-14\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.2\"/><g transform=\"translate(14 0)\"><circle cx=\"-2\" cy=\"-35\" r=\"3.8\" fill=\"#d6006e\"/><path d=\"M-1-31V-15M-1-25-11-20M-1-25-10-16M-1-15 4-7 6 0M-1-15-5-7-7 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-4-28H2L3-16H-5Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.1\"/></g>"
+  },
+  rules:{
+    KABELVERZWEIGER:{sights:1,once:true,scene(x,{put,things}){put(x+39,things.kabelverzweiger,{back:true,room:78});return 108;}}
+  }
+});
 motif("Känguru",{
   things:{
     kaenguru:"<g data-do=\"bob\"><path d=\"M-18-2Q-10-4-4-12\" fill=\"none\" stroke=\"#b96f2d\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><path d=\"M-4-10Q-6-24 4-26 12-26 12-16 12-8 2-6Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M8-24 14-36 20-34 15-30 12-20Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M13-36 12-42M16-36 18-41\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M2-6 6 0H12M-2-6 2 0H8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"11\" cy=\"-16\" r=\"2.8\" fill=\"#ecc88e\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"
   },
   rules:{
     kaenguru:{sights:1,roam:28,weather:["sun","mixed"],once:true}
+  }
+});
+motif("Käse-Roller",{
+  things:{
+    kaeseroller:"<g transform=\"translate(-14 0)\"><circle cx=\"2\" cy=\"-35\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-31-2-15M0-24 14-20M-2-15 5 0M-2-15-7 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><circle cx=\"14\" cy=\"-12\" r=\"12\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"10\" cy=\"-15\" r=\"2.2\" fill=\"#fff1c2\"/><circle cx=\"18\" cy=\"-10\" r=\"2.6\" fill=\"#fff1c2\"/><circle cx=\"12\" cy=\"-7\" r=\"1.8\" fill=\"#fff1c2\"/>"
+  },
+  rules:{
+    KAESEROLLER:{sights:1,once:true,scene(x,{put,things}){put(x+38,things.kaeseroller,{back:true,room:76});return 106;}}
   }
 });
 motif("Kartonstapel",{
@@ -7497,7 +7768,7 @@ motif("Kehrmaschine",{
     kehrmaschine:"<rect x=\"-24\" y=\"-26\" width=\"26\" height=\"18\" rx=\"2\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M2-26H16L22-14V-8H2Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"-23\" width=\"10\" height=\"8\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-14\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><ellipse cx=\"24\" cy=\"-3\" rx=\"5\" ry=\"3\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\"/>"
   },
   rules:{
-    kehrmaschine:{sights:1,once:true,drive:28}
+    kehrmaschine:{sights:1,once:true,drive:92}
   }
 });
 motif('Kitesurfer',{
@@ -7532,6 +7803,14 @@ motif("Koala am Eukalyptus",{
     koalaBaum:{sights:1,once:true,}
   }
 });
+motif("Kran hebt Klavier",{
+  things:{
+    kranKlavier:"<path d=\"M-32 0V-52H16M16-52V-36\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M16-36 4-24M16-36 28-24\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M2-24H30V-14H2Z\" fill=\"#20242f\"/><path d=\"M6-14V-8M26-14V-8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    KRANKLAVIER:{sights:1,once:true,scene(x,{put,things}){put(x+42,things.kranKlavier,{back:true,room:84});return 114;}}
+  }
+});
 motif('Hafen mit Kreuzfahrtschiff',{
   things:{
     kreuzfahrtschiff:'<path d="M-66 1V-4H66V1Z" fill="#cfd8f7"/><path d="M-62-4H62L54-16H-58Z" fill="#20242f"/><path d="M-54-16V-30H50V-16ZM-44-30V-40H40V-30Z" fill="white" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-46-22H42M-36-35H32" fill="none" stroke="#3a45d6" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M-18-40V-52H-6V-40ZM4-40V-52H16V-40Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><circle data-do="pulse" data-p="0" cx="-10" cy="-56" r="3" fill="#dfe2ea"/>'
@@ -7540,6 +7819,14 @@ motif('Hafen mit Kreuzfahrtschiff',{
     KREUZFAHRTSCHIFF:{sights:1,once:true,wide:true,
       scene(x,{put,things}){put(x+66,things.kreuzfahrtschiff,{back:true,room:136});return 170}
     }
+  }
+});
+motif("Kürbislaterne",{
+  things:{
+    kuerbisLaterne:"<ellipse cx=\"0\" cy=\"-10\" rx=\"12\" ry=\"10\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M0-20V-24\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-5-13-2-10-5-10ZM5-13 2-10 5-10ZM-5-6Q0-3 5-6\" fill=\"#f2c230\" stroke=\"#f2c230\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    kuerbisLaterne:{dark:1,once:true}
   }
 });
 motif('Straßenlaterne',{
@@ -7555,7 +7842,23 @@ motif("Lastenrad mit Hund",{
     lastenrad:"<circle cx=\"-18\" cy=\"-7\" r=\"7\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"18\" cy=\"-6\" r=\"6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-18-7-8-18H2L2-7H18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><rect x=\"2\" y=\"-20\" width=\"20\" height=\"12\" rx=\"1.5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"14\" cy=\"-24\" r=\"3.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-10\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-10-30-10-18M-10-26 0-22\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>"
   },
   rules:{
-    lastenrad:{sights:1,once:true,drive:105}
+    lastenrad:{sights:1,once:true,drive:96}
+  }
+});
+motif("St.-Martin-Laterne",{
+  things:{
+    laternenzug:"<circle cx=\"-20\" cy=\"-36\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-20-32V-15M-20-25-11-18M-20-25-26-18M-20-15-16 0M-20-15-24 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><circle cx=\"-4\" cy=\"-28\" r=\"3.2\" fill=\"#d6006e\"/><path d=\"M-4-25V-12M-4-20-11-18M-4-20 6-22M-4-12-1 0M-4-12-7 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.1\" stroke-linecap=\"round\"/><path d=\"M6-22 16-26V-16\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"1.4\"/><circle cx=\"16\" cy=\"-13\" r=\"4.5\" fill=\"#f2c230\" stroke=\"#e8602c\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    laternenzug:{dark:1,once:true}
+  }
+});
+motif("Bunte Laufgruppe",{
+  things:{
+    laufgruppeBunt:"<g transform=\"translate(-36 0) scale(.76)\"><circle cx=\"2\" cy=\"-36\" r=\"4\" fill=\"#d6006e\"/><path d=\"M0-32-2-16M-1-25 8-22M-1-25-9-21M-2-16 6-8 10 0M-2-16-8-9-12-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></g><g transform=\"translate(-12 0) scale(1.12)\"><circle cx=\"2\" cy=\"-36\" r=\"3.8\" fill=\"#d6006e\"/><path d=\"M-4-38H7\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\"/><path d=\"M0-32-2-16M-1-25 8-22M-1-25-9-21M-2-16 6-8 10 0M-2-16-8-9-12-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></g><g transform=\"translate(14 0) scale(.92)\"><circle cx=\"2\" cy=\"-36\" r=\"4\" fill=\"#d6006e\"/><circle cx=\"-2\" cy=\"-39\" r=\"2\" fill=\"#d6006e\"/><path d=\"M0-32-2-16M-1-25 8-22M-1-25-9-21M-2-16 6-8 10 0M-2-16-8-9-12-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(38 0) scale(1.04)\"><circle cx=\"2\" cy=\"-36\" r=\"4\" fill=\"#d6006e\"/><path d=\"M0-32-2-16M-1-25 8-22M-1-25-9-21M-2-16 6-8 10 0M-2-16-8-9-12-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    LAUFGRUPPEBUNT:{sights:1,once:true,scene(x,{put,things}){put(x+58,things.laufgruppeBunt,{back:true,room:116});return 146;}}
   }
 });
 motif("Laubhaufen",{
@@ -7584,6 +7887,22 @@ motif('Leuchtturm',{
   },
   rules:{
     lighthouse:{sights:1,dark:1,once:true}
+  }
+});
+motif("Mähdrescher",{
+  things:{
+    maehdrescher:"<rect x=\"-26\" y=\"-28\" width=\"36\" height=\"18\" rx=\"2\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.8\"/><rect x=\"10\" y=\"-28\" width=\"12\" height=\"12\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M22-14 34-8V-2H22Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"-16\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"12\" cy=\"-7\" r=\"7\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    maehdrescher:{sights:1,once:true,weather:['sun','mixed'],drive:28}
+  }
+});
+motif("Maibaum",{
+  things:{
+    maibaum:"<path d=\"M0 0V-52\" fill=\"none\" stroke=\"white\" stroke-width=\"4.4\"/><path d=\"M0 0V-52\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"4.4\" stroke-dasharray=\"5 5\"/><circle cx=\"0\" cy=\"-46\" r=\"8\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"3\"/><path d=\"M-12-32H12M-10-20H10\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    MAIBAUM:{sights:1,once:true,weather:['sun','mixed'],scene(x,{put,things}){put(x+36,things.maibaum,{back:true,room:72});return 102;}}
   }
 });
 motif("Maronistand",{
@@ -7648,7 +7967,7 @@ motif("Mähroboter",{
     mowerBot:"<path d=\"M-12-3Q-12-11 0-11Q12-11 12-3Z\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"-7\" cy=\"-3\" r=\"2.6\" fill=\"#20242f\"/><circle cx=\"7\" cy=\"-3\" r=\"2.6\" fill=\"#20242f\"/><circle cx=\"5\" cy=\"-7\" r=\"1.4\" fill=\"#f2c230\"/>"
   },
   rules:{
-    mowerBot:{sights:1,once:true,drive:18}
+    mowerBot:{sights:1,once:true,roam:14}
   }
 });
 motif('Glühweinstand',{
@@ -7734,7 +8053,7 @@ motif("Hochrad",{
     pennyFarthing:"<circle cx=\"8\" cy=\"-16\" r=\"16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path data-do=\"spin\" data-x=\"8\" data-y=\"-16\" data-r=\"16\" d=\"M-14 0H14M0-14V14\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-18\" cy=\"-5\" r=\"5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-18-5Q-4-26 8-34V-16M4-34H12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-45\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M0-41 0-30M0-38 9-35M0-30 6-22\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>"
   },
   rules:{
-    pennyFarthing:{sights:1,once:true,drive:30}
+    pennyFarthing:{sights:1,once:true,drive:90}
   }
 });
 motif("Pferd",{
@@ -7799,12 +8118,28 @@ motif('Eisbär',{
     polar:{roam:9}
   }
 });
+motif("Polarlicht-Welle",{
+  things:{
+    polarlicht:"<path d=\"M-34-26Q-16-42 0-28T34-32\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".55\"/><path d=\"M-30-22Q-12-36 4-24T36-26\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"3.2\" stroke-linecap=\"round\" opacity=\".45\"/>"
+  },
+  rules:{
+    polarlicht:{dark:1,once:true}
+  }
+});
 motif("Kleiner Poller",{
   things:{
     poller:"<rect x=\"-4\" y=\"-18\" width=\"8\" height=\"18\" rx=\"3\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><rect x=\"-4\" y=\"-14\" width=\"8\" height=\"4\" fill=\"#d21f2b\"/>"
   },
   rules:{
     poller:{leap:true,}
+  }
+});
+motif("Mini-Polonaise",{
+  things:{
+    polonaise:"<g transform=\"translate(-30 0)\"><circle cx=\"2\" cy=\"-36\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-32V-15M0-26 16-28M0-15 6 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(0 0)\"><circle cx=\"2\" cy=\"-36\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-32V-15M0-26 16-28M0-15 6 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(30 0)\"><circle cx=\"2\" cy=\"-36\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-32V-15M0-26 10-36M0-15 6 0M0-15-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    POLONAISE:{sights:1,once:true,scene(x,{put,things}){put(x+53,things.polonaise,{back:true,room:106});return 136;}}
   }
 });
 motif('Briefkasten',{
@@ -7936,6 +8271,14 @@ motif("Badeente",{
     rubberDuck:{sights:1,weather:["sun","rain","mixed"],leap:true}
   }
 });
+motif("Ruder-Skiff",{
+  things:{
+    ruderSkiff:"<path d=\"M-44 0H44\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M-40-3H40L32-7H-32Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"-2\" cy=\"-22\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-2-18 0-8M-2-14 8-12M-18-2 18-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.1\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    RUDERSKIFF:{sights:1,once:true,weather:['sun','mixed'],scene(x,{put,things}){put(x+48,things.ruderSkiff,{back:true,room:96});return 126;}}
+  }
+});
 motif('Vogelscheuche',{
   things:{
     scarecrow:'<path class="b" stroke-width="2.6" d="M0 0V-26M-15-23H15"/><path d="M-12-26H12L7-8H-7Z" fill="#3a45d6"/><circle cx="0" cy="-31" r="5" fill="#f2c230" stroke="#20242f" stroke-width="1.4"/><path class="f" d="M-8-35H8L4-37 3-43H-3L-4-37Z"/><path class="x" stroke="#f2c230" d="M-15-23l-4 3M-15-23l-4-2M15-23l4 3M15-23l4-2"/><path class="f" d="M8-31q3-4 6 0 3-4 6 0-3 0-6 3-3-3-6-3Z" data-do="bob"/>'
@@ -7966,6 +8309,14 @@ motif("Seelöwe mit Ball",{
   },
   rules:{
     seeloeweBall:{sights:1,once:true,}
+  }
+});
+motif("Segway-Fahrer",{
+  things:{
+    segway:"<circle cx=\"0\" cy=\"-6\" r=\"6\" fill=\"#20242f\"/><circle cx=\"0\" cy=\"-6\" r=\"2.2\" fill=\"white\"/><path d=\"M2-6 5-28H10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"-3\" cy=\"-42\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-3-38-2-22M-3-33 6-28M-2-22-1-8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    segway:{sights:1,once:true,drive:108}
   }
 });
 motif("Seifenkiste",{
@@ -8006,6 +8357,14 @@ motif('Kugelstoßen',{
     SHOTPUT:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
       scene(x,{throwing}){throwing(x,'shotPut',98)}
     }
+  }
+});
+motif("Silvester-Feuerwerk",{
+  things:{
+    silvesterRakete:"<path d=\"M0-36 0-48M0-36 10-44M0-36 12-34M0-36 8-26M0-36-10-44M0-36-12-34M0-36-8-26\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-36\" r=\"2.6\" fill=\"#d6006e\"/><circle cx=\"12\" cy=\"-44\" r=\"1.6\" fill=\"#d6006e\"/><circle cx=\"-12\" cy=\"-44\" r=\"1.6\" fill=\"#3a45d6\"/><circle cx=\"0\" cy=\"-50\" r=\"1.6\" fill=\"#2d9a59\"/>"
+  },
+  rules:{
+    silvesterRakete:{dark:1,once:true}
   }
 });
 motif('Simson-Roller',{
@@ -8136,6 +8495,14 @@ motif("Stadtführung",{
     }
   }
 });
+motif("Sternschnuppe",{
+  things:{
+    sternschnuppe:"<path d=\"M-28-26 16-20\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-dasharray=\"18 4\"/><circle cx=\"18\" cy=\"-20\" r=\"3.2\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    sternschnuppe:{dark:1,once:true}
+  }
+});
 motif("Storch am Weg",{
   things:{
     storchNah:"<path d=\"M0 0V-16M0-14 6-10 1-7\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-21\" rx=\"8\" ry=\"5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-6-21H0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M6-23 9-33\" fill=\"none\" stroke=\"white\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M6-23 9-33\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"-34\" r=\"2.8\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M13-34 21-33\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
@@ -8158,6 +8525,14 @@ motif("Koffer",{
   },
   rules:{
     suitcase:{sights:1,dark:1,leap:true}
+  }
+});
+motif("SUP mit Hund",{
+  things:{
+    supHund:"<path d=\"M-34 0H34\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M-28-2H28Q32-2 26-6H-24Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"-4\" cy=\"-38\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M-4-34V-18M-4-28 6-22M-4-18-8-6M-4-18 0-6M6-22 10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><ellipse cx=\"16\" cy=\"-9\" rx=\"5\" ry=\"3.2\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"20\" cy=\"-13\" r=\"2.5\" fill=\"#8a5a33\"/>"
+  },
+  rules:{
+    SUPHUND:{sights:1,once:true,weather:['sun','mixed'],scene(x,{put,things}){put(x+40,things.supHund,{back:true,room:80});return 110;}}
   }
 });
 motif('Surfer',{
@@ -8195,7 +8570,7 @@ motif("Tandem-Rad",{
     tandemBike:"<circle cx=\"-24\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-24-8-14-20H14L24-8M-14-20 0-8H24M12-22 18-24\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"-35\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M10-31 8-20M10-27 16-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><circle cx=\"-14\" cy=\"-35\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-14-31-14-20M-14-27-6-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><rect x=\"-7\" y=\"-32\" width=\"7\" height=\"8\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.1\"/>"
   },
   rules:{
-    tandemBike:{sights:1,once:true,drive:108}
+    tandemBike:{sights:1,once:true,drive:98}
   }
 });
 motif("Taxi",{
@@ -8336,6 +8711,14 @@ motif('Schildkröte',{
     turtle:{sights:2,weather:['sun','rain','mixed'],once:true,roam:1.2,leap:true}
   }
 });
+motif("U-Boot-Periskop",{
+  things:{
+    ubootPeriskop:"<path d=\"M-30 0H30\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M0 0V-26H10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"11\" cy=\"-26\" r=\"2.4\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    UBOOTPERISKOP:{sights:1,once:true,scene(x,{put,things}){put(x+36,things.ubootPeriskop,{back:true,room:72});return 102;}}
+  }
+});
 motif('UFO',{
   things:{
     ufo:'<path data-do="beam" d="M-6-38H6L16 0H-16Z" fill="#f2c230" fill-opacity=".5"/><g data-do="ship"><path d="M-8-47a8 8 0 0 1 16 0Z" fill="#3a45d6" fill-opacity=".3" stroke="#20242f" stroke-width="1.6"/><circle cx="0" cy="-49" r="2.8" fill="#1d8a5f"/><ellipse class="f" cx="0" cy="-43" rx="19" ry="5"/><circle cx="-11" cy="-43" r="1.6" fill="#f2c230"/><circle cx="0" cy="-42" r="1.6" fill="#d6006e"/><circle cx="11" cy="-43" r="1.6" fill="#f2c230"/></g>'
@@ -8344,6 +8727,22 @@ motif('UFO',{
     ufo:{sights:1,dark:1,weather:['sun','rain','mixed'],once:true,
       scene(x,{put,things}){put(x+20,`<g data-do="lifted">${things.sheep}</g>${things.ufo}`,{name:'ufo',back:true,age:0,lives:true});return 110}
     }
+  }
+});
+motif("Umzugshelfer mit Sofa",{
+  things:{
+    umzugSofa:"<rect x=\"-24\" y=\"-22\" width=\"48\" height=\"12\" rx=\"3\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.6\"/><rect x=\"-22\" y=\"-30\" width=\"44\" height=\"9\" rx=\"2\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.5\"/><g transform=\"translate(-34 0)\"><circle cx=\"0\" cy=\"-35\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-31V-15M0-24 10-18M0-15 5 0M0-15-5 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(34 0)\"><circle cx=\"0\" cy=\"-35\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-31V-15M0-24-10-18M0-15 5 0M0-15-5 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    UMZUGSOFA:{sights:1,once:true,scene(x,{put,things}){put(x+52,things.umzugSofa,{back:true,room:104});return 134;}}
+  }
+});
+motif("Velomobil",{
+  things:{
+    velomobil:"<path d=\"M-26-6Q-22-18 4-18Q24-18 28-6Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"-2\" cy=\"-21\" r=\"3.2\" fill=\"#d6006e\"/><circle cx=\"-16\" cy=\"-5\" r=\"4.8\" fill=\"#20242f\"/><circle cx=\"14\" cy=\"-5\" r=\"4.8\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    velomobil:{sights:1,once:true,drive:125}
   }
 });
 motif("Wal-Fontäne",{
@@ -8362,6 +8761,14 @@ motif("Walker-Gruppe",{
     WALKERGRUPPE:{sights:1,day:true,once:true,
       scene(x,{put,things}){put(x+55,things.walkerGruppe,{back:true,room:110});return 140}
     }
+  }
+});
+motif("Walzer-Paar",{
+  things:{
+    walzerPaar:"<g transform=\"translate(-10 0)\"><circle cx=\"0\" cy=\"-36\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-32V-15M0-26 14-26M0-26-8-22M0-15 5 0M0-15-5 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(10 0)\"><circle cx=\"0\" cy=\"-34\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M0-30V-16M0-25-12-26M0-25 8-22M0-16 4 0M0-16-4 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-7-10 0-22 7-10Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"
+  },
+  rules:{
+    WALZERPAAR:{sights:1,once:true,scene(x,{put,things}){put(x+38,things.walzerPaar,{back:true,room:76});return 106;}}
   }
 });
 motif("Waschbär mit Apfel",{
@@ -8400,6 +8807,14 @@ motif('Hochzeit',{
     WEDDING:{sights:1,weather:['sun','mixed'],once:true,
       scene(x,{put,person,things}){put(x+4,things.church,{back:true});person(x+46,'bride');person(x+76,'groom',{left:true});put(x+61,things.heart);return 150}
     }
+  }
+});
+motif("Weihnachtsmann-Schlitten",{
+  things:{
+    weihnachtsmann:"<path d=\"M-24-3H22Q28-3 28-9\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-22-6H16L22-18H-20Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"-6\" cy=\"-26\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-10-28-6-36-2-28Z\" fill=\"#d21f2b\"/><circle cx=\"-16\" cy=\"-21\" r=\"5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    weihnachtsmann:{sights:1,once:true,weather:['winter'],drive:115}
   }
 });
 motif('Windmühle',{
@@ -8485,6 +8900,22 @@ motif('Yeti',{
     yeti:{sights:2,weather:['winter'],once:true,wide:true}
   }
 });
+motif("Eismaschine",{
+  things:{
+    zamboni:"<rect x=\"-24\" y=\"-24\" width=\"44\" height=\"16\" rx=\"2\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-24-16H20\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"3\"/><circle cx=\"-10\" cy=\"-31\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-10-27V-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\"/><circle cx=\"-14\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    zamboni:{sights:1,once:true,weather:['winter'],drive:30}
+  }
+});
+motif("Zweierbob",{
+  things:{
+    zweierbob:"<path d=\"M-26-4H24Q30-4 28-12L14-16H-22Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-22-2H22\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><circle cx=\"-8\" cy=\"-19\" r=\"3.2\" fill=\"#d6006e\"/><circle cx=\"6\" cy=\"-19\" r=\"3.2\" fill=\"#d6006e\"/>"
+  },
+  rules:{
+    zweierbob:{sights:1,once:true,weather:['winter'],drive:150}
+  }
+});
 // The order of things: what follows what, before the run, on the way and after it, and which pieces of the landscape stand next to each other.
 // Capital letters are places and events, small letters are what the figure itself does. Everything else about a motif stands in its own file in src/motive.
 const REGIE=(()=>{
@@ -8502,13 +8933,13 @@ const REGIE=(()=>{
     // The watch is stopped at the red light. Sometimes nobody thinks of it when it turns green.
     light:[['LIGHT'],['RED','STOP','GREEN','RECORD'],['RED','STOP','GREEN','GAP','forgotStart','RECORD']],
     jump:[['LEAP'],['LEAP','RUN','log'],['puddle','log'],['bales'],['bales','RUN','log'],['barrier','RUN','log'],['WARNING','trip','limp','blister'],['rain','puddle','freeze'],['WARNING','trip','limp','lace']],
-    place:[['LEMONADE','straw'],['SPAETI','drink'],['UNDERPASS'],['PANE'],['PANEROLL'],['CROSSING'],['BARRIER','STOP','TRAIN','GAP','forgotStart','RECORD'],['BRIDGE'],['BARRIER','STOP','TRAIN','RECORD'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['PIZZA','slice'],['DONER','kebab'],['FLORIST','bouquet'],['GELATO','cone'],['GELATO','cone'],['CROWD'],['bales'],['WEDDING','photo'],['TUNNEL'],['TUNNEL']],
+    place:[['LEMONADE','straw'],['SPAETI','drink'],['UNDERPASS'],['DIP'],['PANE'],['PANEROLL'],['CROSSING'],['BARRIER','STOP','TRAIN','GAP','forgotStart','RECORD'],['BRIDGE'],['BARRIER','STOP','TRAIN','RECORD'],['SIGNPOST','map'],['BAKERY','banana'],['CHURCH','watch'],['BRIDGE','bench'],['SNACK','sausage'],['PIZZA','slice'],['DONER','kebab'],['FLORIST','bouquet'],['GELATO','cone'],['GELATO','cone'],['CROWD'],['bales'],['WEDDING','photo'],['TUNNEL'],['TUNNEL']],
     snow:[['SKIER','SNOWMAN','XMAS','FAR'],['XMAS','FAR','SKIER','freeze'],['FAR','SNOWMAN','XMAS']],
     water:[['WATER','drink'],['WATER','cup'],['WATER','banana','drink']],
     photo:[['FLOWERS','photo'],['phone'],['phoneCall'],['phoneSearch'],['phoneDeep'],['FLOWERS','photo'],['music'],['withDog'],['withDog','wave'],['pram']],
     relief:[['urgent','behindTree'],['urgent','behindBush'],['urgent','TOILET']],
     // The second half of every kilometre.
-    extra:[['LEAP'],['LEAP'],['LEAP'],['UNDERPASS'],['PANE'],['PANEROLL'],['log'],['barrier'],['HILL'],['FAR'],['drone'],['chased'],['LIGHT'],['phone'],['withDog'],['SIGNPOST','map'],['WARNING','trip','limp'],['bales'],['puddle'],['lace'],['wave']]
+    extra:[['LEAP'],['LEAP'],['UNDERPASS'],['DIP'],['PANE'],['PANEROLL'],['log'],['barrier'],['HILL'],['FAR'],['drone'],['chased'],['LIGHT'],['phone'],['withDog'],['SIGNPOST','map'],['SPAETI','drink'],['BAKERY','banana'],['SNACK','sausage'],['GELATO','cone'],['FLOWERS','photo'],['CHURCH','watch'],['BRIDGE','bench'],['WARNING','trip','limp'],['bales'],['puddle'],['lace'],['wave']]
   };
   const AFTER={
     cool:['toes','thigh','bend','lunge','yoga','squat','sideLunge','pushup','shoulderRoll','hipCircle','calfStretch','lungeTwist','windmillStretch','ankleCircle','neckStretch','catCow','downDog'],
@@ -8521,9 +8952,9 @@ const REGIE=(()=>{
   // CITY is a whole row of streets, one close to the next.
   // The landscape changes from region to region, so that what stands next to each other belongs together.
   const REGIONS=[
-    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
+    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','rollhofen','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
     ['windfarm','mobile','powerplant','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
-  ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['delfine','freizeitpark','fallschirmGruppe','golfplatz'],['sonnenblumenfeld','hopfenfeld','springreiten','basketballFeld'],['lavendelfeld','zypressenAllee','santorin','flamingos','biergarten'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['berghuette','gebirge','wolfsrudel','pine'],['weihnachtsmarkt','fachwerkStadt','maerchenschloss','pine'],['dolomiten','seilbahnBerg','fuji','pine'],['rothenberg','pine','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
+  ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['delfine','freizeitpark','fallschirmGruppe','golfplatz'],['sonnenblumenfeld','hopfenfeld','springreiten','basketballFeld'],['lavendelfeld','zypressenAllee','santorin','flamingos','biergarten'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['berghuette','gebirge','wolfsrudel','pine'],['weihnachtsmarkt','fachwerkStadt','maerchenschloss','pine'],['dolomiten','seilbahnBerg','fuji','pine'],['rothenberg','pine','rollhofen','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
   return {BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS};
 })();
 // A silent story. A figure prepares, runs ten kilometres, stops here and there and goes home to bed.
@@ -8696,16 +9127,18 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
 
   // ---- What may happen when ----
   // There is far more than one round shows, so that there is always something new to discover. Chance decides, but only within what belongs together: a cup needs a water station, whoever drank has to go some time later and then finds a tree, a bush or a toilet at once, and the satellites are looked for before the run only.
-  const DEPTHS=[[.42],[1.36],[.7,1.2],[.26],[.6,1.34],[1.36,.4],[.7,.3,.8],[.4,.8,.28],[1.3,.75,1.36],[.55,.9,.5,1.25],[1.2,.62,1.1,.35],[.34,.62,.3]],GENTLE=[[.74,1.14],[1.16,.7],[.66,.95,.72],[.6]];
+  const DEPTHS=[[.42],[1.42],[1.38,1.15,1.42],[.85,1.42],[1.42,.82,1.38],[.7,1.28],[.26],[.6,1.38],[1.4,.42],[.7,.3,.8],[.4,.8,.28],[1.35,.75,1.42],[.55,.9,.5,1.35],[1.32,.62,1.28,.4],[.34,.62,.3]],GENTLE=[[1.28],[1.22,.82],[.8,1.32],[1.18,.75,1.28],[.74,1.2],[.66,.95,.72]];
   // Every run has its weather from beginning to end, and only what belongs to it happens on the way.
-  const WEATHER=['sun','rain','winter','mixed'];
+  // Full-rain runs are rare; most wet moments are short passing showers in mixed weather.
+  const WEATHER=['sun','rain','winter','mixed'],WEATHER_MIX=['sun','sun','sun','mixed','mixed','mixed','mixed','winter','winter','rain'];
   const UNFIT=Object.fromEntries(WEATHER.map(kind=>[kind,new Set(NAMES.filter(name=>!(STORY_RULES[name].weather||WEATHER).includes(kind)))]));
   // Chooses from the bag until it finds something that goes with the weather.
   const choose=(bag,list,weather)=>{let it;do it=pick(bag,list);while([it].flat().some(what=>UNFIT[weather].has(what)));return it};
   // From the first idea to the evening at home. The run has ten kilometres, and something happens on each.
   function round(){
-    const weather=pick('weather',WEATHER),choice=(bag,list)=>choose(bag,list,weather),snowy=weather==='winter',fine=weather!=='rain'&&!snowy;
-    const start=pick('start',BEFORE.start),light=pick('light',RUN.light).flatMap(what=>['LIGHT','GREEN'].includes(what)&&random()<.35?[what,'ZEBRA']:[what]),stopLate=random()<.3;
+    const weather=pick('weather',WEATHER_MIX),choice=(bag,list)=>choose(bag,list,weather),snowy=weather==='winter',fine=weather!=='rain'&&!snowy;
+    let start=pick('start',BEFORE.start),stopLate=random()<.45;
+    const light=pick('light',RUN.light).flatMap(what=>['LIGHT','GREEN'].includes(what)&&random()<.35?[what,'ZEBRA']:[what]);
     const effort=pick('effort',['HILL','faster','jump','FAR']),middle=[light,effort==='HILL'?['HILL',...(random()<.5?['cheer']:[])]:effort==='FAR'?['FAR']:choice(effort,RUN[effort]),snowy?pick('snow',RUN.snow):['FAR'],choice('photo',RUN.photo),choice('place',RUN.place)];
     for(let i=middle.length;i-->1;){const j=Math.floor(random()*(i+1));[middle[i],middle[j]]=[middle[j],middle[i]]}
     // Water comes in the first half, what follows from it at least two kilometres later.
@@ -8714,23 +9147,32 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const relief=water.includes('drink')?choice('relief',RUN.relief):choice('place',RUN.place);
     middle.splice(at+3+Math.floor(random()*2),0,relief);
     const kilometres=[['FAR','RUN'],[...choice('easy',RUN.easy)],...middle.slice(0,7).map(what=>[...what]),['talk','GROUP']];
-    // Wherever the hero stands, the watch may have been stopped and forgotten, but no more than twice on a run.
-    let lapses=2-middle.filter(what=>what.includes('GAP')).length;
-    for(const what of kilometres.slice(2,9))if(lapses>0&&HALTS.includes(what.at(-1))&&!what.includes('STOP')&&random()<.3){what.push('STOP','GAP','forgotStart','RECORD');lapses--}
+    // Watch mishaps are the signature gag: between 2 and 5 times per run (at start, after stops, or at finish).
+    const watchGoal=2+Math.floor(random()*4);
+    const mishaps=()=>kilometres.flat().filter(what=>what==='GAP').length+(start==='forgotStart'?1:0)+(stopLate?1:0);
+    for(const what of kilometres.slice(2,9))if(mishaps()<watchGoal&&HALTS.includes(what.at(-1))&&!what.includes('STOP')&&random()<.65){what.push('STOP','GAP','forgotStart','RECORD')}
     // A chat makes forgetful, too.
-    if(lapses>0&&random()<.4)kilometres[9]=['talk','STOP','GAP','forgotStart','RECORD','GROUP'];
+    if(mishaps()<watchGoal&&random()<.65)kilometres[9]=['talk','STOP','GAP','forgotStart','RECORD','GROUP'];
+    // Guarantee at least 2 watch mishaps per run.
+    for(const what of kilometres.slice(2,9))if(mishaps()<2&&HALTS.includes(what.at(-1))&&!what.includes('STOP')){what.push('STOP','GAP','forgotStart','RECORD')}
+    if(mishaps()<2&&!kilometres[9].includes('GAP'))kilometres[9]=['talk','STOP','GAP','forgotStart','RECORD','GROUP'];
+    if(mishaps()<2)stopLate=true;
+    if(mishaps()<2)start='forgotStart';
     // Hay to jump over on every run without snow, a ghost on many a run in the dark, and something else in the second half of every other kilometre.
-    const hour=pick('hour',['day','morning','day','evening','day']),bright=2+Math.floor(random()*2),late=7+Math.floor(random()*2),spots=[2,3,4,5,6,7,8].filter(i=>kilometres[i+1][0]!=='urgent');
+    const hour=pick('hour',['day','morning','day','evening','morning','evening']),bright=2+Math.floor(random()*2),late=7+Math.floor(random()*2),spots=[2,3,4,5,6,7,8].filter(i=>kilometres[i+1][0]!=='urgent');
     const add=(i,what)=>{kilometres[i].push('HALF',...what);spots.splice(spots.indexOf(i),1)};
     if(!snowy&&!kilometres.flat().includes('bales'))add(spots[Math.floor(random()*spots.length)],['bales']);
     if(!snowy&&random()<.6)add(spots[Math.floor(random()*spots.length)],[pick('ten',TEN)]);
     if(hour==='evening'&&spots.includes(8)&&random()<.75)add(8,['haunted']);
     for(const i of [...spots]){let what,n=0;do what=choice('extra',RUN.extra);while(kilometres.flat().some(it=>it!=='FAR'&&it!=='HILL'&&what.includes(it))&&n++<20);if(n<20)add(i,what)}
-    // Puddles where it rains all day, and a shower now and then where the weather is mixed.
+    // Puddles where it rains all day, and 1-2 short passing showers in mixed weather.
     const dry=[2,3,4,5,6,7,8].filter(i=>!kilometres[i].includes('TUNNEL')&&kilometres[i+1][0]!=='urgent');
     const wetter=()=>kilometres[dry.splice(Math.floor(random()*dry.length),1)[0]];
     if(weather==='rain')for(let i=0;i<2&&dry.length;i++)wetter().push('puddle');
-    else if(weather==='mixed'&&random()<.6&&dry.length&&!kilometres.flat().includes('rain'))wetter().push('rain','puddle');
+    else if(weather==='mixed'&&random()<.85&&dry.length){
+      if(!kilometres.flat().includes('rain'))wetter().push('rain','puddle');
+      if(random()<.4&&dry.length)wetter().push('rain');
+    }
     const broad=[2,3,4,5,6,7,8].filter(i=>kilometres[i+1][0]!=='urgent').sort((a,b)=>a*7%5-b*7%5);broad.splice(0,Math.floor(random()*(broad.length-1)));broad.length=Math.min(2,broad.length);
     // The longer it takes, the more there is to see. Nobody stands around where somebody is in a hurry.
     const about=i=>i<2||kilometres[i+1]?.[0]==='urgent'?[]:broad.includes(i)?i<5?['WIDE']:['PEOPLE','WIDE']:i<5?[i%2?'PEOPLE':'SIGHT']:['PEOPLE','SIGHT'];
@@ -8748,14 +9190,15 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const early=random()<.5;
     // The way winds into the depth once more, somewhere else than in the middle of something.
     const wind=3+Math.floor(random()*6);
-    // Now and then the run begins before sunrise, or it gets dark towards the end.
+    // Now and then the run begins before sunrise (waking up in bed), or it gets dark towards the end (optionally heading to bed).
+    const firstPlan=pick('plan',BEFORE.plan),homeEnd=hour==='evening'&&random()<.5?'bed':pick('home',AFTER.home);
     return [
-      ...(hour==='morning'?['NIGHT']:[]),pick('plan',BEFORE.plan),...(early?['COFFEE']:[]),...(random()<.8?[choice('wear',WEAR)]:[]),...(random()<.4?['SHOES']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
+      ...(hour==='morning'?['NIGHT',...(random()<.65&&firstPlan!=='alarmClock'?['alarmClock']:[])]:[]),firstPlan,...(early?['COFFEE']:[]),...(random()<.8?[choice('wear',WEAR)]:[]),...(random()<.4?['SHOES']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),{sun:'SUN',rain:'WET',winter:'SNOW',mixed:'RUN'}[weather],
       ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<9?['STONE']:[]),...(vaults.includes(i)?['VAULT']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(i===wind&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
       ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.65?some('cool',AFTER.cool,2):[]),
       // The shower belongs to the finish, everything else comes after it.
-      'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),pick('home',AFTER.home)]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
+      'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||hour==='evening'||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),homeEnd]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
     ].filter((what,i,all)=>what!==all[i-1]).map(what=>what==='forgotStart'?pick('notice',NOTICE):what==='drone'?pick('drones',DRONES):what==='pram'?pick('prams',PRAMS):what);
   }
 
@@ -8765,7 +9208,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   let width=600,heroX=250;
   const svg=piece('svg',{'aria-hidden':'true'}),clip=piece('clipPath',{id:'strichlaufFloor'}),world=piece('g',{'clip-path':'url(#strichlaufFloor)'}),ground=piece('path',{fill:'#c3c7d0'}),recorded=piece('g',{}),missing=piece('path',{class:'missed',fill:'#d6006e'}),tipDot=piece('circle',{r:4.2,fill:'#d6006e'});
   const stage=piece('g',{'clip-path':'url(#strichlaufFloor)'}),hero=piece('g',{}),effects=piece('g',{}),body=line('#20242f',3.6),head=piece('circle',{r:5,fill:'#d6006e'});
-  clip.append(piece('rect',{x:-50,y:-90,width:4000,height:92.6}));
+  const clipRect=piece('rect',{x:-50,y:-90,width:4000,height:92.6});
+  clip.append(clipRect);
   hero.append(body,head,effects);stage.append(hero);
   // In front of the hero: a bush to sit behind, a hill to run through.
   const land=piece('g',{});
@@ -8870,8 +9314,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   const BUILD=[1,.95,1.05,.92,1.02,.98];
   const overtaker=()=>behind(pick('runners',RUNNERS),88+random()*28,pick('build',BUILD)),oncoming=x=>person(x+90,pick('runners',RUNNERS),{v:-42-random()*26,left:true,size:pick('build',BUILD)});
   const mirrored=html=>'<g transform="scale(-1 1)">'+html+'</g>';
-  // Whoever throws and whoever measures, with the same clock.
-  const throwing=(x,name,far)=>{person(x+12,name,{shift:0});person(x+12+far,'judge',{left:true,shift:0});return far+60};
+  // Whoever throws and whoever judges behind the thrower, with the same clock.
+  const throwing=(x,name,far)=>{person(x+8,'judge',{shift:0});person(x+32,name,{shift:0});return far+68};
   // What a scene in a file of its own may use. `edge` is just out of the picture behind the hero, `close` a little nearer.
   const helpers={put,person,behind,throwing,overtaker,oncoming,mirrored,random,pick,some,BUILD,figs:FIGS,things:STORY_THINGS,get edge(){return X-heroX},get close(){return X-heroX*.8},get raining(){return raining}};
   const scene_=(name,x)=>STORY_RULES[name].scene(x,helpers);
@@ -8931,6 +9375,11 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       const d=x-h.x;
       if(d<=0||d>=h.length)continue;
       if(h.bridge)return [17*Math.sin(d/h.length*Math.PI),0,1];
+      if(h.dip){
+        if(d<60)return [-d*.3,-1,1];
+        if(d<120)return [-18,0,1];
+        return [-(h.length-d)*.3,1,1];
+      }
       if(h.far){
         // From one depth to the next in waves, nowhere straight.
         const all=[1,...h.far,1],i=Math.min(all.length-2,Math.floor(d/h.bend)),q=(1-Math.cos((d/h.bend-i)*Math.PI))/2,size=all[i]+(all[i+1]-all[i])*q;
@@ -9061,7 +9510,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     RECORD(){record={a:X}},
     STOP(){if(record)done.push({a:record.a,b:X});record=null},
     // It rains and snows only on the way. Whoever has arrived stays dry, and so does the home.
-    FINISH(){snowing=raining=0;end=Math.max(end,marks[0]+KILOMETRE*10-15);const x=place('finish',30);
+    FINISH(){snowing=raining=0;end=Math.max(end,marks[0]+KILOMETRE*10-15);const x=place(random()<.55?'finishBanner':'finish',30);
       // The landscape stays behind: from here on only what happens at the finish counts.
       things=things.filter(it=>{const later=it.land&&it.x>x-90&&!it.up;if(later)it.g.remove();return !later});
       const sign=things.at(-1);
@@ -9126,6 +9575,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     PANEROLL(){const [x]=pane('glazierHigh','paneHigh');now={rush:FIGS.somersault,x:x-22,ms:RUSH.somersault}},
     // Below the old bridge. Its pillars stand in front.
     UNDERPASS(){makeRoom(230);const x=end+95;clear(x-84,168);put(x,STORY_THINGS.underpass,{front:true,wide:true,street:[-80,80],name:'underpass'});end=x+115;now={pass:x+86,then(){}}},
+    // An underpass where the path dips down below the road and climbs back up.
+    DIP(){makeRoom(220);const x=end+10,length=180;hills.push({x,length,dip:true});clear(x+15,length-30);put(x+length/2,STORY_THINGS.senke,{front:true,wide:true,street:[-86,86],name:'senke'});now={pass:x+length+6,then(){}};end=x+length+24},
     TOILET(){const x=free(X+110,125),hut=put(x,STORY_THINGS.toilet);end=Math.max(end,x+150);now={stop:FIGS.listen,x,ms:4200,during(t){visible=t<500||t>3500;hut.shake=t>900&&t<3000&&t%900<350?Math.sin(t/30):0}}},
     // Into the distance, where everything gets smaller and higher up, or towards the reader, where it gets bigger.
     FAR(){
@@ -9144,7 +9595,12 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     // They stand along the way. What happens there comes next.
     LEMONADE(){const x=place('lemonade',80);person(x-1,'kid',{size:.7,back:true})},
     GROUP(){
-      for(const [away,size,name,shift] of [[-78,.88,'jog',250],[-40,1,'jogWoman',420],[42,.94,'jog',90],[80,1.04,'jogWoman',610]])person(X+away,name,{v:62,size,shift,group:true});
+      const pack=pick('pack',[
+        [[-86,.82],[-46,1.12],[42,.92],[84,1.04]],
+        [[-96,.96],[-54,.78],[38,1.10],[74,.88],[110,1.05]],
+        [[-82,1.14],[-40,.84],[44,1.02],[82,.78],[118,.95]]
+      ]);
+      for(const [away,size] of pack)person(X+away,pick('runners',RUNNERS),{v:62,size,shift:random()*900,group:true});
       now={rush:FIGS.jog,group:true,x:X,ms:6500};
     },
     // Every place with a width of its own: a stand, a sign, a church.
@@ -9344,7 +9800,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   }
 
   // ---- Time ----
-  const ECLIPSE=16000;
+  const ECLIPSE=15000;
   const toward=(value,goal,most)=>value+Math.max(-most,Math.min(most,goal-value));
   function step(dt){
     opening+=dt;
@@ -9417,7 +9873,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const q=smooth(mix),next_=poseAt(fig,figTime);
     pose=from&&mix<1?next_.map((p,i)=>p.map((v,d)=>from[i][d]+(v-from[i][d])*q)):next_;
     // The poses for up and down bring half a step of height themselves.
-    lift+=(Math.max(0,height-(rise?8.5:0))-lift)*Math.min(1,dt/90);
+    lift+=((height<0?height:Math.max(0,height-(rise?8.5:0)))-lift)*Math.min(1,dt/90);
     // Whoever is slow does not stay in front of a hero who has stopped.
     const stay=now?.stop&&now.t;
     wait(dt);
@@ -9523,7 +9979,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     things=things.filter(it=>{
       if(it.x<left-Math.max(120,it.half||0)||it.v>0&&it.x>left+width+60||it.gone&&it.up<=0){it.g.remove();return false}
       // Everything grows out of the line. Above the ground it cannot come from below, there it gets bigger.
-      const [height,,size]=it.flat?[0,0,1]:heightAt(it.x),high=height>1,k=size*(high?smooth(it.up):1);
+      const [height,,size]=it.flat||it.name==='senke'?[0,0,1]:heightAt(it.x),high=height>1,k=size*(high?smooth(it.up):1);
       it.g.setAttribute('transform',`translate(${(it.x-left+(it.shake||0)).toFixed(1)} ${(-height+(high?0:(1-it.up)**2*RISE)).toFixed(1)})`+(k<1?` scale(${k.toFixed(3)})`:''));
       if(it.f){
         const at=time+it.shift,t=it.reverse?it.f.time-at%it.f.time:at,own=poseAt(it.f,t),calm=it.calm&&ON_FOOT.includes(it.f.name),rest=calm?poseAt(it.f.name==='joggling'?FIGS.juggler:FIGS.listen,time):it.rest&&poseAt(it.rest,t),busy=calm?1-it.calm:it.busy,joints=rest?rest.map((p,i)=>p.map((v,d)=>v+(own[i][d]-v)*busy)):own;
@@ -9539,7 +9995,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       a=Math.max(a,left-20);b=Math.min(b,left+width+20,tip);
       if(b<=a)return '';
       const xs=[a,b];
-      for(const h of hills)for(let d=0;d<=h.length;d+=h.bridge||h.far?10:1)if((h.bridge||h.far||[0,56,86,142].includes(d))&&h.x+d>a&&h.x+d<b)xs.push(h.x+d);
+      for(const h of hills)for(let d=0;d<=h.length;d+=h.bridge||h.far?10:1)if((h.bridge||h.far||(h.dip?[0,60,120,180]:[0,56,86,142]).includes(d))&&h.x+d>a&&h.x+d<b)xs.push(h.x+d);
       // An area instead of a stroke, so that it gets thinner in the distance.
       const edge=xs.sort((m,n)=>m-n).map(x=>{const [height,,size]=heightAt(x);return [(x-left).toFixed(1),GROUND-height,1.7*size]});
       return 'M'+edge.map(([x,y,w])=>x+' '+(y-w).toFixed(1)).join('L')+'L'+edge.reverse().map(([x,y,w])=>x+' '+(y+w).toFixed(1)).join('L')+'Z';
@@ -9563,6 +10019,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     body.setAttribute('d',bodyPath(pose));
     head.setAttribute('cx',pose[0][0].toFixed(1));head.setAttribute('cy',pose[0][1].toFixed(1));
     hero.setAttribute('transform',`translate(${(heroX+aside()).toFixed(1)} ${(-lift+(1-up)**2*RISE).toFixed(1)}) scale(${heightAt(X)[2].toFixed(3)})`);
+    const dip=hills.some(h=>h.dip&&h.x<left+width+40&&h.x+h.length>left-40)?22:0,cam=Math.max(0,-lift);
+    clipRect.setAttribute('height',(92.6+dip).toFixed(1));
+    svg.setAttribute('viewBox',`0 ${(-60.5+cam).toFixed(1)} ${width} ${HEIGHT/SCALE}`);
     hero.style.opacity=visible&&(!logo||opening>=opened&&!closing)?1:0;
     effects.style.opacity=mix;
     animate(effects,pose,time);
