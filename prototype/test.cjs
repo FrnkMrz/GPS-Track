@@ -360,7 +360,7 @@ const server=http.createServer((q,r)=>{
         for(const what of all)seen.add(what);
         all.forEach((what,i)=>{
           if(['think','draw','desk','load','lunge','toes','yoga','thigh','squat','pushup','burpee','jack','bend','arms','sideLunge','knees','legSwing','satellite','press'].includes(what))check(i<go||i>stop&&!['think','desk','load','jack','arms','knees','legSwing','satellite','press'].includes(what),what+' unterwegs');
-          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
+          if(['LIGHT','RED','GREEN','CROSSING','BARRIER','TRAIN','XMAS','BRIDGE','TUNNEL','SKIER','HILL','FAR','GROUP','puddle','log','barrier','bales','drone','cup','STONE','urgent','LEAP','VAULT','PANE','PANEROLL','UNDERPASS','twirl','LEMONADE','LONGJUMP','HIGHJUMP','POLEVAULT','HURDLES'].includes(what))check(i>go&&i<stop,what+' nicht beim Lauf');
           if(['selfie','won','dance','kiss','massage','shower','flat','house','bed','eat'].includes(what))check(i>stop,what+' vor dem Ziel');
           if(what==='cup')check(all[i-1]==='WATER','Becher ohne Wasser');
           if(what==='dance')check(all[i-1]==='BAND','Tanz ohne Musik');
@@ -370,6 +370,10 @@ const server=http.createServer((q,r)=>{
           if(what==='kebab')check(all[i-1]==='DONER','Döner ohne Bude');
           if(what==='bouquet')check(all[i-1]==='FLORIST'&&!all.includes('SNOW'),'Blumen ohne Stand oder im Schnee');
           if(what==='cone')check(all[i-1]==='GELATO'&&all.includes('SUN'),'Eis ohne Sonne oder Bude');
+          if(what==='straw')check(all[i-1]==='LEMONADE'&&!all.includes('WET')&&!all.includes('SNOW'),'Limonade ohne Stand oder bei Regen');
+          if(what==='LEMONADE'&&all.includes('NIGHT'))check(all.slice(0,i).lastIndexOf('NIGHT')<=all.slice(0,i).lastIndexOf('DAY'),'Kind nachts am Limostand');
+          if(what==='VAULT')check(all[i-1]==='STONE','Sprung ohne Kilometerstein');
+          if(what==='LINE')check(!all.includes('WET')&&!all.includes('SNOW'),'Wäsche hängt im Regen');
           if(what==='COFFEE')check((i<go||i>stop)&&all.indexOf(what)===all.lastIndexOf(what),'Kaffee unterwegs oder doppelt');
           if(what==='LAUNDRY')check(['house','kiss'].includes(all[i-1]),'Waschmaschine nicht daheim');
           if(what==='haunted')check(all.slice(go,i).includes('NIGHT'),'Gespenst am hellen Tag');
@@ -379,7 +383,7 @@ const server=http.createServer((q,r)=>{
           if(what==='urgent')check(all.slice(go,i).includes('drink')&&['behindTree','behindBush','TOILET'].includes(all[i+1]),'muss ohne Trinken oder ohne Baum');
           if(what==='TOILET')check(all[i-1]==='urgent','Häuschen ohne Grund');
           if(what==='RED')check(all.slice(i,i+3).join()==='RED,STOP,GREEN','Uhr an der Ampel');
-          if(what==='WARDROBE')check(i<go,'Umziehen unterwegs');
+          if(['WARDROBE','CHAIR','HAMPER','LINE','SHOES'].includes(what))check(i<go,'Umziehen unterwegs');
           if(what==='limp')check(all[i-1]==='trip','humpelt ohne Grund');
           if(what==='BARRIER')check(all.slice(i,i+3).join()==='BARRIER,STOP,TRAIN'&&['RECORD','GAP'].includes(all[i+3]),'Uhr an der Schranke');
           if(what==='XMAS')check(all.slice(go,i).includes('SNOW'),'Weihnachtsbaum ohne Schnee');
@@ -387,6 +391,9 @@ const server=http.createServer((q,r)=>{
         });
         check(all.filter(what=>what==='STONE').length===9,'zehn Kilometer');
         check(all.includes('COFFEE'),'kein Kaffee');
+        check(all.filter(what=>['WARDROBE','CHAIR','HAMPER','LINE'].includes(what)).length<2,'zweimal angezogen');
+        check(all.filter(what=>['LONGJUMP','HIGHJUMP','POLEVAULT','HURDLES'].includes(what)).length<(all.includes('SNOW')?1:2),'Zehnkampf doppelt oder im Schnee');
+        check(all.filter(what=>what==='VAULT').length<3,'zu viele Sprünge über Steine');
         check(all.filter(what=>what==='shower').length===1&&at('shower')>stop&&(!all.includes('house')||at('shower')<at('house')-1),'nicht im Ziel geduscht');
         // Two kilometres of running, then more and more.
         const second=all.indexOf('STONE',at('STONE')+1),busy=(from,to)=>all.slice(from,to).filter(what=>['PEOPLE','SIGHT','WIDE'].includes(what)).length;
@@ -408,11 +415,11 @@ const server=http.createServer((q,r)=>{
         for(const what of gaps)seen.add('vergessen nach '+what);
         check(all.every((what,i)=>what!=='ZEBRA'||['LIGHT','GREEN'].includes(all[i-1])),'Rad ohne Zebrastreifen');
         check(all.filter(what=>what==='cartwheel').length===1&&at('cartwheel')>go&&at('cartwheel')<stop,'Rad');
-        check(all.filter(what=>['somersault','handstand'].includes(what)).length===1,'Kunststück');
+        check(all.filter(what=>['somersault','handstand','twirl'].includes(what)).length===1,'Kunststück');
         check(all.filter(what=>what==='RECORD').length===all.filter(what=>what==='STOP').length,'Uhr');
         check(['bed','eat','read',...all.includes('house')?[]:['deckchair','bench']].includes(all.at(-2)),'Ende');
       }
-      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO','FLORIST','LAUNDRY','WIDE',...notice])if(!seen.has(what))wrong.push('nie: '+what);
+      for(const what of ['LIGHT','RED','GAP','CROSSING','BRIDGE','SIGNPOST','BAKERY','CHURCH','WATER','cup','drink','TOILET','behindTree','behindBush','FLOWERS','FAR','TUNNEL','SNACK','SNOW','NIGHT','kiss','pram','withDog','eat','bed','read','satellite','somersault','handstand','log','barrier','ZEBRA','BARRIER','XMAS','deckchair','house','WARDROBE','LONGJUMP','HIGHJUMP','POLEVAULT','HURDLES','CHAIR','HAMPER','LINE','SHOES','LEAP','VAULT','PANE','PANEROLL','UNDERPASS','LEMONADE','twirl','droneParcel','droneDrink','droneParty','pramTwin','pramJog','pramDog','limp','drone','bales','WEDDING','shower','phoneCall','phoneSearch','phoneDeep','pushup','burpee','haunted','PIZZA','DONER','GELATO','FLORIST','LAUNDRY','WIDE',...notice])if(!seen.has(what))wrong.push('nie: '+what);
       // Every weather gets its turn, and so do morning and evening.
       if(Math.min(rain,snow,shine)<60||dark<90)wrong.push(['Wetter',rain,snow,shine,dark].join(' '));
       // Not only at the lights and the barrier: it may happen wherever the hero stands.
@@ -422,7 +429,7 @@ const server=http.createServer((q,r)=>{
     }),[]);
     // Twelve whole runs, watched closely. They are the same in every pass, so once for each browser is enough.
     if(width===1200)assert.deepEqual(await page.evaluate(()=>{
-      const wrong=new Set(),big=['demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer','kindergarten','drums','strings','brass','grill','trex','waiter','unicycle','stilts','bubbles','chess','surfer','kitesurfer','jam','crash','yeti','mower'];let red=0,rockets=0,landings=0;
+      const wrong=new Set(),big=['bank','atm','workshop','radar','gas','firehouse','recycling','woodpile','camping','easterwell','camper','suv','slurry','nightcall','shotput','discus','javelin','sprintstart','relay','motorbike','simson','lemonade','grandparents','shellgame','yoyo','pramdog','handcart','pramjog','figureskater','windsurfer','fibre','turtle','demo','wedding','beer','fair','works','team','race','band','snack','pizza','doner','xmas','ghosts','family','laola','biketour','peloton','bikefamily','polar','snowmobile','groomer','gelato','pineapple','joggler','ironing','guide','influencer','kindergarten','drums','strings','brass','grill','trex','waiter','unicycle','stilts','bubbles','chess','surfer','kitesurfer','jam','crash','yeti','mower'];let red=0,rockets=0,landings=0,eclipses=0;const ships=new Set();
       for(let seed=1;seed<=12;seed++){
         const check=(ok,what)=>ok||wrong.add(seed+' '+what);
         story.restart(seed);let s,alone=0,most=0,after=0,met=[],line=null,held=null,flown={},sights=0,full=0,mixed=0;const whole=!story.round().includes('GAP');story.restart(seed);
@@ -440,6 +447,7 @@ const server=http.createServer((q,r)=>{
           check(s.waiting<4,'Stau: '+s.waiting);
           // Room for everybody: seldom more than four scenes in sight, and nobody stands inside somebody else.
           if(s.part==='run'){sights++;if(s.crowd>4)full++;if(s.crossed.length)mixed++}
+          check(!s.eclipse||s.weather==='sun'&&s.eclipses===1,'Sonnenfinsternis ohne Sonne oder doppelt');
           check(!s.umbrellas||s.wet,'Schirm ohne Regen');
           check(!s.falling||!s.told.includes('shower')&&!s.told.includes('house'),'Regen oder Schnee nach dem Lauf');
           check(s.part==='run'||!/\bspent\b/.test(s.who),'erschöpft im Ziel');
@@ -456,7 +464,7 @@ const server=http.createServer((q,r)=>{
             if(s.told.at(-1)==='END')break;
           }
         }
-        check(s.rockets<2&&s.landings<=s.rockets,'Raketenstart zu oft oder Landung ohne Start');landings+=s.landings;rockets+=s.rockets;
+        check(s.rockets<2&&s.landings<=s.rockets,'Raketenstart zu oft oder Landung ohne Start');landings+=s.landings;rockets+=s.rockets;eclipses+=s.eclipses;if(s.rockets)ships.add(s.ship);
         check(full<sights*.2&&mixed<sights*.02,`Gedränge ${full} und übereinander ${mixed} von ${sights}`);
         check(most<=8,'allein '+Math.round(most)+' s');
         // A kilometre is a kilometre: equally long to the unit, and about 45 seconds each.
@@ -470,7 +478,7 @@ const server=http.createServer((q,r)=>{
         const all=met.map(what=>what.toLowerCase());
         for(const what of big)check(all.filter(it=>it===what).length<2,'doppelt: '+what);
       }
-      if(!red)wrong.add('nie Rot');if(!rockets)wrong.add('nie ein Raketenstart');if(!landings)wrong.add('nie eine Landung');
+      if(!red)wrong.add('nie Rot');if(!rockets)wrong.add('nie ein Raketenstart');if(!landings)wrong.add('nie eine Landung');if(!eclipses)wrong.add('nie eine Sonnenfinsternis');if(ships.size<2)wrong.add('immer dieselbe Rakete');
       return [...wrong].slice(0,12);
     }),[]);
     // Changing the unit on the way changes the whole time, not only what is still to come: about six minutes per kilometre, a good nine and a half per mile.
