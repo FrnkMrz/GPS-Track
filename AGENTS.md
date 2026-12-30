@@ -11,6 +11,7 @@
 
 - Für jede Änderung einen Arbeitsbranch verwenden. Nie direkt auf main pushen. Pull Requests ausschließlich gegen main öffnen und dem Nutzer immer den direkten PR-Link zur manuellen Entscheidung geben.
 - Der Nutzer führt den Merge selbst aus. Kein Auto-Merge, kein eigenständiges Mergen, keine Freigabe im Namen des Nutzers und kein Umgehen von Prüfungen.
+- Einzige Ausnahme (Nutzerentscheidung vom 30.12.2026): Pull Requests vom Zweig `strichlauf/neue-motive`, die der Ablauf `strichlauf.yml` selbst geöffnet hat, mergt derselbe Ablauf, wenn alle Prüfungen grün sind und sich nur die Geschichte geändert hat (`.github/strichlauf-mergen.sh`). Ein Codex-Review ist dafür nicht nötig, der Code wurde in Strichlauf geprüft. Agenten mergen auch diese Pull Requests nicht selbst.
 - Den Check build und den Stand des Codex-Reviews prüfen. Wenn kein automatisches Review startet, einmal per PR-Kommentar `@codex review` anfordern. Fehlende Prüfungen und offene Befunde nennen.
 - Das Repo ist seit dem 26.12.2026 öffentlich. `main` ist wie in OpenFireMapV2 geschützt: Änderungen nur per Pull Request mit grünem Check `build`, kein Force-Push, kein Löschen. Administratoren können den Schutz technisch umgehen. Das ist nicht erlaubt.
 

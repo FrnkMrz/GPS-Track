@@ -132,8 +132,11 @@ Der Nutzer hat am 28.12.2026 festgelegt: Die Testversion zeigt immer, was gerade
 
 Neue Szenen und Figuren entstehen nur in [Strichlauf](https://github.com/FrnkMrz/strichlauf), dort werden auch ihre Regeln geprüft. MissingMile bindet einen festen Stand ein.
 
-**Von selbst:** Viermal am Tag sieht [strichlauf.yml](../.github/workflows/strichlauf.yml) nach, ob in Strichlauf etwas Neues auf `main` liegt und dort alle Prüfungen grün sind. Dann öffnet es hier einen Pull Request „A01: Neue Motive aus Strichlauf“ mit der Liste der Änderungen und stößt die Prüfungen an. Kommt vor dem Mergen noch mehr dazu, wächst derselbe Pull Request mit. Gemergt wird von Hand. Wer ihn ohne Mergen schließt, lehnt diesen Stand ab. Der nächste neue Stand kommt wieder.
+**Von selbst:** Viermal am Tag sieht [strichlauf.yml](../.github/workflows/strichlauf.yml) nach, ob in Strichlauf etwas Neues auf `main` liegt und dort alle Prüfungen grün sind. Dann öffnet es hier einen Pull Request „A01: Neue Motive aus Strichlauf“ mit der Liste der Änderungen und stößt die Prüfungen an. Sind alle Prüfungen grün, mergt der Ablauf ihn selbst. Das ist die einzige Ausnahme vom Mergen von Hand ([AGENTS.md](../AGENTS.md)).
 
+- **Er wartet auf einen Menschen**, wenn eine Prüfung rot ist, wenn sich mehr ändert als Skript, Stil, Prüfsummen und Stand der Geschichte (auch bei den Lizenztexten) oder wenn die Datei gepackt um mehr als 50 KB wächst. Der Grund steht als Kommentar im Pull Request. Kommt vorher noch mehr dazu, wächst derselbe Pull Request mit.
+- **Aufhalten:** Als Entwurf markiert bleibt er liegen. Wer ihn ohne Mergen schließt, lehnt diesen Stand ab. Der nächste neue Stand kommt wieder.
+- Auf Testversion und Webseite kommt der neue Stand erst mit der nächsten [Veröffentlichung](#webseite-veröffentlichen).
 - Sofort nachsehen: in GitHub unter **Actions → Neue Motive aus Strichlauf → Run workflow**.
 - Nötig ist die Einstellung **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. Ein eigener Zugangsschlüssel ist nicht nötig.
 - GitHub schaltet Zeitpläne in öffentlichen Repos ab, wenn dort 60 Tage nichts passiert. Unter **Actions** lässt sich der Ablauf dann wieder einschalten.

@@ -1,5 +1,5 @@
 name: Neue Motive aus Strichlauf
-# Sieht nach, ob es in FrnkMrz/strichlauf etwas Neues gibt, und öffnet dann einen Pull Request. Gemergt wird von Hand (docs/entwicklung.md).
+# Sieht nach, ob es in FrnkMrz/strichlauf etwas Neues gibt, öffnet dann einen Pull Request und mergt ihn, wenn alles grün ist (docs/entwicklung.md).
 on:
   schedule:
     # Viermal am Tag, nicht zur vollen Stunde, weil GitHub dann oft überlastet ist.
@@ -57,7 +57,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       STAND: ${{ needs.bauen.outputs.stand }}
@@ -70,5 +69,26 @@ jobs:
         with:
           name: strichlauf
           path: ${{ runner.temp }}/strichlauf
-      - name: Übernehmen, prüfen lassen, Pull Request
+      - name: Übernehmen, Pull Request
         run: bash .github/strichlauf.sh "$RUNNER_TEMP/strichlauf"
+
+  # Läuft auch, wenn es nichts Neues gab: Ein Pull Request, der beim letzten Mal noch nicht fertig geprüft war, kommt so an die Reihe.
+  mergen:
+    name: Prüfen lassen und mergen
+    needs: [bauen, uebernehmen]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.uebernehmen.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ZWEIG: strichlauf/neue-motive
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: bash .github/strichlauf-mergen.sh

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Letzter Schritt von workflows/strichlauf.yml: aus einem gebauten Stand wird ein Pull Request. Erwartet STAND, ZWEIG und GH_TOKEN.
+# Aus einem gebauten Stand wird ein Pull Request (workflows/strichlauf.yml). Prüfungen und Mergen übernimmt strichlauf-mergen.sh. Erwartet STAND, ZWEIG und GH_TOKEN.
 set -euo pipefail
 dist=$1
 sage() { echo "$1" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
@@ -47,7 +47,7 @@ text=$(mktemp)
   echo
   echo '## Prüfung'
   echo
-  echo 'In Strichlauf sind alle Prüfungen für diesen Stand grün. Die Prüfungen von MissingMile laufen für diesen Zweig, zum Mergen muss `build` grün sein.'
+  echo 'In Strichlauf sind alle Prüfungen für diesen Stand grün. Die Prüfungen von MissingMile laufen für diesen Zweig, ist alles grün, wird er von selbst gemergt. Wer das nicht möchte, macht ihn zum Entwurf oder schließt ihn.'
   echo
   echo "<!-- $marke -->"
 } > "$text"
@@ -57,5 +57,3 @@ if [ -n "$offen" ]; then
 else
   sage "Neu: $(gh pr create --base main --head "$ZWEIG" --title "$titel" --body-file "$text")"
 fi
-# Was ein Ablauf selbst hochlädt, startet keine Prüfungen. Deshalb werden sie hier angestoßen.
-gh workflow run checks.yml --ref "$ZWEIG"
