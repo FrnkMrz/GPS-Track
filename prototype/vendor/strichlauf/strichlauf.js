@@ -156,6 +156,19 @@ motif('Heuballen',{
     bales:{weather:['sun','rain','mixed'],over:[-46,16],jump:true,vault:true}
   }
 });
+// A temple gate cut in two, and between the halves there is only sky.
+motif('Ziel am Tempeltor auf Bali',{
+  things:{
+    baliTor:'<path d="M-13 1L-13 -59L-17 -55L-17 -50L-22 -50L-22 -42L-27 -42L-27 -33L-33 -33L-33 -22L-39 -22L-39 -9L-46 -9L-46 1ZM13 1L13 -59L17 -55L17 -50L22 -50L22 -42L27 -42L27 -33L33 -33L33 -22L39 -22L39 -9L46 -9L46 1Z" fill="#a9adb8" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-15 -46H-20M-15 -37H-25M-15 -27H-31M-15 -15H-37M-15 -4H-44M15 -46H20M15 -37H25M15 -27H31M15 -15H37M15 -4H44" stroke="#757b8a" stroke-width="2"/><path d="M-13-47H13M-13-38H13" stroke="#20242f" stroke-width="1"/><path d="M-12-47H12V-38H-12Z" fill="white"/><path d="M-12 -47h3v3h-3ZM-6 -47h3v3h-3ZM0 -47h3v3h-3ZM6 -47h3v3h-3ZM-9 -44h3v3h-3ZM-3 -44h3v3h-3ZM3 -44h3v3h-3ZM9 -44h3v3h-3ZM-12 -41h3v3h-3ZM-6 -41h3v3h-3ZM0 -41h3v3h-3ZM6 -41h3v3h-3Z" fill="#20242f"/>'
+  }
+});
+// An arch full of air at the start and one at the finish.
+motif('Aufblasbarer Start- und Zielbogen',{
+  things:{
+    startBalloon:'<path d="M-37 0V-28Q-37-52-14-52H14Q37-52 37-28V0" fill="none" stroke="#20242f" stroke-width="14.5"/><path d="M-37 0V-28Q-37-52-14-52H14Q37-52 37-28V0" fill="none" stroke="#f2c230" stroke-width="11.5"/><path d="M-42.5-14h11M31.5-14h11M-42-30l11 2M42-30l-11 2" fill="none" stroke="#20242f" stroke-width="1.6"/><text x="0" y="-48.6" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1.6" fill="#20242f">START</text>',
+    finishBalloon:'<path d="M-37 0V-28Q-37-52-14-52H14Q37-52 37-28V0" fill="none" stroke="#20242f" stroke-width="14.5"/><path d="M-37 0V-28Q-37-52-14-52H14Q37-52 37-28V0" fill="none" stroke="#d6006e" stroke-width="11.5"/><path d="M-42.5-14h11M31.5-14h11M-42-30l11 2M42-30l-11 2" fill="none" stroke="white" stroke-width="1.6"/><path d="M-16.5 -56.5h33v9h-33Z" fill="white"/><path d="M-16.5 -56.5h3v3h-3ZM-10.5 -56.5h3v3h-3ZM-4.5 -56.5h3v3h-3ZM1.5 -56.5h3v3h-3ZM7.5 -56.5h3v3h-3ZM13.5 -56.5h3v3h-3ZM-13.5 -53.5h3v3h-3ZM-7.5 -53.5h3v3h-3ZM-1.5 -53.5h3v3h-3ZM4.5 -53.5h3v3h-3ZM10.5 -53.5h3v3h-3ZM-16.5 -50.5h3v3h-3ZM-10.5 -50.5h3v3h-3ZM-4.5 -50.5h3v3h-3ZM1.5 -50.5h3v3h-3ZM7.5 -50.5h3v3h-3ZM13.5 -50.5h3v3h-3Z" fill="#20242f"/>'
+  }
+});
 motif('Absperrung',{
   figures:{
     barrier:{time:820,poses:[
@@ -262,6 +275,12 @@ motif('Blumenstrauß',{
     bouquet:{beside:{FLORIST:48},halt:true}
   }
 });
+// The run begins at the gate and goes on through the city behind it.
+motif('Start am Brandenburger Tor',{
+  things:{
+    brandenburg:'<path d="M-46.2-1V-34H-39.8V-1ZM-30.2-1V-34H-23.8V-1ZM-14.2-1V-34H-7.8V-1ZM7.8-1V-34H14.2V-1ZM23.8-1V-34H30.2V-1ZM39.8-1V-34H46.2V-1Z" fill="#ecd9b0" stroke="#20242f" stroke-width="1.3"/><path d="M-43-4V-31M-27-4V-31M-11-4V-31M11-4V-31M27-4V-31M43-4V-31" stroke="#d8bf8c" stroke-width="1.2"/><path d="M-50 1V-2H-6V1ZM6 1V-2H50V1Z" fill="#d8bf8c" stroke="#20242f" stroke-width="1"/><path d="M-49-34V-40H49V-34Z" fill="#ecd9b0" stroke="#20242f" stroke-width="1.4"/><path d="M-32-40V-46.5H32V-40Z" fill="#d8bf8c" stroke="#20242f" stroke-width="1.4"/><g fill="none" stroke="#4f8a70" stroke-linecap="round" stroke-linejoin="round"><path d="M-9-47V-54M-9-52-4-51M-13-47H-3" stroke-width="2.4"/><path d="M-12.5-47V-59" stroke-width="1"/><path d="M-1-51.5H5L9-56 11.5-54.5M7-51.5H12L16-56 18.5-54.5" stroke-width="2.6"/><path d="M-1-51-2-47M4.5-51 6-47M8-51 9-47M12.5-51 15-48" stroke-width="1.5"/></g><circle cx="-9" cy="-56.6" r="1.9" fill="#4f8a70"/><rect x="-20" y="-41" width="40" height="11" rx="1" fill="#3a45d6" stroke="#20242f" stroke-width="1.4"/><text x="0" y="-32.4" text-anchor="middle" font-size="8.4" font-weight="800" letter-spacing="1.4" fill="white">START</text>'
+  }
+});
 motif('Brücke über den Fluss',{
   things:{
     river:'<path class="l" d="M-20 0q3.5-3 7 0t7 0 7 0 7 0 7 0 5 0"/><path class="l" d="M-13 4.5q3.5-3 7 0t7 0 7 0"/>'
@@ -276,6 +295,13 @@ motif("Zähne putzen",{
   },
   rules:{
     brushTeeth:{"ms":3000}
+  }
+});
+// Two poles, pennants and a cloth: the village has put it up itself.
+motif('Start und Ziel beim Dorflauf',{
+  things:{
+    startBunting:'<path class="x" d="M-32 1V-54M32 1V-54"/><path d="M-32-52Q0-40 32-52" fill="none" stroke="#20242f" stroke-width="1.1"/><path d="M-31.2 -52.0L-24.8 -49.4L-28.0 -43.7Z" fill="#d6006e"/><path d="M-23.2 -49.4L-16.8 -47.5L-20.0 -41.4Z" fill="#f2c230"/><path d="M-15.2 -47.5L-8.8 -46.4L-12.0 -39.9Z" fill="#3a45d6"/><path d="M-7.2 -46.4L-0.8 -46.0L-4.0 -39.2Z" fill="#e8602c"/><path d="M0.8 -46.0L7.2 -46.4L4.0 -39.2Z" fill="#d6006e"/><path d="M8.8 -46.4L15.2 -47.5L12.0 -39.9Z" fill="#f2c230"/><path d="M16.8 -47.5L23.2 -49.4L20.0 -41.4Z" fill="#3a45d6"/><path d="M24.8 -49.4L31.2 -52.0L28.0 -43.7Z" fill="#e8602c"/><path d="M-32-37H32M-32-24H32" fill="none" stroke="#20242f" stroke-width="1"/><rect x="-24" y="-37" width="48" height="13" fill="white" stroke="#20242f" stroke-width="1.6"/><text x="0" y="-27" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="#1d6b4f">START</text>',
+    finishBunting:'<path class="x" d="M-32 1V-54M32 1V-54"/><path d="M-32-52Q0-40 32-52" fill="none" stroke="#20242f" stroke-width="1.1"/><path d="M-31.2 -52.0L-24.8 -49.4L-28.0 -43.7Z" fill="#d6006e"/><path d="M-23.2 -49.4L-16.8 -47.5L-20.0 -41.4Z" fill="#f2c230"/><path d="M-15.2 -47.5L-8.8 -46.4L-12.0 -39.9Z" fill="#3a45d6"/><path d="M-7.2 -46.4L-0.8 -46.0L-4.0 -39.2Z" fill="#e8602c"/><path d="M0.8 -46.0L7.2 -46.4L4.0 -39.2Z" fill="#d6006e"/><path d="M8.8 -46.4L15.2 -47.5L12.0 -39.9Z" fill="#f2c230"/><path d="M16.8 -47.5L23.2 -49.4L20.0 -41.4Z" fill="#3a45d6"/><path d="M24.8 -49.4L31.2 -52.0L28.0 -43.7Z" fill="#e8602c"/><path d="M-32-37H32M-32-24H32" fill="none" stroke="#20242f" stroke-width="1"/><rect x="-24" y="-37" width="48" height="13" fill="white" stroke="#20242f" stroke-width="1.6"/><path d="M-24 -36.5h4v4h-4ZM-16 -36.5h4v4h-4ZM-8 -36.5h4v4h-4ZM0 -36.5h4v4h-4ZM8 -36.5h4v4h-4ZM16 -36.5h4v4h-4ZM-20 -33h4v4h-4ZM-12 -33h4v4h-4ZM-4 -33h4v4h-4ZM4 -33h4v4h-4ZM12 -33h4v4h-4ZM20 -33h4v4h-4ZM-24 -29h4v4h-4ZM-16 -29h4v4h-4ZM-8 -29h4v4h-4ZM0 -29h4v4h-4ZM8 -29h4v4h-4ZM16 -29h4v4h-4Z" fill="#20242f"/>'
   }
 });
 motif('Burpee',{
@@ -625,6 +651,12 @@ motif('Am Esstisch',{
     eat:{ms:7000}
   }
 });
+// An arch of red rock in the desert. The start hangs from it, and behind it there are canyons.
+motif('Start am Felsbogen',{
+  things:{
+    felsbogen:'<path d="M-42 1Q-40-12-36-22-34-34-31-42-24-57-6-58 14-60 24-48 31-38 31-26 36-12 40 1H20Q21-12 19-24 18-37 6-41-10-45-17-32-22-18-20 1Z" fill="#d98a5b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-36-16Q-29-14-22-17M-33-29Q-26-26-19-30M-26-44Q-18-46-12-43M21-14Q28-12 34-15M20-28Q26-25 31-29M8-50Q15-48 20-43" fill="none" stroke="#b5673c" stroke-width="1.6" stroke-linecap="round"/><path d="M-16-37V-31M16-37V-31" stroke="#20242f" stroke-width="1"/><rect x="-19" y="-34" width="38" height="11" rx="1" fill="#3a45d6" stroke="#20242f" stroke-width="1.4"/><text x="0" y="-25.6" text-anchor="middle" font-size="8.2" font-weight="800" letter-spacing="1.2" fill="white">START</text>'
+  }
+});
 motif("Trinkflasche füllen",{
   figures:{
     fillBottle:{"time":900,"poses":["2,-36 0,-29 0,-15 7,-22 14,-21 -5,-22 -3,-15 4,-8 5,0 -4,-8 -5,0","2,-36 0,-29 0,-15 7,-21 14,-20 -5,-22 -3,-15 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M12-16H28V0M24-16V-27Q24-31 19-31H17V-28\"/><path d=\"M17-28V-20\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.6\" stroke-dasharray=\"2 2\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"-2\" y=\"-5\" width=\"6\" height=\"9\" rx=\"1.5\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
@@ -636,7 +668,7 @@ motif("Trinkflasche füllen",{
 motif('Ziel',{
   things:{
     finish:'<path class="x" d="M0 1V-26"/><circle cy="-34" r="9" fill="#b3261e"/><path d="M-3.5-37.5h7v7h-7Z" fill="white"/>',
-    finishBanner:'<path d="M-30 1V-52H-24V1ZM24 1V-52H30V1Z" fill="#dfe2ea" stroke="#20242f" stroke-width="1.8"/><rect x="-32" y="-56" width="64" height="14" rx="2.5" fill="#d6006e" stroke="#20242f" stroke-width="1.8"/><text x="0" y="-45.5" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="1.5" fill="white">ZIEL</text><path d="M-28-56V-60M28-56V-60" fill="none" stroke="#20242f" stroke-width="1.6"/>'
+    finishBanner:'<path d="M-30 1V-52H-24V1ZM24 1V-52H30V1Z" fill="#dfe2ea" stroke="#20242f" stroke-width="1.8"/><rect x="-32" y="-56" width="64" height="14" rx="2.5" fill="#d6006e" stroke="#20242f" stroke-width="1.8"/><path d="M-28 -55h56v12h-56Z" fill="white"/><path d="M-28 -55h4v4h-4ZM-20 -55h4v4h-4ZM-12 -55h4v4h-4ZM-4 -55h4v4h-4ZM4 -55h4v4h-4ZM12 -55h4v4h-4ZM20 -55h4v4h-4ZM-24 -51h4v4h-4ZM-16 -51h4v4h-4ZM-8 -51h4v4h-4ZM0 -51h4v4h-4ZM8 -51h4v4h-4ZM16 -51h4v4h-4ZM24 -51h4v4h-4ZM-28 -47h4v4h-4ZM-20 -47h4v4h-4ZM-12 -47h4v4h-4ZM-4 -47h4v4h-4ZM4 -47h4v4h-4ZM12 -47h4v4h-4ZM20 -47h4v4h-4Z" fill="#20242f"/><path d="M-28-56V-60M28-56V-60" fill="none" stroke="#20242f" stroke-width="1.6"/>'
   }
 });
 motif('Flach auf dem Boden',{
@@ -710,6 +742,19 @@ motif('Frieren',{
   },
   rules:{
     freeze:{weather:['rain','winter','mixed'],halt:true}
+  }
+});
+// Trusses with a wide banner, as at the big city marathons.
+motif('Start und Ziel beim großen Marathon',{
+  things:{
+    startGantry:'<path d="M-45 1V-44M-38 1V-44M38 1V-44M45 1V-44" fill="none" stroke="#20242f" stroke-width="1.6"/><path d="M-45 1l7-6-7-6M-45 -11l7-6-7-6M-45 -23l7-6-7-6M38 1l7-6-7-6M38 -11l7-6-7-6M38 -23l7-6-7-6" fill="none" stroke="#8b90a0" stroke-width="1.2"/><rect x="-49" y="-58" width="98" height="16" rx="1.5" fill="#3a45d6" stroke="#20242f" stroke-width="1.8"/><text x="0" y="-46.2" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="3" fill="white">START</text>',
+    finishGantry:'<path d="M-45 1V-44M-38 1V-44M38 1V-44M45 1V-44" fill="none" stroke="#20242f" stroke-width="1.6"/><path d="M-45 1l7-6-7-6M-45 -11l7-6-7-6M-45 -23l7-6-7-6M38 1l7-6-7-6M38 -11l7-6-7-6M38 -23l7-6-7-6" fill="none" stroke="#8b90a0" stroke-width="1.2"/><rect x="-49" y="-58" width="98" height="16" rx="1.5" fill="#d6006e" stroke="#20242f" stroke-width="1.8"/><path d="M-44 -56h88v12h-88Z" fill="white"/><path d="M-44 -56h4v4h-4ZM-36 -56h4v4h-4ZM-28 -56h4v4h-4ZM-20 -56h4v4h-4ZM-12 -56h4v4h-4ZM-4 -56h4v4h-4ZM4 -56h4v4h-4ZM12 -56h4v4h-4ZM20 -56h4v4h-4ZM28 -56h4v4h-4ZM36 -56h4v4h-4ZM-40 -52h4v4h-4ZM-32 -52h4v4h-4ZM-24 -52h4v4h-4ZM-16 -52h4v4h-4ZM-8 -52h4v4h-4ZM0 -52h4v4h-4ZM8 -52h4v4h-4ZM16 -52h4v4h-4ZM24 -52h4v4h-4ZM32 -52h4v4h-4ZM40 -52h4v4h-4ZM-44 -48h4v4h-4ZM-36 -48h4v4h-4ZM-28 -48h4v4h-4ZM-20 -48h4v4h-4ZM-12 -48h4v4h-4ZM-4 -48h4v4h-4ZM4 -48h4v4h-4ZM12 -48h4v4h-4ZM20 -48h4v4h-4ZM28 -48h4v4h-4ZM36 -48h4v4h-4Z" fill="#20242f"/>'
+  }
+});
+// A picture frame as high as a house, and the run ends in the middle of the picture.
+motif('Ziel am goldenen Rahmen in Dubai',{
+  things:{
+    goldrahmen:'<path d="M-34 1V-59H34V1H25V-47H-25V1Z" fill="#e3b44a" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-29.5-2V-45M29.5-2V-45" stroke="#b98524" stroke-width="3" stroke-dasharray="2.4 2.4"/><path d="M-30-53H30" stroke="#b98524" stroke-width="3" stroke-dasharray="2.4 2.4"/><path d="M-25-47V1M25-47V1" stroke="#20242f" stroke-width="1.2"/><rect x="-16.55" y="-47" width="33.1" height="12.1" rx="1" fill="white" stroke="#20242f" stroke-width="1.4"/><path d="M-15.75 -46.2h3.5v3.5h-3.5ZM-8.75 -46.2h3.5v3.5h-3.5ZM-1.75 -46.2h3.5v3.5h-3.5ZM5.25 -46.2h3.5v3.5h-3.5ZM12.25 -46.2h3.5v3.5h-3.5ZM-12.25 -42.7h3.5v3.5h-3.5ZM-5.25 -42.7h3.5v3.5h-3.5ZM1.75 -42.7h3.5v3.5h-3.5ZM8.75 -42.7h3.5v3.5h-3.5ZM-15.75 -39.2h3.5v3.5h-3.5ZM-8.75 -39.2h3.5v3.5h-3.5ZM-1.75 -39.2h3.5v3.5h-3.5ZM5.25 -39.2h3.5v3.5h-3.5ZM12.25 -39.2h3.5v3.5h-3.5Z" fill="#20242f"/>'
   }
 });
 motif('Auf die Uhr hämmern',{
@@ -810,6 +855,12 @@ motif("Hüftkreisen",{
   },
   rules:{
     hipCircle:{before:1,ms:2600}
+  }
+});
+// Two round towers of brick with pointed roofs and a stepped gable between them. Behind it lies the north with its dykes.
+motif('Start am Holstentor',{
+  things:{
+    holstentor:'<path d="M-17 1V-33H-14V-38H-9V-43H-4V-47H4V-43H9V-38H14V-33H17V1Z" fill="#b5523b" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-46 1V-34H-17V1ZM17 1V-34H46V1Z" fill="#b5523b" stroke="#20242f" stroke-width="1.4"/><path d="M-49-34-31.5-59-14-34ZM14-34 31.5-59 49-34Z" fill="#5d6675" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-45-24H-18M-45-12H-18M18-24H45M18-12H45" stroke="#8f3c2a" stroke-width="1.6"/><path d="M-41-26V-31M-34-26V-31M-28-26V-31M-22-26V-31M22-26V-31M28-26V-31M34-26V-31M41-26V-31M-38-14V-19M-31.5-14V-19M-25-14V-19M25-14V-19M31.5-14V-19M38-14V-19M-6-36V-40M0-36V-42M6-36V-40" stroke="#20242f" stroke-width="2" stroke-linecap="round"/><path d="M-10 1V-10Q-10-20 0-20 10-20 10-10V1Z" fill="white" stroke="#20242f" stroke-width="1.4"/><rect x="-20" y="-33" width="40" height="11" rx="1" fill="#3a45d6" stroke="#20242f" stroke-width="1.4"/><text x="0" y="-24.6" text-anchor="middle" font-size="8.4" font-weight="800" letter-spacing="1.4" fill="white">START</text>'
   }
 });
 motif('Zu Hause',{
@@ -1820,6 +1871,12 @@ motif('Toilettenhäuschen',{
     TOILET:{halt:true}
   }
 });
+// The last metres lead through a red gate as in Kyoto.
+motif('Ziel am Torii von Kyoto',{
+  things:{
+    torii:'<path d="M-33 1-29-46H-23L-26 1ZM33 1 29-46H23L26 1Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-35 1V-5H-24.5V1ZM35 1V-5H24.5V1Z" fill="#20242f"/><path d="M-41-37H41V-31.5H-41Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5"/><path d="M-46-52Q0-44 46-52L43-44.5Q0-39-43-44.5Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-50-58Q0-48 50-58L47-51Q0-44-47-51Z" fill="#20242f" stroke="#20242f" stroke-width="1" stroke-linejoin="round"/><rect x="-13.5" y="-31.5" width="27" height="9" fill="white" stroke="#20242f" stroke-width="1.3"/><path d="M-13.5 -31.5h3v3h-3ZM-7.5 -31.5h3v3h-3ZM-1.5 -31.5h3v3h-3ZM4.5 -31.5h3v3h-3ZM10.5 -31.5h3v3h-3ZM-10.5 -28.5h3v3h-3ZM-4.5 -28.5h3v3h-3ZM1.5 -28.5h3v3h-3ZM7.5 -28.5h3v3h-3ZM-13.5 -25.5h3v3h-3ZM-7.5 -25.5h3v3h-3ZM-1.5 -25.5h3v3h-3ZM4.5 -25.5h3v3h-3ZM10.5 -25.5h3v3h-3Z" fill="#20242f"/>'
+  }
+});
 motif('Werfen',{
   figures:{
     toss:{time:650,poses:[
@@ -1850,6 +1907,12 @@ motif('Stolpern',{
   },
   rules:{
     trip:{over:[-6,26]}
+  }
+});
+// The last metres go up the avenue to the great arch of Paris.
+motif('Ziel am Triumphbogen in Paris',{
+  things:{
+    triumphbogen:'<path d="M-42 1V-49H42V1H13V-22Q13-35 0-35-13-35-13-22V1Z" fill="#e6dcc6" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-45-49V-52.5H45V-49Z" fill="#cbbd9d" stroke="#20242f" stroke-width="1.2"/><path d="M-41-52.5V-59H41V-52.5Z" fill="#e6dcc6" stroke="#20242f" stroke-width="1.3"/><path d="M-34-56H-30M-24-56H-20M-14-56H-10M-4-56H0M6-56H10M16-56H20M26-56H30" stroke="#cbbd9d" stroke-width="2.6"/><path d="M-42-39H-14M14-39H42" stroke="#cbbd9d" stroke-width="1.8"/><path d="M-35-8V-28H-20V-8ZM20-8V-28H35V-8Z" fill="#cbbd9d"/><path d="M-30-9V-18L-27.5-24-25-18V-9M25-9V-18L27.5-24 30-18V-9" fill="#e6dcc6"/><path d="M-43 1V-3H-13V1ZM13 1V-3H43V1Z" fill="#cbbd9d" stroke="#20242f" stroke-width="1"/><rect x="-16.55" y="-47" width="33.1" height="12.1" rx="1" fill="white" stroke="#20242f" stroke-width="1.4"/><path d="M-15.75 -46.2h3.5v3.5h-3.5ZM-8.75 -46.2h3.5v3.5h-3.5ZM-1.75 -46.2h3.5v3.5h-3.5ZM5.25 -46.2h3.5v3.5h-3.5ZM12.25 -46.2h3.5v3.5h-3.5ZM-12.25 -42.7h3.5v3.5h-3.5ZM-5.25 -42.7h3.5v3.5h-3.5ZM1.75 -42.7h3.5v3.5h-3.5ZM8.75 -42.7h3.5v3.5h-3.5ZM-15.75 -39.2h3.5v3.5h-3.5ZM-8.75 -39.2h3.5v3.5h-3.5ZM-1.75 -39.2h3.5v3.5h-3.5ZM5.25 -39.2h3.5v3.5h-3.5ZM12.25 -39.2h3.5v3.5h-3.5Z" fill="#20242f"/>'
   }
 });
 motif("Strecksprung",{
@@ -2074,6 +2137,12 @@ motif('Yoga',{
     yoga:{before:1,ms:2600}
   }
 });
+// The southern gate of old Peking: a wall of grey bricks, on it a red hall with two roofs. The run goes on through the city.
+motif('Start am Yongdingmen in Peking',{
+  things:{
+    yongdingmen:'<path d="M-50 1-47-23H47L50 1Z" fill="#b9bdc7" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-49-23V-27H-44V-25H-39V-27H-34V-25H-29V-27H-24V-25H-19V-27H-14V-25H-9V-27H-4V-25H4V-27H9V-25H14V-27H19V-25H24V-27H29V-25H34V-27H39V-25H44V-27H49V-23Z" fill="#b9bdc7" stroke="#20242f" stroke-width="1"/><path d="M-12 1V-10Q-12-20 0-20 12-20 12-10V1Z" fill="white" stroke="#20242f" stroke-width="1.4"/><path d="M-32-27V-36H32V-27Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.2"/><path d="M-22-27V-36M-12-27V-36M-4-27V-36M4-27V-36M12-27V-36M22-27V-36" stroke="#f2c230" stroke-width="1.3"/><path d="M-45-37Q-36-38-32-43H32Q36-38 45-37L43-34.5H-43Z" fill="#5d6675" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-25-43V-48H25V-43Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.1"/><path d="M-38-49Q-28-50-23-58H23Q28-50 38-49L36-46.5H-36Z" fill="#5d6675" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-24-58V-60M24-58V-60" stroke="#20242f" stroke-width="1.6" stroke-linecap="round"/><rect x="-20" y="-33" width="40" height="11" rx="1" fill="#3a45d6" stroke="#20242f" stroke-width="1.4"/><text x="0" y="-24.4" text-anchor="middle" font-size="8.4" font-weight="800" letter-spacing="1.4" fill="white">START</text>'
+  }
+});
 motif('Zebrastreifen',{
   things:{
     zebra:'<path d="M-34 1-26-9H26L34 1Z" fill="#dfe2ea"/><path class="f" d="M-29 0-23-8H-16L-20 0ZM-13 0-10-8H-3L-5 0ZM3 0 2-8H9L11 0ZM19 0 15-8H22L28 0Z"/>'
@@ -2129,7 +2198,7 @@ motif("Fallschirmspringer",{
     fallschirmspringer:"<g data-do=\"bob\"><path d=\"M-16-46Q0-60 16-46Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M-6-46Q0-58 6-46Z\" fill=\"#f2c230\"/><path d=\"M-14-46 0-30 14-46M-6-46 0-30 6-46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><path d=\"M0-24V-30M0-28-5-33M0-28 5-33M0-24-3-16M0-24 3-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-32\" r=\"3\" fill=\"#d6006e\"/></g>"
   },
   rules:{
-    fallschirmspringer:{sky:22}
+    fallschirmspringer:{sky:22,deep:-53}
   }
 });
 motif("Fliegender Teppich",{
@@ -2153,7 +2222,7 @@ motif("Hängegleiter",{
     hangGlider:"<path d=\"M-20-26 22-34 2-20Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-2-25 4-16M6-27 4-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"8\" cy=\"-15\" r=\"2.8\" fill=\"#d6006e\"/><path d=\"M5-15-8-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
   },
   rules:{
-    hangGlider:{sky:32}
+    hangGlider:{sky:32,deep:-34}
   }
 });
 motif('Hubschrauber',{
@@ -2185,7 +2254,7 @@ motif("Gleitschirm",{
     paraglider:"<path d=\"M-18-32Q0-44 18-32Q0-36-18-32Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-14-33-2-16M14-33 2-16M-6-35-1-16M6-35 1-16\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-18\" r=\"3\" fill=\"#d6006e\"/><path d=\"M0-15V-8L4-4M0-8-4-4\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
   },
   rules:{
-    paraglider:{sky:24}
+    paraglider:{sky:24,deep:-39}
   }
 });
 motif('Starship',{
@@ -2604,9 +2673,10 @@ motif("Fahrradladen",{
     fahrradladen:{half:82}
   }
 });
-motif("Fallschirmspringen-Gruppe",{
+// Four of them, from close by to far away.
+motif('Fallschirmspringen-Gruppe',{
   things:{
-    fallschirmGruppe:"<g data-do=\"bob\"><path d=\"M-72-42Q-60-56-48-42Z\" fill=\"#c3c7d0\"/><path d=\"M-72-42-60-28-48-42\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-60\" cy=\"-26\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M-26-48Q-14-60-2-48Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1\"/><path d=\"M-26-48-14-34-2-48\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-14\" cy=\"-32\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M18-40Q30-54 42-40Z\" fill=\"#c3c7d0\"/><path d=\"M18-40 30-26 42-40\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"30\" cy=\"-24\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M54-46Q66-58 78-46Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1\"/><path d=\"M54-46 66-32 78-46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"66\" cy=\"-30\" r=\"2\" fill=\"#8b90a0\"/></g>"
+    fallschirmGruppe:'<g data-do="bob"><g transform="translate(-54 -26) scale(1.15)"><path d="M-14-18Q0-34 14-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1"/><path d="M-14-18 0 0 14-18M-5-18 0 0 5-18" fill="none" stroke="#8b90a0" stroke-width="1"/><circle cy="2" r="2.4" fill="#8b90a0"/><path d="M0 4V9L-2 14M0 9 2 14" fill="none" stroke="#8b90a0" stroke-width="1.8" stroke-linecap="round"/></g><g transform="translate(-14 -42) scale(0.5)"><path d="M-14-18Q0-34 14-18Z" fill="#dfe2ea" stroke="#c3c7d0" stroke-width="1"/><path d="M-14-18 0 0 14-18M-5-18 0 0 5-18" fill="none" stroke="#8b90a0" stroke-width="1"/><circle cy="2" r="2.4" fill="#8b90a0"/><path d="M0 4V9L-2 14M0 9 2 14" fill="none" stroke="#8b90a0" stroke-width="1.8" stroke-linecap="round"/></g><g transform="translate(22 -32) scale(0.8)"><path d="M-14-18Q0-34 14-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1"/><path d="M-14-18 0 0 14-18M-5-18 0 0 5-18" fill="none" stroke="#8b90a0" stroke-width="1"/><circle cy="2" r="2.4" fill="#8b90a0"/><path d="M0 4V9L-2 14M0 9 2 14" fill="none" stroke="#8b90a0" stroke-width="1.8" stroke-linecap="round"/></g><g transform="translate(56 -45) scale(0.38)"><path d="M-14-18Q0-34 14-18Z" fill="#dfe2ea" stroke="#c3c7d0" stroke-width="1"/><path d="M-14-18 0 0 14-18M-5-18 0 0 5-18" fill="none" stroke="#8b90a0" stroke-width="1"/><circle cy="2" r="2.4" fill="#8b90a0"/><path d="M0 4V9L-2 14M0 9 2 14" fill="none" stroke="#8b90a0" stroke-width="1.8" stroke-linecap="round"/></g></g>'
   },
   rules:{
     fallschirmGruppe:{half:88}
@@ -4733,9 +4803,15 @@ motif("Keulen-Jonglage",{
     jonglageKeulen:{people:1,once:true,}
   }
 });
+// Waits until it has landed, only then up goes the flag. After a while it all begins again, with the same clock as whoever throws.
 motif('Kampfrichter',{
   figures:{
-    judge:{time:3600,poses:[
+    judge:{time:6600,poses:[
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
@@ -4747,6 +4823,11 @@ motif('Kampfrichter',{
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-34 8,-43 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
+      '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0',
       '0,-37 0,-29 0,-15 6,-24 10,-19 -5,-22 -4,-15 -2,-8 -4,0 2,-8 4,0'
     ],
       air:'<g data-do="follow" data-j="4"><path d="M0 3V-14" fill="none" stroke="#20242f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0-14H12V-6H0Z" fill="white" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/></g>'}
@@ -7242,7 +7323,7 @@ motif("Hongkong Ding-Ding",{
 });
 motif('Diskuswerfen',{
   figures:{
-    discus:{time:3600,poses:[
+    discus:{time:6600,poses:[
       '-2,-34 0,-27 0,-13 -7,-25 -15,-27 7,-24 13,-26 4,-7 6,0 -5,-6 -8,0',
       '-2,-34 0,-27 0,-13 -7,-25 -15,-27 7,-24 13,-26 4,-7 6,0 -5,-6 -8,0',
       '0,-34 0,-27 0,-13 2,-23 3,-19 -2,-23 -3,-20 1,-7 1,0 -1,-7 -1,0',
@@ -7254,9 +7335,19 @@ motif('Diskuswerfen',{
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0'
     ],
-      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#d6006e" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1800"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g></g><g data-do="along" data-t="3600" data-path="1800 17 -36 -12|2050 64 -52 -8|2300 116 -54 0|2550 164 -38 8|2800 202 -2 0|3500 210 -2 0"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g>'}
+      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#d6006e" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="6600" data-a="0" data-b="1800"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g></g><g data-do="along" data-t="6600" data-path="1800 17 -36 -12|2050 64 -52 -8|2300 116 -54 0|2550 164 -38 8|2800 202 -2 0|6000 210 -2 0"><ellipse rx="5" ry="1.8" fill="#e8602c" stroke="#20242f" stroke-width="1.1"/></g>'}
   },
   rules:{
     DISCUS:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
@@ -7684,7 +7775,7 @@ motif('Verkehrsstau',{
 });
 motif('Speerwerfen',{
   figures:{
-    javelin:{time:3600,poses:[
+    javelin:{time:6600,poses:[
       '-3,-37 -2,-29 0,-15 -8,-32 -14,-37 6,-31 13,-34 6,-9 9,0 -5,-8 -9,0',
       '-4,-36.5 -3,-28.5 0,-14.5 -9,-31 -16,-36 5,-31 13,-36 6,-9 10,0 -5,-8 -9,0',
       '-3,-37 -2,-29 0,-15 -8,-32 -14,-37 6,-31 13,-34 6,-9 9,0 -5,-8 -9,0',
@@ -7692,13 +7783,23 @@ motif('Speerwerfen',{
       '-3,-37 -2,-29 0,-15 -8,-32 -14,-37 6,-31 13,-34 6,-9 9,0 -5,-8 -9,0',
       '6,-36 4,-28 0,-15 10,-34 17,-40 -3,-25 -7,-19 8,-9 9,0 -6,-9 -13,-3',
       '6,-36 4,-28 0,-15 10,-34 17,-40 -3,-25 -7,-19 8,-9 9,0 -6,-9 -13,-3',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0'
     ],
-      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1560"><g transform="rotate(-14)"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g data-do="along" data-t="3600" data-path="1560 17 -41 -16|1850 72 -55 -10|2150 132 -54 4|2450 188 -36 22|2720 238 -11 42|3500 238 -11 42"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'}
+      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="6600" data-a="0" data-b="1560"><g transform="rotate(-14)"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g data-do="along" data-t="6600" data-path="1560 17 -41 -16|1850 72 -55 -10|2150 132 -54 4|2450 188 -36 22|2720 238 -11 42|6000 238 -11 42"><path d="M-17 0H15" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-1.4 20 0 14 1.4Z" fill="#8b90a0"/><path d="M-3 0H3" fill="none" stroke="#d6006e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'}
   },
   rules:{
     JAVELIN:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
@@ -8337,7 +8438,7 @@ motif('Schaf',{
 });
 motif('Kugelstoßen',{
   figures:{
-    shotPut:{time:3600,poses:[
+    shotPut:{time:6600,poses:[
       '-4,-32 -2,-25 -3,-12 3,-24 -1,-29 -9,-22 -14,-26 3,-7 5,0 -7,-6 -9,0',
       '-5,-31 -3,-24 -4,-11 2,-23 -2,-28 -10,-21 -15,-25 2,-6 5,0 -8,-6 -9,0',
       '-4,-32 -2,-25 -3,-12 3,-24 -1,-29 -9,-22 -14,-26 3,-7 5,0 -7,-6 -9,0',
@@ -8345,13 +8446,23 @@ motif('Kugelstoßen',{
       '-4,-32 -2,-25 -3,-12 3,-24 -1,-29 -9,-22 -14,-26 3,-7 5,0 -7,-6 -9,0',
       '5,-38 3,-30 0,-16 9,-34 16,-41 -4,-26 -9,-22 5,-8 7,0 -5,-8 -10,-1',
       '5,-38 3,-30 0,-16 9,-34 16,-41 -4,-26 -9,-22 5,-8 7,0 -5,-8 -10,-1',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
+      '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0',
       '2,-37 0,-29 0,-15 5,-22 8,-17 -5,-22 -4,-15 -2,-8 -4,0 4,-8 6,0'
     ],
-      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#3a45d6" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="3600" data-a="0" data-b="1560"><circle cx="0" cy="-2" r="3.2" fill="#8b90a0" stroke="#20242f" stroke-width="1.2"/></g></g><g data-do="along" data-t="3600" data-path="1560 16 -43 0|1830 33 -52 0|2100 48 -50 0|2370 61 -35 0|2640 72 -3 0|3500 76 -3 0"><circle cx="0" cy="0" r="3.2" fill="#8b90a0" stroke="#20242f" stroke-width="1.2"/></g>'}
+      air:'<g data-do="follow" data-j="1"><path d="M-4 1H4L3 12.5H-6Z" fill="#3a45d6" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.4 4H2.8L2.3 9.5H-4Z" fill="white" stroke="#20242f" stroke-width="0.8" stroke-linejoin="round"/></g><g data-do="follow" data-j="4"><g data-do="phase" data-t="6600" data-a="0" data-b="1560"><circle cx="0" cy="-2" r="3.2" fill="#8b90a0" stroke="#20242f" stroke-width="1.2"/></g></g><g data-do="along" data-t="6600" data-path="1560 16 -43 0|1830 33 -52 0|2100 48 -50 0|2370 61 -35 0|2640 72 -3 0|6000 76 -3 0"><circle cx="0" cy="0" r="3.2" fill="#8b90a0" stroke="#20242f" stroke-width="1.2"/></g>'}
   },
   rules:{
     SHOTPUT:{sights:1,weather:['sun','rain','mixed'],day:true,once:true,wide:true,
@@ -8955,7 +9066,87 @@ const REGIE=(()=>{
     ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','rollhofen','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
     ['windfarm','mobile','powerplant','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
   ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['delfine','freizeitpark','fallschirmGruppe','golfplatz'],['sonnenblumenfeld','hopfenfeld','springreiten','basketballFeld'],['lavendelfeld','zypressenAllee','santorin','flamingos','biergarten'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['berghuette','gebirge','wolfsrudel','pine'],['weihnachtsmarkt','fachwerkStadt','maerchenschloss','pine'],['dolomiten','seilbahnBerg','fuji','pine'],['rothenberg','pine','rollhofen','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
-  return {BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS};
+  // Where a run begins and where it ends. What stands at the start belongs to what stands at the finish.
+  // `after` is the landscape around the start, `before` the one of the last kilometre. A city in it is the one group of cities of the run.
+  const LINES=[
+    {start:'start',finish:'finish'},{start:'start',finish:'finishBanner'},
+    {start:'startBunting',finish:'finishBunting'},{start:'startBalloon',finish:'finishBalloon'},{start:'startGantry',finish:'finishGantry'},
+    {start:'brandenburg',finish:'finishGantry',weather:['sun','rain','mixed'],after:['skyBerlin','CITY']},
+    {start:'yongdingmen',finish:'finishGantry',weather:['sun','mixed'],after:['skyPeking','bambuswald','pagode']},
+    {start:'holstentor',finish:'finishBunting',weather:['sun','mixed'],after:['segelMarina','deich','kreidefelsen']},
+    {start:'felsbogen',finish:'finishBalloon',weather:['sun','mixed'],after:['canyonStufen','cactus','naturbogen']},
+    {start:'start',finish:'torii',weather:['sun','mixed'],before:['fuji','skyOsaka','bambuswald','skyKyoto','pagode','japanGarten','kirschblueten']},
+    {start:'startGantry',finish:'triumphbogen',weather:['sun','mixed'],before:['lavendelfeld','skyStrassburg','poplars','skyParis','strassencafe','streuobstwiese','oak']},
+    {start:'startBalloon',finish:'goldrahmen',weather:['sun','mixed'],before:['pyramiden','sandduenen','skyDubai','palms','segelMarina','beach','cactus']},
+    {start:'startBunting',finish:'baliTor',weather:['sun','mixed'],before:['reisterrassen','palms','vulkan','korallenLagune','seerosenteich','beach','palms']}
+  ];
+  return {LINES,BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS};
+})();
+// Synchronized slapstick chain-reactions ("Auslöser + Ziel + Pointe").
+// Every target shares shift:0 with the thrower (6600 ms cycle: flight, landing at about 2700, flag, pause) and respects weather & room rules.
+const COMBOS=(()=>{
+  const THROW={
+    javelin:[
+      {
+        id:'bootSinkt',title:'Speer trifft Schwanenboot',at:240,room:68,weather:['sun','mixed'],
+        svg:'<ellipse cx="0" cy="-2" rx="30" ry="3.8" fill="#cfe4fb"/><g data-do="sink" data-t="6600" data-a="2720"><path d="M-20-4Q-22-16-6-16H12Q20-16 18-4Z" fill="white" stroke="#20242f" stroke-width="1.6"/><path d="M13-14Q20-26 13-31Q8-32 10-27" fill="none" stroke="white" stroke-width="4.2" stroke-linecap="round"/><path d="M13-14Q20-26 13-31Q8-32 10-27" fill="none" stroke="#20242f" stroke-width="1.6" stroke-linecap="round"/><path d="M10-29 6-28" fill="none" stroke="#e8602c" stroke-width="1.8" stroke-linecap="round"/></g><g data-do="phase" data-t="6600" data-a="0" data-b="2720"><circle cx="-3" cy="-22" r="3.2" fill="#d6006e"/><path d="M-3-19V-13" fill="none" stroke="#20242f" stroke-width="2"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="6600"><ellipse cx="-4" cy="-5" rx="7" ry="2.6" fill="#d6006e" stroke="#20242f" stroke-width="1.2"/><circle cx="-4" cy="-12" r="3.2" fill="#d6006e"/><path d="M-4-9V-5M-4-8 4-15M-4-8-11-14" fill="none" stroke="#20242f" stroke-width="1.9" stroke-linecap="round"/><circle cx="14" cy="-10" r="2" fill="white" stroke="#3a45d6" stroke-width="1"/><circle cx="19" cy="-16" r="1.5" fill="white" stroke="#3a45d6" stroke-width="1"/></g>'
+      },
+      {
+        id:'hutBeule',title:'Speer streift Hut (Comic-Beule)',at:240,room:44,weather:['sun','rain','mixed'],
+        svg:'<g data-do="wobble" data-t="6600" data-a="2720" data-b="3450"><circle cx="0" cy="-35" r="3.8" fill="#d6006e"/><path d="M0-31V-15M0-24 7-20M0-24-7-20M0-15 5-7 6 0M0-15-5-7-6 0" fill="none" stroke="#20242f" stroke-width="2.4" stroke-linecap="round"/></g><g data-do="phase" data-t="6600" data-a="0" data-b="2720"><path d="M-7-38H7M-4-38-3-43H3L4-38Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.1"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="6600"><circle cx="0" cy="-41" r="2.6" fill="#f7a8b8" stroke="#d6006e" stroke-width="1"/><path d="M-11-49-9-46M11-49 9-46M0-53V-50" fill="none" stroke="#f2c230" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(11 -16) rotate(24)"><path d="M-7-38H7M-4-38-3-43H3L4-38Z" fill="#2f7d4f" stroke="#20242f" stroke-width="1.1"/></g></g>'
+      },
+      {
+        id:'autoDach',title:'Speer landet im Autodach',at:240,room:64,weather:['sun','rain','mixed'],
+        svg:'<g data-do="wobble" data-t="6600" data-a="2720" data-b="3450"><path d="M-26-6V-15Q-26-18-21-18L-13-19-7-29H8L16-19 23-17Q26-16 26-12V-6Z" fill="#3a45d6" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-11-19H13L7-27H-6Z" fill="#cfe4fb" stroke="#20242f" stroke-width="1.3"/><circle cx="-15" cy="-5" r="5" fill="#20242f"/><circle cx="15" cy="-5" r="5" fill="#20242f"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="3550"><path d="M12-20 19-28M-18-32-14-29M20-32 16-29" fill="none" stroke="#f2c230" stroke-width="1.8" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'ballonPlatzt',title:'Speer lässt Ballon platzen',at:240,room:44,weather:['sun','mixed'],
+        svg:'<path d="M0 0V-24M0-24-8-38M0-24 8-38" fill="none" stroke="#8b90a0" stroke-width="1.2"/><circle cx="-8" cy="-41" r="5" fill="#3a45d6" stroke="#20242f" stroke-width="1.2"/><circle cx="8" cy="-41" r="5" fill="#f2c230" stroke="#20242f" stroke-width="1.2"/><g data-do="phase" data-t="6600" data-a="0" data-b="2720"><path d="M0-24V-42" fill="none" stroke="#8b90a0" stroke-width="1.2"/><circle cx="0" cy="-46" r="5.5" fill="#d6006e" stroke="#20242f" stroke-width="1.2"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="3400"><path d="M-7-46-12-46M7-46 12-46M0-53V-58M-5-51-9-55M5-51 9-55" fill="none" stroke="#d6006e" stroke-width="1.8" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'heuballenTreffer',title:'Speer steckt im Heuballen',at:240,room:46,weather:['sun','mixed'],
+        svg:'<g data-do="wobble" data-t="6600" data-a="2720" data-b="3400"><circle cx="0" cy="-12" r="12" fill="#f2c230" stroke="#20242f" stroke-width="1.8"/><path d="M-6-12Q0-18 6-12Q0-6-6-12Z" fill="none" stroke="#c58a4a" stroke-width="1.4"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="3500"><path d="M-12-24-17-29M0-26 2-33M12-24 17-29" fill="none" stroke="#c58a4a" stroke-width="1.6" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'zielscheibeGold',title:'Speer trifft Bogenscheibe',at:240,room:40,weather:['sun','rain','mixed'],
+        svg:'<g data-do="wobble" data-t="6600" data-a="2720" data-b="3400"><path d="M0 0V-18M-6 0 0-16 6 0" fill="none" stroke="#8a5a33" stroke-width="1.8"/><circle cx="0" cy="-20" r="8" fill="white" stroke="#20242f" stroke-width="1.5"/><circle cx="0" cy="-20" r="5" fill="#3a45d6"/><circle cx="0" cy="-20" r="2.2" fill="#f2c230"/></g><g data-do="phase" data-t="6600" data-a="2720" data-b="3550"><path d="M-12-28-16-32M12-28 16-32M0-32V-37" fill="none" stroke="#f2c230" stroke-width="1.8" stroke-linecap="round"/></g>'
+      }
+    ],
+    discus:[
+      {
+        id:'hundFaengt',title:'Hund fängt Diskus',at:208,room:44,weather:['sun','rain','mixed'],
+        svg:'<g data-do="phase" data-t="6600" data-a="0" data-b="2800"><path d="M-8-9H8M-6-9V0M6-9V0M-8-9-12-14M8-9 12-14" fill="none" stroke="#20242f" stroke-width="2.6" stroke-linecap="round"/><circle cx="-13" cy="-15" r="3" fill="#d6006e"/></g><g data-do="phase" data-t="6600" data-a="2800" data-b="6600"><g transform="translate(0 -9) rotate(-14)"><path d="M-8-9H8M-6-9V0M6-9V0M-8-9-12-14M8-9 13-16" fill="none" stroke="#20242f" stroke-width="2.6" stroke-linecap="round"/><circle cx="-13" cy="-15" r="3" fill="#d6006e"/></g><path d="M-14-31-17-36M0-32V-37M12-29 16-34" fill="none" stroke="#f2c230" stroke-width="1.6" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'picknickTeller',title:'Diskus landet auf Picknick-Decke',at:206,room:52,weather:['sun','mixed'],
+        svg:'<path d="M-22 0H22L18-5H-18Z" fill="#efd2d9" stroke="#d6006e" stroke-width="1.2"/><rect x="-14" y="-13" width="11" height="8" rx="1.5" fill="#c58a4a" stroke="#20242f" stroke-width="1.3"/><path d="M-12-13Q-8.5-18-5-13" fill="none" stroke="#20242f" stroke-width="1.2"/><g data-do="phase" data-t="6600" data-a="2800" data-b="3550"><path d="M6-10 4-16M12-10 15-16" fill="none" stroke="#f2c230" stroke-width="1.6" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'entenFlitschen',title:'Diskus flitscht über Ententeich',at:206,room:58,weather:['sun','rain','mixed'],
+        svg:'<ellipse cx="0" cy="-2" rx="26" ry="3.5" fill="#cfe4fb"/><ellipse cx="-14" cy="-5" rx="4" ry="2.4" fill="#f2c230" stroke="#20242f" stroke-width="1.1"/><circle cx="-11" cy="-8" r="1.8" fill="#f2c230" stroke="#20242f" stroke-width="1"/><ellipse cx="15" cy="-5" rx="4" ry="2.4" fill="#f2c230" stroke="#20242f" stroke-width="1.1"/><circle cx="12" cy="-8" r="1.8" fill="#f2c230" stroke="#20242f" stroke-width="1"/><g data-do="phase" data-t="6600" data-a="2800" data-b="3550"><path d="M-6-4Q-3-12 0-4M2-4Q5-14 8-4" fill="none" stroke="#3a45d6" stroke-width="1.6" stroke-linecap="round"/></g>'
+      }
+    ],
+    shotPut:[
+      {
+        id:'kegelStrike',title:'Kugelstoß-Strike in Kegel',at:78,room:40,weather:['sun','rain','mixed'],
+        svg:'<g data-do="phase" data-t="6600" data-a="0" data-b="2640"><path d="M-8 0V-11M0 0V-12M8 0V-11" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M-8 0V-11M0 0V-12M8 0V-11" fill="none" stroke="#20242f" stroke-width="1.4" stroke-linecap="round"/><path d="M-9-8H-7M-1-9H1M7-8H9" fill="none" stroke="#d21f2b" stroke-width="2"/></g><g data-do="phase" data-t="6600" data-a="2640" data-b="6600"><path d="M-12-4-18-13M2-6 8-17M10-3 18-10" fill="none" stroke="#20242f" stroke-width="2.2" stroke-linecap="round"/><path d="M-4-19-8-24M4-20 8-25M0-22V-27" fill="none" stroke="#f2c230" stroke-width="1.6" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'maulwurfHelm',title:'Maulwurf mit Bauhelm',at:80,room:36,weather:['sun','rain','mixed'],
+        svg:'<path d="M-12 0Q0-12 12 0Z" fill="#8a5a33" stroke="#20242f" stroke-width="1.5"/><g data-do="phase" data-t="6600" data-a="2640" data-b="6600"><circle cx="0" cy="-12" r="4" fill="#20242f"/><path d="M-5-14Q0-20 5-14Z" fill="#f2c230" stroke="#20242f" stroke-width="1.1"/><path d="M-8-21-11-24M8-21 11-24" fill="none" stroke="#d6006e" stroke-width="1.4" stroke-linecap="round"/></g>'
+      },
+      {
+        id:'wippeBall',title:'Kugel katapultiert Ball',at:78,room:44,weather:['sun','mixed'],
+        svg:'<path d="M0 0-4-7H4Z" fill="#8a5a33" stroke="#20242f" stroke-width="1.3"/><g data-do="phase" data-t="6600" data-a="0" data-b="2640"><path d="M-16-10 16-4" fill="none" stroke="#20242f" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="-8" r="3.6" fill="#d21f2b" stroke="#20242f" stroke-width="1.1"/></g><g data-do="phase" data-t="6600" data-a="2640" data-b="6600"><path d="M-16-4 16-10" fill="none" stroke="#20242f" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="-34" r="3.6" fill="#d21f2b" stroke="#20242f" stroke-width="1.1"/><path d="M14-27V-16" fill="none" stroke="#8b90a0" stroke-width="1.2" stroke-dasharray="2 2"/></g>'
+      }
+    ]
+  };
+  const pick=(kind,weather,choose)=>{
+    const list=(THROW[kind]||[]).filter(c=>!c.weather||c.weather.includes(weather));
+    return list.length?choose('combo_'+kind,list):null;
+  };
+  const all=()=>Object.entries(THROW).flatMap(([kind,list])=>list.map(c=>({kind,...c})));
+  return {THROW,pick,all};
 })();
 // A silent story. A figure prepares, runs ten kilometres, stops here and there and goes home to bed.
 // Every round is put together anew. What happens belongs to its part of the day: before the run, on the way or after it.
@@ -9060,6 +9251,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
         if(a&&b){const q=(at-a[0])/(b[0]-a[0]),[x,y,turn]=[1,2,3].map(k=>(a[k]+(b[k]-a[k])*q).toFixed(1));e.setAttribute('transform',`translate(${x} ${y}) rotate(${turn})`)}
       }
       else if(what==='phase')e.style.opacity=t%d.t>=d.a&&t%d.t<d.b?1:0;
+      else if(what==='sink'){const at=t%d.t,q=at>=d.a?Math.min(1,(at-d.a)/650):0;e.setAttribute('transform',`translate(0 ${(q*13).toFixed(1)}) rotate(${(q*18).toFixed(1)})`)}
+      else if(what==='wobble'){const at=t%d.t,q=at>=d.a&&at<d.b?Math.sin((at-d.a)/45)*(1-(at-d.a)/(d.b-d.a)):0;e.setAttribute('transform',`rotate(${(q*9).toFixed(1)})`)}
       // The pole goes through both hands and down to the ground. It is let go as soon as they part.
       else if(what==='pole'){
         const [x,y]=joints[4],[u,v]=joints[6],far=Math.hypot(u-x,v-y)||1,long=v>y?Math.min(52,-y*far/(v-y)):48;
@@ -9106,7 +9299,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   };
   // ---- What the motifs say about themselves ----
   // In alphabetical order, so that it does not matter in which order the files come.
-  const {BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS}=REGIE,NAMES=Object.keys(STORY_RULES).sort();
+  const {LINES,BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS}=REGIE,NAMES=Object.keys(STORY_RULES).sort();
   // Everybody with that rule: as a table with its value, or as a list. A number says how often somebody is in the bag.
   const table=rule=>Object.fromEntries(NAMES.filter(name=>STORY_RULES[name][rule]!==undefined).map(name=>[name,STORY_RULES[name][rule]]));
   const having=rule=>NAMES.flatMap(name=>Array(+STORY_RULES[name][rule]||0).fill(name));
@@ -9137,6 +9330,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   // From the first idea to the evening at home. The run has ten kilometres, and something happens on each.
   function round(){
     const weather=pick('weather',WEATHER_MIX),choice=(bag,list)=>choose(bag,list,weather),snowy=weather==='winter',fine=weather!=='rain'&&!snowy;
+    // Most runs begin and end quite ordinarily. Only now and then there is a famous gate, with the landscape that belongs to it.
+    const famous=LINES.filter(it=>(it.after||it.before)&&it.weather.includes(weather)),line=random()<.22&&famous.length?pick('famous '+weather,famous):pick('lines',LINES.filter(it=>!it.after&&!it.before));
     let start=pick('start',BEFORE.start),stopLate=random()<.45;
     const light=pick('light',RUN.light).flatMap(what=>['LIGHT','GREEN'].includes(what)&&random()<.35?[what,'ZEBRA']:[what]);
     const effort=pick('effort',['HILL','faster','jump','FAR']),middle=[light,effort==='HILL'?['HILL',...(random()<.5?['cheer']:[])]:effort==='FAR'?['FAR']:choice(effort,RUN[effort]),snowy?pick('snow',RUN.snow):['FAR'],choice('photo',RUN.photo),choice('place',RUN.place)];
@@ -9192,14 +9387,14 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const wind=3+Math.floor(random()*6);
     // Now and then the run begins before sunrise (waking up in bed), or it gets dark towards the end (optionally heading to bed).
     const firstPlan=pick('plan',BEFORE.plan),homeEnd=hour==='evening'&&random()<.5?'bed':pick('home',AFTER.home);
-    return [
+    return Object.assign([
       ...(hour==='morning'?['NIGHT',...(random()<.65&&firstPlan!=='alarmClock'?['alarmClock']:[])]:[]),firstPlan,...(early?['COFFEE']:[]),...(random()<.8?[choice('wear',WEAR)]:[]),...(random()<.4?['SHOES']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),{sun:'SUN',rain:'WET',winter:'SNOW',mixed:'RUN'}[weather],
       ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<9?['STONE']:[]),...(vaults.includes(i)?['VAULT']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(i===wind&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
       ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.65?some('cool',AFTER.cool,2):[]),
       // The shower belongs to the finish, everything else comes after it.
       'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||hour==='evening'||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),homeEnd]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
-    ].filter((what,i,all)=>what!==all[i-1]).map(what=>what==='forgotStart'?pick('notice',NOTICE):what==='drone'?pick('drones',DRONES):what==='pram'?pick('prams',PRAMS):what);
+    ].filter((what,i,all)=>what!==all[i-1]).map(what=>what==='forgotStart'?pick('notice',NOTICE):what==='drone'?pick('drones',DRONES):what==='pram'?pick('prams',PRAMS):what),{line});
   }
 
   // ---- The stage ----
@@ -9314,8 +9509,16 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   const BUILD=[1,.95,1.05,.92,1.02,.98];
   const overtaker=()=>behind(pick('runners',RUNNERS),88+random()*28,pick('build',BUILD)),oncoming=x=>person(x+90,pick('runners',RUNNERS),{v:-42-random()*26,left:true,size:pick('build',BUILD)});
   const mirrored=html=>'<g transform="scale(-1 1)">'+html+'</g>';
-  // Whoever throws and whoever judges behind the thrower, with the same clock.
-  const throwing=(x,name,far)=>{person(x+8,'judge',{shift:0});person(x+32,name,{shift:0});return far+68};
+  // Whoever throws and whoever judges behind the thrower, with the same clock. Reserve the full flight & landing zone, plus a synchronized slapstick target.
+  const throwing=(x,name,far)=>{
+    person(x+8,'judge',{shift:0});
+    person(x+32,name,{shift:0});
+    const hit=typeof COMBOS!=='undefined'?COMBOS.pick(name,weather,pick):null;
+    const span=Math.max(far,hit?hit.at+(hit.room||44)/2:far);
+    if(hit)put(x+32+hit.at,hit.svg,{back:true,shift:0,room:hit.room||44,name:'combo_'+hit.id});
+    put(x+32+span/2,'',{back:true,minor:true,room:span});
+    return span+68;
+  };
   // What a scene in a file of its own may use. `edge` is just out of the picture behind the hero, `close` a little nearer.
   const helpers={put,person,behind,throwing,overtaker,oncoming,mirrored,random,pick,some,BUILD,figs:FIGS,things:STORY_THINGS,get edge(){return X-heroX},get close(){return X-heroX*.8},get raining(){return raining}};
   const scene_=(name,x)=>STORY_RULES[name].scene(x,helpers);
@@ -9354,6 +9557,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     if(DRIVE[name])return crowd()>2||quick.some(o=>o.long);
     return crowd(-heroX*.6)>2||new Set(quick.map(o=>o.scene)).size>(lax&&!quick.some(o=>o.x<X+width*.42)?1:0);
   };
+  // What has been met in a passing shower, umbrellas for example.
+  const showered=new Set();
   const fitting=(bag,list)=>{
     const now_=raining&&weather==='mixed'?'rain':weather,later=[],lax=random()<.07;let name,n=0;
     for(;;){
@@ -9364,6 +9569,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       break;
     }
     const left=bags.get(bag);for(const it of later)if(!left.includes(it))left.push(it);
+    if(now_!==weather)showered.add(name);
     return name;
   };
   const somebody=x=>somebodyOf(fitting('people '+part,PEOPLE[part]),x),somebodyOf=(name,x)=>{met.push(name);if(STORY_RULES[name].scene)scene_(name,x);else person(x,name,{v:PACE[name]||0,left:FACING.includes(name)})};
@@ -9422,6 +9628,12 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       n.textContent=marks.length;s.stone=true;s.g.append(n);marks.push(s.x);
     }
   }
+  // From here on this landscape, and nothing of the one before that has not come into the picture yet.
+  const outlook=pieces=>{
+    const edge=X+width-heroX;
+    things=things.filter(it=>{const later=it.land&&it.x-(it.half||30)>edge;if(later)it.g.remove();return !later});
+    streets=[];region=[...pieces];grove=Math.max(edge,...things.filter(it=>it.land).map(it=>it.x+(it.half||30)+170));
+  };
   // Whatever would stand where a stone belongs comes behind it.
   const makeRoom=length=>{
     if(!running||!marks.length)return;
@@ -9501,16 +9713,24 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     SNOWMAN(){makeRoom(70);put(end+20,STORY_THINGS.snowman);end+=70},
     CROWD(){makeRoom(130);scene_('CROWD',end+16);end+=120},
     // The kilometre goes on until its stone, however little has happened in it, and the second half begins in the middle.
-    STONE(){EVENTS.until(told.filter(what=>what==='STONE').length)},
+    STONE(){
+      const n=told.filter(what=>what==='STONE').length;
+      // The last kilometre already looks like the finish.
+      if(n===9&&line_.before)outlook(line_.before);
+      EVENTS.until(n);
+    },
     HALF(){EVENTS.until(told.filter(what=>what==='STONE').length+.5)},
     // Those at the finish stand close to it.
     LAST(){end=Math.max(end,stoneAt(10)-160);now={pass:stoneAt(10)-ahead()-170,then(){}}},
     until(n){end=Math.max(end,stoneAt(n)-30);now={pass:stoneAt(n)-ahead(),then(){}}},
-    START(){const x=place('start',20);marks=[single?x-1300:x];now={pass:x,then(){running=true;part='run';gait=FIGS.jog}}},
+    START(){
+      const x=place(line_.start,line_.start==='start'?20:96);
+      marks=[single?x-1300:x];now={pass:x,then(){running=true;part='run';gait=FIGS.jog}};
+    },
     RECORD(){record={a:X}},
     STOP(){if(record)done.push({a:record.a,b:X});record=null},
     // It rains and snows only on the way. Whoever has arrived stays dry, and so does the home.
-    FINISH(){snowing=raining=0;end=Math.max(end,marks[0]+KILOMETRE*10-15);const x=place(random()<.55?'finishBanner':'finish',30);
+    FINISH(){snowing=raining=0;if(!single)end=Math.max(end,marks[0]+KILOMETRE*10-15);const x=place(line_.finish,30);end=Math.max(end,x+56);
       // The landscape stays behind: from here on only what happens at the finish counts.
       things=things.filter(it=>{const later=it.land&&it.x>x-90&&!it.up;if(later)it.g.remove();return !later});
       const sign=things.at(-1);
@@ -9618,7 +9838,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     if((alone+=dt)>3000){alone=-4000;scene++;overtaker()}
   };
   const isCity=place=>place.some(name=>/^sky[A-Z]/.test(name));
-  let cities=0,lonely=0,launch=0,rockets=0,flights=0,landing=0,landings=0;
+  // How large, how strong and how fast something in the sky is, and how high its upper edge: close by, in the middle, far away and very far.
+  const DISTANCES=[[1.3,1,1.15,57],[.85,.9,.9,55],[.55,.7,.75,57],[.36,.5,.65,54]];
+  let line_=LINES[0],cities=0,lonely=0,launch=0,rockets=0,flights=0,landing=0,landings=0;
   const company=o=>!o.land&&!o.sky&&!o.grove&&!o.flat&&Math.abs(o.v)<40;
   function fill(dt){
     if(single||(lonely-=dt)>0||crowd(-60,330)>2||!running||!marks.length||X<marks[0]+KILOMETRE*.55||told.at(-1)==='urgent'||told.includes('FINISH'))return;
@@ -9638,7 +9860,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   }
   function next(){
     if(!plan.length&&single)plan=[...single.plan];
-    else if(!plan.length){plan=round();weather=plan.includes('SNOW')?'winter':plan.includes('WET')?'rain':plan.includes('SUN')?'sun':'mixed'}
+    else if(!plan.length){plan=round();line_=plan.line;if(isCity(line_.after||line_.before||[]))cities=1;if(line_.after)outlook(line_.after);weather=plan.includes('SNOW')?'winter':plan.includes('WET')?'rain':plan.includes('SUN')?'sun':'mixed'}
     const what=plan.shift(),f=FIGS[what];
     told.push(what);scene++;
     end=Math.max(end,X+(running?ahead()+12:110));
@@ -9722,10 +9944,11 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   };
   function begin(){
     for(const it of things)it.g.remove();
-    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];nextFlight=9000+random()*14000;alone=0;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;eclipse=eclipses=cities=0;eclipseAt=random()<.6?3.2+random()*3:0;rockets=0;landing=landings=0;resting=new Set([...PEOPLE.run,...SIGHTS].filter(name=>(BIG.has(name.toLowerCase())||moves(name)&&!DRIVE[name]&&!ROAM[name])&&random()<.42));run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
+    things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];showered.clear();nextFlight=9000+random()*14000;alone=0;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;eclipse=eclipses=cities=0;eclipseAt=random()<.6?3.2+random()*3:0;rockets=0;landing=landings=0;resting=new Set([...PEOPLE.run,...SIGHTS].filter(name=>(BIG.has(name.toLowerCase())||moves(name)&&!DRIVE[name]&&!ROAM[name])&&random()<.42));run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
     X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;raining=0;wet=0;sunny=0;hatOn=0;night=0;
     if(!single)return;
+    line_=single.line||LINES[0];
     // One motif alone: no opening, no rockets but the one that is wanted, and the right one on top of every bag.
     weather=single.weather;opening=opened;nextFlight=single.sky?3000:Infinity;launch=landing=eclipseAt=0;
     for(const [bag,name] of Object.entries(single.bags||{}))bags.set(bag,Array(9).fill(name));
@@ -9742,6 +9965,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     if(name==='RUN')return run(['RUN']);
     if(name==='eclipse')return run(['RUN','RUN'],{weather:'sun'});
     if(['starship','falcon','catcher','capsule'].includes(name))return run(['RUN','RUN','RUN','RUN'],{bags:{rockets:name}});
+    const line=LINES.find(it=>it.start!=='start'&&it.start===name||it.finish===name);
+    if(line)return run(line.start===name?['RUN']:['FINISH'],{line});
     if(rules.sky)return run(['RUN'],{sky:true,bags:{sky:name}});
     if(LANDS.includes(name)||rules.half)return run(['RUN','RUN'],{land:name,weather:[...REGIONS,STREETS].flat().includes(name)?'sun':WINTER.flat().includes(name)&&!WARM.flat().includes(name)?'winter':'sun'});
     if(rules.leap&&!rules.sights)return run(['LEAP'],{bags:{leap:name}});
@@ -9946,7 +10171,12 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     // Now and then something flies past high above, in one direction or the other. Not in the snow, and not at the finish.
     if(running&&!snowing&&weather!=='rain'&&marks.length<9&&(nextFlight-=dt)<0){
       const name=pick('sky',Object.keys(SKY)),back=random()<.4,v=SKY[name];
-      put(back?X+width-heroX+90:X-heroX-50,back?mirrored(STORY_THINGS[name]):STORY_THINGS[name],{name,sky:true,up:1,hold:true,flat:true,fly:!back,v:back?-v*.6:v});
+      const top=STORY_RULES[name].deep,html=back?mirrored(STORY_THINGS[name]):STORY_THINGS[name];
+      if(top){
+        // Close by it is large, far away small, pale and slow. The upper edge stays in the picture.
+        const [size,strength,pace,high]=pick('distance',DISTANCES);
+        put(back?X+width-heroX+90:X-heroX-50,`<g transform="translate(0 ${(-high-top*size).toFixed(1)}) scale(${size})" opacity="${strength}">${html}</g>`,{name,sky:true,up:1,hold:true,flat:true,fly:true,v:back?-(v+30)*pace:v*pace});
+      }else put(back?X+width-heroX+90:X-heroX-50,html,{name,sky:true,up:1,hold:true,flat:true,fly:!back,v:back?-v*.6:v});
       nextFlight=26000+random()*22000;
     }
     // The landscape behind, piece after piece with a gap in between. Only a town stands close together.
@@ -9968,6 +10198,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       if(trees){grove=Math.max(grove+10,trees.x+45);(STREETS.includes(name)?streets:region).unshift(name)}
       else{
         if((running||x>width)&&!now?.end&&!told.includes('FINISH'))put(x,name==='billboard'?STORY_THINGS.billboard+pick('posters',POSTERS):STORY_THINGS[name],{back:true,land:true,name,half});
+        // Nothing is shown yet, but what belongs to the gate at the start is not lost.
+        else if(line_.after?.includes(name)&&!told.includes('FINISH')&&!running)region.unshift(name);
         grove=x+half+(streets.length?2:170+random()*200);
       }
     }
@@ -10069,7 +10301,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   // Everything in the picture by its name, for the tools. The landscape and the sky are part of it.
   const nameOf=o=>o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'';
   const near_=()=>[...new Set([fig.name,...(eclipse>ECLIPSE*.35&&eclipse<ECLIPSE*.65?['eclipse']:[]),...things.filter(o=>o.up>.8&&o.x>X-heroX*.5&&o.x<X+ahead()*.8).map(nameOf)])];
-  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],near:near_(),rockets,landings,ship,eclipses,eclipse:cover_(),figure:fig.name,moved:figTime,crowd:crowd(),who:[...new Map(things.filter(o=>!o.land&&!o.sky&&!o.stone&&!o.gone&&!o.minor&&o.x>X-heroX&&o.x<X+width-heroX).map(o=>[o.scene,(o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'?')+(Math.abs(o.v)>FAST?'>':'')])).values()].join(' '),crossed:(()=>{const all=things.filter(o=>stays(o)&&!o.minor&&o.up>.5&&o.x>X-heroX*.8&&o.x<X+ahead());return all.flatMap(a=>all.filter(b=>b.scene>a.scene&&Math.abs(a.x-b.x)<(a.f&&b.f?18:30)).map(b=>[a,b].map(o=>o.f?.name||o.name||o.g.innerHTML.length).join('+')))})(),flying:things.filter(o=>o.fly).map(o=>[o.g.dataset.n||=String(++flights),o.x-X]),beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,scene:things.map(o=>o.land?o.name:'').join(' '),stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,falling:snow>0||wet>0,watch:(watch?.textContent||''),run,seconds,paused:watch?.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)&&!REGIONS.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
+  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],line:[line_.start,line_.finish],near:near_(),rockets,landings,ship,eclipses,eclipse:cover_(),figure:fig.name,moved:figTime,crowd:crowd(),who:[...new Map(things.filter(o=>!o.land&&!o.sky&&!o.stone&&!o.gone&&!o.minor&&o.x>X-heroX&&o.x<X+width-heroX).map(o=>[o.scene,(o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'?')+(Math.abs(o.v)>FAST?'>':'')])).values()].join(' '),crossed:(()=>{const all=things.filter(o=>stays(o)&&!o.minor&&o.up>.5&&o.x>X-heroX*.8&&o.x<X+ahead());return all.flatMap(a=>all.filter(b=>b.scene>a.scene&&Math.abs(a.x-b.x)<(a.f&&b.f?18:30)).map(b=>[a,b].map(o=>o.f?.name||o.name||o.g.innerHTML.length).join('+')))})(),flying:things.filter(o=>o.fly).map(o=>[o.g.dataset.n||=String(++flights),o.x-X]),beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,scene:things.map(o=>o.land?o.name:'').join(' '),stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,falling:snow>0||wet>0,watch:(watch?.textContent||''),run,seconds,paused:watch?.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*10+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)&&!REGIONS.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what)&&!showered.has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
   const loop=at=>{
     const dt=Math.min(50,at-before);
     before=at;
