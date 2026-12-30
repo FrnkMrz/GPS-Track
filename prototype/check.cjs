@@ -30,6 +30,29 @@ for (const file of ['datenschutz/index.html', 'impressum/index.html']) {
   const [, version] = read(folder + 'strichlauf.js').match(/^\/\*! Strichlauf (\d+\.\d+\.\d+)/);
   assert.ok(read('README.md').includes('Strichlauf ' + version + ' '), 'prototype/README.md nennt nicht Strichlauf ' + version);
   assert.match(read(folder + 'LICENSE-ZEICHNUNGEN.txt'), /^Attribution-NonCommercial 4\.0 International/);
+  // Taking over a new one, tried out in a folder of its own: only what is new counts, and nothing changes if something is wrong with it.
+  const takeOver = require('./strichlauf.cjs'), trial = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'strichlauf-'));
+  try {
+    const from = path.join(trial, 'dist'), here = path.join(trial, 'prototype'), to = path.join(here, folder), commit = 'abcdef0123'.repeat(4);
+    fs.cpSync(path.join(__dirname, folder), from, {recursive: true});
+    fs.cpSync(path.join(__dirname, folder), to, {recursive: true});
+    fs.copyFileSync(path.join(__dirname, 'README.md'), path.join(here, 'README.md'));
+    const state = () => [...fs.readdirSync(to).map(f => path.join(to, f)), path.join(here, 'README.md')].map(f => fs.readFileSync(f, 'utf8')).join('\0'), before = state();
+    assert.equal(takeOver(from, commit, here), false, 'gleicher Stand');
+    assert.equal(state(), before);
+    const change = (file, how) => fs.writeFileSync(path.join(from, file), how(fs.readFileSync(path.join(__dirname, folder, file), 'utf8')));
+    change('strichlauf.js', t => t.replace(/^(\/\*! Strichlauf )[\d.]+/, '$19.8.7') + '// neu\n');
+    assert.throws(() => takeOver(from, 'main; rm', here), /volle Nummer/);
+    change('LICENSE-ZEICHNUNGEN.txt', () => 'Andere Lizenz');
+    assert.throws(() => takeOver(from, commit, here), /andere Lizenz/);
+    assert.equal(state(), before);
+    change('LICENSE-ZEICHNUNGEN.txt', t => t);
+    assert.equal(takeOver(from, commit, here), true);
+    assert.match(fs.readFileSync(path.join(here, 'README.md'), 'utf8'), /Strichlauf 9\.8\.7 aus .*Stand abcdef0,/);
+    const sum = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(from, 'strichlauf.js'))).digest('hex');
+    assert.ok(fs.readFileSync(path.join(to, 'SHA256SUMS'), 'utf8').startsWith(sum + '  strichlauf.js\n'));
+    assert.equal(takeOver(from, commit, here), false, 'zweimal übernommen');
+  } finally { fs.rmSync(trial, {recursive: true, force: true}); }
 }
 for (const file of ['index.html', 'app.js']) {
   const source = read(file);
