@@ -17,10 +17,19 @@ for (const file of ['datenschutz/index.html', 'impressum/index.html']) {
 }
 // A01: every figure on the help page is one of ours.
 {
-  const known = new Set([...read('story-figures.js').matchAll(/^  (\w+):/gm)].map(m => m[1]));
+  const known = new Set(vm.runInNewContext(read('vendor/strichlauf/strichlauf.js') + ';Object.keys({...STORY_FIGURES, ...STORY_THINGS})', {}));
   const used = [...read('hilfe/index.html').matchAll(/data-items="([^"]+)"/g)].flatMap(m => m[1].split(' ').map(i => i.split(',')[0]));
   assert.ok(used.length > 40);
   assert.deepEqual(used.filter(name => !known.has(name)), []);
+}
+// A01: the story is taken over unchanged from its own project. A new version brings its sums with it, and the notes name it.
+{
+  const folder = 'vendor/strichlauf/', sums = read(folder + 'SHA256SUMS').trim().split('\n').map(line => line.split('  '));
+  assert.deepEqual(sums.map(([, file]) => file), ['strichlauf.js', 'strichlauf.css']);
+  for (const [sum, file] of sums) assert.equal(require('node:crypto').createHash('sha256').update(read(folder + file)).digest('hex'), sum, file + ' von Hand verändert?');
+  const [, version] = read(folder + 'strichlauf.js').match(/^\/\*! Strichlauf (\d+\.\d+\.\d+)/);
+  assert.ok(read('README.md').includes('Strichlauf ' + version + ' '), 'prototype/README.md nennt nicht Strichlauf ' + version);
+  assert.match(read(folder + 'LICENSE-ZEICHNUNGEN.txt'), /^Attribution-NonCommercial 4\.0 International/);
 }
 for (const file of ['index.html', 'app.js']) {
   const source = read(file);
@@ -33,7 +42,7 @@ for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!file.includes(':')) assert.ok(read(file.replace(/\/$/, '/index.html')).length, file);
 }
 // All scripts share one scope. A name used twice would stop the second script.
-new vm.Script([...html.matchAll(/<script src="([^"/]+)"/g)].map(m => read(m[1])).join('\n'));
+new vm.Script([...html.matchAll(/<script src="([^"]+\.js)"/g)].map(m => read(m[1])).join('\n;\n'));
 // D5: adaptive SVG favicon (light & dark mode) and PNG/Apple fallbacks.
 assert.match(read('favicon.svg'), /prefers-color-scheme:\s*dark/);
 assert.ok(fs.readFileSync(path.join(__dirname, 'favicon-32.png')).subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));

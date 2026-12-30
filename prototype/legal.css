@@ -494,7 +494,7 @@ header + .legal-card {
 }
 
 /* A12: the track of the info dialog, here without any script. Every section draws its own side and half of the crossings above and below.
-   The third one has been added later, so it looks like a closed gap. The figures come from figures.js, standing still. */
+   The third one has been added later, so it looks like a closed gap. The figures come from vendor/strichlauf, standing still. */
 :root {
   --track: #3a45d6;
   --added: #d6006e;

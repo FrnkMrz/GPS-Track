@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/strichlauf/strichlauf.css">
 <link rel="stylesheet" href="style.css">
 <header>
   <div class="brand"><button type="button" id="about" aria-label="Über MissingMile" title="Über MissingMile" aria-haspopup="dialog"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 77 29 30 Q32 22 35 30 L48.5 68 Q51 75 55 68 L65.5 50 M86 47 90 77" stroke="#20242f" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path fill="#d6006e" fill-rule="evenodd" d="M66.5 23a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0 -23 0"/></svg></button><div><h1>MissingMile</h1><span class="slogan" lang="en">Fix your track. Plan the next one.</span></div></div>
-  <button type="button" id="story"></button>
-  <div id="storyWatch" aria-hidden="true"><b></b><span></span></div>
+  <button type="button" class="strichlauf" id="story"></button>
+  <div class="strichlauf-watch" id="storyWatch" aria-hidden="true"><b></b><span></span></div>
   <button id="newTrack" data-icon="plus">Neu</button>
   <button id="home" data-icon="back" hidden>Zurück</button>
   <button id="openFile" data-icon="open">Datei öffnen</button>
@@ -225,9 +226,8 @@
 <script src="direction.js"></script>
 <script src="aerial.js"></script>
 <script src="app.js"></script>
-<script src="figures.js"></script>
+<script src="vendor/strichlauf/strichlauf.js"></script>
 <script src="about.js"></script>
-<script src="story-figures.js"></script>
 <script src="story.js"></script>
 <script src="export.js"></script>
 <script src="save.js"></script>

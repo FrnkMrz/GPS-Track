@@ -30,13 +30,13 @@ MissingMile ist eine statische Webseite aus HTML, CSS und JavaScript, ohne Serve
 | `direction.js` | Strecke zeichnen, mit Richtungspfeilen und getrenntem Hin- und Rückweg |
 | `save.js` | Speichermenü und GPX-Ausgabe |
 | `about.js` | Infodialog mit den beiden Pfaden (A01) |
-| `figures.js` | Strichmännchen, still und bewegt, auch für spätere Seiten ([Styleguide](styleguide.md#strichmännchen)) |
-| `story.js`, `story-figures.js` | Stumme Geschichte im Kopf der Startseite, dazu ihre Figuren und Dinge an der Strecke (A01) |
-| `hilfe/` | Hilfeseite auf Deutsch. Der Text steht in `index.html`, `hilfe.js` zeichnet nur die Figuren aus `figures.js` und `story-figures.js`. Änderungen an der Bedienung auch dort und in [anleitung.md](anleitung.md) nachtragen (A01) |
+| `story.js` | Setzt die stumme Geschichte in den Kopf der Startseite (A01). Die Geschichte selbst kommt aus `vendor/strichlauf/` |
+| `vendor/strichlauf/` | Geschichte und alle Strichmännchen als fertige Datei aus dem Projekt [Strichlauf](https://github.com/FrnkMrz/strichlauf), [Styleguide](styleguide.md#strichmännchen). Nie von Hand ändern, siehe [unten](#neue-fassung-der-geschichte-übernehmen) |
+| `hilfe/` | Hilfeseite auf Deutsch. Der Text steht in `index.html`, `hilfe.js` zeichnet nur die Figuren aus `vendor/strichlauf/`. Änderungen an der Bedienung auch dort und in [anleitung.md](anleitung.md) nachtragen (A01) |
 | `language.js` | Sprache, Einheiten und Zahlen. Texte im Code mit ``say`…` `` schreiben, Deutsch ist der Schlüssel |
 | `texts-en.js`, `texts-fr.js`, `texts-it.js` | Englische, französische und italienische Texte. `check.cjs` meldet fehlende und überflüssige |
 | `basemap/` | Kartenstil und Dateizugriff aus OpenFireMapV2, [Herkunft](../prototype/basemap/README.md) |
-| `vendor/`, `fonts/` | Leaflet und Kartenschriften |
+| `vendor/`, `fonts/` | Leaflet, Strichlauf und Kartenschriften |
 | `basemap/qr.js` | QR-Code zeichnen mit `qrcode-generator` (MIT). In den Tests liest `jsqr` (Apache 2.0) ihn zurück |
 | `build.cjs` | Bündelt Karte und QR-Code nach `prototype/dist` (nicht im Repo) |
 | `site.cjs` | Stellt die Dateien der Webseite in `site/` zusammen (nicht im Repo) |
@@ -127,3 +127,13 @@ Der Nutzer hat am 28.12.2026 festgelegt: Die Testversion zeigt immer, was gerade
 - [Garmin-Import testen](garmin-test.md)
 - [Import in Garmin, Komoot und My Maps testen](import-test.md)
 - Echte Handys und Screenreader prüfen
+
+## Neue Fassung der Geschichte übernehmen
+
+Neue Szenen und Figuren entstehen nur in [Strichlauf](https://github.com/FrnkMrz/strichlauf), dort werden auch ihre Regeln geprüft. MissingMile bindet eine feste Version ein und ändert sich erst, wenn jemand eine neue übernimmt:
+
+1. In Strichlauf auf dem gewünschten Stand von `main`: `npm ci && npm run build`. Hat sich seit der letzten Übernahme etwas geändert, muss dort vorher die Version in `package.json` erhöht sein.
+2. Alle vier Dateien aus `dist/` nach `prototype/vendor/strichlauf/` kopieren.
+3. Dort `shasum -a 256 strichlauf.js strichlauf.css > SHA256SUMS`.
+4. Version und Stand in [prototype/README.md](../prototype/README.md#herkunft-und-tests) nachtragen.
+5. `npm test`. `check.cjs` meldet, wenn Prüfsummen oder Version nicht passen, und wenn der Hilfeseite eine Figur fehlt.

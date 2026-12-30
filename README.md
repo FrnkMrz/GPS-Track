@@ -59,4 +59,6 @@ Der Quellcode von MissingMile steht unter der [GNU Affero General Public License
 
 Name (**MissingMile**) und **Wegpunkt-Logo** (Signet, Wortmarke, Favicons und App-Icons) sind ausdrücklich von der Open-Source-Lizenz ausgenommen (**Alle Rechte vorbehalten**, © Frank März) – siehe [TRADEMARKS.md](TRADEMARKS.md).
 
+Die **Strichmännchen** und alles, was ihnen unterwegs begegnet, stammen aus [Strichlauf](https://github.com/FrnkMrz/strichlauf). Diese Zeichnungen stehen unter [CC BY-NC 4.0](prototype/vendor/strichlauf/LICENSE-ZEICHNUNGEN.txt), auch auf Impressum, Datenschutz und Hilfe: weitergeben und verändern mit Namensnennung, aber nicht kommerziell. Frühere Fassungen von MissingMile bis 26.12.6 enthielten sie unter der AGPL-3.0, dabei bleibt es für diese Fassungen.
+
 Übernommene Teile (u. a. Grundkarte aus OpenFireMapV2 unter MIT) und Kartendaten haben [eigene Angaben](prototype/README.md#herkunft-und-tests). Karte und Wege: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL.

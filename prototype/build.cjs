@@ -19,7 +19,7 @@ Promise.all([
   for(const name of ['LICENSE','TRADEMARKS.md']){
     fs.copyFileSync(at('../'+name),at('dist/'+name+'.txt'));
   }
-  for(const name of ['basemap/LICENSE','vendor/LICENSE','fonts/OFL.txt']){
+  for(const name of ['basemap/LICENSE','vendor/LICENSE','vendor/strichlauf/LICENSE-ZEICHNUNGEN.txt','fonts/OFL.txt']){
     texts.push(name+'\n\n'+fs.readFileSync(at(name),'utf8'));
   }
   fs.writeFileSync(at('dist/LICENSES.txt'),texts.join('\n\n----\n\n'));
