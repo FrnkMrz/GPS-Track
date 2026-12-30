@@ -98,6 +98,14 @@ motif("Seilspringen ohne Seil",{
     airRope:{before:1,ms:2600}
   }
 });
+motif("Wecker ausschalten",{
+  figures:{
+    alarmClock:{"time":900,"poses":["-12,-14 -6,-13 6,-13 -1,-18 6,-22 -2,-15 4,-16 14,-13 22,-11 13,-11 21,-10","-12,-14 -6,-13 6,-13 -4,-22 -14,-18 -2,-15 4,-16 14,-13 22,-11 13,-11 21,-10"],"floor":"<path class=\"x\" d=\"M-22-9H26M-20-9V0M24-9V0M-22-9V-18M-32-12H-24M-28-12V0\"/>","air":"<circle cx=\"-28\" cy=\"-16\" r=\"4\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-31-20-29-22M-25-20-27-22M-28-16V-18M-28-16H-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M-34-19-36-21M-22-19-20-21\"/>"}
+  },
+  rules:{
+    alarmClock:{"ms":2600}
+  }
+});
 motif("Sprunggelenk kreisen",{
   figures:{
     ankleCircle:{time:1200,poses:[
@@ -262,6 +270,14 @@ motif('Brücke über den Fluss',{
     river:{shown:'BRIDGE'}
   }
 });
+motif("Zähne putzen",{
+  figures:{
+    brushTeeth:{"time":380,"poses":["1,-36 0,-29 0,-15 7,-26 4,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-25 6,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-3 0H4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    brushTeeth:{"ms":3000}
+  }
+});
 motif('Burpee',{
   figures:{
     burpee:{time:2800,poses:[
@@ -332,6 +348,14 @@ motif("Katze-Kuh",{
   },
   rules:{
     catCow:{ms:2600}
+  }
+});
+motif("Mit Katze im Sessel",{
+  figures:{
+    catLap:{"time":1200,"poses":["-3,-30 -6,-22 -7,-10 1,-16 7,-14 -2,-16 3,-14 3,-10 9,0 1,-9 7,0","-3,-30 -6,-22 -7,-10 1,-17 5,-14 -2,-16 3,-14 3,-10 9,0 1,-9 7,0"],"floor":"<path class=\"x\" d=\"M-15-8H4M-15-8V-24M-13-8V0M2-8V0\"/>","air":"<ellipse cx=\"4\" cy=\"-12\" rx=\"5.5\" ry=\"3.2\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"9\" cy=\"-14\" r=\"2.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.1\"/><path d=\"M-1-12Q-5-16-3-20\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"}
+  },
+  rules:{
+    catLap:{"ms":5200}
   }
 });
 motif('Kleidung vom Stuhl',{
@@ -412,6 +436,14 @@ motif('Eis essen',{
   },
   rules:{
     cone:{beside:{GELATO:46},halt:true}
+  }
+});
+motif("Pasta kochen",{
+  figures:{
+    cookPan:{"time":700,"poses":["2,-36 0,-29 0,-15 7,-22 14,-21 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","2,-36 0,-29 0,-15 7,-25 14,-27 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M14-16H30V0M16-16H28\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0H12L10 3H2Z\" fill=\"#20242f\"/><path d=\"M4-2Q6-6 4-10M9-2Q11-6 9-10\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    cookPan:{"ms":4800}
   }
 });
 motif('Bahnübergang',{
@@ -593,6 +625,14 @@ motif('Am Esstisch',{
     eat:{ms:7000}
   }
 });
+motif("Trinkflasche füllen",{
+  figures:{
+    fillBottle:{"time":900,"poses":["2,-36 0,-29 0,-15 7,-22 14,-21 -5,-22 -3,-15 4,-8 5,0 -4,-8 -5,0","2,-36 0,-29 0,-15 7,-21 14,-20 -5,-22 -3,-15 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M12-16H28V0M24-16V-27Q24-31 19-31H17V-28\"/><path d=\"M17-28V-20\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.6\" stroke-dasharray=\"2 2\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"-2\" y=\"-5\" width=\"6\" height=\"9\" rx=\"1.5\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
+  },
+  rules:{
+    fillBottle:{"ms":2600}
+  }
+});
 motif('Ziel',{
   things:{
     finish:'<path class="x" d="M0 1V-26"/><circle cy="-34" r="9" fill="#b3261e"/><path d="M-3.5-37.5h7v7h-7Z" fill="white"/>'
@@ -681,6 +721,14 @@ motif('Auf die Uhr hämmern',{
   },
   rules:{
     hammerWatch:{notice:true}
+  }
+});
+motif("In der Hängematte",{
+  figures:{
+    hammock:{"time":1600,"poses":["-14,-18 -8,-15 4,-14 -4,-20 -10,-22 0,-18 6,-18 12,-15 20,-18 11,-14 19,-16","-14,-16 -8,-13 4,-12 -4,-18 -10,-20 0,-16 6,-16 12,-13 20,-16 11,-12 19,-14"],"floor":"<path class=\"x\" d=\"M-28 0V-30M28 0V-30\"/><path d=\"M-28-24Q0-4 28-24\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"}
+  },
+  rules:{
+    hammock:{"ms":5200}
   }
 });
 motif('Kleidung aus dem Wäschekorb',{
@@ -863,6 +911,14 @@ motif('Schuh binden',{
   },
   rules:{
     lace:{people:1,halt:true}
+  }
+});
+motif("Strecke am Laptop",{
+  figures:{
+    laptopRoute:{"time":1000,"poses":["-2,-32 -5,-24 -6,-10 2,-18 9,-17 1,-17 8,-16 4,-10 4,0 2,-9 2,0","-1,-31 -5,-24 -6,-10 2,-19 10,-18 1,-17 8,-16 4,-10 4,0 2,-9 2,0"],"floor":"<path class=\"x\" d=\"M-13-9H-1M-11-9V0M-3-9V0M4-15H26M24-15V0\"/><path d=\"M10-15H22L25-25H13Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M14-20Q17-23 20-19T23-21\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.3\"/>"}
+  },
+  rules:{
+    laptopRoute:{"ms":5000}
   }
 });
 motif('Waschmaschine',{
@@ -1057,6 +1113,14 @@ motif('Massage',{
       '-18,-36 -14,-29 -6,-17.5 -10,-23 -4,-19 -19,-23 -20,-16.5 3,-24 10,-18 5,-22 13,-17.5',
       '-18,-36 -14,-29 -6,-17.5 -10,-23 -4,-19 -19,-23 -20,-16.5 3,-24 10,-18 5,-22 13,-17.5'
     ]}
+  }
+});
+motif("Medaille hochhalten",{
+  figures:{
+    medalJoy:{"time":750,"poses":["0,-36 0,-29 0,-15 7,-26 11,-38 -7,-25 -12,-33 4,-8 6,0 -4,-8 -6,0","0,-40 0,-33 0,-19 8,-30 12,-43 -8,-29 -13,-37 5,-12 7,-3 -5,-12 -7,-3"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2 0 0 6 2 0\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"8\" r=\"3.5\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    medalJoy:{"ms":3000}
   }
 });
 motif('Laufen mit Musik',{
@@ -1719,6 +1783,14 @@ motif('Nachdenken',{
     think:{ms:4200}
   }
 });
+motif("Anstoßen im Ziel",{
+  figures:{
+    toastGlass:{"time":900,"poses":["1,-36 0,-29 0,-15 7,-24 12,-30 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0","2,-37 0,-29 0,-15 9,-27 15,-35 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2-8H3L2 1H-1Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/><path d=\"M-2-8Q.5-11 3-8Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/></g><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M18-40 21-43M20-36H24\"/>"}
+  },
+  rules:{
+    toastGlass:{"ms":3000}
+  }
+});
 motif('Zehen berühren',{
   figures:{
     toes:{time:1300,poses:[
@@ -1899,6 +1971,22 @@ motif('Auf die Uhr schauen',{
     watch:{beside:{CHURCH:0},halt:true}
   }
 });
+motif("Uhr vom Ladegerät",{
+  figures:{
+    watchCharge:{"time":950,"poses":["2,-36 0,-29 0,-15 7,-21 13,-17 -5,-22 -2,-17 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 6,-24 4,-29 -4,-24 2,-28 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M10-15H24V0\"/><path d=\"M14-15Q18-12 20-15\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"-2\" y=\"-3\" width=\"4\" height=\"4\" rx=\"1\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    watchCharge:{"ms":2400}
+  }
+});
+motif("Fernsehen auf dem Sofa",{
+  figures:{
+    watchTV:{"time":1400,"poses":["-5,-29 -8,-21 -9,-9 -1,-16 7,-17 -3,-15 2,-13 2,-10 10,-2 0,-8 8,0","-5,-29 -8,-21 -9,-9 0,-17 9,-19 -3,-15 2,-13 2,-10 10,-2 0,-8 8,0"],"floor":"<path class=\"x\" d=\"M-16-8H2M-16-8V-22M-14-8V0M0-8V0M18-10H32V0\"/><rect x=\"20\" y=\"-26\" width=\"14\" height=\"14\" rx=\"1.5\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M27-12V-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"0\" y=\"-2\" width=\"5\" height=\"2\" rx=\".8\" fill=\"#20242f\"/></g><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M16-20 19-20M17-17 19-18\"/>"}
+  },
+  rules:{
+    watchTV:{"ms":5500}
+  }
+});
 motif('Wasserstelle',{
   things:{
     water:'<path class="b" stroke-width="3" d="M-24-18H24M-19-18V0M19-18V0"/><path class="w" d="M-17-28h8l-1.5 10h-5ZM-4-28h8l-1.5 10h-5ZM9-28h8l-1.5 10h-5Z"/><path d="M-16.3-24h6.6l-1 6h-4.6ZM-3.3-24h6.6l-1 6h-4.6ZM9.7-24h6.6l-1 6h-4.6Z" fill="#3a45d6"/>'
@@ -1930,6 +2018,14 @@ motif("Windmühle (Dehnen)",{
   },
   rules:{
     windmillStretch:{before:1,ms:2600}
+  }
+});
+motif("Wetter checken",{
+  figures:{
+    windowCheck:{"time":1200,"poses":["2,-36 0,-29 0,-15 7,-25 13,-28 -5,-22 -4,-15 4,-8 5,0 -4,-8 -5,0","3,-37 1,-29 0,-15 8,-26 14,-31 -5,-22 -4,-15 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"14\" y=\"-42\" width=\"16\" height=\"20\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M22-42V-22M14-32H30\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.3\"/><circle cx=\"26\" cy=\"-37\" r=\"2.5\" fill=\"#f2c230\"/>"}
+  },
+  rules:{
+    windowCheck:{"ms":2400}
   }
 });
 motif('Hund läuft mit',{
@@ -2004,10 +2100,34 @@ motif('Fangturm',{
     catcher:'<path d="M13 1V-40H18V1M13-32 18-26M18-32 13-26M13-18 18-12M18-18 13-12M13-40 15.5-45 18-40" fill="none" stroke="#c3c7d0" stroke-width="1.6"/><path d="M-10 1H20" stroke="#c3c7d0" stroke-width="3"/><g data-do="return"><path d="M-3-1V-9Q-2.5-14 0-16 2.5-14 3-9V-1Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-4-6-1H-3ZM3-4 6-1H3Z" fill="#8b90a0"/><path data-do="relight" d="M-2 0H2L0 10Z" fill="#f2a03d"/></g><path data-do="arms" data-part="ship" d="M0-17.5H-18M0-15H-18" fill="none" stroke="#8b90a0" stroke-width="1.7"/>'
   }
 });
+motif('Doppeldecker mit Banner',{
+  things:{
+    doppeldecker:'<path d="M2-46H26L30-43 26-40H2Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12-52H24M12-38H24M15-52V-38M21-52V-38" fill="none" stroke="#20242f" stroke-width="1.6"/><path d="M2-43H-8" fill="none" stroke="#20242f" stroke-width="1.2"/><path d="M-46-49H-8V-37H-46L-42-43Z" fill="#fff1c2" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-38-43H-14" fill="none" stroke="#d6006e" stroke-width="2.4" stroke-dasharray="5 3"/>'
+  },
+  rules:{
+    doppeldecker:{sky:52}
+  }
+});
 // The other rocket: the first stage lands beside the pad on its own legs, and later the capsule comes down to the sea.
 motif('Rakete mit landender Stufe',{
   things:{
     falcon:'<path d="M10 1V-36H14V1M10-28 14-22M14-28 10-22M10-14 14-8M14-14 10-8M10-30H4M10-20H4" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1H18M-50 1H-26" fill="none" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-14" cy="-4" r="7"/><circle cx="-3" cy="-5" r="8"/><circle cx="9" cy="-4" r="8"/><circle cx="20" cy="-3" r="6"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1560 0 -0.753566 0|1920 0 -2.28438 0|2280 0 -4.37034 0|2640 0 -6.92496 0|3000 0 -9.89631 0|3360 0 -13.2484 0|3720 0 -16.9542 0|4080 0 -20.9926 0|4440 0 -25.346 0|4800 0 -30 0|5000 -0.2755 -32.2692 -10.7662|5200 -1.064 -34.2013 -21.2052|5400 -2.3085 -35.5093 -31|5600 -3.952 -35.9989 -39.8528|5800 -5.9375 -33.5035 -47.4948|6000 -8.208 -30.956 -53.6936|6200 -10.7065 -28.492 -58.2609|6400 -13.376 -26.1128 -61.0581|6600 -16.1595 -23.8196 -62|6800 -19 -21.614 -61.0581|7000 -21.8405 -19.4974 -58.2609|7200 -24.624 -17.4714 -53.6936|7400 -27.2935 -15.5378 -47.4948|7600 -29.792 -13.6986 -39.8528|7800 -32.0625 -11.9558 -31|8000 -34.048 -10.3119 -21.2052|8200 -35.6915 -8.76944 -10.7662|8400 -36.936 -7.33135 -7.59281e-15|8600 -37.7245 -6.00102 -7.59281e-15|8800 -38 -4.78232 -7.59281e-15|9000 -38 -3.67984 -7.59281e-15|9200 -38 -2.69911 -7.59281e-15|9400 -38 -1.84703 -7.59281e-15|9600 -38 -1.1326 -7.59281e-15|9800 -38 -0.56849 -7.59281e-15|10000 -38 -0.174973 -7.59281e-15|10200 -38 -0 -7.59281e-15|1e+07 -38 0 0"><path d="M-1.9-1V-18H1.9V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-1.9-18H1.9V-15.5H-1.9Z" fill="#8b90a0"/><path d="M-4-16.5H4" stroke="#8b90a0" stroke-width="1.2"/><g data-do="phase" data-t="10000000" data-a="1000" data-b="4800"><path d="M-2-1H2L0 11Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="8300" data-b="10250"><path d="M-1.6-1H1.6L0 10Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="9200" data-b="10000001"><path d="M-1.8-4-6 0M1.8-4 6 0" stroke="#8b90a0" stroke-width="1.4" stroke-linecap="round"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1560 0 -0.753566 0|1920 0 -2.28438 0|2280 0 -4.37034 0|2640 0 -6.92496 0|3000 0 -9.89631 0|3360 0 -13.2484 0|3720 0 -16.9542 0|4080 0 -20.9926 0|4440 0 -25.346 0|4800 0 -30 0|5140 0.66 -33.4 5|5480 2.64 -36.8 10|5820 5.94 -40.2 15|6160 10.56 -43.6 20|6500 16.5 -47 25|6840 23.76 -50.4 30|7180 32.34 -53.8 35|7520 42.24 -57.2 40|7860 53.46 -60.6 45|8200 66 -64 50"><path d="M-1.9-18V-25L-1.2-26 0-30 1.2-26 1.9-25V-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="4900" data-b="10000000"><path d="M-1.4-18H1.4L0-10Z" fill="#f2a03d"/></g></g><g data-do="phase" data-t="10000000" data-a="9900" data-b="11200"><circle cx="-50" cy="-2" r="4" fill="#dfe2ea"/><circle cx="-43" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-33" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-26" cy="-2" r="4" fill="#dfe2ea"/></g>'
+  }
+});
+motif("Fallschirmspringer",{
+  things:{
+    fallschirmspringer:"<g data-do=\"bob\"><path d=\"M-16-46Q0-60 16-46Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M-6-46Q0-58 6-46Z\" fill=\"#f2c230\"/><path d=\"M-14-46 0-30 14-46M-6-46 0-30 6-46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><path d=\"M0-24V-30M0-28-5-33M0-28 5-33M0-24-3-16M0-24 3-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-32\" r=\"3\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    fallschirmspringer:{sky:22}
+  }
+});
+motif("Fliegender Teppich",{
+  things:{
+    fliegenderTeppich:"<path d=\"M-22-14Q0-18 22-14Q0-10-22-14Z\" fill=\"#d6006e\" stroke=\"#f2c230\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"-29\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M0-25V-16M0-22 8-20M0-22-8-20\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    fliegenderTeppich:{sky:28}
   }
 });
 motif('Segelflugzeug',{
@@ -2016,6 +2136,14 @@ motif('Segelflugzeug',{
   },
   rules:{
     glider:{sky:26}
+  }
+});
+motif("Hängegleiter",{
+  things:{
+    hangGlider:"<path d=\"M-20-26 22-34 2-20Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-2-25 4-16M6-27 4-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"8\" cy=\"-15\" r=\"2.8\" fill=\"#d6006e\"/><path d=\"M5-15-8-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    hangGlider:{sky:32}
   }
 });
 motif('Hubschrauber',{
@@ -2034,9 +2162,57 @@ motif('Düsenflugzeug',{
     jet:{sky:340}
   }
 });
+motif('Modellflugzeug',{
+  things:{
+    modellflugzeug:'<g data-do="bob"><path d="M-12-40H10L15-38 10-36H-12Z" fill="#f2c230" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-12-40-16-46H-11L-8-40ZM2-38-4-32H0L6-38Z" fill="#d6006e" stroke="#20242f" stroke-width="1.1" stroke-linejoin="round"/></g>'
+  },
+  rules:{
+    modellflugzeug:{sky:68}
+  }
+});
+motif("Gleitschirm",{
+  things:{
+    paraglider:"<path d=\"M-18-32Q0-44 18-32Q0-36-18-32Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-14-33-2-16M14-33 2-16M-6-35-1-16M6-35 1-16\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-18\" r=\"3\" fill=\"#d6006e\"/><path d=\"M0-15V-8L4-4M0-8-4-4\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    paraglider:{sky:24}
+  }
+});
 motif('Starship',{
   things:{
     starship:'<path d="M13 1V-40H18V1M13-32 18-26M18-32 13-26M13-18 18-12M18-18 13-12M13-40 15.5-45 18-40" fill="none" stroke="#c3c7d0" stroke-width="1.6"/><path d="M-10 1H20" stroke="#c3c7d0" stroke-width="3"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-16" cy="-4" r="8"/><circle cx="-4" cy="-6" r="9"/><circle cx="9" cy="-5" r="9"/><circle cx="22" cy="-4" r="8"/><circle cx="-27" cy="-2" r="5"/><circle cx="32" cy="-2" r="5"/></g><g data-do="stack" data-part="booster"><path d="M-3-1V-17H3V-1Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-15H-5.5V-13H-3M3-15H5.5V-13H3" fill="#8b90a0"/><path data-do="flame" data-part="booster" d="M-3 0H3L0 13Z" fill="#f2a03d"/></g><g data-do="stack" data-part="ship"><path d="M-3-17V-25Q-2.5-30 0-32 2.5-30 3-25V-17Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-20-6-17H-3ZM3-20 6-17H3Z" fill="#8b90a0"/><path data-do="flame" data-part="ship" d="M-2-16H2L0-8Z" fill="#f2a03d"/></g><path data-do="arms" data-part="booster" d="M0-22.5H-18M0-20H-18" fill="none" stroke="#8b90a0" stroke-width="1.7"/>'
+  }
+});
+motif("Wasserflugzeug",{
+  things:{
+    wasserflugzeug:"<path d=\"M-22-22 22-22 14-28H-14Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-22-22-26-30-16-22Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-4-28H8V-31H-4Z\" fill=\"#d21f2b\"/><path d=\"M-12-12H16M-6-22V-12M6-22V-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    wasserflugzeug:{sky:58}
+  }
+});
+motif("Zeppelin",{
+  things:{
+    zeppelin:"<ellipse cx=\"0\" cy=\"-16\" rx=\"28\" ry=\"10\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-24-22-32-27V-19ZM-24-10-32-5V-13Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-7\" y=\"-6\" width=\"14\" height=\"5\" rx=\"1.5\" fill=\"#20242f\"/><path d=\"M-24-16H24\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    zeppelin:{sky:16}
+  }
+});
+motif("Almabtrieb",{
+  things:{
+    almabtrieb:"<path d=\"M-90 1-56-34-26-20 8-42 46-18 90 1Z\" fill=\"#dfe2ea\"/><g transform=\"translate(-38 -8)\"><path d=\"M-12-4V2M-8-4V2M6-4V2M10-4V2\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-14-14H12V-4H-14Z\" fill=\"#c3c7d0\"/><path d=\"M12-12 18-16 20-12 14-8Z\" fill=\"#8b90a0\"/><path d=\"M15-16 14-23 18-21 19-16Z\" fill=\"#8b90a0\"/></g><g transform=\"translate(14 -4)\"><path d=\"M-12-4V2M-8-4V2M6-4V2M10-4V2\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-14-14H12V-4H-14Z\" fill=\"#c3c7d0\"/><path d=\"M12-12 18-16 20-12 14-8Z\" fill=\"#8b90a0\"/><path d=\"M15-16 14-23 18-21 19-16Z\" fill=\"#8b90a0\"/></g><path d=\"M56 1V-14M52-10 56-14 60-10\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"-18\" r=\"2.6\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    almabtrieb:{half:92}
+  }
+});
+motif("Alpakafarm",{
+  things:{
+    alpakafarm:"<path d=\"M-84-10H84M-80 1V-16M-40 1V-16M0 1V-16M40 1V-16M80 1V-16\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/><g transform=\"translate(-48 0)\"><path d=\"M-6-10V1M6-10V1\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"2.4\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"9\" ry=\"6\" fill=\"#dfe2ea\"/><path d=\"M6-18V-34\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"7\" cy=\"-35\" r=\"3.5\" fill=\"#dfe2ea\"/></g><g transform=\"translate(4 0)\"><path d=\"M-6-10V1M6-10V1\" fill=\"none\" stroke=\"#f0dcc8\" stroke-width=\"2.4\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"9\" ry=\"6\" fill=\"#f0dcc8\"/><path d=\"M-6-18V-34\" fill=\"none\" stroke=\"#f0dcc8\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-7\" cy=\"-35\" r=\"3.5\" fill=\"#f0dcc8\"/></g><g transform=\"translate(52 0)\"><path d=\"M-5-9V1M5-9V1\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"2.2\"/><ellipse cx=\"0\" cy=\"-14\" rx=\"8\" ry=\"5.5\" fill=\"#dfe2ea\"/><path d=\"M5-16V-30\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"3.8\" stroke-linecap=\"round\"/><circle cx=\"6\" cy=\"-31\" r=\"3.2\" fill=\"#dfe2ea\"/></g>"
+  },
+  rules:{
+    alpakafarm:{half:88}
   }
 });
 motif('Alpen',{
@@ -2047,9 +2223,57 @@ motif('Alpen',{
     alps:{half:92}
   }
 });
+motif("Anhängerverleih",{
+  things:{
+    anhaengerverleih:"<path d=\"M-84 1V-24H-54V1Z\" fill=\"#dfe2ea\"/><path d=\"M-86-24H-52V-28H-86Z\" fill=\"#c3c7d0\"/><path d=\"M-78-18h18v8h-18Z\" fill=\"white\"/><g transform=\"translate(-22 0)\"><path d=\"M-16-4V-16H14V-4ZM14-6H22\" fill=\"#c3c7d0\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><circle cx=\"-2\" cy=\"-3\" r=\"3.5\" fill=\"#8b90a0\"/></g><g transform=\"translate(22 0)\"><path d=\"M-16-4V-18H14V-4ZM14-6H22\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.4\"/><circle cx=\"-2\" cy=\"-3\" r=\"3.5\" fill=\"#8b90a0\"/></g><g transform=\"translate(66 0)\"><path d=\"M-16-4V-14H14V-4ZM14-6H22\" fill=\"#c3c7d0\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><circle cx=\"-2\" cy=\"-3\" r=\"3.5\" fill=\"#8b90a0\"/></g>"
+  },
+  rules:{
+    anhaengerverleih:{half:90}
+  }
+});
+motif("Apotheke",{
+  things:{
+    apotheke:"<path d=\"M-68 1V-34H68V1Z\" fill=\"#dfe2ea\"/><rect x=\"-52\" y=\"-22\" width=\"32\" height=\"14\" fill=\"white\"/><rect x=\"20\" y=\"-22\" width=\"32\" height=\"14\" fill=\"white\"/><path d=\"M-4-50H4V-42H12V-34H4V-26H-4V-34H-12V-42H-4Z\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    apotheke:{half:78}
+  }
+});
 motif('Apfelbaum',{
   things:{
     apple:'<path d="M0 1V-18M0-12 8-20" fill="none" stroke="#c3c7d0" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-32" r="17" fill="#dfe2ea"/><circle cx="-12" cy="-25" r="9" fill="#dfe2ea"/><circle cx="13" cy="-26" r="9" fill="#dfe2ea"/><path d="M-9-34h0M3-42h0M9-31h0M-2-26h0M-15-24h0M15-22h0" stroke="#c3c7d0" stroke-width="5" stroke-linecap="round"/><path d="M14-1h0M-11-1h0" stroke="#c3c7d0" stroke-width="4.5" stroke-linecap="round"/>'
+  }
+});
+motif("Römisches Aquädukt",{
+  things:{
+    aquaedukt:"<path d=\"M-96-46H96V-38H-96Z\" fill=\"#c3c7d0\"/><path d=\"M-94 1V-40H94V1H74V-22Q62-34 50-22V1H28V-22Q16-34 4-22V1H-18V-22Q-30-34-42-22V1H-64V-22Q-76-34-88-22V1Z\" fill=\"#dfe2ea\"/><path d=\"M-96-24H96\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    aquaedukt:{half:98}
+  }
+});
+motif("Aquarium",{
+  things:{
+    aquariumHaus:"<path d=\"M-84 1V-24Q-42-38 0-24Q42-10 84-24V1Z\" fill=\"#cfd8f7\"/><path d=\"M-72-14H72\" fill=\"none\" stroke=\"white\" stroke-width=\"2.4\" stroke-dasharray=\"14 8\"/><path d=\"M-8-26Q-4-42 6-46Q14-48 18-42Q10-40 6-26Z\" fill=\"#8b90a0\"/><path d=\"M-16-44Q-8-48-2-42Q-6-36-8-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    aquariumHaus:{half:92}
+  }
+});
+motif("Autohaus",{
+  things:{
+    autohaus:"<path d=\"M-86 1V-36H44V1Z\" fill=\"#dfe2ea\"/><path d=\"M-88-36H46V-42H-88Z\" fill=\"#8b90a0\"/><path d=\"M-78-30H36V-4H-78Z\" fill=\"white\"/><g transform=\"translate(-48 -4) scale(0.8)\"><path d=\"M-18-3V-10L-10-16H6L14-10 18-8V-3Z\" fill=\"#c3c7d0\"/><circle cx=\"-10\" cy=\"-2\" r=\"3\" fill=\"#8b90a0\"/><circle cx=\"10\" cy=\"-2\" r=\"3\" fill=\"#8b90a0\"/></g><g transform=\"translate(4 -4) scale(0.8)\"><path d=\"M-18-3V-10L-10-16H6L14-10 18-8V-3Z\" fill=\"#c3c7d0\"/><circle cx=\"-10\" cy=\"-2\" r=\"3\" fill=\"#8b90a0\"/><circle cx=\"10\" cy=\"-2\" r=\"3\" fill=\"#8b90a0\"/></g><path d=\"M44-34Q66-26 86-34M86 1V-36\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    autohaus:{half:92}
+  }
+});
+motif("Autokino",{
+  things:{
+    autokino:"<path d=\"M-48-14V1M48-14V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\"/><rect x=\"-66\" y=\"-52\" width=\"132\" height=\"38\" rx=\"2\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-44-34Q-10-46 24-30T54-36\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"4\"/><path d=\"M-84 1V-7H-60V1ZM-40 1V-7H-16V1ZM16 1V-7H40V1ZM60 1V-7H84V1Z\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    autokino:{half:92}
   }
 });
 motif('Herbstbaum',{
@@ -2057,9 +2281,49 @@ motif('Herbstbaum',{
     autumn:'<path d="M0 1V-30M0-16-12-32M0-20 11-36M-7-25-15-26M6-29 14-28M0-30-4-46M0-30 5-48" fill="none" stroke="#c3c7d0" stroke-width="2.8" stroke-linecap="round"/><g fill="#dfe2ea"><circle cx="-13" cy="-36" r="5"/><circle cx="12" cy="-40" r="5"/><circle cx="-4" cy="-49" r="5"/><circle cx="16" cy="-29" r="4"/><circle cx="-17" cy="-27" r="4"/><circle cx="6" cy="-52" r="4"/></g><g data-do="fall" data-p=".2" data-slow="1"><path d="M6-46l3 2" stroke="#c3c7d0" stroke-width="2.4" stroke-linecap="round"/></g><g data-do="fall" data-p=".7" data-slow="1"><path d="M16-42l3 2" stroke="#c3c7d0" stroke-width="2.4" stroke-linecap="round"/></g>'
   }
 });
+motif("Bahnhofshalle",{
+  things:{
+    bahnhofshalle:"<path d=\"M-90 1V-20Q-90-50 0-50Q90-50 90-20V1Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-64 1V-36M-32 1V-46M0 1V-50M32 1V-46M64 1V-36M-86-22H86\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-34\" r=\"6.5\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    bahnhofshalle:{half:96}
+  }
+});
+motif("Bambuswald",{
+  things:{
+    bambuswald:"<path d=\"M-72 1V-54M-54 1V-58M-34 1V-52M-14 1V-58M6 1V-54M26 1V-58M46 1V-52M66 1V-56\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"3.6\"/><path d=\"M-74-14H-70M-74-28H-70M-74-42H-70M-56-18H-52M-56-34H-52M-56-48H-52M-36-16H-32M-36-32H-32M-16-14H-12M-16-30H-12M-16-46H-12M4-18H8M4-34H8M24-16H28M24-32H28M24-48H28M44-14H48M44-30H48M64-18H68M64-36H68\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M-54-46-44-50M-14-40-4-44M26-44 36-48M66-38 76-42M-34-38-44-42M6-38-4-42\" fill=\"none\" stroke=\"#e3eee9\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    bambuswald:{half:82}
+  }
+});
 motif('Scheune',{
   things:{
     barn:'<path d="M-30 1V-24L-22-38H22L30-24V1Z" fill="#dfe2ea"/><path d="M-9 1V-18H9V1ZM-5-27H5V-33H-5Z" fill="white"/><path d="M-9 1 9-18M9 1-9-18" stroke="#dfe2ea" stroke-width="2"/>'
+  }
+});
+motif("Basketballplatz",{
+  things:{
+    basketballFeld:"<path d=\"M-84 1H84\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-74 1V-36M-74-30H-64M-64-36V-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M74 1V-36M74-30H64M64-36V-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-24 1V-16M-24-14-14-24M-24-14-30-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"-24\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><path d=\"M24 1V-16M24-14 14-22M24-14 30-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><circle data-do=\"toss\" data-w=\"44\" data-h=\"22\" cx=\"-18\" cy=\"-24\" r=\"2.6\" fill=\"#e8cfb8\"/>"
+  },
+  rules:{
+    basketballFeld:{half:88}
+  }
+});
+motif("Baumarkt",{
+  things:{
+    baumarkt:"<path d=\"M-88 1V-34H28V1Z\" fill=\"#dfe2ea\"/><path d=\"M-90-34H30V-42H-90Z\" fill=\"#c3c7d0\"/><path d=\"M-78-16h24v17h-24ZM-44-26h28v10h-28ZM-6-26h24v10H-6Z\" fill=\"white\"/><path d=\"M28 1V-24H86V1Z\" fill=\"#e3eee9\"/><path d=\"M28-24H86M46-24V1M66-24V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/><path d=\"M-80-42V-54M-64-42V-54\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.5\"/><path d=\"M-80-54-72-51-80-48ZM-64-54-56-51-64-48Z\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    baumarkt:{half:92}
+  }
+});
+motif("Baumwipfelpfad",{
+  things:{
+    baumwipfelpfad:"<path d=\"M-78 1-64-24-50 1ZM-54 1-38-28-22 1ZM36 1 52-28 68 1ZM60 1 74-24 88 1Z\" fill=\"#a9cdb8\"/><path d=\"M-20 1L-12-52H18L26 1Z\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><path d=\"M-18-10H24M-16-22H22M-14-34H20M-13-46H19M-20 1-14-34M26 1 20-34\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-16-52H22\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.4\"/>"
+  },
+  rules:{
+    baumwipfelpfad:{half:88}
   }
 });
 motif('Strand',{
@@ -2070,12 +2334,36 @@ motif('Strand',{
     beach:{half:86}
   }
 });
+motif("Berghütte",{
+  things:{
+    berghuette:"<path d=\"M-86 1-52-46-24-28 6-54 38-24 86 1Z\" fill=\"#dfe2ea\"/><path d=\"M6-54 16-42 8-43 2-38-4-43Z\" fill=\"white\"/><path d=\"M-26 1V-20H26V1Z\" fill=\"#c3c7d0\"/><path d=\"M-34-20 0-34 34-20Z\" fill=\"#8b90a0\"/><path d=\"M12-30V-40H18V-27Z\" fill=\"#8b90a0\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"17\" cy=\"-44\" r=\"3\" fill=\"#dfe2ea\"/><circle data-do=\"pulse\" data-p=\"0.4\" cx=\"22\" cy=\"-49\" r=\"3.8\" fill=\"#dfe2ea\"/><path d=\"M-16-14h7v6h-7ZM2-14h7v6H2Z\" fill=\"#fbe6b8\"/>"
+  },
+  rules:{
+    berghuette:{half:88}
+  }
+});
+motif("Bergweide",{
+  things:{
+    bergweide:"<path d=\"M-90 1Q-52-32-10-26 36-20 90 1Z\" fill=\"#dfe2ea\"/><path d=\"M-76 1V-10M-46-8V-18M-14-14V-24M20-12V-22M54-4V-14M-78-7-46-15-14-21 20-19 54-11\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/><path d=\"M-40-18H-20V-10H-40ZM-20-16-14-19-12-16-18-13Z\" fill=\"#8b90a0\"/><path d=\"M8-20H28V-12H8ZM28-18 34-21 36-18 30-15Z\" fill=\"#c3c7d0\"/><path d=\"M-72-18-68-30-64-18ZM66-8 70-20 74-8Z\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    bergweide:{half:92}
+  }
+});
 motif('Biathlon',{
   things:{
     biathlon:'<g transform="translate(-68 0) scale(0.75)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(66 0) scale(0.8)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><path d="M8-14H56V-28H8ZM12-14V1M52-14V1" fill="none" stroke="#c3c7d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8-28H56V-14H8Z" fill="#dfe2ea"/><circle cx="15.0" cy="-21" r="3.4" fill="#8b90a0"/><circle data-do="phase" data-t="6000" data-a="900" data-b="5900" cx="15.0" cy="-21" r="3.4" fill="white"/><circle cx="23.5" cy="-21" r="3.4" fill="#8b90a0"/><circle data-do="phase" data-t="6000" data-a="1700" data-b="5900" cx="23.5" cy="-21" r="3.4" fill="white"/><circle cx="32.0" cy="-21" r="3.4" fill="#8b90a0"/><circle data-do="phase" data-t="6000" data-a="2500" data-b="5900" cx="32.0" cy="-21" r="3.4" fill="white"/><circle cx="40.5" cy="-21" r="3.4" fill="#8b90a0"/><circle data-do="phase" data-t="6000" data-a="3300" data-b="5900" cx="40.5" cy="-21" r="3.4" fill="white"/><circle cx="49.0" cy="-21" r="3.4" fill="#8b90a0"/><circle data-do="phase" data-t="6000" data-a="4100" data-b="5900" cx="49.0" cy="-21" r="3.4" fill="white"/><path d="M-54 0-40-2-30-5M-54 0-46 2M-30-5-24 0M-30-5-19-6" fill="none" stroke="#c3c7d0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-27" cy="-9" r="2.8" fill="#c3c7d0"/><path d="M-27-6H-8M-20-6V-1" fill="none" stroke="#8b90a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle data-do="phase" data-t="6000" data-a="850" data-b="1000" cx="-5" cy="-6" r="2" fill="#f6cf9a"/><circle data-do="phase" data-t="6000" data-a="1650" data-b="1800" cx="-5" cy="-6" r="2" fill="#f6cf9a"/><circle data-do="phase" data-t="6000" data-a="2450" data-b="2600" cx="-5" cy="-6" r="2" fill="#f6cf9a"/><circle data-do="phase" data-t="6000" data-a="3250" data-b="3400" cx="-5" cy="-6" r="2" fill="#f6cf9a"/><circle data-do="phase" data-t="6000" data-a="4050" data-b="4200" cx="-5" cy="-6" r="2" fill="#f6cf9a"/><path d="M-60 2H62" fill="none" stroke="#c3c7d0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
   },
   rules:{
     biathlon:{half:80}
+  }
+});
+motif("Biergarten mit Lichterkette",{
+  things:{
+    biergarten:"<path d=\"M-66 1V-26M66 1V-26\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"3.4\"/><circle cx=\"-66\" cy=\"-36\" r=\"16\" fill=\"#a9cdb8\"/><circle cx=\"66\" cy=\"-36\" r=\"16\" fill=\"#a9cdb8\"/><path d=\"M-50-34Q0-20 50-34\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><circle cx=\"-30\" cy=\"-29\" r=\"2.6\" fill=\"#fbe6b8\"/><circle cx=\"-10\" cy=\"-26\" r=\"2.6\" fill=\"#fbe6b8\"/><circle cx=\"10\" cy=\"-26\" r=\"2.6\" fill=\"#fbe6b8\"/><circle cx=\"30\" cy=\"-29\" r=\"2.6\" fill=\"#fbe6b8\"/><path d=\"M-40-10H-10M-34-10V1M-16-10V1M10-10H40M16-10V1M34-10V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    biergarten:{half:92}
   }
 });
 motif('Werbeplakat',{
@@ -2099,6 +2387,14 @@ motif('Sonnwendfeuer',{
     bonfire:{half:72}
   }
 });
+motif("Botanischer Garten",{
+  things:{
+    botanischerGarten:"<path d=\"M-86 1V-20Q-86-34-66-34H-36V1Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><path d=\"M36 1V-34H66Q86-34 86-20V1Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><path d=\"M-38 1V-24Q-38-54 0-54Q38-54 38-24V1Z\" fill=\"#e3eee9\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-38-24H38M0-54V1M-20-48V1M20-48V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><path d=\"M-14 1V-18M14 1V-20\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    botanischerGarten:{half:94}
+  }
+});
 motif('Brauerei',{
   things:{
     brewery:'<path d="M-60 1V-26H-14V1ZM-14 1V-40H26V1Z" fill="#dfe2ea"/><path d="M-64-26-37-38-10-26ZM-18-40 6-52 30-40Z" fill="#c3c7d0"/><path d="M34 1V-50H42V1Z" fill="#c3c7d0"/><circle data-do="pulse" data-p="0" cx="40" cy="-54" r="3" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.4" cx="46" cy="-57" r="4" fill="#dfe2ea"/><path d="M-8-6V-18Q-8-26 0-26T8-18V-6Z" fill="#e8cfb8"/><path d="M0-26V-33H14V-10" fill="none" stroke="#e8cfb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52-20H-44V-10H-52ZM-36-20H-28V-10H-36Z" fill="white"/><path d="M48-3H64V1H48ZM50-13H62V-3H50Z" fill="#c3c7d0"/><path d="M-33-34H-27V-27H-33Z" fill="white"/><path d="M50-13H62M50-8H62" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12-24H22V-12H12Z" fill="#fbe6b8"/><path d="M11-27H23V-23H11Z" fill="white"/><path d="M22-21H26V-15H22" fill="none" stroke="#fbe6b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -2110,6 +2406,14 @@ motif('Brauerei',{
 motif('Ginster',{
   things:{
     broom:'<path d="M-3 1Q-14-12-20-20M0 1Q-5-16-7-27M2 1Q4-16 6-29M4 1Q14-12 20-21M-2 1Q-20-5-26-9M4 1Q20-5 27-10" fill="none" stroke="#dfe2ea" stroke-width="4" stroke-linecap="round"/><circle cx="-20" cy="-21" r="2.6" fill="#c3c7d0"/><circle cx="-7" cy="-28" r="2.6" fill="#c3c7d0"/><circle cx="6" cy="-30" r="2.6" fill="#c3c7d0"/><circle cx="20" cy="-22" r="2.6" fill="#c3c7d0"/><circle cx="-26" cy="-10" r="2.6" fill="#c3c7d0"/><circle cx="27" cy="-11" r="2.6" fill="#c3c7d0"/>'
+  }
+});
+motif("Buchhandlung",{
+  things:{
+    buchhandlung:"<path d=\"M-68 1V-36H68V1Z\" fill=\"#dfe2ea\"/><path d=\"M-72-36H72V-42H-72Z\" fill=\"#c3c7d0\"/><rect x=\"-54\" y=\"-24\" width=\"44\" height=\"18\" fill=\"white\"/><rect x=\"10\" y=\"-24\" width=\"44\" height=\"18\" fill=\"white\"/><path d=\"M-48-10V-20M-42-10V-22M-36-10V-19M-30-10V-21M-24-10V-20M16-10V-21M22-10V-19M28-10V-22M34-10V-20\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"3.2\"/><path d=\"M-10-42 0-46 10-42V-36L0-39-10-36Z\" fill=\"#fbe6b8\"/>"
+  },
+  rules:{
+    buchhandlung:{half:78}
   }
 });
 motif('Busch',{
@@ -2131,6 +2435,22 @@ motif('Zeltplatz',{
   },
   rules:{
     campsite:{half:80}
+  }
+});
+motif("Universität mit Uhrturm",{
+  things:{
+    campusUhrturm:"<path d=\"M-90 1V-26H90V1Z\" fill=\"#dfe2ea\"/><path d=\"M-16 1V-52H16V1ZM-20-52 0-60 20-52Z\" fill=\"#c3c7d0\"/><circle cx=\"0\" cy=\"-38\" r=\"6\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M0-38V-42M0-38 3-36\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><rect x=\"-76\" y=\"-18\" width=\"12\" height=\"10\" fill=\"white\"/><rect x=\"-54\" y=\"-18\" width=\"12\" height=\"10\" fill=\"white\"/><rect x=\"42\" y=\"-18\" width=\"12\" height=\"10\" fill=\"white\"/><rect x=\"64\" y=\"-18\" width=\"12\" height=\"10\" fill=\"white\"/>"
+  },
+  rules:{
+    campusUhrturm:{half:96}
+  }
+});
+motif("Canyon-Stufen",{
+  things:{
+    canyonStufen:"<path d=\"M-96 1-82-46H-38L-26-26H26L38-48H82L96 1Z\" fill=\"#f0dcc8\"/><path d=\"M-88-16H88M-84-30H-30M30-30H84\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"3.2\"/>"
+  },
+  rules:{
+    canyonStufen:{half:98}
   }
 });
 motif('Friedhof',{
@@ -2155,6 +2475,14 @@ motif('Wolke',{
     cloud:'<path d="M-24-38a7 7 0 0 1 1-14 10 10 0 0 1 18-3 9 9 0 0 1 16 3 7 7 0 0 1 3 14Z" fill="#dfe2ea" fill-opacity=".8"/>'
   }
 });
+motif("Containerhafen",{
+  things:{
+    containerhafen:"<rect x=\"-86\" y=\"-12\" width=\"24\" height=\"13\" fill=\"#cfd8f7\"/><rect x=\"-60\" y=\"-12\" width=\"24\" height=\"13\" fill=\"#efd2d9\"/><rect x=\"-74\" y=\"-25\" width=\"24\" height=\"13\" fill=\"#fbe6b8\"/><path d=\"M-24 1V-46H-6V1M-36-38H22M-24-46 18-38\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M36 1V-46H54V1M24-38H82M36-46 78-38\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M58-12H92L86 1H62Z\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    containerhafen:{half:98}
+  }
+});
 motif('Häuschen',{
   things:{
     cottage:'<path d="M-20 1V-20H-24L0-40 24-20H20V1ZM9-37V-45H15V-32Z" fill="#dfe2ea"/><path d="M-13-15H-4V-6H-13ZM5 1V-14H13V1Z" fill="white"/>'
@@ -2165,9 +2493,89 @@ motif('Baukran',{
     crane:'<g transform="scale(1 0.92)"><path d="M-56 1V-30H-30V1ZM-6 1V-22H-2V-30H2V-22H12V-30H16V-22H26V-30H30V1ZM34 1V-42H56V1Z" fill="#dfe2ea"/><path d="M-52 -27h3v4h-3ZM-45 -27h3v4h-3ZM-38 -27h3v4h-3ZM-52 -19h3v4h-3ZM-45 -19h3v4h-3ZM-38 -19h3v4h-3ZM-52 -11h3v4h-3ZM-45 -11h3v4h-3ZM-38 -11h3v4h-3ZM0 -17h5v5h-5ZM8 -17h5v5h-5ZM16 -17h5v5h-5ZM0 -8h5v5h-5ZM8 -8h5v5h-5ZM16 -8h5v5h-5ZM38 -39h3v4h-3ZM44 -39h3v4h-3ZM50 -39h3v4h-3ZM38 -32h3v4h-3ZM44 -32h3v4h-3ZM50 -32h3v4h-3ZM38 -25h3v4h-3ZM44 -25h3v4h-3ZM50 -25h3v4h-3ZM38 -18h3v4h-3ZM44 -18h3v4h-3ZM50 -18h3v4h-3ZM38 -11h3v4h-3ZM44 -11h3v4h-3ZM50 -11h3v4h-3Z" fill="white"/><path d="M-20 1V-60M-28-54H26M-20-60 14-54M-20-60-28-54M-23 1V-54M-23-44-20-36-23-28-20-20-23-12M18-54V-40" fill="none" stroke="#dfe2ea" stroke-width="2.2"/><path d="M14-40H22V-35H14Z" fill="#c3c7d0"/></g>'
   }
 });
+motif("Dachdecker",{
+  things:{
+    dachdecker:"<path d=\"M-54 1V-28H46V1Z\" fill=\"#dfe2ea\"/><path d=\"M-60-28-4-50 52-28Z\" fill=\"#c3c7d0\"/><path d=\"M-40-20h10v8h-10ZM-10-20h10v8h-10ZM20-20h10v8H20Z\" fill=\"white\"/><path d=\"M56 1 40-34M64 1 48-34M54-6H62M50-14H58M46-22H54\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><circle cx=\"14\" cy=\"-49\" r=\"3\" fill=\"#8b90a0\"/><path d=\"M14-46V-38M14-43 22-40M14-38 10-34M14-38 18-34\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    dachdecker:{half:84}
+  }
+});
+motif("Datencenter",{
+  things:{
+    datencenter:"<path d=\"M-86 1V-36H86V1Z\" fill=\"#dfe2ea\"/><path d=\"M-86-36H86V-40H-86Z\" fill=\"#8b90a0\"/><path d=\"M-74-40V-48H-56V-40ZM-42-40V-48H-24V-40ZM24-40V-48H42V-40ZM56-40V-48H74V-40Z\" fill=\"#c3c7d0\"/><path d=\"M-72-28H-30V-6H-72ZM-20-28H22V-6H-20ZM32-28H74V-6H32Z\" fill=\"#c3c7d0\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"-64\" cy=\"-22\" r=\"1.8\" fill=\"#8fcfa6\"/><circle data-do=\"pulse\" data-p=\"0.3\" cx=\"-12\" cy=\"-22\" r=\"1.8\" fill=\"#8fcfa6\"/><circle data-do=\"pulse\" data-p=\"0.6\" cx=\"40\" cy=\"-22\" r=\"1.8\" fill=\"#8fcfa6\"/>"
+  },
+  rules:{
+    datencenter:{half:90}
+  }
+});
+motif("Deich am Meer",{
+  things:{
+    deich:"<path d=\"M-90 1V-6H90V1Z\" fill=\"#cfd8f7\"/><path d=\"M-90 1-56-24H40L76 1Z\" fill=\"#dfe2ea\"/><path d=\"M-56-24H40\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><ellipse cx=\"-30\" cy=\"-27\" rx=\"5.5\" ry=\"3.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><ellipse cx=\"-12\" cy=\"-27\" rx=\"5.5\" ry=\"3.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><ellipse cx=\"10\" cy=\"-27\" rx=\"5.5\" ry=\"3.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><path d=\"M62-6 66-46H74L78-6Z\" fill=\"#c3c7d0\"/><path d=\"M65-46H75V-52H65ZM64-52 70-57 76-52Z\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    deich:{half:92}
+  }
+});
+motif("Delfine mit Tricks",{
+  things:{
+    delfine:"<path d=\"M-88 1V-6Q-66-10-44-6T0-6 44-6 88-6V1Z\" fill=\"#cfd8f7\"/><circle cx=\"0\" cy=\"-30\" r=\"10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><g data-do=\"bob\"><path d=\"M-48-10Q-34-34-14-14-24-22-36-16-42-12-48-10Z\" fill=\"#8b90a0\"/><path d=\"M-14-22Q0-40 16-24 6-30-6-26Z\" fill=\"#8b90a0\"/><path d=\"M24-12Q40-34 58-12 46-22 34-16Z\" fill=\"#c3c7d0\"/></g>"
+  },
+  rules:{
+    delfine:{half:90}
+  }
+});
+motif("Dolomiten",{
+  things:{
+    dolomiten:"<path d=\"M-96 1-74-38-60-24-42-56-24-30-6-58 14-26 34-54 52-28 70-46 96 1Z\" fill=\"#dfe2ea\"/><path d=\"M-42-56-32-32-24-30Z M-6-58 4-30 14-26Z M34-54 44-30 52-28Z\" fill=\"#c3c7d0\"/><path d=\"M-74-38-66-26-60-24Z M70-46 78-22 96 1Z\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    dolomiten:{half:98}
+  }
+});
 motif('Kuppelbau',{
   things:{
     dome:'<g transform="scale(1 0.93)"><path d="M-56 1V-22H-28V1ZM-26 1V-26H26V1ZM-18-27Q-18-46 0-47 18-46 18-27ZM28 1V-46L34-60 40-46V1ZM42 1V-30H56V1Z" fill="#dfe2ea"/><path d="M-52 -19h3v4h-3ZM-45 -19h3v4h-3ZM-38 -19h3v4h-3ZM-52 -11h3v4h-3ZM-45 -11h3v4h-3ZM-38 -11h3v4h-3ZM-20 1V-14Q-16-19-12-14V1ZM-4 1V-16Q0-22 4-16V1ZM12 1V-14Q16-19 20-14V1ZM45 -27h3v4h-3ZM51 -27h3v4h-3ZM45 -19h3v4h-3ZM51 -19h3v4h-3ZM45 -11h3v4h-3ZM51 -11h3v4h-3ZM32-40h4v6h-4Z" fill="white"/><path d="M0-47V-55M-3-52H3" stroke="#dfe2ea" stroke-width="2.2"/></g>'
+  }
+});
+motif("Dorfbäckerei",{
+  things:{
+    dorfbaeckerei:"<path d=\"M-70 1V-28H70V1Z\" fill=\"#dfe2ea\"/><path d=\"M-74-28 0-48 74-28Z\" fill=\"#f0dcc8\"/><rect x=\"-54\" y=\"-18\" width=\"28\" height=\"12\" fill=\"white\"/><rect x=\"26\" y=\"-18\" width=\"28\" height=\"12\" fill=\"white\"/><rect x=\"-10\" y=\"-20\" width=\"20\" height=\"21\" fill=\"#c3c7d0\"/><path d=\"M-10-34Q0-44 10-34Q5-28 0-32Q-5-28-10-34Z\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    dorfbaeckerei:{half:78}
+  }
+});
+motif("Drei Flaggen",{
+  things:{
+    dreiFlaggen:"<path d=\"M-40 1V-52M0 1V-56M40 1V-52\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\" stroke-linecap=\"round\"/><g data-do=\"bob\"><path d=\"M-40-52Q-28-55-18-50V-40Q-28-45-40-42Z\" fill=\"#c3c7d0\"/><path d=\"M0-56Q12-59 22-54V-44Q12-49 0-46Z\" fill=\"#8b90a0\"/><path d=\"M40-52Q52-55 62-50V-40Q52-45 40-42Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1\"/></g>"
+  },
+  rules:{
+    dreiFlaggen:{half:64}
+  }
+});
+motif("Eisdiele mit Markise",{
+  things:{
+    eisdieleHaus:"<path d=\"M-70 1V-32H70V1Z\" fill=\"#dfe2ea\"/><path d=\"M-72-24H72L66-16H-66Z\" fill=\"#efd2d9\"/><path d=\"M-52-24V-16M-28-24V-16M-4-24V-16M20-24V-16M44-24V-16\" fill=\"none\" stroke=\"white\" stroke-width=\"4\"/><rect x=\"-52\" y=\"-14\" width=\"32\" height=\"10\" fill=\"white\"/><rect x=\"20\" y=\"-14\" width=\"32\" height=\"10\" fill=\"white\"/><path d=\"M-6-32 0-46 6-32Z\" fill=\"#f0dcc8\"/><circle cx=\"0\" cy=\"-48\" r=\"5.5\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    eisdieleHaus:{half:78}
+  }
+});
+motif("Eisenbahn-Viadukt",{
+  things:{
+    eisenbahnViadukt:"<path d=\"M-96 1V-36H96V1H76V-18Q64-30 52-18V1H30V-18Q18-30 6-18V1H-16V-18Q-28-30-40-18V1H-62V-18Q-74-30-86-18V1Z\" fill=\"#dfe2ea\"/><path d=\"M-96-36H96\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><rect x=\"-46\" y=\"-44\" width=\"22\" height=\"7\" rx=\"1.5\" fill=\"#c3c7d0\"/><rect x=\"-20\" y=\"-44\" width=\"22\" height=\"7\" rx=\"1.5\" fill=\"#c3c7d0\"/><rect x=\"6\" y=\"-44\" width=\"22\" height=\"7\" rx=\"1.5\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    eisenbahnViadukt:{half:98}
+  }
+});
+motif("Fachwerk-Altstadt",{
+  things:{
+    fachwerkStadt:"<path d=\"M-88 1V-28L-68-46-48-28V1Z\" fill=\"#dfe2ea\"/><path d=\"M-46 1V-32L-22-52 2-32V1Z\" fill=\"#f0dcc8\"/><path d=\"M4 1V-28L26-48 48-28V1Z\" fill=\"#dfe2ea\"/><path d=\"M50 1V-30L70-46 90-30V1Z\" fill=\"#fbe6b8\"/><path d=\"M-88-28H-48M-88-14H-48M-68-46V1M-46-32H2M-46-16H2M-22-52V1M-46-32-22-16M2-32-22-16M4-28H48M4-14H48M26-48V1M50-30H90M50-15H90M70-46V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    fachwerkStadt:{half:94}
   }
 });
 motif('Fabrik',{
@@ -2178,12 +2586,44 @@ motif('Fabrik',{
     factory:{half:70}
   }
 });
+motif("Fahrradladen",{
+  things:{
+    fahrradladen:"<path d=\"M-74 1V-28H74V1Z\" fill=\"#dfe2ea\"/><rect x=\"-58\" y=\"-20\" width=\"50\" height=\"14\" fill=\"white\"/><rect x=\"8\" y=\"-20\" width=\"50\" height=\"14\" fill=\"white\"/><circle cx=\"-18\" cy=\"-38\" r=\"8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><circle cx=\"18\" cy=\"-38\" r=\"8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-18-38-4-48H12L18-38M-4-48 2-38H-18\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    fahrradladen:{half:82}
+  }
+});
+motif("Fallschirmspringen-Gruppe",{
+  things:{
+    fallschirmGruppe:"<g data-do=\"bob\"><path d=\"M-72-42Q-60-56-48-42Z\" fill=\"#c3c7d0\"/><path d=\"M-72-42-60-28-48-42\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-60\" cy=\"-26\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M-26-48Q-14-60-2-48Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1\"/><path d=\"M-26-48-14-34-2-48\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-14\" cy=\"-32\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M18-40Q30-54 42-40Z\" fill=\"#c3c7d0\"/><path d=\"M18-40 30-26 42-40\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"30\" cy=\"-24\" r=\"2\" fill=\"#8b90a0\"/><path d=\"M54-46Q66-58 78-46Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1\"/><path d=\"M54-46 66-32 78-46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"66\" cy=\"-30\" r=\"2\" fill=\"#8b90a0\"/></g>"
+  },
+  rules:{
+    fallschirmGruppe:{half:88}
+  }
+});
+motif("Fernsehturm auf Berg",{
+  things:{
+    fernsehturmBerg:"<path d=\"M-86 1Q0-30 86 1Z\" fill=\"#e3eee9\"/><path d=\"M-4-14L-1.5-58H1.5L4-14Z\" fill=\"#c3c7d0\"/><circle cx=\"0\" cy=\"-42\" r=\"6\" fill=\"#dfe2ea\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    fernsehturmBerg:{half:90}
+  }
+});
 motif('Musikfestival',{
   things:{
     festival:'<path d="M-18 1V-9H36V1Z" fill="#c3c7d0"/><path d="M-20 0V-46H38V0M-20-40H38M-14-46-8-40-2-46 4-40 10-46 16-40 22-46 28-40 34-46" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-16-38H34V-10H-16Z" fill="#dfe2ea"/><path d="M-28 1V-26H-20V1ZM38 1V-26H46V1Z" fill="#c3c7d0"/><circle cx="-24" cy="-20" r="2.5" fill="white"/><circle cx="-24" cy="-12" r="2.5" fill="white"/><circle cx="42" cy="-20" r="2.5" fill="white"/><circle cx="42" cy="-12" r="2.5" fill="white"/><path data-do="pulse" data-p="0" d="M-6-39 -12-11H0Z" fill="#cfd8f7" fill-opacity=".7"/><path data-do="pulse" data-p="0.33" d="M9-39 3-11H15Z" fill="#f7d3e4" fill-opacity=".7"/><path data-do="pulse" data-p="0.66" d="M24-39 18-11H30Z" fill="#fbe6b8" fill-opacity=".7"/><g transform="translate(0 -9)"><path d="M-2 0 0-5 2 0M0-5V-12M-4-7 0-9 5-8" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-14" r="2.2" fill="#c3c7d0"/></g><g transform="translate(10 -9)"><path d="M-2 0 0-5 2 0M0-5V-13M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-15" r="2.2" fill="#c3c7d0"/></g><g transform="translate(21 -9)"><path d="M-2 0 0-5 2 0M0-5V-12M-4-7 0-9 5-8" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-14" r="2.2" fill="#c3c7d0"/></g><path d="M-6-15 6-18M16-16 27-19" fill="none" stroke="#c3c7d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-82 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g><g data-do="bob"><g transform="translate(-74 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g></g><g data-do="bob"><g transform="translate(-66 1)"><path d="M-2 0 0-5 2 0M0-5V-10M-3-11 0-9 3.5-14" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-12" r="2.2" fill="#c3c7d0"/></g></g><g transform="translate(-58 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g><g data-do="bob"><g transform="translate(-50 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3-11 0-9 3.5-14" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g></g><g data-do="bob"><g transform="translate(-42 1)"><path d="M-2 0 0-5 2 0M0-5V-10M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-12" r="2.2" fill="#c3c7d0"/></g></g><g transform="translate(-34 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g><g data-do="bob"><g transform="translate(-26 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g></g><g transform="translate(44 1)"><path d="M-2 0 0-5 2 0M0-5V-8M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-10" r="2.2" fill="#c3c7d0"/></g><g transform="translate(52 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g><g transform="translate(60 1)"><path d="M-2 0 0-5 2 0M0-5V-10M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-12" r="2.2" fill="#c3c7d0"/></g><g transform="translate(68 1)"><path d="M-2 0 0-5 2 0M0-5V-8M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-10" r="2.2" fill="#c3c7d0"/></g><g transform="translate(76 1)"><path d="M-2 0 0-5 2 0M0-5V-9M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-11" r="2.2" fill="#c3c7d0"/></g><g transform="translate(84 1)"><path d="M-2 0 0-5 2 0M0-5V-10M-3.5-13 0-9 3.5-13" fill="none" stroke="#c3c7d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-12" r="2.2" fill="#c3c7d0"/></g>'
   },
   rules:{
     festival:{half:90}
+  }
+});
+motif("Feuerwehrhaus mit Schlauchturm",{
+  things:{
+    feuerwehrhaus:"<path d=\"M-84 1V-28H40V1Z\" fill=\"#dfe2ea\"/><path d=\"M-74 1V-18H-46V1ZM-38 1V-18H-10V1ZM-2 1V-18H26V1Z\" fill=\"#efd2d9\"/><path d=\"M40 1V-54H68V1Z\" fill=\"#c3c7d0\"/><path d=\"M36-54 54-60 72-54Z\" fill=\"#8b90a0\"/><rect x=\"49\" y=\"-44\" width=\"10\" height=\"10\" fill=\"white\"/><rect x=\"49\" y=\"-28\" width=\"10\" height=\"10\" fill=\"white\"/>"
+  },
+  rules:{
+    feuerwehrhaus:{half:92}
   }
 });
 motif('Felder',{
@@ -2194,6 +2634,46 @@ motif('Felder',{
     fields:{half:72}
   }
 });
+motif("Fitnesscenter",{
+  things:{
+    fitnesscenter:"<path d=\"M-82 1V-38H82V1Z\" fill=\"#dfe2ea\"/><path d=\"M-84-38H84V-44H-84Z\" fill=\"#8b90a0\"/><path d=\"M-74-32H74V-4H-74Z\" fill=\"white\"/><path d=\"M-56-8H-34M-36-8-32-20M-18-8H4M2-8 6-20\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M32-22H60M36-26V-18M56-26V-18\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><text x=\"0\" y=\"-46\" text-anchor=\"middle\" font-size=\"7.5\" font-weight=\"800\" fill=\"#8b90a0\">GYM</text>"
+  },
+  rules:{
+    fitnesscenter:{half:88}
+  }
+});
+motif("Fjord mit Wasserfall",{
+  things:{
+    fjordWasserfall:"<path d=\"M-94 1H94V-8H-94Z\" fill=\"#cfd8f7\"/><path d=\"M-94-8V-50L-46-44-26-8Z\" fill=\"#dfe2ea\"/><path d=\"M94-8V-54L36-46 16-8Z\" fill=\"#c3c7d0\"/><path d=\"M36-46H46L34-8H26Z\" fill=\"white\"/><path d=\"M24-8Q30-13 36-8\" fill=\"none\" stroke=\"white\" stroke-width=\"2.4\"/>"
+  },
+  rules:{
+    fjordWasserfall:{half:96}
+  }
+});
+motif("Flamingos in der Lagune",{
+  things:{
+    flamingos:"<ellipse cx=\"0\" cy=\"-3\" rx=\"84\" ry=\"6\" fill=\"#cfd8f7\"/><g transform=\"translate(-48 0)\"><path d=\"M0-4V-20\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"7\" ry=\"4.5\" fill=\"#efd2d9\"/><path d=\"M5-24Q10-34 4-36\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><g transform=\"translate(-14 0)\"><path d=\"M0-4V-22\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7.5\" ry=\"4.8\" fill=\"#efd2d9\"/><path d=\"M5-26Q11-36 5-38\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><g transform=\"translate(22 0)\"><path d=\"M0-4V-19\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-21\" rx=\"7\" ry=\"4.5\" fill=\"#efd2d9\"/><path d=\"M-5-23Q-10-33-4-35\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><g transform=\"translate(54 0)\"><path d=\"M0-4V-20\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"7\" ry=\"4.5\" fill=\"#efd2d9\"/><path d=\"M5-24Q10-33 4-35\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    flamingos:{half:88}
+  }
+});
+motif("Flughafen-Tower",{
+  things:{
+    flughafenTower:"<path d=\"M-86 1V-20H-10V1Z\" fill=\"#dfe2ea\"/><path d=\"M-76-12H-20\" fill=\"none\" stroke=\"white\" stroke-width=\"4\" stroke-dasharray=\"10 6\"/><path d=\"M12 1 18-36H34L40 1Z\" fill=\"#c3c7d0\"/><path d=\"M6-36 10-48H42L46-36Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><path d=\"M26-48V-56\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><path d=\"M58-42 86-52 80-46 86-42 74-44Z\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    flughafenTower:{half:94}
+  }
+});
+motif("Fähre am großen Fluss",{
+  things:{
+    flussfaehre:"<path d=\"M-90 1V-8H90V1Z\" fill=\"#cfd8f7\"/><path d=\"M-90-8Q-44-16 0-12 44-8 90-14V-8Z\" fill=\"#dfe2ea\"/><g data-do=\"drift\"><path d=\"M-40-8 40-8 32-1H-32Z\" fill=\"#8b90a0\"/><path d=\"M-24-8V-18H24V-8ZM-8-18V-28H8V-18Z\" fill=\"#c3c7d0\"/><path d=\"M-18-15h8v5h-8ZM10-15h8v5H10ZM-4-25h8v4h-8Z\" fill=\"white\"/></g>"
+  },
+  rules:{
+    flussfaehre:{half:92}
+  }
+});
 motif('Wald',{
   things:{
     forest:'<g transform="translate(-132 0) scale(0.62)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-112 0) scale(0.85)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-88 0) scale(0.98)"><path d="M0 1V-22" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M0-52q11 0 12 11 7 3 5 11-2 8-12 7H-6q-10 0-11-8 0-7 6-9 1-12 11-12Z" fill="#dfe2ea"/></g><g transform="translate(-66 0) scale(0.75)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-46 0) scale(1)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-24 0) scale(0.8)"><path d="M0 1V-22" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M0-52q11 0 12 11 7 3 5 11-2 8-12 7H-6q-10 0-11-8 0-7 6-9 1-12 11-12Z" fill="#dfe2ea"/></g><g transform="translate(-4 0) scale(0.95)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(18 0) scale(0.72)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(38 0) scale(1)"><path d="M0 1V-22" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M0-52q11 0 12 11 7 3 5 11-2 8-12 7H-6q-10 0-11-8 0-7 6-9 1-12 11-12Z" fill="#dfe2ea"/></g><g transform="translate(62 0) scale(0.9)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(82 0) scale(0.7)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(100 0) scale(0.96)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(124 0) scale(0.75)"><path d="M0 1V-22" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M0-52q11 0 12 11 7 3 5 11-2 8-12 7H-6q-10 0-11-8 0-7 6-9 1-12 11-12Z" fill="#dfe2ea"/></g><g transform="translate(140 0) scale(0.55)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><path d="M-150 1Q-130-7-110-3T-70-4-30-3 10-4 50-3 90-4 130-3L150 1Z" fill="#c3c7d0"/>'
@@ -2202,9 +2682,105 @@ motif('Wald',{
     forest:{half:150}
   }
 });
+motif("Freibad mit Sprungturm",{
+  things:{
+    freibadTurm:"<path d=\"M-86 1H86V-7H-86Z\" fill=\"#cfd8f7\"/><path d=\"M-54-7V-52H-44V-7ZM-54-52H-26M-54-36H-32M-54-22H-36\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\"/><path d=\"M24-7 48-34Q56-40 62-34L74-7\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    freibadTurm:{half:92}
+  }
+});
+motif("Musikmuschel im Park",{
+  things:{
+    freilichttheater:"<path d=\"M-44 1V-10H44V1Z\" fill=\"#c3c7d0\"/><path d=\"M-38-10Q-38-46 0-46Q38-46 38-10Z\" fill=\"#dfe2ea\"/><path d=\"M-26-10Q-26-34 0-34Q26-34 26-10Z\" fill=\"white\"/><circle cx=\"-68\" cy=\"-24\" r=\"14\" fill=\"#a9cdb8\"/><circle cx=\"68\" cy=\"-24\" r=\"14\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    freilichttheater:{half:90}
+  }
+});
+motif("Freizeitpark",{
+  things:{
+    freizeitpark:"<path d=\"M-90 1Q-64-48-34-10-16-36 0-10Q14-26 28 1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><circle cx=\"-48\" cy=\"-24\" r=\"12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-76 1V-20M-60 1V-28M-34 1V-10M-16 1V-24M0 1V-10\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.4\"/><circle cx=\"54\" cy=\"-28\" r=\"20\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M54-28V1M44 1 54-28 64 1M34-28H74M54-48V-8M40-42 68-14M40-14 68-42\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    freizeitpark:{half:94}
+  }
+});
+motif("Friseursalon",{
+  things:{
+    friseur:"<path d=\"M-68 1V-32H68V1Z\" fill=\"#dfe2ea\"/><rect x=\"-46\" y=\"-22\" width=\"42\" height=\"16\" fill=\"white\"/><rect x=\"6\" y=\"-22\" width=\"42\" height=\"16\" fill=\"white\"/><rect x=\"-60\" y=\"-26\" width=\"8\" height=\"20\" rx=\"4\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-60-22-52-18M-60-16-52-12M-60-10-52-6\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    friseur:{half:78}
+  }
+});
+motif("Mount Fuji",{
+  things:{
+    fuji:"<path d=\"M-96 1Q-44-14-14-52H14Q44-14 96 1Z\" fill=\"#cfd8f7\"/><path d=\"M-14-52H14L26-34 14-38 4-32-6-38-18-33-26-35Z\" fill=\"white\"/><path d=\"M-88-14Q-64-26-44-22\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/><circle cx=\"-78\" cy=\"-22\" r=\"5\" fill=\"#efd2d9\"/><circle cx=\"-64\" cy=\"-26\" r=\"6\" fill=\"#efd2d9\"/><circle cx=\"-50\" cy=\"-23\" r=\"5\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    fuji:{half:98}
+  }
+});
 motif('Giebelhäuser',{
   things:{
     gables:'<path d="M-56 1V-24L-43-37-30-24V1ZM-29 1V-32H-25V-37H-20V-42H-10V-37H-5V-32H-1V1ZM0 1V-26L13-41 26-26V1ZM27 1V-30Q28-38 35-39 41-47 47-39 55-38 56-30V1Z" fill="#dfe2ea"/><path d="M-51 -21h3v4h-3ZM-44 -21h3v4h-3ZM-37 -21h3v4h-3ZM-51 -12h3v4h-3ZM-44 -12h3v4h-3ZM-37 -12h3v4h-3ZM-24 -29h3v4h-3ZM-17 -29h3v4h-3ZM-10 -29h3v4h-3ZM-24 -20h3v4h-3ZM-17 -20h3v4h-3ZM-10 -20h3v4h-3ZM-24 -11h3v4h-3ZM-17 -11h3v4h-3ZM-10 -11h3v4h-3ZM5 -23h3v4h-3ZM12 -23h3v4h-3ZM19 -23h3v4h-3ZM5 -14h3v4h-3ZM12 -14h3v4h-3ZM19 -14h3v4h-3ZM32 -27h3v4h-3ZM39 -27h3v4h-3ZM46 -27h3v4h-3ZM32 -18h3v4h-3ZM39 -18h3v4h-3ZM46 -18h3v4h-3ZM-45-31h4v4h-4ZM11-34h4v4h-4Z" fill="white"/>'
+  }
+});
+motif("Gärtnerei",{
+  things:{
+    gaertnerei:"<path d=\"M-80 1V-22L-48-38-16-22V1Z\" fill=\"#e3eee9\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-16 1V-22L16-38 48-22V1Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M48 1V-22L68-32 84-22V1Z\" fill=\"#dfe2ea\"/><circle cx=\"-58\" cy=\"-10\" r=\"5\" fill=\"#efd2d9\"/><circle cx=\"-38\" cy=\"-10\" r=\"5\" fill=\"#fbe6b8\"/><circle cx=\"6\" cy=\"-10\" r=\"5\" fill=\"#a9cdb8\"/><circle cx=\"26\" cy=\"-10\" r=\"5\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    gaertnerei:{half:88}
+  }
+});
+motif("Gebirge",{
+  things:{
+    gebirge:"<path d=\"M-92 1-64-38-44-24-18-56 8-28 32-52 56-26 74-40 92 1Z\" fill=\"#dfe2ea\"/><path d=\"M-64-38-55-28-62-29-68-25-72-30ZM-18-56-6-42-14-43-20-38-26-44ZM32-52 42-39 34-40 28-35 22-41Z\" fill=\"white\"/><path d=\"M-92 1-74-18-48-8-20-26 12-10 44-24 72-10 92 1Z\" fill=\"#c3c7d0\" fill-opacity=\".5\"/>"
+  },
+  rules:{
+    gebirge:{half:94}
+  }
+});
+motif("Getreidefeld",{
+  things:{
+    getreidefeld:"<path d=\"M-88 1V-18Q-44-22 0-18T88-18V1Z\" fill=\"#fbe6b8\" fill-opacity=\".7\"/><path d=\"M-80 1V-22M-68 1V-24M-56 1V-22M-44 1V-24M-32 1V-22M-20 1V-24M-8 1V-22M4 1V-24M16 1V-22M28 1V-24M40 1V-22M52 1V-24M64 1V-22M76 1V-24\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.4\"/><path d=\"M36-10H68V-26H44L36-18Z\" fill=\"#c3c7d0\"/><path d=\"M68-14H82V-8H68Z\" fill=\"#8b90a0\"/><circle cx=\"44\" cy=\"-8\" r=\"5\" fill=\"#8b90a0\"/><circle cx=\"62\" cy=\"-7\" r=\"4\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    getreidefeld:{half:90}
+  }
+});
+motif("Getreidesilo-Türme",{
+  things:{
+    getreidesilos:"<rect x=\"-74\" y=\"-44\" width=\"24\" height=\"45\" rx=\"6\" fill=\"#dfe2ea\"/><rect x=\"-46\" y=\"-48\" width=\"24\" height=\"49\" rx=\"6\" fill=\"#c3c7d0\"/><rect x=\"-18\" y=\"-44\" width=\"24\" height=\"45\" rx=\"6\" fill=\"#dfe2ea\"/><rect x=\"10\" y=\"-48\" width=\"24\" height=\"49\" rx=\"6\" fill=\"#c3c7d0\"/><path d=\"M34-36 74-20V1H34Z\" fill=\"#dfe2ea\"/><path d=\"M-66-46H26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.4\"/>"
+  },
+  rules:{
+    getreidesilos:{half:90}
+  }
+});
+motif("Geysir-Feld",{
+  things:{
+    geysirfeld:"<ellipse cx=\"-48\" cy=\"-3\" rx=\"28\" ry=\"5\" fill=\"#cfd8f7\"/><ellipse cx=\"26\" cy=\"-3\" rx=\"34\" ry=\"5.5\" fill=\"#cfd8f7\"/><path d=\"M22-6Q18-34 26-56Q34-34 30-6Z\" fill=\"white\" stroke=\"#dfe2ea\" stroke-width=\"1.2\"/><circle cx=\"20\" cy=\"-54\" r=\"5\" fill=\"#dfe2ea\"/><circle cx=\"31\" cy=\"-55\" r=\"5\" fill=\"#dfe2ea\"/><path d=\"M-50-7Q-54-22-48-34Q-42-22-46-7Z\" fill=\"white\" stroke=\"#dfe2ea\" stroke-width=\"1.2\"/><path d=\"M-84 1Q-74-10-64 1M64 1Q76-12 88 1\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    geysirfeld:{half:90}
+  }
+});
+motif("Gletscher & Eisberge",{
+  things:{
+    gletscher:"<path d=\"M-96 1H96V-6H-96Z\" fill=\"#cfd8f7\"/><path d=\"M-92-6-62-44-34-22-10-54 22-26 48-48 84-6Z\" fill=\"white\" stroke=\"#cfd8f7\" stroke-width=\"1.6\"/><path d=\"M-62-44-48-6-34-22Z M-10-54 6-6 22-26Z M48-48 64-6 84-6Z\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    gletscher:{half:98}
+  }
+});
+motif("Golfplatz",{
+  things:{
+    golfplatz:"<path d=\"M-90 1Q-50-16-10-10 34-4 90-14V1Z\" fill=\"#dfe2ea\"/><ellipse cx=\"14\" cy=\"-6\" rx=\"14\" ry=\"3.5\" fill=\"white\"/><path d=\"M62-12V-40\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M62-40 74-36 62-32Z\" fill=\"#c3c7d0\"/><path d=\"M-54-12V-26M-54-24-44-16M-44-16-36-10\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"-54\" cy=\"-30\" r=\"3\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    golfplatz:{half:92}
   }
 });
 motif('Gewächshaus',{
@@ -2215,12 +2791,36 @@ motif('Gewächshaus',{
     greenhouse:{half:56}
   }
 });
+motif("Große Hängebrücke",{
+  things:{
+    haengebrueckeGross:"<path d=\"M-96-14H96\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\"/><path d=\"M-52 1V-54M52 1V-54\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"4\"/><path d=\"M-96-14Q-74-36-52-52Q0-16 52-52Q74-36 96-14\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><path d=\"M-32-39V-14M-12-30V-14M12-30V-14M32-39V-14\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    haengebrueckeGross:{half:98}
+  }
+});
+motif("Hängebrücke über Schlucht",{
+  things:{
+    haengebrueckeTal:"<path d=\"M-96 1V-42L-58-34-42 1Z\" fill=\"#dfe2ea\"/><path d=\"M96 1V-42L58-34 42 1Z\" fill=\"#dfe2ea\"/><path d=\"M-64-34V-54M64-34V-54\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\"/><path d=\"M-64-52Q0-26 64-52\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-64-34Q0-24 64-34\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><path d=\"M-44-44V-31M-22-37V-29M0-39V-29M22-37V-29M44-44V-31\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    haengebrueckeTal:{half:98}
+  }
+});
 motif('Hafen',{
   things:{
     harbour:'<path d="M-84-3Q-76-7-68-3T-52-3-36-3-20-3-4-3 12-3 28-3V1H-84Z" fill="#dfe2ea"/><path d="M-78-13H10L2-3H-68Z" fill="#c3c7d0"/><path d="M-60-25H-46V-14H-60ZM-44-25H-30V-14H-44ZM-52-37H-38V-26H-52ZM-28-20H-14V-14H-28ZM-8-30H4V-14H-8Z" fill="#dfe2ea"/><path d="M-5-26H1" stroke="white" stroke-width="2.4"/><path d="M28 1V-8H84V1Z" fill="#dfe2ea"/><path d="M42-8V-44M58-8V-44M42-24H58M20-44H78M50-54 24-44M50-54 74-44M50-54V-44M28-44V-32" fill="none" stroke="#c3c7d0" stroke-width="2.2"/><path d="M23-32H33V-26H23Z" fill="#c3c7d0"/>'
   },
   rules:{
     harbour:{half:84}
+  }
+});
+motif("Hausboote am Kanal",{
+  things:{
+    hausboote:"<path d=\"M-94 1H94V-6H-94Z\" fill=\"#cfd8f7\"/><path d=\"M-86-6H-36L-40-12H-82Z M-78-12V-26H-44V-12Z\" fill=\"#dfe2ea\"/><path d=\"M-24-6H26L22-12H-20Z M-16-12V-28H18V-12Z\" fill=\"#efd2d9\"/><path d=\"M38-6H88L84-12H42Z M46-12V-26H80V-12Z\" fill=\"#fbe6b8\"/><rect x=\"-70\" y=\"-22\" width=\"18\" height=\"7\" fill=\"white\"/><rect x=\"-8\" y=\"-23\" width=\"18\" height=\"7\" fill=\"white\"/><rect x=\"54\" y=\"-22\" width=\"18\" height=\"7\" fill=\"white\"/>"
+  },
+  rules:{
+    hausboote:{half:96}
   }
 });
 motif('Hecke',{
@@ -2231,12 +2831,140 @@ motif('Hecke',{
     hedge:{half:48}
   }
 });
+motif("Heidelandschaft",{
+  things:{
+    heidelandschaft:"<path d=\"M-94 1Q-46-22 0-16Q46-26 94 1Z\" fill=\"#d6cfe8\"/><path d=\"M-66-12C-69-24-66-32-63-34C-60-32-57-24-60-12Z\" fill=\"#a9cdb8\"/><path d=\"M-24-14C-27-24-24-30-21-32C-18-30-15-24-18-14Z\" fill=\"#a9cdb8\"/><path d=\"M36-16C33-28 36-36 39-38C42-36 45-28 42-16Z\" fill=\"#a9cdb8\"/><path d=\"M68-10C65-20 68-26 71-28C74-26 77-20 74-10Z\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    heidelandschaft:{half:96}
+  }
+});
+motif("Farm mit Heuballen",{
+  things:{
+    heuballenFarm:"<path d=\"M-84 1V-24H-44V1ZM-88-24-64-38-40-24Z\" fill=\"#dfe2ea\"/><path d=\"M-38 1V-42Q-30-48-22-42V1Z\" fill=\"#c3c7d0\"/><circle cx=\"6\" cy=\"-7\" r=\"8\" fill=\"#c3c7d0\"/><circle cx=\"6\" cy=\"-7\" r=\"4\" fill=\"none\" stroke=\"white\" stroke-width=\"1.2\"/><circle cx=\"28\" cy=\"-7\" r=\"8\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><circle cx=\"28\" cy=\"-7\" r=\"4\" fill=\"none\" stroke=\"white\" stroke-width=\"1.2\"/><circle cx=\"17\" cy=\"-20\" r=\"8\" fill=\"#c3c7d0\"/><circle cx=\"17\" cy=\"-20\" r=\"4\" fill=\"none\" stroke=\"white\" stroke-width=\"1.2\"/><circle cx=\"56\" cy=\"-7\" r=\"8\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><circle cx=\"76\" cy=\"-7\" r=\"8\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    heuballenFarm:{half:92}
+  }
+});
+motif("Hopfenfeld",{
+  things:{
+    hopfenfeld:"<path d=\"M-82-46H82M-82 1V-46M-54 1V-46M-26 1V-46M2 1V-46M30 1V-46M58 1V-46M82 1V-46\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/><path d=\"M-76 1Q-72-22-68-46M-64 1Q-60-22-56-46M-48 1Q-44-22-40-46M-36 1Q-32-22-28-46M-20 1Q-16-22-12-46M-8 1Q-4-22 0-46M8 1Q12-22 16-46M20 1Q24-22 28-46M36 1Q40-22 44-46M48 1Q52-22 56-46M64 1Q68-22 72-46\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    hopfenfeld:{half:90}
+  }
+});
 motif('Hotel',{
   things:{
     hotel:'<path d="M-34 1V-46H34V1Z" fill="#dfe2ea"/><path d="M-38-46H38V-50H-38Z" fill="#c3c7d0"/><path d="M-12 1V-9H12V1Z" fill="#c3c7d0"/><path d="M-15-11H15V-8H-15Z" fill="#8b90a0"/><path d="M-29-42h7v7h-7Z" fill="white"/><path d="M-29-31h7v7h-7Z" fill="white"/><path d="M-29-20h7v7h-7Z" fill="#fbe6b8"/><path d="M-17-42h7v7h-7Z" fill="white"/><path d="M-17-31h7v7h-7Z" fill="white"/><path d="M-17-20h7v7h-7Z" fill="#fbe6b8"/><path d="M-5-42h7v7h-7Z" fill="white"/><path d="M-5-31h7v7h-7Z" fill="white"/><path d="M-5-20h7v7h-7Z" fill="#fbe6b8"/><path d="M8-42h7v7h-7Z" fill="white"/><path d="M8-31h7v7h-7Z" fill="#fbe6b8"/><path d="M8-20h7v7h-7Z" fill="white"/><path d="M20-42h7v7h-7Z" fill="white"/><path d="M20-31h7v7h-7Z" fill="#fbe6b8"/><path d="M20-20h7v7h-7Z" fill="white"/><text x="0" y="-52" text-anchor="middle" font-size="8.5" font-weight="800" fill="#8b90a0">HOTEL</text><path d="M-46 1V-7H-44.5V1Z" fill="#c3c7d0"/><circle cx="-45.3" cy="-10" r="5" fill="#dfe2ea"/><path d="M46 1V-7H47.5V1Z" fill="#c3c7d0"/><circle cx="46.7" cy="-10" r="5" fill="#dfe2ea"/>'
   },
   rules:{
     hotel:{half:52}
+  }
+});
+motif("Japanischer Garten",{
+  things:{
+    japanGarten:"<ellipse cx=\"0\" cy=\"-2\" rx=\"74\" ry=\"5\" fill=\"#cfd8f7\"/><path d=\"M-40-2Q0-28 40-2\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M-34-6Q0-30 34-6\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.8\"/><path d=\"M-24-12V-4M0-20V-12M24-12V-4\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"1.6\"/><path d=\"M62 1V-22H70V1ZM58-22 66-30 74-22Z\" fill=\"#c3c7d0\"/><path d=\"M-72 1V-24\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.6\"/><circle cx=\"-72\" cy=\"-32\" r=\"12\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    japanGarten:{half:90}
+  }
+});
+motif("Alpkäserei",{
+  things:{
+    kaeserei:"<path d=\"M-72 1V-26H72V1Z\" fill=\"#f0dcc8\"/><path d=\"M-80-26 0-44 80-26Z\" fill=\"#c3c7d0\"/><rect x=\"-52\" y=\"-18\" width=\"22\" height=\"12\" fill=\"white\"/><rect x=\"30\" y=\"-18\" width=\"22\" height=\"12\" fill=\"white\"/><path d=\"M-14-30 14-30 14-42-14-36Z\" fill=\"#fbe6b8\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><circle cx=\"-2\" cy=\"-34\" r=\"2\" fill=\"white\"/><circle cx=\"6\" cy=\"-36\" r=\"1.8\" fill=\"white\"/>"
+  },
+  rules:{
+    kaeserei:{half:82}
+  }
+});
+motif("Kanalschleuse",{
+  things:{
+    kanalschleuse:"<path d=\"M-92 1H0V-14H-92Z\" fill=\"#cfd8f7\"/><path d=\"M0 1H92V-6H0Z\" fill=\"#cfd8f7\"/><path d=\"M-6 1V-28H6V1Z\" fill=\"#8b90a0\"/><path d=\"M-74-14H-24L-28-22H-70Z\" fill=\"#c3c7d0\"/><rect x=\"-62\" y=\"-28\" width=\"18\" height=\"6\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    kanalschleuse:{half:94}
+  }
+});
+motif("Kirschblüten-Allee",{
+  things:{
+    kirschblueten:"<path d=\"M-70 1V-20M-34 1V-24M4 1V-22M40 1V-24M74 1V-20\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"3\"/><circle cx=\"-70\" cy=\"-30\" r=\"14\" fill=\"#efd2d9\"/><circle cx=\"-34\" cy=\"-34\" r=\"16\" fill=\"#efd2d9\"/><circle cx=\"4\" cy=\"-32\" r=\"15\" fill=\"#efd2d9\"/><circle cx=\"40\" cy=\"-34\" r=\"16\" fill=\"#efd2d9\"/><circle cx=\"74\" cy=\"-30\" r=\"14\" fill=\"#efd2d9\"/><circle cx=\"-58\" cy=\"-24\" r=\"8\" fill=\"#dfe2ea\" opacity=\".5\"/><circle cx=\"22\" cy=\"-26\" r=\"9\" fill=\"#dfe2ea\" opacity=\".5\"/><circle cx=\"-50\" cy=\"-14\" r=\"1.5\" fill=\"#efd2d9\"/><circle cx=\"-14\" cy=\"-16\" r=\"1.5\" fill=\"#efd2d9\"/><circle cx=\"22\" cy=\"-12\" r=\"1.5\" fill=\"#efd2d9\"/><circle cx=\"56\" cy=\"-15\" r=\"1.5\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    kirschblueten:{half:92}
+  }
+});
+motif("Klärwerk",{
+  things:{
+    klaerwerk:"<path d=\"M-86 1V-12H-34V1Z\" fill=\"#c3c7d0\"/><ellipse cx=\"-60\" cy=\"-12\" rx=\"26\" ry=\"5\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-24 1V-12H28V1Z\" fill=\"#c3c7d0\"/><ellipse cx=\"2\" cy=\"-12\" rx=\"26\" ry=\"5\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M46 1Q36-22 48-44 60-54 72-44 84-22 74 1Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.4\"/><path d=\"M-34-8H42\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    klaerwerk:{half:92}
+  }
+});
+motif("Korallen-Lagune",{
+  things:{
+    korallenLagune:"<ellipse cx=\"0\" cy=\"-3\" rx=\"90\" ry=\"6\" fill=\"#cfd8f7\"/><path d=\"M-30-4Q0-18 30-4Z\" fill=\"#f0dcc8\"/><path d=\"M-4-12Q-12-28-20-38M4-12Q12-26 18-34\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.6\"/><path d=\"M-34-38Q-20-46-6-36M-20-38Q-24-48-12-44M4-34Q18-42 32-32\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    korallenLagune:{half:94}
+  }
+});
+motif("Krankenhaus mit Landeplatz",{
+  things:{
+    krankenhaus:"<path d=\"M-84 1V-42H84V1Z\" fill=\"#dfe2ea\"/><rect x=\"-70\" y=\"-32\" width=\"14\" height=\"10\" fill=\"white\"/><rect x=\"-46\" y=\"-32\" width=\"14\" height=\"10\" fill=\"white\"/><rect x=\"32\" y=\"-32\" width=\"14\" height=\"10\" fill=\"white\"/><rect x=\"56\" y=\"-32\" width=\"14\" height=\"10\" fill=\"white\"/><path d=\"M-4-34H4V-28H10V-20H4V-14H-4V-20H-10V-28H-4Z\" fill=\"#efd2d9\"/><path d=\"M-24-44H24\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\"/><path d=\"M-4-52V-46M4-52V-46M-4-49H4\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    krankenhaus:{half:94}
+  }
+});
+motif("Kreidefelsen",{
+  things:{
+    kreidefelsen:"<path d=\"M-94 1H94V-8H-94Z\" fill=\"#cfd8f7\"/><path d=\"M-92-8-82-46H-30L-18-32L-4-50H46L62-36L78-44H90V-8Z\" fill=\"white\" stroke=\"#dfe2ea\" stroke-width=\"1.4\"/><path d=\"M-82-46H-30L-18-32-4-50H46L62-36 78-44H90\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M-62-44V-12M-44-44V-10M12-48V-10M32-48V-12M72-40V-10\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    kreidefelsen:{half:96}
+  }
+});
+motif("Kürbisfeld",{
+  things:{
+    kuerbisfeld:"<path d=\"M-86 1Q-40-10 0-8Q40-6 86 1Z\" fill=\"#e3eee9\"/><path d=\"M-80-8H80M-76-14V-2M-44-14V-2M-12-14V-2M20-14V-2M52-14V-2M76-14V-2\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/><ellipse cx=\"-62\" cy=\"-5\" rx=\"8\" ry=\"6\" fill=\"#f5d8b8\"/><ellipse cx=\"-30\" cy=\"-6\" rx=\"9\" ry=\"6.5\" fill=\"#f5d8b8\"/><ellipse cx=\"4\" cy=\"-5\" rx=\"7.5\" ry=\"5.5\" fill=\"#f5d8b8\"/><ellipse cx=\"36\" cy=\"-6\" rx=\"9\" ry=\"6.5\" fill=\"#f5d8b8\"/><ellipse cx=\"64\" cy=\"-5\" rx=\"7.5\" ry=\"5.5\" fill=\"#f5d8b8\"/><path d=\"M-62-11V-14M-30-12.5V-15.5M4-10.5V-13.5M36-12.5V-15.5M64-10.5V-13.5\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    kuerbisfeld:{half:88}
+  }
+});
+motif("Laufschuh-Laden",{
+  things:{
+    laufschuhLaden:"<path d=\"M-74 1V-28H74V1Z\" fill=\"#dfe2ea\"/><rect x=\"-58\" y=\"-20\" width=\"116\" height=\"14\" fill=\"white\"/><path d=\"M-24-30H24Q28-30 24-36L8-39 0-48H-16L-24-36Z\" fill=\"#efd2d9\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><path d=\"M-24-30H24\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\"/>"
+  },
+  rules:{
+    laufschuhLaden:{half:82}
+  }
+});
+motif("Lavendelfeld",{
+  things:{
+    lavendelfeld:"<path d=\"M-90 1Q-45-18 0-12Q45-6 90 1Z\" fill=\"#e3eee9\"/><path d=\"M-84 1Q-42-14 0-9Q42-4 84 1M-74 1Q-36-10 0-6Q36-2 74 1M-62 1Q-30-6 0-3Q30 0 62 1\" fill=\"none\" stroke=\"#d6cfe8\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M36-9V-26H62V-9Z\" fill=\"#dfe2ea\"/><path d=\"M33-26 49-36 65-26Z\" fill=\"#c3c7d0\"/><rect x=\"44\" y=\"-20\" width=\"5\" height=\"6\" fill=\"white\"/><rect x=\"53\" y=\"-20\" width=\"5\" height=\"6\" fill=\"white\"/><path d=\"M-66-10V-32M-56-12V-30\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    lavendelfeld:{half:92}
+  }
+});
+motif("LKW-Parkplatz",{
+  things:{
+    lkwParkplatz:"<g transform=\"translate(-52 0)\"><path d=\"M-32-5V-28H12V-5ZM12-5V-22H24L28-14V-5Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><circle cx=\"-20\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/><circle cx=\"2\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/><circle cx=\"20\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/></g><g transform=\"translate(28 0)\"><path d=\"M-32-5V-28H12V-5ZM12-5V-22H24L28-14V-5Z\" fill=\"#c3c7d0\"/><circle cx=\"-20\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/><circle cx=\"2\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/><circle cx=\"20\" cy=\"-4\" r=\"4\" fill=\"#8b90a0\"/></g><path d=\"M74 1V-36\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><path d=\"M68-36H80V-24H68Z\" fill=\"#c3c7d0\"/><text x=\"74\" y=\"-27\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"800\" fill=\"white\">P</text>"
+  },
+  rules:{
+    lkwParkplatz:{half:92}
+  }
+});
+motif("Logistikhalle",{
+  things:{
+    logistikHalle:"<path d=\"M-90 1V-32H90V1Z\" fill=\"#dfe2ea\"/><path d=\"M-92-32H92V-37H-92Z\" fill=\"#cfd8f7\"/><rect x=\"-74\" y=\"-16\" width=\"22\" height=\"17\" fill=\"#c3c7d0\"/><rect x=\"-42\" y=\"-16\" width=\"22\" height=\"17\" fill=\"#c3c7d0\"/><rect x=\"-10\" y=\"-16\" width=\"22\" height=\"17\" fill=\"#c3c7d0\"/><rect x=\"22\" y=\"-16\" width=\"22\" height=\"17\" fill=\"#c3c7d0\"/><rect x=\"54\" y=\"-16\" width=\"22\" height=\"17\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    logistikHalle:{half:96}
   }
 });
 motif('Hügelland',{
@@ -2255,6 +2983,22 @@ motif('Holzfäller',{
     lumberjack:{half:66}
   }
 });
+motif("Märchenschloss",{
+  things:{
+    maerchenschloss:"<path d=\"M-92 1Q-44-18 0-16Q44-18 92 1Z\" fill=\"#e3eee9\"/><path d=\"M-50-14V-36H48V-14Z\" fill=\"#dfe2ea\"/><path d=\"M-56-14V-44H-42V-14ZM-20-14V-48H-6V-14ZM18-14V-50H32V-14ZM44-14V-42H56V-14Z\" fill=\"#c3c7d0\"/><path d=\"M-58-44-49-56-40-44ZM-22-48-13-59-4-48ZM16-50 25-60 34-50ZM42-42 50-53 58-42Z\" fill=\"#cfd8f7\"/><rect x=\"-34\" y=\"-30\" width=\"5\" height=\"8\" fill=\"white\"/><rect x=\"0\" y=\"-30\" width=\"5\" height=\"8\" fill=\"white\"/>"
+  },
+  rules:{
+    maerchenschloss:{half:94}
+  }
+});
+motif("Maisfeld",{
+  things:{
+    maisfeld:"<path d=\"M-84 1V-30M-70 1V-34M-56 1V-28M-42 1V-34M-28 1V-30M-14 1V-34M0 1V-30M14 1V-34M28 1V-28M42 1V-34M56 1V-30M70 1V-34M84 1V-28\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.6\"/><path d=\"M-70-20-62-24M-42-22-34-26M-14-18-6-22M14-22 22-26M42-20 50-24M70-22 78-26\" fill=\"none\" stroke=\"#fbe6b8\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    maisfeld:{half:90}
+  }
+});
 motif('Mobilfunkmast',{
   things:{
     mobile:'<path d="M-7 1-2.5-46H2.5L7 1M-6-8 4.5-20M6-8-4.5-20M-4.5-22 3.5-33M4.5-22-3.5-33M-6-44H6" fill="none" stroke="#dfe2ea" stroke-width="1.8" stroke-linejoin="round"/><path d="M-8.5-54h4v13h-4ZM4.5-54h4v13h-4ZM-2-56h4v13h-4Z" fill="#dfe2ea"/><circle cx="4.5" cy="-35" r="3.2" fill="#dfe2ea"/>'
@@ -2263,12 +3007,44 @@ motif('Mobilfunkmast',{
     mobile:{half:26}
   }
 });
+motif("Mohnblumenfeld",{
+  things:{
+    mohnfeld:"<path d=\"M-90 1Q-40-16 0-12Q44-18 90 1Z\" fill=\"#e3eee9\"/><circle cx=\"-72\" cy=\"-6\" r=\"3.5\" fill=\"#efd2d9\"/><circle cx=\"-54\" cy=\"-11\" r=\"4\" fill=\"#efd2d9\"/><circle cx=\"-34\" cy=\"-7\" r=\"3.5\" fill=\"#efd2d9\"/><circle cx=\"-14\" cy=\"-10\" r=\"4\" fill=\"#efd2d9\"/><circle cx=\"8\" cy=\"-6\" r=\"3.5\" fill=\"#efd2d9\"/><circle cx=\"28\" cy=\"-11\" r=\"4\" fill=\"#efd2d9\"/><circle cx=\"48\" cy=\"-8\" r=\"3.5\" fill=\"#efd2d9\"/><circle cx=\"68\" cy=\"-10\" r=\"4\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    mohnfeld:{half:92}
+  }
+});
+motif("Moorlandschaft mit Steg",{
+  things:{
+    moorsteg:"<path d=\"M-92 1H92V-6H-92Z\" fill=\"#e3eee9\"/><path d=\"M-76-4 76-4M-66-4V1M-34-4V1M0-4V1M34-4V1M66-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><path d=\"M-80-6V-26M-72-6V-22M64-6V-28M72-6V-24M80-6V-20\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2\"/><ellipse cx=\"-80\" cy=\"-22\" rx=\"2\" ry=\"5\" fill=\"#8b90a0\"/><ellipse cx=\"64\" cy=\"-24\" rx=\"2\" ry=\"5\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    moorsteg:{half:94}
+  }
+});
 motif('Mittelgebirge',{
   things:{
     mountains:'<path d="M-92 1-52-40-34-22-4-56 26-20 44-36 86 1Z" fill="#dfe2ea" fill-opacity=".6"/><path d="M-4-56 8-41 1-43-5-37-10-43-15-44Z" fill="white"/>'
   },
   rules:{
     mountains:{half:92}
+  }
+});
+motif("Museum mit Säulenportal",{
+  things:{
+    museumSaeulen:"<path d=\"M-84 1H84V-6H-84Z\" fill=\"#c3c7d0\"/><path d=\"M-72-36 0-54 72-36Z\" fill=\"#c3c7d0\"/><path d=\"M-64-6V-36M-40-6V-36M-16-6V-36M16-6V-36M40-6V-36M64-6V-36\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"6\"/>"
+  },
+  rules:{
+    museumSaeulen:{half:92}
+  }
+});
+motif("Natursteinbogen",{
+  things:{
+    naturbogen:"<path d=\"M-86 1-72-36Q-36-58 0-56Q36-58 72-36L86 1H48L42-22Q24-42 0-42Q-24-42-42-22L-48 1Z\" fill=\"#f0dcc8\"/><path d=\"M-72-36-58-22-48 1M72-36 58-22 48 1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    naturbogen:{half:88}
   }
 });
 motif('Eiche',{
@@ -2284,12 +3060,36 @@ motif('Ölplattform',{
     oilrig:{half:62}
   }
 });
+motif("Opernhaus",{
+  things:{
+    opernhaus:"<path d=\"M-88 1H88V-10H-88Z\" fill=\"#c3c7d0\"/><path d=\"M-74-10Q-50-48-20-10ZM-36-10Q0-56 36-10ZM20-10Q50-44 74-10Z\" fill=\"#dfe2ea\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    opernhaus:{half:94}
+  }
+});
+motif("Paketstation",{
+  things:{
+    packstation:"<rect x=\"-74\" y=\"-30\" width=\"148\" height=\"31\" rx=\"2\" fill=\"#fbe6b8\" stroke=\"#c3c7d0\" stroke-width=\"1.4\"/><path d=\"M-50-30V1M-26-30V1M-2-30V1M22-30V1M46-30V1M-74-20H74M-74-10H74\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><rect x=\"-18\" y=\"-26\" width=\"12\" height=\"10\" fill=\"#cfd8f7\"/>"
+  },
+  rules:{
+    packstation:{half:84}
+  }
+});
 motif('Padelplatz',{
   things:{
     padel:'<path d="M-74-40H-30V1H-74ZM30-40H74V1H30Z" fill="#eef1fb" stroke="#dfe2ea" stroke-width="2.2"/><path d="M-52-40V1M52-40V1M-30-28H30M-30-21H30M-30-14H30M-30-7H30M-20-28V1M-10-28V1M10-28V1M20-28V1" stroke="#dfe2ea" stroke-width="1"/><path d="M-68-34-58-22M-64-35-57-27M36-34 46-22M40-35 47-27" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M-80 1V-50H-72M80 1V-50H72" fill="none" stroke="#dfe2ea" stroke-width="2.4"/><path d="M-1.5 1V-12H1.5V1Z" fill="#c3c7d0"/><path d="M-84 1-76-4H76L84 1Z" fill="#dfe2ea" fill-opacity=".7"/><g transform="translate(-60 0)"><path d="M0-20V-11M0-20 6-20 10-22M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="13.5" cy="-24.5" rx="3.2" ry="4" transform="rotate(40 13.5 -24.5)" fill="#c3c7d0"/></g><g transform="translate(-28 0)"><path d="M0-20V-11M0-20 6-20 10-22M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="13.5" cy="-24.5" rx="3.2" ry="4" transform="rotate(40 13.5 -24.5)" fill="#c3c7d0"/></g><g transform="translate(28 0) scale(-1 1)"><path d="M0-20V-11M0-20 6-20 10-22M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="13.5" cy="-24.5" rx="3.2" ry="4" transform="rotate(40 13.5 -24.5)" fill="#c3c7d0"/></g><g transform="translate(60 0) scale(-1 1)"><path d="M0-20V-11M0-20 6-20 10-22M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="13.5" cy="-24.5" rx="3.2" ry="4" transform="rotate(40 13.5 -24.5)" fill="#c3c7d0"/></g><g data-do="toss" data-w="34" data-h="14"><circle cx="-17" cy="-24" r="2" fill="#c3c7d0"/></g>'
   },
   rules:{
     padel:{half:84}
+  }
+});
+motif("Japanische Pagode",{
+  things:{
+    pagode:"<path d=\"M-68 1V-28M-42 1V-28M-74-28Q-55-32-36-28M-70-22H-40\" fill=\"none\" stroke=\"#efd2d9\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M10 1V-50H34V1Z\" fill=\"#dfe2ea\"/><path d=\"M-2-10H46L38-16H6ZM2-22H42L36-28H8ZM6-34H38L33-40H11ZM10-46H34L22-56Z\" fill=\"#c3c7d0\"/><path d=\"M22-56V-60\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/>"
+  },
+  rules:{
+    pagode:{half:88}
   }
 });
 motif('Palme',{
@@ -2313,6 +3113,22 @@ motif('Kuhweide',{
     pasture:{half:98}
   }
 });
+motif("Pferderennbahn",{
+  things:{
+    pferderennbahn:"<path d=\"M-94-8H94M-84 1V-12M-42 1V-12M0 1V-12M42 1V-12M84 1V-12\" fill=\"none\" stroke=\"white\" stroke-width=\"2\"/><path d=\"M-74-12V-34H74V-12Z\" fill=\"#dfe2ea\"/><path d=\"M-82-34 0-46 82-34Z\" fill=\"#c3c7d0\"/><path d=\"M-74-12H74\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    pferderennbahn:{half:96}
+  }
+});
+motif("Pferdeweide",{
+  things:{
+    pferdeweide:"<path d=\"M-92 1Q-44-6 4-4T92 1Z\" fill=\"#dfe2ea\" fill-opacity=\".6\"/><g transform=\"translate(-52 0)\"><path d=\"M-10-10V1M-6-10V1M6-10V1M10-10V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-12-18H10V-10H-12Z\" fill=\"#c3c7d0\"/><path d=\"M8-17 15-28 21-25 18-22 14-24 11-14Z\" fill=\"#c3c7d0\"/><path d=\"M-12-17Q-18-12-16-4\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/></g><g transform=\"translate(4 0) scale(-0.9 0.9)\"><path d=\"M-10-10V1M-6-10V1M6-10V1M10-10V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-12-18H10V-10H-12Z\" fill=\"#8b90a0\"/><path d=\"M8-17 16-10 21-8 18-6 12-12Z\" fill=\"#8b90a0\"/><path d=\"M-12-17Q-18-12-16-4\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/></g><g transform=\"translate(54 0)\"><path d=\"M-10-10V1M-6-10V1M6-10V1M10-10V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-12-18H10V-10H-12Z\" fill=\"#c3c7d0\"/><path d=\"M8-17 15-28 21-25 18-22 14-24 11-14Z\" fill=\"#c3c7d0\"/></g><path d=\"M-88 1V-13M-44 1V-13M0 1V-13M44 1V-13M88 1V-13M-90-10H90M-90-5H90\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.8\"/>"
+  },
+  rules:{
+    pferdeweide:{half:94}
+  }
+});
 motif('Tanne',{
   things:{
     pine:'<path d="M0 1V-10" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M0-56 9-38H5L13-22H7L16-8H-16L-7-22H-13L-5-38H-9Z" fill="#dfe2ea"/>'
@@ -2324,6 +3140,14 @@ motif('Tischtennis',{
   },
   rules:{
     pingpong:{half:62}
+  }
+});
+motif("Planetarium",{
+  things:{
+    planetarium:"<path d=\"M-78 1V-12H78V1Z\" fill=\"#dfe2ea\"/><path d=\"M-56-12Q-56-52 0-52Q56-52 56-12Z\" fill=\"#cfd8f7\"/><ellipse cx=\"0\" cy=\"-32\" rx=\"68\" ry=\"8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\" transform=\"rotate(-12 0 -32)\"/>"
+  },
+  rules:{
+    planetarium:{half:88}
   }
 });
 motif('Teich',{
@@ -2357,12 +3181,60 @@ motif('Strommast',{
     pylon:'<path d="M-8 1 0-54 8 1M-6-14H6M-4-28H4M-14-40H14M-10-48H10M-6-14 4-28M6-14-4-28" fill="none" stroke="#dfe2ea" stroke-width="2.2" stroke-linejoin="round"/>'
   }
 });
+motif("Pyramiden & Sphinx",{
+  things:{
+    pyramiden:"<path d=\"M-96 1-58-48-20 1Z\" fill=\"#f0dcc8\"/><path d=\"M-58-48-44 1-20 1Z\" fill=\"#dfe2ea\"/><path d=\"M-40 1 6-58 52 1Z\" fill=\"#f0dcc8\"/><path d=\"M6-58 24 1 52 1Z\" fill=\"#dfe2ea\"/><path d=\"M32 1 62-36 92 1Z\" fill=\"#f0dcc8\"/><path d=\"M56 1V-14H86V-6H94V1Z\" fill=\"#c3c7d0\"/><circle cx=\"84\" cy=\"-18\" r=\"5\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    pyramiden:{half:98}
+  }
+});
+motif("Radioteleskop",{
+  things:{
+    radioteleskop:"<path d=\"M-28 1-14-24H14L28 1ZM-14-24 14-6M14-24-14-6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-46-38Q0-16 46-52\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M-42-38 2-56 42-52M0-28 2-56\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><circle cx=\"2\" cy=\"-56\" r=\"2.5\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    radioteleskop:{half:82}
+  }
+});
 motif('Bahnstrecke',{
   things:{
     railway:'<linearGradient id="far-off"><stop offset="0" stop-color="black"/><stop offset=".2" stop-color="white"/><stop offset=".8" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="railway" maskUnits="userSpaceOnUse" x="-345" y="-70" width="690" height="80"><path d="M-345-70H345V10H-345Z" fill="url(#far-off)"/></mask><g mask="url(#railway)"><path d="M-290-2V-38M-290-35H-281M10-2V-38M10-35H19M310-2V-38M310-35H319M-581-33Q-431-27-281-33Q-131-27 19-33Q169-27 319-33Q469-27 619-33" fill="none" stroke="#dfe2ea" stroke-width="1.6"/><g data-do="ride" data-w="860"><g transform="translate(-500 0)"><path d="M0-7V-22Q0-24 2-24H44Q46-24 46-22V-7Z" fill="#c3c7d0"/><path d="M5-20h7v6h-7ZM15-20h7v6h-7ZM25-20h7v6h-7ZM35-20h7v6h-7Z" fill="white"/><circle cx="9" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="15" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="31" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="37" cy="-5" r="2.6" fill="#c3c7d0"/><path d="M48-7V-22Q48-24 50-24H92Q94-24 94-22V-7Z" fill="#c3c7d0"/><path d="M53-20h7v6h-7ZM63-20h7v6h-7ZM73-20h7v6h-7ZM83-20h7v6h-7Z" fill="white"/><circle cx="57" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="63" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="79" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="85" cy="-5" r="2.6" fill="#c3c7d0"/><path d="M96-7V-24H126Q138-22 143-10L142-7Z" fill="#c3c7d0"/><path d="M122-21H129Q134-19 137-14H122ZM100-20h7v6h-7ZM110-20h7v6h-7Z" fill="white"/><circle cx="105" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="111" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="128" cy="-5" r="2.6" fill="#c3c7d0"/><circle cx="134" cy="-5" r="2.6" fill="#c3c7d0"/></g></g><path d="M-345 1V-2.5H345V1Z" fill="#dfe2ea"/></g>'
   },
   rules:{
     railway:{half:345}
+  }
+});
+motif("Rapsfeld",{
+  things:{
+    rapsfeld:"<path d=\"M-94 1Q-44-22 0-16Q48-24 94 1Z\" fill=\"#fbe6b8\"/><path d=\"M-84 1Q-36-10 10-8Q54-12 88 1Z\" fill=\"#e3eee9\"/><circle cx=\"-64\" cy=\"-18\" r=\"7\" fill=\"#a9cdb8\"/><circle cx=\"-54\" cy=\"-16\" r=\"6\" fill=\"#a9cdb8\"/><circle cx=\"62\" cy=\"-16\" r=\"8\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    rapsfeld:{half:96}
+  }
+});
+motif("Reihenhaussiedlung",{
+  things:{
+    reihenhaus:"<path d=\"M-84 1V-24L-70-36-56-24V1ZM-56 1V-24L-42-36-28-24V1ZM-28 1V-24L-14-36 0-24V1ZM0 1V-24L14-36 28-24V1ZM28 1V-24L42-36 56-24V1ZM56 1V-24L70-36 84-24V1Z\" fill=\"#dfe2ea\"/><path d=\"M-84-24-70-36-56-24-42-36-28-24-14-36 0-24 14-36 28-24 42-36 56-24 70-36 84-24\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-76-18h8v6h-8ZM-48-18h8v6h-8ZM-20-18h8v6h-8ZM8-18h8v6H8ZM36-18h8v6H36ZM64-18h8v6H64Z\" fill=\"white\"/>"
+  },
+  rules:{
+    reihenhaus:{half:92}
+  }
+});
+motif("Reisterrassen",{
+  things:{
+    reisterrassen:"<path d=\"M-94 1Q-48-44 0-48Q48-44 94 1Z\" fill=\"#e3eee9\"/><path d=\"M-84-8Q-40-20 0-22Q40-20 84-8\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.6\"/><path d=\"M-72-18Q-34-30 0-31Q34-30 72-18\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.4\"/><path d=\"M-56-28Q-26-39 0-40Q26-39 56-28\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.2\"/><path d=\"M-36-38Q-16-46 0-47Q16-46 36-38\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"2\"/><path d=\"M-12-48V-55H12V-48Z\" fill=\"#c3c7d0\"/><path d=\"M-16-55 0-60 16-55Z\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    reisterrassen:{half:96}
+  }
+});
+motif("Mittelalterliche Burg",{
+  things:{
+    ritterburg:"<path d=\"M-82 1V-28H-68V-22H-54V-28H-40V-22H40V-28H54V-22H68V-28H82V1Z\" fill=\"#dfe2ea\"/><path d=\"M-24 1V-52H-14V-46H-4V-52H6V-46H16V-52H24V1Z\" fill=\"#c3c7d0\"/><path d=\"M-12 1V-16Q0-24 12-16V1Z\" fill=\"#8b90a0\"/><path d=\"M-10-12 10-2M-10-2 10-12\" fill=\"none\" stroke=\"white\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    ritterburg:{half:92}
   }
 });
 motif('Burgruine',{
@@ -2373,12 +3245,108 @@ motif('Burgruine',{
     ruin:{half:62}
   }
 });
+motif("Sanddünen mit Strandkörben",{
+  things:{
+    sandduenen:"<path d=\"M-94 1Q-44-24 0-12Q46-26 94 1Z\" fill=\"#f0dcc8\"/><path d=\"M-54-12V-24Q-46-28-38-24V-12Z\" fill=\"#cfd8f7\"/><path d=\"M22-14V-26Q30-30 38-26V-14Z\" fill=\"#efd2d9\"/><path d=\"M-76-14-72-24M-70-14-68-22M64-12 68-22M70-12 72-20\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    sandduenen:{half:96}
+  }
+});
+motif("Griechisches Küstendorf",{
+  things:{
+    santorin:"<path d=\"M-92 1-54-28 18-40 92 1Z\" fill=\"#dfe2ea\"/><rect x=\"-74\" y=\"-24\" width=\"24\" height=\"25\" fill=\"white\" stroke=\"#dfe2ea\"/><rect x=\"-46\" y=\"-34\" width=\"28\" height=\"35\" fill=\"white\" stroke=\"#dfe2ea\"/><path d=\"M-44-34Q-32-48-20-34Z\" fill=\"#cfd8f7\"/><rect x=\"-12\" y=\"-38\" width=\"32\" height=\"39\" fill=\"white\" stroke=\"#dfe2ea\"/><path d=\"M-10-38Q4-54 18-38Z\" fill=\"#cfd8f7\"/><rect x=\"26\" y=\"-30\" width=\"26\" height=\"31\" fill=\"white\" stroke=\"#dfe2ea\"/><path d=\"M28-30Q39-42 50-30Z\" fill=\"#cfd8f7\"/><rect x=\"56\" y=\"-20\" width=\"22\" height=\"21\" fill=\"white\" stroke=\"#dfe2ea\"/>"
+  },
+  rules:{
+    santorin:{half:94}
+  }
+});
+motif("Savanne mit Giraffen",{
+  things:{
+    savanne:"<path d=\"M-74 1V-34M-74-24-86-32M-74-24-62-32\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><path d=\"M-92-34Q-74-42-56-34Z\" fill=\"#a9cdb8\"/><path d=\"M62 1V-30M62-22 52-28M62-22 72-28\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.2\"/><path d=\"M46-30Q62-38 78-30Z\" fill=\"#a9cdb8\"/><g transform=\"translate(-14 0)\"><path d=\"M-6-14V1M6-14V1\" fill=\"none\" stroke=\"#f0dcc8\" stroke-width=\"2\"/><path d=\"M-8-22H8V-14H-8Z\" fill=\"#f0dcc8\"/><path d=\"M5-20 12-46 18-45 16-41 12-41 7-16Z\" fill=\"#f0dcc8\"/></g><g transform=\"translate(22 0)\"><path d=\"M-5-11V1M5-11V1\" fill=\"none\" stroke=\"#f0dcc8\" stroke-width=\"1.8\"/><path d=\"M-6-17H6V-11H-6Z\" fill=\"#f0dcc8\"/><path d=\"M4-16 9-36 14-35 12-32 9-32 5-13Z\" fill=\"#f0dcc8\"/></g>"
+  },
+  rules:{
+    savanne:{half:94}
+  }
+});
 motif('Sägewerk',{
   things:{
     sawmill:'<path d="M-66 1V-24H-4V1Z" fill="#dfe2ea"/><path d="M-70-24-35-40 0-24Z" fill="#c3c7d0"/><path d="M-56-16H-14V1H-56Z" fill="white"/><g data-do="spin" data-x="-32" data-y="-9" data-r="9"><path d="M9.0 0.0L6.6 1.8L7.8 4.5L4.8 4.8L4.5 7.8L1.8 6.6L0.0 9.0L-1.8 6.6L-4.5 7.8L-4.8 4.8L-7.8 4.5L-6.6 1.8L-9.0 0.0L-6.6 -1.8L-7.8 -4.5L-4.8 -4.8L-4.5 -7.8L-1.8 -6.6L-0.0 -9.0L1.8 -6.6L4.5 -7.8L4.8 -4.8L7.8 -4.5L6.6 -1.8Z" fill="#8b90a0"/><circle cx="0" cy="0" r="1.8" fill="white"/></g><path d="M-62-6H12V1H-62Z" fill="#c3c7d0"/><circle cx="24" cy="-4" r="4.6" fill="#c3c7d0"/><circle cx="24" cy="-4" r="2.2" fill="#dfe2ea"/><circle cx="34" cy="-4" r="4.6" fill="#c3c7d0"/><circle cx="34" cy="-4" r="2.2" fill="#dfe2ea"/><circle cx="44" cy="-4" r="4.6" fill="#c3c7d0"/><circle cx="44" cy="-4" r="2.2" fill="#dfe2ea"/><circle cx="54" cy="-4" r="4.6" fill="#c3c7d0"/><circle cx="54" cy="-4" r="2.2" fill="#dfe2ea"/><circle cx="29" cy="-12" r="4.6" fill="#c3c7d0"/><circle cx="29" cy="-12" r="2.2" fill="#dfe2ea"/><circle cx="39" cy="-12" r="4.6" fill="#c3c7d0"/><circle cx="39" cy="-12" r="2.2" fill="#dfe2ea"/><circle cx="49" cy="-12" r="4.6" fill="#c3c7d0"/><circle cx="49" cy="-12" r="2.2" fill="#dfe2ea"/><circle cx="34" cy="-20" r="4.6" fill="#c3c7d0"/><circle cx="34" cy="-20" r="2.2" fill="#dfe2ea"/><circle cx="44" cy="-20" r="4.6" fill="#c3c7d0"/><circle cx="44" cy="-20" r="2.2" fill="#dfe2ea"/><path d="M10 1V-46M10-46 34-38M34-38V-28" fill="none" stroke="#c3c7d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   },
   rules:{
     sawmill:{half:72}
+  }
+});
+motif("Schafweide",{
+  things:{
+    schafweide:"<path d=\"M-90 1Q-44-6 0-4T90 1Z\" fill=\"#dfe2ea\" fill-opacity=\".6\"/><g transform=\"translate(-52 0)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"10\" ry=\"6.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"11\" cy=\"-10\" r=\"3.5\" fill=\"#8b90a0\"/></g><g transform=\"translate(-10 0)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"10\" ry=\"6.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"-11\" cy=\"-10\" r=\"3.5\" fill=\"#8b90a0\"/></g><g transform=\"translate(34 0)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"10\" ry=\"6.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"11\" cy=\"-8\" r=\"3.5\" fill=\"#8b90a0\"/></g><g transform=\"translate(68 0) scale(0.8)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"10\" ry=\"6.5\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"-11\" cy=\"-10\" r=\"3.5\" fill=\"#8b90a0\"/></g><path d=\"M-86 1V-11M-42 1V-11M0 1V-11M42 1V-11M86 1V-11M-88-8H88\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    schafweide:{half:92}
+  }
+});
+motif("Dorfschmiede",{
+  things:{
+    schmiede:"<path d=\"M-72 1V-28H72V1Z\" fill=\"#c3c7d0\"/><path d=\"M-76-28 0-44 76-28Z\" fill=\"#8b90a0\"/><path d=\"M40-36V-52H50V-36Z\" fill=\"#8b90a0\"/><circle cx=\"48\" cy=\"-56\" r=\"3.5\" fill=\"#dfe2ea\"/><path d=\"M-24 1V-18Q0-26 24-18V1Z\" fill=\"#dfe2ea\"/><path d=\"M-12-8H12L8-2H-8Z\" fill=\"#8b90a0\"/>"
+  },
+  rules:{
+    schmiede:{half:82}
+  }
+});
+motif("Schokoladenfabrik",{
+  things:{
+    schokoladenfabrik:"<path d=\"M-84 1V-30L-58-40V-30L-32-40V-30L-6-40V1Z\" fill=\"#f0dcc8\"/><path d=\"M-6 1V-26H62V1Z\" fill=\"#dfe2ea\"/><path d=\"M40-26V-48H52V-26Z\" fill=\"#c3c7d0\"/><circle cx=\"48\" cy=\"-52\" r=\"3.5\" fill=\"#efd2d9\"/><circle cx=\"57\" cy=\"-54\" r=\"4\" fill=\"#efd2d9\"/><circle cx=\"66\" cy=\"-52\" r=\"3.5\" fill=\"#efd2d9\"/><rect x=\"-72\" y=\"-22\" width=\"12\" height=\"10\" fill=\"white\"/><rect x=\"-46\" y=\"-22\" width=\"12\" height=\"10\" fill=\"white\"/><rect x=\"8\" y=\"-18\" width=\"18\" height=\"10\" fill=\"white\"/>"
+  },
+  rules:{
+    schokoladenfabrik:{half:92}
+  }
+});
+motif("Schrebergarten-Kolonie",{
+  things:{
+    schrebergarten:"<path d=\"M-84 1V-16H-46V1ZM-88-16-65-26-42-16Z\" fill=\"#e3eee9\"/><path d=\"M-20 1V-16H18V1ZM-24-16-1-26 22-16Z\" fill=\"#f0dcc8\"/><path d=\"M44 1V-16H82V1ZM40-16 63-26 86-16Z\" fill=\"#dfe2ea\"/><path d=\"M-92-4H92\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"5\" stroke-dasharray=\"18 14\"/>"
+  },
+  rules:{
+    schrebergarten:{half:94}
+  }
+});
+motif("Schweineweide",{
+  things:{
+    schweineweide:"<path d=\"M-84 1V-18L-64-24-44-18V1Z\" fill=\"#dfe2ea\"/><path d=\"M-86-18-64-26-42-18Z\" fill=\"#c3c7d0\"/><g transform=\"translate(-14 0)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><ellipse cx=\"0\" cy=\"-8\" rx=\"11\" ry=\"6.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.3\"/><circle cx=\"11\" cy=\"-9\" r=\"3.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><path d=\"M-11-9Q-15-11-13-7\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.3\"/></g><g transform=\"translate(30 0) scale(-0.9 0.9)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><ellipse cx=\"0\" cy=\"-8\" rx=\"11\" ry=\"6.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.3\"/><circle cx=\"11\" cy=\"-9\" r=\"3.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/></g><g transform=\"translate(66 0) scale(0.75)\"><path d=\"M-6-4V1M6-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><ellipse cx=\"0\" cy=\"-8\" rx=\"11\" ry=\"6.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.3\"/><circle cx=\"11\" cy=\"-9\" r=\"3.5\" fill=\"#efd2d9\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/></g>"
+  },
+  rules:{
+    schweineweide:{half:90}
+  }
+});
+motif("Seenplatte mit Segelbooten",{
+  things:{
+    seenplatte:"<path d=\"M-94 1H94V-7H-94Z\" fill=\"#cfd8f7\"/><path d=\"M-60-7-50-32-44-7ZM-10-7 2-38 10-7ZM46-7 56-30 62-7Z\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><path d=\"M-64-7H-40M-14-7H14M42-7H66\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/>"
+  },
+  rules:{
+    seenplatte:{half:96}
+  }
+});
+motif("Seerosenteich",{
+  things:{
+    seerosenteich:"<ellipse cx=\"0\" cy=\"-3\" rx=\"88\" ry=\"6\" fill=\"#cfd8f7\"/><ellipse cx=\"-54\" cy=\"-4\" rx=\"8\" ry=\"2.2\" fill=\"#a9cdb8\"/><circle cx=\"-54\" cy=\"-6\" r=\"2.2\" fill=\"#efd2d9\"/><ellipse cx=\"52\" cy=\"-3\" rx=\"8\" ry=\"2.2\" fill=\"#a9cdb8\"/><circle cx=\"52\" cy=\"-5\" r=\"2.2\" fill=\"#efd2d9\"/><path d=\"M-34-4Q0-26 34-4\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><path d=\"M-28-8Q0-28 28-8\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    seerosenteich:{half:92}
+  }
+});
+motif("Segel-Marina",{
+  things:{
+    segelMarina:"<path d=\"M-94 1H94V-6H-94Z\" fill=\"#cfd8f7\"/><path d=\"M-74-6V-44M-52-6V-50M-30-6V-40M-8-6V-52M14-6V-44M36-6V-48M58-6V-42M78-6V-46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-80-6H-66M-58-6H-44M-36-6H-22M-14-6H0M8-6H22M30-6H44M52-6H66M72-6H86\" fill=\"none\" stroke=\"white\" stroke-width=\"3.4\"/>"
+  },
+  rules:{
+    segelMarina:{half:96}
+  }
+});
+motif("Seilbahn am Berg",{
+  things:{
+    seilbahnBerg:"<path d=\"M-94 1 30-54 94 1Z\" fill=\"#dfe2ea\"/><path d=\"M18-50H42V-38H18Z\" fill=\"#c3c7d0\"/><path d=\"M-86-14 30-48\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-54-23V-15M-60-15H-48V-7H-60Z\" fill=\"#cfd8f7\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-8-37V-29M-14-29H-2V-21H-14Z\" fill=\"#efd2d9\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-86 1V-14\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\"/>"
+  },
+  rules:{
+    seilbahnBerg:{half:96}
   }
 });
 motif('Läden',{
@@ -2426,12 +3394,36 @@ motif('Fußballplatz',{
     soccer:{half:84}
   }
 });
+motif("E-Ladepark mit Solar",{
+  things:{
+    solarCarport:"<path d=\"M-76 1V-22M-36 1V-26M4 1V-22M44 1V-26M78 1V-22\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.2\"/><path d=\"M-84-20-28-32M-4-20 52-32M40-20 88-30\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"-60\" y=\"-12\" width=\"10\" height=\"13\" rx=\"1.5\" fill=\"#a9cdb8\"/><rect x=\"20\" y=\"-12\" width=\"10\" height=\"13\" rx=\"1.5\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    solarCarport:{half:92}
+  }
+});
 motif('Solarpark',{
   things:{
     solarfarm:'<path d="M-84 1H84V-1H-84Z" fill="#dfe2ea"/><circle cx="60" cy="-43" r="6" fill="#dfe2ea"/><path d="M60-53v-3M60-33v3M50-43h-3M70-43h3M53-50l-2-2M67-50l2-2M53-36l-2 2M67-36l2 2" stroke="#dfe2ea" stroke-width="2" stroke-linecap="round"/><path d="M-76 -17H-46L-52 -4H-82Z" fill="#c3c7d0"/><path d="M-68.5 -17L-74.5 -4M-61 -17L-67 -4M-53.5 -17L-59.5 -4M-79 -10.5H-49" stroke="white" stroke-width="1.1" fill="none"/><path d="M-76 -4V1M-58 -4V1" stroke="#c3c7d0" stroke-width="1.8"/><path d="M-36 -17H-6L-12 -4H-42Z" fill="#c3c7d0"/><path d="M-28.5 -17L-34.5 -4M-21 -17L-27 -4M-13.5 -17L-19.5 -4M-39 -10.5H-9" stroke="white" stroke-width="1.1" fill="none"/><path d="M-36 -4V1M-18 -4V1" stroke="#c3c7d0" stroke-width="1.8"/><path d="M4 -17H34L28 -4H-2Z" fill="#c3c7d0"/><path d="M11.5 -17L5.5 -4M19 -17L13 -4M26.5 -17L20.5 -4M1 -10.5H31" stroke="white" stroke-width="1.1" fill="none"/><path d="M4 -4V1M22 -4V1" stroke="#c3c7d0" stroke-width="1.8"/><path d="M44 -17H74L68 -4H38Z" fill="#c3c7d0"/><path d="M51.5 -17L45.5 -4M59 -17L53 -4M66.5 -17L60.5 -4M41 -10.5H71" stroke="white" stroke-width="1.1" fill="none"/><path d="M44 -4V1M62 -4V1" stroke="#c3c7d0" stroke-width="1.8"/>'
   },
   rules:{
     solarfarm:{half:86}
+  }
+});
+motif("Sonnenblumenfeld",{
+  things:{
+    sonnenblumenfeld:"<path d=\"M-76 1V-26M-56 1V-32M-36 1V-28M-16 1V-34M4 1V-28M24 1V-32M44 1V-26M64 1V-32M80 1V-26\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2.2\"/><circle cx=\"-76\" cy=\"-28\" r=\"6\" fill=\"#fbe6b8\"/><circle cx=\"-76\" cy=\"-28\" r=\"2.6\" fill=\"#c3c7d0\"/><circle cx=\"-56\" cy=\"-34\" r=\"6.5\" fill=\"#fbe6b8\"/><circle cx=\"-56\" cy=\"-34\" r=\"2.8\" fill=\"#c3c7d0\"/><circle cx=\"-36\" cy=\"-30\" r=\"6\" fill=\"#fbe6b8\"/><circle cx=\"-36\" cy=\"-30\" r=\"2.6\" fill=\"#c3c7d0\"/><circle cx=\"-16\" cy=\"-36\" r=\"6.5\" fill=\"#fbe6b8\"/><circle cx=\"-16\" cy=\"-36\" r=\"2.8\" fill=\"#c3c7d0\"/><circle cx=\"4\" cy=\"-30\" r=\"6\" fill=\"#fbe6b8\"/><circle cx=\"4\" cy=\"-30\" r=\"2.6\" fill=\"#c3c7d0\"/><circle cx=\"24\" cy=\"-34\" r=\"6.5\" fill=\"#fbe6b8\"/><circle cx=\"24\" cy=\"-34\" r=\"2.8\" fill=\"#c3c7d0\"/><circle cx=\"44\" cy=\"-28\" r=\"6\" fill=\"#fbe6b8\"/><circle cx=\"44\" cy=\"-28\" r=\"2.6\" fill=\"#c3c7d0\"/><circle cx=\"64\" cy=\"-34\" r=\"6.5\" fill=\"#fbe6b8\"/><circle cx=\"64\" cy=\"-34\" r=\"2.8\" fill=\"#c3c7d0\"/><circle cx=\"80\" cy=\"-28\" r=\"6\" fill=\"#fbe6b8\"/><circle cx=\"80\" cy=\"-28\" r=\"2.6\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    sonnenblumenfeld:{half:90}
+  }
+});
+motif("Springreitturnier",{
+  things:{
+    springreiten:"<path d=\"M-86 1V-24H-24V1ZM-86-16H-24M-86-8H-24\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.2\"/><path d=\"M22 1V-16M42 1V-16M20-12H44M20-6H44\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><g transform=\"translate(30 -24) rotate(-14)\"><path d=\"M-12-4H10V4H-12ZM10-4 18-12 22-8 14 0Z\" fill=\"#c3c7d0\"/><path d=\"M-10 4-16 12M8 4 16 10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.2\"/><path d=\"M0-4 4-14M4-12 10-8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.2\"/><circle cx=\"5\" cy=\"-18\" r=\"2.8\" fill=\"#8b90a0\"/></g>"
+  },
+  rules:{
+    springreiten:{half:92}
   }
 });
 motif('Stadion',{
@@ -2442,12 +3434,92 @@ motif('Stadion',{
     stadium:{half:70}
   }
 });
+motif("Stadtmauer mit Turm",{
+  things:{
+    stadtmauer:"<path d=\"M-88 1V-22H-78V-18H-68V-22H-58V-18H-48V-22H-38V-18H-28V-22H-18V1ZM18 1V-22H28V-18H38V-22H48V-18H58V-22H68V-18H78V-22H88V1Z\" fill=\"#dfe2ea\"/><path d=\"M-18 1V-42H18V1ZM-22-42 0-56 22-42Z\" fill=\"#c3c7d0\"/><path d=\"M-8 1V-16Q0-24 8-16V1Z\" fill=\"white\"/><path d=\"M-4-34h8v7h-8Z\" fill=\"white\"/>"
+  },
+  rules:{
+    stadtmauer:{half:92}
+  }
+});
+motif("Staudamm",{
+  things:{
+    staudamm:"<path d=\"M-94 1V-46L-44-34-34 1Z\" fill=\"#c3c7d0\"/><path d=\"M94 1V-46L44-34 34 1Z\" fill=\"#c3c7d0\"/><path d=\"M-46-34H46L36 1H-36Z\" fill=\"#dfe2ea\"/><path d=\"M-46-34H46\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.4\"/><path d=\"M-14-34H14L18 1H-18Z\" fill=\"#cfd8f7\"/><path d=\"M-24 1Q0-8 24 1\" fill=\"white\"/>"
+  },
+  rules:{
+    staudamm:{half:96}
+  }
+});
+motif("Sternwarte",{
+  things:{
+    sternwarte:"<path d=\"M-86 1Q-40-18 0-16Q40-18 86 1Z\" fill=\"#e3eee9\"/><path d=\"M-36-14V-32H36V-14Z\" fill=\"#dfe2ea\"/><path d=\"M-30-32Q-30-56 0-56Q30-56 30-32Z\" fill=\"#c3c7d0\"/><path d=\"M-6-55L4-32\" fill=\"none\" stroke=\"white\" stroke-width=\"3.2\"/><path d=\"M0-46 16-58\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    sternwarte:{half:88}
+  }
+});
+motif("Stonehenge",{
+  things:{
+    stonehenge:"<path d=\"M-86 1Q0-10 86 1Z\" fill=\"#e3eee9\"/><path d=\"M-74 1V-28H-62V1ZM-48 1V-32H-36V1ZM-76-28H-34V-36H-76Z\" fill=\"#c3c7d0\"/><path d=\"M-24 1V-42H-10V1ZM8 1V-42H22V1ZM-28-42H26V-50H-28Z\" fill=\"#8b90a0\"/><path d=\"M36 1V-32H48V1ZM62 1V-28H74V1ZM34-32H76V-40H34Z\" fill=\"#c3c7d0\"/>"
+  },
+  rules:{
+    stonehenge:{half:92}
+  }
+});
+motif("Storchenwiese",{
+  things:{
+    storchenwiese:"<path d=\"M-86 1H86V-5H-86Z\" fill=\"#e3eee9\"/><path d=\"M-54 1V-40M50 1V-36\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"3\"/><ellipse cx=\"-54\" cy=\"-42\" rx=\"12\" ry=\"4\" fill=\"#c3c7d0\"/><ellipse cx=\"50\" cy=\"-38\" rx=\"11\" ry=\"3.8\" fill=\"#c3c7d0\"/><path d=\"M-54-46V-54M-57-54H-48L-42-55\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"-55\" cy=\"-54\" r=\"3\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1\"/><path d=\"M50-42V-50M47-50H56L62-51\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"49\" cy=\"-50\" r=\"3\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1\"/><path d=\"M-8-5V-16M-4-5V-16M-10-16H2L8-18\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    storchenwiese:{half:88}
+  }
+});
+motif("Straßencafé",{
+  things:{
+    strassencafe:"<path d=\"M-78 1V-34H78V1Z\" fill=\"#dfe2ea\"/><path d=\"M-60-24H60\" fill=\"none\" stroke=\"white\" stroke-width=\"6\" stroke-dasharray=\"16 10\"/><path d=\"M-44 1V-16M0 1V-16M44 1V-16\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M-60-16Q-44-26-28-16ZM-16-16Q0-26 16-16ZM28-16Q44-26 60-16Z\" fill=\"#fbe6b8\"/>"
+  },
+  rules:{
+    strassencafe:{half:86}
+  }
+});
+motif("Streuobstwiese",{
+  things:{
+    streuobstwiese:"<path d=\"M-92 1Q0-12 92 1Z\" fill=\"#e3eee9\"/><path d=\"M-62 1V-20M-14 1V-24M38 1V-22M74 1V-18\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"3\"/><circle cx=\"-62\" cy=\"-30\" r=\"14\" fill=\"#a9cdb8\"/><circle cx=\"-14\" cy=\"-34\" r=\"16\" fill=\"#a9cdb8\"/><circle cx=\"38\" cy=\"-32\" r=\"15\" fill=\"#a9cdb8\"/><circle cx=\"74\" cy=\"-26\" r=\"12\" fill=\"#a9cdb8\"/><circle cx=\"-66\" cy=\"-32\" r=\"2.2\" fill=\"#efd2d9\"/><circle cx=\"-56\" cy=\"-28\" r=\"2.2\" fill=\"#efd2d9\"/><circle cx=\"-18\" cy=\"-36\" r=\"2.2\" fill=\"#efd2d9\"/><circle cx=\"-8\" cy=\"-32\" r=\"2.2\" fill=\"#efd2d9\"/><circle cx=\"34\" cy=\"-34\" r=\"2.2\" fill=\"#efd2d9\"/><circle cx=\"44\" cy=\"-29\" r=\"2.2\" fill=\"#efd2d9\"/>"
+  },
+  rules:{
+    streuobstwiese:{half:94}
+  }
+});
+motif("Supermarkt",{
+  things:{
+    supermarkt:"<path d=\"M-84 1V-32H44V1Z\" fill=\"#dfe2ea\"/><path d=\"M-86-32H46V-38H-86Z\" fill=\"#c3c7d0\"/><path d=\"M-66-22H-30V-4H-66ZM-18-22H28V-4H-18Z\" fill=\"white\"/><path d=\"M56 1V-14H84V1Z\" fill=\"#dfe2ea\" stroke=\"#c3c7d0\" stroke-width=\"1.4\"/><path d=\"M62-4H78L80-10H64Z\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.5\"/>"
+  },
+  rules:{
+    supermarkt:{half:90}
+  }
+});
+motif("Tafelberg",{
+  things:{
+    tafelberg:"<path d=\"M-96 1-68-42H62L96 1Z\" fill=\"#dfe2ea\"/><path d=\"M-58-42-46-12M-20-42-14-14M18-42 22-14M50-42 64-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-66-42Q-34-50 0-46Q34-52 62-42Q30-36 0-38Q-34-35-66-42Z\" fill=\"white\"/>"
+  },
+  rules:{
+    tafelberg:{half:98}
+  }
+});
 motif('Tennisplatz',{
   things:{
     tennis:'<path d="M-72 1V-34H72V1" fill="none" stroke="#dfe2ea" stroke-width="2.4"/><path d="M-72-24H72M-72-14H72M-48-34V1M-24-34V1M0-34V1M24-34V1M48-34V1" stroke="#dfe2ea" stroke-width="1"/><path d="M-1.5 1V-13H1.5V1Z" fill="#c3c7d0"/><path d="M-84 1-76-4H76L84 1Z" fill="#dfe2ea" fill-opacity=".7"/><g transform="translate(-44 0)"><path d="M0-20V-11M0-20 6-20 10-23M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="14" cy="-27" rx="3" ry="4.4" transform="rotate(35 14 -27)" fill="white" stroke="#c3c7d0" stroke-width="1.6"/></g><g transform="translate(44 0) scale(-1 1)"><path d="M0-20V-11M0-20 6-20 10-23M0-20-5-15M0-11-4-5-6 0M0-11 4-5 6 0" fill="none" stroke="#c3c7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3.4" fill="#c3c7d0"/><ellipse cx="14" cy="-27" rx="3" ry="4.4" transform="rotate(35 14 -27)" fill="white" stroke="#c3c7d0" stroke-width="1.6"/></g><g data-do="toss" data-w="58" data-h="12"><circle cx="-29" cy="-25" r="2.2" fill="#c3c7d0"/></g>'
   },
   rules:{
     tennis:{half:84}
+  }
+});
+motif("Töpferei",{
+  things:{
+    toepferei:"<path d=\"M-68 1V-30H68V1Z\" fill=\"#f0dcc8\"/><path d=\"M-72-30 0-44 72-30Z\" fill=\"#c3c7d0\"/><rect x=\"-52\" y=\"-20\" width=\"26\" height=\"12\" fill=\"white\"/><rect x=\"26\" y=\"-20\" width=\"26\" height=\"12\" fill=\"white\"/><path d=\"M-6-30Q-12-38-5-46H5Q12-38 6-30Z\" fill=\"#dfe2ea\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    toepferei:{half:78}
   }
 });
 motif('Hochhäuser',{
@@ -2471,6 +3543,22 @@ motif('Trickski',{
   },
   rules:{
     trickSki:{half:96}
+  }
+});
+motif("Tulpenfeld",{
+  things:{
+    tulpenfeld:"<path d=\"M-92 1H92V-6H-92Z\" fill=\"#efd2d9\"/><path d=\"M-86-6H86V-12H-86Z\" fill=\"#fbe6b8\"/><path d=\"M-80-12H80V-17H-80Z\" fill=\"#cfd8f7\"/><path d=\"M-74-17H74V-21H-74Z\" fill=\"#e3eee9\"/><path d=\"M46-18 52-46H62L68-18Z\" fill=\"#c3c7d0\"/><path d=\"M51-46Q57-54 63-46Z\" fill=\"#8b90a0\"/><path d=\"M57-44 39-56M57-44 75-32M57-44 45-26M57-44 69-58\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    tulpenfeld:{half:94}
+  }
+});
+motif("Uhrmacher",{
+  things:{
+    uhrmacher:"<path d=\"M-68 1V-38H68V1Z\" fill=\"#dfe2ea\"/><path d=\"M-24-38 0-54 24-38Z\" fill=\"#c3c7d0\"/><circle cx=\"0\" cy=\"-34\" r=\"10\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/><path d=\"M0-34V-40M0-34 5-32\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"-52\" y=\"-20\" width=\"28\" height=\"14\" fill=\"white\"/><rect x=\"24\" y=\"-20\" width=\"28\" height=\"14\" fill=\"white\"/>"
+  },
+  rules:{
+    uhrmacher:{half:78}
   }
 });
 motif('Dorf',{
@@ -2497,12 +3585,76 @@ motif('Beachvolleyball',{
     volleyball:{half:64}
   }
 });
+motif("Dampfender Vulkan",{
+  things:{
+    vulkan:"<path d=\"M-92 1-20-48H20L92 1Z\" fill=\"#c3c7d0\"/><path d=\"M-20-48-8-34 0-42 10-34 20-48Z\" fill=\"white\"/><circle cx=\"-4\" cy=\"-54\" r=\"6\" fill=\"#dfe2ea\"/><circle cx=\"6\" cy=\"-56\" r=\"5\" fill=\"#dfe2ea\"/><circle cx=\"16\" cy=\"-53\" r=\"4\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    vulkan:{half:94}
+  }
+});
+motif("Autowaschanlage",{
+  things:{
+    waschanlage:"<path d=\"M-78 1V-36H78V1H54V-24H-54V1Z\" fill=\"#dfe2ea\"/><path d=\"M-82-36H82V-42H-82Z\" fill=\"#cfd8f7\"/><rect x=\"-36\" y=\"-22\" width=\"12\" height=\"22\" rx=\"4\" fill=\"#cfd8f7\"/><rect x=\"24\" y=\"-22\" width=\"12\" height=\"22\" rx=\"4\" fill=\"#cfd8f7\"/><rect x=\"-18\" y=\"-20\" width=\"36\" height=\"8\" rx=\"4\" fill=\"#cfd8f7\"/><circle cx=\"-12\" cy=\"-6\" r=\"3\" fill=\"white\" stroke=\"#cfd8f7\"/><circle cx=\"4\" cy=\"-8\" r=\"4\" fill=\"white\" stroke=\"#cfd8f7\"/><circle cx=\"14\" cy=\"-4\" r=\"2.5\" fill=\"white\" stroke=\"#cfd8f7\"/>"
+  },
+  rules:{
+    waschanlage:{half:88}
+  }
+});
 motif('Wäsche auf der Leine',{
   things:{
     washday:'<path d="M-46 1V-32M46 1V-32M-51-32H-41M41-32H51" fill="none" stroke="#c3c7d0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46-31Q0-25 46-31" fill="none" stroke="#c3c7d0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34 -29Q-31 -27 -28 -29L-23 -26 -25 -22 -27 -23V-14H-35V-23L-37 -22 -39 -26Z" fill="#dfe2ea"/><path d="M-17-28H-5V-9H-17Z" fill="#c3c7d0"/><path d="M4 -27Q7 -25 10 -27L15 -24 13 -20 11 -21V-12H3V-21L1 -20 -1 -24Z" fill="#dfe2ea"/><path d="M19-28H29L30-11H25.5L24-21 22.5-11H18Z" fill="#c3c7d0"/><path d="M34-29H39V-19H34Z" fill="#dfe2ea"/>'
   },
   rules:{
     washday:{half:52}
+  }
+});
+motif("Wattenmeer",{
+  things:{
+    wattenmeer:"<path d=\"M-96 1H96V-8H-96Z\" fill=\"#dfe2ea\"/><path d=\"M-84-4Q-40-10 0-4Q40 2 84-4\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"3\"/><path d=\"M-66-8Q-30-16 10-8\" fill=\"none\" stroke=\"#cfd8f7\" stroke-width=\"2\"/><path d=\"M56-8 60-36H66L70-8Z\" fill=\"#c3c7d0\"/><path d=\"M58-24H68M59-16H67\" fill=\"none\" stroke=\"white\" stroke-width=\"3\"/>"
+  },
+  rules:{
+    wattenmeer:{half:98}
+  }
+});
+motif("Weihnachtsmarkt",{
+  things:{
+    weihnachtsmarkt:"<path d=\"M-86 1V-20H-50V1ZM-90-20-68-30-46-20Z\" fill=\"#dfe2ea\"/><path d=\"M-40 1V-20H-4V1ZM-44-20-22-30 0-20Z\" fill=\"#efd2d9\"/><path d=\"M44 1V-20H80V1ZM40-20 62-30 84-20Z\" fill=\"#dfe2ea\"/><path d=\"M20 1 6-14 14-14 8-28 16-28 12-40 20-52 28-40 24-28 32-28 26-14 34-14Z\" fill=\"#a9cdb8\"/><circle cx=\"20\" cy=\"-54\" r=\"3\" fill=\"#fbe6b8\"/><circle cx=\"16\" cy=\"-34\" r=\"2\" fill=\"#fbe6b8\"/><circle cx=\"24\" cy=\"-22\" r=\"2\" fill=\"#fbe6b8\"/><circle cx=\"16\" cy=\"-10\" r=\"2\" fill=\"#fbe6b8\"/>"
+  },
+  rules:{
+    weihnachtsmarkt:{half:94}
+  }
+});
+motif("Weingut mit Fässern",{
+  things:{
+    weingut:"<path d=\"M-78 1V-28H32V1Z\" fill=\"#dfe2ea\"/><path d=\"M-82-28-23-44 36-28Z\" fill=\"#c3c7d0\"/><path d=\"M-36 1V-16Q-23-24-10-16V1Z\" fill=\"#8b90a0\"/><ellipse cx=\"52\" cy=\"-8\" rx=\"9\" ry=\"9\" fill=\"#f0dcc8\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><ellipse cx=\"72\" cy=\"-8\" rx=\"9\" ry=\"9\" fill=\"#f0dcc8\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><ellipse cx=\"62\" cy=\"-22\" rx=\"9\" ry=\"9\" fill=\"#f0dcc8\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    weingut:{half:88}
+  }
+});
+motif("Werft mit Schiff im Dock",{
+  things:{
+    werftDock:"<path d=\"M-86 1V-24H-68V1M68 1V-24H86V1M-92-48H92M-74 1V-48M74 1V-48\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.4\"/><path d=\"M-58-4H58L66-22H-64Z\" fill=\"#c3c7d0\"/><rect x=\"-32\" y=\"-34\" width=\"44\" height=\"12\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    werftDock:{half:98}
+  }
+});
+motif("Wetterstation auf Gipfel",{
+  things:{
+    wetterstation:"<path d=\"M-88 1-18-36H18L88 1Z\" fill=\"#dfe2ea\"/><rect x=\"-18\" y=\"-44\" width=\"36\" height=\"10\" fill=\"#c3c7d0\"/><circle cx=\"0\" cy=\"-50\" r=\"8\" fill=\"white\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><path d=\"M24-36V-50M18-46H30\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    wetterstation:{half:92}
+  }
+});
+motif("Wildgehege",{
+  things:{
+    wildgehege:"<path d=\"M-84 1V-16M-42 1V-16M0 1V-16M42 1V-16M84 1V-16M-86-14H86M-86-7H86\" fill=\"none\" stroke=\"#dfe2ea\" stroke-width=\"1.6\"/><path d=\"M-72 1V-36H-56V1ZM-76-36H-52L-64-44Z\" fill=\"#c3c7d0\"/><path d=\"M-68-32h8v6h-8Z\" fill=\"white\"/><g transform=\"translate(8 0)\"><path d=\"M-8-10V1M-4-10V1M6-10V1M10-10V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-10-18H10V-10H-10Z\" fill=\"#8b90a0\"/><path d=\"M8-17 14-29 20-27 16-24 12-14Z\" fill=\"#8b90a0\"/><path d=\"M14-29 10-37M14-29 18-37M12-33 8-34M16-33 20-34\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g><path d=\"M54 1V-10H60V1ZM46-10 57-36 68-10Z\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    wildgehege:{half:90}
   }
 });
 motif('Weide',{
@@ -2518,12 +3670,96 @@ motif('Windpark',{
     windfarm:{half:94}
   }
 });
+motif("Windmühlen-Reihe",{
+  things:{
+    windmuehlenReihe:"<path d=\"M-94 1H94V-5H-94Z\" fill=\"#cfd8f7\"/><g transform=\"translate(-62 0)\"><path d=\"M-10-5-5-38H5L10-5Z\" fill=\"#dfe2ea\"/><path d=\"M0-34-16-48M0-34 16-20M0-34-14-18M0-34 14-50\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/></g><g transform=\"translate(0 0)\"><path d=\"M-11-5-6-42H6L11-5Z\" fill=\"#c3c7d0\"/><path d=\"M0-38-18-54M0-38 18-22M0-38-16-20M0-38 16-56\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\"/></g><g transform=\"translate(62 0)\"><path d=\"M-10-5-5-38H5L10-5Z\" fill=\"#dfe2ea\"/><path d=\"M0-34-16-48M0-34 16-20M0-34-14-18M0-34 14-50\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/></g>"
+  },
+  rules:{
+    windmuehlenReihe:{half:96}
+  }
+});
+motif("Wochenmarkt-Zelte",{
+  things:{
+    wochenmarkt:"<path d=\"M-86 1V-18H-34V1ZM-90-18-60-32-30-18Z\" fill=\"#efd2d9\"/><path d=\"M-26 1V-18H26V1ZM-30-18 0-32 30-18Z\" fill=\"#fbe6b8\"/><path d=\"M34 1V-18H86V1ZM30-18 60-32 90-18Z\" fill=\"#cfd8f7\"/><rect x=\"-78\" y=\"-14\" width=\"36\" height=\"14\" fill=\"white\"/><rect x=\"-18\" y=\"-14\" width=\"36\" height=\"14\" fill=\"white\"/><rect x=\"42\" y=\"-14\" width=\"36\" height=\"14\" fill=\"white\"/>"
+  },
+  rules:{
+    wochenmarkt:{half:94}
+  }
+});
+motif("Wolf vor Schafsherde",{
+  things:{
+    wolfSchafe:"<g transform=\"translate(-52 0)\"><path d=\"M-8-8V1M-4-8V1M6-8V1M10-8V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-10-15H10V-8H-10Z\" fill=\"#8b90a0\"/><path d=\"M10-15 18-17 15-11H10ZM10-15 12-20 14-15Z\" fill=\"#8b90a0\"/><path d=\"M-10-14-18-8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(10 0)\"><path d=\"M-5-4V1M5-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"9\" ry=\"6\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"-10\" cy=\"-10\" r=\"3\" fill=\"#8b90a0\"/></g><g transform=\"translate(38 0)\"><path d=\"M-5-4V1M5-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"9\" ry=\"6\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"-10\" cy=\"-10\" r=\"3\" fill=\"#8b90a0\"/></g><g transform=\"translate(66 0)\"><path d=\"M-5-4V1M5-4V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-9\" rx=\"9\" ry=\"6\" fill=\"white\" stroke=\"#c3c7d0\" stroke-width=\"1.5\"/><circle cx=\"-10\" cy=\"-10\" r=\"3\" fill=\"#8b90a0\"/></g>"
+  },
+  rules:{
+    wolfSchafe:{half:92}
+  }
+});
+motif("Wolfsrudel",{
+  things:{
+    wolfsrudel:"<path d=\"M-84 1-74-30-64 1ZM-68 1-56-38-44 1ZM56 1 68-34 80 1Z\" fill=\"#dfe2ea\"/><g transform=\"translate(-26 0)\"><path d=\"M-8-7V1M8-7V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-10-14H10V-7H-10Z\" fill=\"#8b90a0\"/><path d=\"M10-14 17-16 15-10H10Z\" fill=\"#8b90a0\"/></g><g transform=\"translate(10 0)\"><path d=\"M-6-8V1M6-8V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-8-6-2-20 8-12 6-6Z\" fill=\"#8b90a0\"/><path d=\"M2-18 6-29 10-25 5-16Z\" fill=\"#8b90a0\"/></g><g transform=\"translate(44 0) scale(-0.9 0.9)\"><path d=\"M-8-7V1M8-7V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-10-14H10V-7H-10Z\" fill=\"#c3c7d0\"/><path d=\"M10-14 17-16 15-10H10Z\" fill=\"#c3c7d0\"/></g>"
+  },
+  rules:{
+    wolfsrudel:{half:90}
+  }
+});
 motif('Wäldchen',{
   things:{
     wood:'<g transform="translate(-44 0) scale(0.7)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-24 0) scale(0.95)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(18 0) scale(1)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(40 0) scale(0.75)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g><g transform="translate(-3 0) scale(0.8)"><path d="M-2.5 1V-8H2.5V1Z" fill="#c3c7d0"/><path d="M0-58 9-42H5L13-27H8L17-8H-17L-8-27H-13L-5-42H-9Z" fill="#dfe2ea"/></g>'
   },
   rules:{
     wood:{half:56}
+  }
+});
+motif("Zimmermann am Haus",{
+  things:{
+    zimmermann:"<path d=\"M-56 1V-26H44V1Z\" fill=\"#dfe2ea\"/><path d=\"M-60-26-6-48 48-26M-6-48V-26M-33-37V-26M21-37V-26M-46-31H34\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.2\"/><path d=\"M-6-48V-57M-11-53-6-57-1-53\" fill=\"none\" stroke=\"#a9cdb8\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M-42-18h10v8h-10ZM-10-18h10v8h-10ZM20-18h10v8H20Z\" fill=\"white\"/>"
+  },
+  rules:{
+    zimmermann:{half:86}
+  }
+});
+motif("Zirkuszelt mit Tieren",{
+  things:{
+    zirkuszelt:"<path d=\"M-46 1V-26H46V1Z\" fill=\"#dfe2ea\"/><path d=\"M-52-26Q0-54 52-26Z\" fill=\"#c3c7d0\"/><path d=\"M-30-26 0-46 30-26M-12-26 0-46 12-26\" fill=\"none\" stroke=\"white\" stroke-width=\"2\"/><path d=\"M0-46V-56\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/><path d=\"M0-56 12-52 0-48Z\" fill=\"#8b90a0\"/><path d=\"M-12 1V-18Q0-24 12-18V1Z\" fill=\"white\"/><g transform=\"translate(-70 0)\"><path d=\"M-10-10V1M-5-10V1M4-10V1M9-10V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\"/><ellipse cx=\"0\" cy=\"-14\" rx=\"12\" ry=\"8\" fill=\"#c3c7d0\"/><path d=\"M11-16Q18-14 16-4\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(70 0)\"><path d=\"M-6-8V1M6-8V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-8-14H8V-8H-8ZM6-14 12-22 16-20 10-11Z\" fill=\"#c3c7d0\"/></g>"
+  },
+  rules:{
+    zirkuszelt:{half:92}
+  }
+});
+motif("Großer Zoo",{
+  things:{
+    zooPark:"<path d=\"M-86 1V-30H-78V1ZM-42 1V-30H-34V1ZM-84-30Q-60-46-36-30\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\"/><text x=\"-60\" y=\"-38\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"800\" fill=\"#8b90a0\">ZOO</text><g transform=\"translate(-8 0)\"><path d=\"M-6-12V1M6-12V1\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-8-20H8V-12H-8Z\" fill=\"#c3c7d0\"/><path d=\"M6-18 14-44 20-43 18-39 14-39 8-14Z\" fill=\"#c3c7d0\"/></g><g transform=\"translate(44 0)\"><path d=\"M-12-10V1M-6-10V1M6-10V1M12-10V1\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.8\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"15\" ry=\"10\" fill=\"#8b90a0\"/><path d=\"M14-18Q22-16 20-4\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><path d=\"M78 1V-18H82V1Z\" fill=\"#c3c7d0\"/><circle cx=\"80\" cy=\"-26\" r=\"10\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    zooPark:{half:94}
+  }
+});
+motif("Zypressen-Allee",{
+  things:{
+    zypressenAllee:"<path d=\"M-92 1Q-44-24 0-18Q46-32 92 1Z\" fill=\"#dfe2ea\"/><path d=\"M-66-10C-69-28-66-42-63-44C-60-42-57-28-60-10Z\" fill=\"#a9cdb8\"/><path d=\"M-46-14C-49-32-46-46-43-48C-40-46-37-32-40-14Z\" fill=\"#a9cdb8\"/><path d=\"M-24-16C-27-32-24-44-21-46C-18-44-15-32-18-16Z\" fill=\"#a9cdb8\"/><path d=\"M-2-17C-5-31-2-42 1-44C4-42 7-31 4-17Z\" fill=\"#a9cdb8\"/><path d=\"M30-22V-38H62V-22Z\" fill=\"#c3c7d0\"/><path d=\"M27-38 46-46 65-38Z\" fill=\"#8b90a0\"/><rect x=\"38\" y=\"-33\" width=\"5\" height=\"6\" fill=\"white\"/><rect x=\"49\" y=\"-33\" width=\"5\" height=\"6\" fill=\"white\"/><path d=\"M72-14C69-30 72-42 75-44C78-42 81-30 78-14Z\" fill=\"#a9cdb8\"/>"
+  },
+  rules:{
+    zypressenAllee:{half:94}
+  }
+});
+motif("Akkordeonspieler",{
+  figures:{
+    accordion:{"time":750,"poses":["0,-36 0,-29 0,-15 6,-22 5,-20 -6,-22 -5,-20 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 9,-22 10,-20 -9,-22 -10,-20 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"2\"><rect x=\"-7\" y=\"-9\" width=\"14\" height=\"9\" rx=\"1.5\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-3-9V0M0-9V0M3-9V0\" fill=\"none\" stroke=\"white\" stroke-width=\"1.1\"/></g>"}
+  },
+  rules:{
+    accordion:{people:1,once:true}
+  }
+});
+motif("Luftgitarre",{
+  figures:{
+    airGuitar:{time:800,poses:[
+      "-2,-35 -1,-27 0,-14 7,-21 14,-23 -4,-20 3,-15 5,-7 8,0 -5,-7 -8,0",
+      "2,-34 1,-26 0,-14 7,-23 15,-26 -5,-22 5,-18 6,-7 8,0 -5,-7 -8,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><text data-do=\"pulse\" data-p=\"0\" x=\"9\" y=\"-4\" font-size=\"8\" font-weight=\"800\" fill=\"#d6006e\">♪</text><text data-do=\"pulse\" data-p=\"0.4\" x=\"-11\" y=\"-7\" font-size=\"7\" font-weight=\"800\" fill=\"#3a45d6\">♫</text></g>"}
+  },
+  rules:{
+    airGuitar:{people:1,faces:true}
   }
 });
 motif('Angler',{
@@ -2539,6 +3775,26 @@ motif('Angler',{
     angler:{people:1,weather:['sun','rain','mixed']}
   }
 });
+motif("Apfelesser",{
+  figures:{
+    appleBite:{time:1400,poses:[
+      "1,-36 0,-29 0,-15 6,-22 9,-27 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0",
+      "2,-35 0,-29 0,-15 6,-25 5,-32 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><circle r=\"3\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1\"/><path d=\"M0-3V-5\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    appleBite:{people:1}
+  }
+});
+motif("Bogenschütze",{
+  figures:{
+    archer:{"time":1100,"poses":["1,-36 0,-29 0,-15 9,-27 15,-27 -4,-27 3,-27 4,-8 6,0 -4,-8 -6,0","1,-36 0,-29 0,-15 9,-27 15,-27 -6,-27 -2,-27 4,-8 6,0 -4,-8 -6,0"],"floor":"<path class=\"x\" d=\"M34 0V-24\"/><circle cx=\"34\" cy=\"-26\" r=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"34\" cy=\"-26\" r=\"3.5\" fill=\"#3a45d6\"/><circle cx=\"34\" cy=\"-26\" r=\"1.5\" fill=\"#f2c230\"/>","air":"<path d=\"M14-35Q20-27 14-19\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"1.8\"/><path d=\"M14-35 12-27 14-19\" fill=\"none\" stroke=\"#20242f\" stroke-width=\".9\"/><path d=\"M14-27H32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.3\"/>"}
+  },
+  rules:{
+    archer:{people:1,once:true}
+  }
+});
 motif('Astronaut',{
   figures:{
     astronaut:{time:1900,poses:[
@@ -2551,11 +3807,47 @@ motif('Astronaut',{
     astronaut:{people:1,once:true,walk:16}
   }
 });
+motif("Im Rucksack kramen",{
+  figures:{
+    backpackDig:{"time":750,"poses":["6,-26 2,-22 -4,-13 6,-16 10,-9 4,-16 8,-8 3,-7 4,0 -5,-7 -6,0","6,-25 2,-22 -4,-13 6,-15 11,-7 4,-15 9,-6 3,-7 4,0 -5,-7 -6,0"],"floor":"<rect x=\"7\" y=\"-11\" width=\"10\" height=\"11\" rx=\"2\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"}
+  },
+  rules:{
+    backpackDig:{people:1,once:true}
+  }
+});
 motif('Rückwärtsläufer',{
   rules:{
     BACKWARDS:{people:1,moves:true,
       scene(x,{person,close}){person(close,'jog',{v:86,left:true,reverse:true})}
     }
+  }
+});
+motif("Bäcker mit Riesen-Baguette",{
+  figures:{
+    baeckereiBaguette:{"time":900,"poses":["0,-36 0,-29 0,-15 7,-22 10,-20 -7,-22 -10,-20 4,-8 5,0 -4,-8 -5,0","0,-37 0,-30 0,-16 7,-23 10,-21 -7,-23 -10,-21 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-5-2H5V-8Q0-12-5-8Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"2\"><rect x=\"-22\" y=\"-7\" width=\"44\" height=\"5\" rx=\"2.5\" fill=\"#e6b06b\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
+  },
+  rules:{
+    baeckereiBaguette:{people:1,once:true}
+  }
+});
+motif("Ballett-Pirouette",{
+  figures:{
+    balletSpin:{time:1200,poses:[
+      "0,-38 0,-30 0,-16 8,-37 3,-45 -8,-37 -3,-45 1,-8 0,0 6,-11 1,-7",
+      "0,-38 0,-30 0,-16 4,-38 0,-46 -4,-38 0,-46 1,-8 0,0 -6,-11 -1,-7"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"2\"><path d=\"M-9 0Q0 3 9 0L4-4H-4Z\" fill=\"#ff9fc6\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    balletSpin:{people:1,faces:true}
+  }
+});
+motif("Ballonverkäufer schwebt",{
+  figures:{
+    ballonSchwebt:{"time":1200,"poses":["0,-40 0,-33 0,-19 6,-29 8,-38 -5,-26 -8,-20 3,-12 4,-4 -3,-12 -4,-4","0,-44 0,-37 0,-23 6,-33 8,-42 -5,-30 -8,-24 3,-16 4,-8 -3,-16 -4,-8"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0-5-12M0 0 0-14M0 0 5-12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-5\" cy=\"-14\" r=\"4\" fill=\"#d6006e\"/><circle cx=\"0\" cy=\"-17\" r=\"4.2\" fill=\"#f2c230\"/><circle cx=\"5\" cy=\"-14\" r=\"4\" fill=\"#3a45d6\"/></g>"}
+  },
+  rules:{
+    ballonSchwebt:{people:1,once:true}
   }
 });
 motif('Luftballons',{
@@ -2600,6 +3892,14 @@ motif('Zwei Musiker',{
     }
   }
 });
+motif("Basketball dribbeln",{
+  figures:{
+    bballDribble:{"time":520,"poses":["1,-34 0,-27 -1,-14 7,-20 12,-16 -5,-21 -8,-16 4,-7 6,0 -4,-7 -5,0","1,-36 0,-29 -1,-15 7,-22 12,-21 -5,-22 -8,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"bob\"><circle cx=\"14\" cy=\"-6\" r=\"4.5\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g>"}
+  },
+  rules:{
+    bballDribble:{people:1,once:true}
+  }
+});
 motif('Kuhglocke',{
   figures:{
     bell:{time:420,poses:[
@@ -2610,6 +3910,82 @@ motif('Kuhglocke',{
   },
   rules:{
     bell:{after:1,faces:true,shown:'CROWD'}
+  }
+});
+motif("Buch auf Bank",{
+  figures:{
+    benchBook:{"time":1600,"poses":["0,-30 -3,-22 -4,-10 3,-17 8,-18 -1,-16 5,-16 4,-10 7,0 2,-9 5,0","1,-29 -3,-22 -4,-10 3,-18 8,-19 -1,-16 5,-16 4,-10 7,0 2,-9 5,0"],"floor":"<path class=\"x\" d=\"M-14-8H10M-12-8V0M8-8V0M-14-8V-18\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2-4 3-2 8-4V3L3 5-2 3Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    benchBook:{people:1,once:true}
+  }
+});
+motif("Kreuzworträtsel",{
+  figures:{
+    benchCrossword:{"time":900,"poses":["1,-30 -3,-22 -4,-10 3,-17 9,-16 -1,-16 5,-15 4,-10 7,0 2,-9 5,0","2,-29 -3,-22 -4,-10 4,-18 10,-17 -1,-16 5,-15 4,-10 7,0 2,-9 5,0"],"floor":"<path class=\"x\" d=\"M-14-8H10M-12-8V0M8-8V0\"/>","air":"<g data-do=\"follow\" data-j=\"6\"><rect x=\"-1\" y=\"-4\" width=\"8\" height=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.1\"/></g><g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0 3-5\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.5\"/></g>"}
+  },
+  rules:{
+    benchCrossword:{people:1,once:true}
+  }
+});
+motif("Bank-Gitarrist",{
+  figures:{
+    benchGuitar:{time:1000,poses:[
+      "0,-32 0,-24 -2,-12 5,-18 11,-17 -5,-19 3,-16 6,-11 8,0 3,-11 4,0",
+      "1,-32 0,-24 -2,-12 5,-17 11,-19 -5,-19 4,-14 6,-11 8,0 3,-11 4,0"
+    ],
+      floor:"<path d=\"M-14-12H14M-12-12V0M12-12V0M-14-21H14M-12-21V-12M12-21V-12\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      air:"<g data-do=\"follow\" data-j=\"2\"><ellipse cx=\"4\" cy=\"-5\" rx=\"5.5\" ry=\"4\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M9-6 18-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"4\" cy=\"-5\" r=\"1.4\" fill=\"#20242f\"/></g>"}
+  },
+  rules:{
+    benchGuitar:{people:1,day:true,weather:["sun","mixed"]}
+  }
+});
+motif("Stricken auf Bank",{
+  figures:{
+    benchKnit:{"time":650,"poses":["0,-30 -3,-22 -4,-10 3,-17 8,-16 -1,-16 4,-16 4,-10 7,0 2,-9 5,0","0,-30 -3,-22 -4,-10 4,-18 9,-18 -1,-16 3,-17 4,-10 7,0 2,-9 5,0"],"floor":"<path class=\"x\" d=\"M-14-8H10M-12-8V0M8-8V0\"/><circle cx=\"-10\" cy=\"-3\" r=\"3\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-4-2 5 2M-4 2 5-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    benchKnit:{people:1,once:true}
+  }
+});
+motif("Mittagsschlaf",{
+  figures:{
+    benchNap:{time:2400,poses:[
+      "-3,-30 -1,-23 -2,-12 4,-17 2,-12 -4,-17 -1,-12 7,-11 10,0 4,-11 6,0",
+      "-4,-29 -1,-22 -2,-12 4,-17 2,-12 -4,-17 -1,-12 7,-11 10,0 4,-11 6,0"
+    ],
+      floor:"<path d=\"M-14-12H14M-12-12V0M12-12V0M-14-21H14M-12-21V-12M12-21V-12\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-7 0H7M-4 0-3-5H3L4 0Z\" fill=\"#ecc88e\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><text data-do=\"pulse\" data-p=\"0\" x=\"9\" y=\"-6\" font-size=\"6.5\" font-weight=\"700\" fill=\"#8b90a0\">Z</text><text data-do=\"pulse\" data-p=\"0.4\" x=\"14\" y=\"-12\" font-size=\"8\" font-weight=\"700\" fill=\"#8b90a0\">z</text></g>"}
+  },
+  rules:{
+    benchNap:{people:1,day:true,weather:["sun","mixed"]}
+  }
+});
+motif("Brezel-Pause",{
+  figures:{
+    benchPretzel:{time:1600,poses:[
+      "1,-32 0,-24 -2,-12 6,-18 9,-22 -5,-17 -7,-12 6,-11 8,0 3,-11 4,0",
+      "2,-31 0,-24 -2,-12 6,-21 5,-28 -5,-17 -7,-12 6,-11 8,0 3,-11 4,0"
+    ],
+      floor:"<path d=\"M-14-12H14M-12-12V0M12-12V0M-14-21H14M-12-21V-12M12-21V-12\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-3 1Q-5-4 0-4 5-4 3 1 0 4-3 1ZM-2-1 2 1M2-1-2 1\" fill=\"none\" stroke=\"#b96f2d\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    benchPretzel:{people:1,day:true}
+  }
+});
+motif("Skizzenzeichner",{
+  figures:{
+    benchSketch:{time:1200,poses:[
+      "2,-31 0,-24 -2,-12 6,-18 10,-16 -3,-18 4,-16 6,-11 8,0 3,-11 4,0",
+      "2,-31 0,-24 -2,-12 6,-19 8,-15 -3,-18 4,-16 6,-11 8,0 3,-11 4,0"
+    ],
+      floor:"<path d=\"M-14-12H14M-12-12V0M12-12V0M-14-21H14M-12-21V-12M12-21V-12\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      air:"<g data-do=\"follow\" data-j=\"6\"><path d=\"M-3-5H7V3H-3Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M0-2 4 0\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    benchSketch:{people:1,day:true,weather:["sun","mixed"]}
   }
 });
 motif('Familie auf Rädern',{
@@ -2674,6 +4050,14 @@ motif('Schach',{
     }
   }
 });
+motif("Schornsteinfeger",{
+  figures:{
+    chimneySweep:{"time":1000,"poses":["0,-36 0,-29 0,-15 7,-24 9,-34 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-26 11,-40 -6,-22 -8,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-6-1H6M-3.5-1-3-8H3L3.5-1Z\" fill=\"#20242f\"/></g><g data-do=\"follow\" data-j=\"6\"><path d=\"M-2 10 2-20\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"2\" cy=\"-21\" r=\"3.5\" fill=\"#20242f\"/></g>"}
+  },
+  rules:{
+    chimneySweep:{people:1,once:true}
+  }
+});
 motif('Klatschen',{
   figures:{
     clap:{time:460,poses:[
@@ -2684,6 +4068,29 @@ motif('Klatschen',{
   },
   rules:{
     clap:{after:1,faces:true,shown:'CROWD'}
+  }
+});
+motif("Wolkenbeobachter",{
+  figures:{
+    cloudGazer:{time:2000,poses:[
+      "-2,-37 0,-29 0,-15 6,-32 3,-38 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0",
+      "-4,-37 -1,-29 0,-15 5,-33 1,-39 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0"
+    ]}
+  },
+  rules:{
+    cloudGazer:{people:1}
+  }
+});
+motif("Kaffeepuster",{
+  figures:{
+    coffeeBlow:{time:1500,poses:[
+      "2,-36 0,-29 0,-15 6,-23 10,-28 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0",
+      "3,-35 1,-29 0,-15 6,-24 9,-30 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2.5-2H3.5L2.5 5H-1.5Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path data-do=\"pulse\" data-p=\"0\" d=\"M0-5q-2-3 0-6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    coffeeBlow:{people:1,faces:true}
   }
 });
 motif('Zuschauer am Zaun',{
@@ -2712,6 +4119,35 @@ motif('Radfahrer',{
     }
   }
 });
+motif("Dartspieler",{
+  figures:{
+    dartPlayer:{time:1300,poses:[
+      "2,-36 0,-29 0,-15 6,-31 3,-36 -5,-22 -7,-15 4,-8 5,0 -3,-8 -5,0",
+      "3,-36 1,-29 0,-15 8,-30 16,-31 -5,-22 -7,-15 4,-8 5,0 -3,-8 -5,0"
+    ],
+      floor:"<path d=\"M36 1V-32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"-32\" r=\"7.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"36\" cy=\"-32\" r=\"4.5\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"-32\" r=\"1.8\" fill=\"#d21f2b\"/>",
+      air:"<g data-do=\"toss\" data-w=\"22\" data-h=\"6\"><path d=\"M12-31H18\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    dartPlayer:{people:1,day:true,once:true}
+  }
+});
+motif("Diabolo-Spieler",{
+  figures:{
+    diabolo:{"time":750,"poses":["0,-36 0,-29 0,-15 8,-23 14,-21 -8,-23 -14,-21 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 9,-26 15,-30 -9,-26 -15,-30 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"bob\"><path d=\"M-4-44H4L0-40L4-36H-4L0-40Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    diabolo:{people:1,once:true}
+  }
+});
+motif("Dirigent dirigiert Vögel",{
+  figures:{
+    dirigentVoegel:{"time":700,"poses":["1,-36 0,-29 0,-15 8,-26 15,-34 -7,-24 -12,-30 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-22 15,-22 -7,-22 -12,-20 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M20 0V-18M16-18H36\"/><circle cx=\"20\" cy=\"-21\" r=\"2.2\" fill=\"#3a45d6\"/><circle cx=\"27\" cy=\"-21\" r=\"2.2\" fill=\"#d6006e\"/><circle cx=\"34\" cy=\"-21\" r=\"2.2\" fill=\"#f2c230\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0 8-4\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    dirigentVoegel:{people:1,once:true}
+  }
+});
 motif('Mit Hund',{
   figures:{
     dog:{time:1000,poses:[
@@ -2724,6 +4160,14 @@ motif('Mit Hund',{
   },
   rules:{
     dog:{people:1,walk:12}
+  }
+});
+motif("Drehorgelspieler",{
+  figures:{
+    drehorgel:{"time":550,"poses":["1,-36 0,-29 0,-15 8,-22 14,-20 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-24 14,-25 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"12\" y=\"-26\" width=\"16\" height=\"14\" rx=\"1.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path class=\"x\" d=\"M20-12V0\"/><circle cx=\"15\" cy=\"-5\" r=\"5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/>","air":"<path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M24-32V-40L29-38\"/>"}
+  },
+  rules:{
+    drehorgel:{people:1,once:true}
   }
 });
 motif('Trommler',{
@@ -2755,6 +4199,22 @@ motif('Trommelgruppe',{
     DRUMS:{people:1,once:true,
       scene(x,{person}){for(const [i,name] of ['drummer','bigDrum','bongo','drummer'].entries())person(x+i*32,name,{left:true,size:[1,1,.95,.9][i]})}
     }
+  }
+});
+motif("Enten füttern",{
+  figures:{
+    duckFeed:{"time":900,"poses":["2,-35 0,-28 -1,-14 7,-21 13,-18 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","3,-34 0,-28 -1,-14 9,-23 16,-22 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<ellipse cx=\"20\" cy=\"-3\" rx=\"4.5\" ry=\"2.8\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"16\" cy=\"-6\" r=\"2\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.1\"/><ellipse cx=\"30\" cy=\"-2.5\" rx=\"3.8\" ry=\"2.4\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.1\"/><circle cx=\"27\" cy=\"-5\" r=\"1.8\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1\"/>"}
+  },
+  rules:{
+    duckFeed:{people:1,once:true}
+  }
+});
+motif("Ein-Mann-Band",{
+  figures:{
+    einMannBand:{"time":520,"poses":["0,-36 0,-29 0,-15 8,-24 12,-29 -8,-24 -12,-29 4,-8 6,0 -4,-8 -6,0","0,-37 0,-30 0,-16 7,-23 11,-24 -7,-23 -11,-24 5,-8 7,-2 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"2\"><circle cx=\"-8\" cy=\"-8\" r=\"8\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-8-16V-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\"/><ellipse cx=\"-8\" cy=\"-29\" rx=\"5\" ry=\"1.5\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    einMannBand:{people:1,once:true}
   }
 });
 // The family out for a walk, with umbrellas when it rains.
@@ -2830,6 +4290,14 @@ motif('Schnellerer Läufer',{
     }
   }
 });
+motif("Fensterputzer",{
+  figures:{
+    fensterputzer:{"time":700,"poses":["1,-36 0,-29 0,-15 7,-26 12,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-22 14,-24 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"13\" y=\"-42\" width=\"14\" height=\"30\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.5\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-1-4V4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    fensterputzer:{people:1,once:true}
+  }
+});
 motif('Eiskunstläufer',{
   figures:{
     iceDancer:{time:4600,poses:[
@@ -2879,6 +4347,46 @@ motif('Eiskunstläufer',{
     }
   }
 });
+motif("Floss-Tanz",{
+  figures:{
+    flossDance:{"time":420,"poses":["0,-36 0,-29 3,-15 8,-22 12,-14 -4,-22 6,-14 5,-8 6,0 -3,-8 -4,0","0,-36 0,-29 -3,-15 4,-22 -6,-14 -8,-22 -12,-14 3,-8 4,0 -5,-8 -6,0"]}
+  },
+  rules:{
+    flossDance:{people:1,once:true}
+  }
+});
+motif("Blumenduft",{
+  figures:{
+    flowerSmell:{time:1700,poses:[
+      "2,-36 0,-29 0,-15 6,-23 9,-29 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0",
+      "4,-35 1,-29 0,-15 6,-25 7,-32 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 3V-5\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-7\" r=\"3\" fill=\"#d6006e\"/><circle cx=\"0\" cy=\"-7\" r=\"1.2\" fill=\"#f2c230\"/></g>"}
+  },
+  rules:{
+    flowerSmell:{people:1,day:true,weather:["sun","mixed"]}
+  }
+});
+motif("Fotograf",{
+  figures:{
+    fotograf:{time:1500,poses:[
+      "4,-33 1,-26 -2,-14 7,-27 10,-32 5,-27 8,-32 5,-8 6,0 -4,-7 -7,0",
+      "5,-32 2,-25 -2,-13 7,-26 10,-31 5,-26 8,-31 5,-8 6,0 -4,-7 -7,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2-3H6V3H-2Z\" fill=\"#20242f\"/><circle cx=\"5\" cy=\"0\" r=\"2\" fill=\"#8b90a0\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"9\" cy=\"-2\" r=\"4\" fill=\"#ffe873\" fill-opacity=\".8\"/></g>"}
+  },
+  rules:{
+    fotograf:{people:1,faces:true,once:true}
+  }
+});
+motif("Frisbee werfen",{
+  figures:{
+    frisbeeThrow:{"time":950,"poses":["-1,-36 0,-29 0,-15 -5,-23 -12,-24 6,-22 10,-16 4,-8 5,0 -4,-8 -5,0","2,-36 1,-29 0,-15 9,-24 16,-26 -6,-22 -10,-16 5,-8 7,0 -4,-8 -6,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><ellipse cx=\"2\" cy=\"0\" rx=\"5.5\" ry=\"1.8\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    frisbeeThrow:{people:1,once:true}
+  }
+});
 motif('Gärtner',{
   figures:{
     gardener:{time:1800,poses:[
@@ -2890,6 +4398,19 @@ motif('Gärtner',{
   },
   rules:{
     gardener:{people:1,weather:['sun','mixed'],day:true}
+  }
+});
+motif("Golfer",{
+  figures:{
+    golfer:{time:1400,poses:[
+      "1,-36 0,-28 0,-15 -5,-24 -10,-32 -7,-23 -11,-31 4,-8 5,0 -4,-8 -5,0",
+      "2,-35 1,-28 0,-15 6,-20 10,-14 4,-20 8,-14 4,-8 5,0 -4,-8 -5,0",
+      "0,-36 0,-28 0,-15 8,-28 12,-37 6,-27 10,-36 4,-8 5,0 -4,-8 -5,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0 8 14H12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g><circle data-do=\"toss\" data-w=\"34\" data-h=\"24\" cx=\"12\" cy=\"-2\" r=\"2\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/>"}
+  },
+  rules:{
+    golfer:{people:1,day:true,weather:["sun","mixed"],once:true}
   }
 });
 // Grandpa with his stick and grandma with her handbag.
@@ -2977,6 +4498,22 @@ motif('Bollerwagen',{
     handcart:{people:1,once:true,walk:13}
   }
 });
+motif("Handstand am Weg",{
+  figures:{
+    handstandHold:{"time":900,"poses":["0,-12 0,-19 0,-32 4,-10 5,0 -4,-10 -5,0 3,-40 5,-49 -3,-40 -5,-49","0,-12 0,-19 0,-32 4,-10 5,0 -4,-10 -5,0 6,-39 10,-47 -6,-39 -10,-47"]}
+  },
+  rules:{
+    handstandHold:{people:1,once:true}
+  }
+});
+motif("Am Kopf kratzen",{
+  figures:{
+    headScratch:{"time":650,"poses":["0,-36 0,-29 0,-15 7,-27 3,-38 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","-1,-36 0,-29 0,-15 8,-28 4,-39 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"]}
+  },
+  rules:{
+    headScratch:{people:1,once:true}
+  }
+});
 motif('Wanderer',{
   figures:{
     hike:{time:1300,poses:[
@@ -3011,6 +4548,22 @@ motif('Eisfläche',{
     ICE:{people:2,weather:['winter'],
       scene(x,{put,person,things}){put(x+40,things.ice,{back:true});person(x+20,'skate',{v:34,back:true,shore:[x-4,x+84]})}
     }
+  }
+});
+motif("Eis schlecken",{
+  figures:{
+    iceLick:{"time":850,"poses":["1,-36 0,-29 0,-15 6,-24 5,-31 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","2,-35 0,-29 0,-15 6,-25 4,-33 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2 0H2L0 7Z\" fill=\"#e6b06b\" stroke=\"#20242f\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-2\" r=\"2.6\" fill=\"#f7a8b8\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    iceLick:{people:1,once:true}
+  }
+});
+motif("Imker mit Bienenstock",{
+  figures:{
+    imker:{"time":1000,"poses":["2,-36 0,-29 0,-15 8,-22 14,-20 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","2,-35 0,-29 0,-15 8,-23 15,-23 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"14\" y=\"-20\" width=\"14\" height=\"20\" rx=\"1.5\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M14-14H28M14-8H28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/>","air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-8-2H8M-5-2-4-7H4L5-2Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-5\" y=\"-2\" width=\"10\" height=\"7\" fill=\"white\" fill-opacity=\".6\" stroke=\"#8b90a0\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    imker:{people:1,once:true}
   }
 });
 motif('Influencer',{
@@ -3194,6 +4747,14 @@ motif('La-Ola-Welle',{
     }
   }
 });
+motif("Gärtner mit Laubbläser",{
+  figures:{
+    laubblaeser:{"time":650,"poses":["1,-36 0,-29 0,-15 7,-22 13,-18 -4,-22 4,-19 4,-8 5,0 -4,-8 -5,0","2,-36 0,-29 0,-15 8,-23 14,-20 -4,-22 5,-20 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-4 0H12\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M26-18 32-22M28-14 34-15M26-10 31-8\"/>"}
+  },
+  rules:{
+    laubblaeser:{people:1,once:true}
+  }
+});
 motif('Gewichtheber',{
   figures:{
     lifter:{time:2400,poses:[
@@ -3218,11 +4779,87 @@ motif('Zuhören',{
     listen:{faces:true,shown:'PAIR'}
   }
 });
+motif("Kartenfalter",{
+  figures:{
+    mapFold:{time:1600,poses:[
+      "2,-36 0,-29 0,-15 7,-23 13,-24 3,-23 7,-24 2,-8 3,0 -2,-8 -3,0",
+      "1,-35 0,-29 0,-15 8,-25 15,-22 2,-24 5,-27 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-8-7-2-9 4-6 10-8V4L4 6-2 3-8 5Z\" fill=\"#fff3cf\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M-2-9V3M4-6V6\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    mapFold:{people:1,day:true}
+  }
+});
+motif("Pantomime in Box",{
+  figures:{
+    mimeBox:{"time":950,"poses":["0,-36 0,-29 0,-15 8,-25 11,-28 -8,-25 -11,-28 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-22 11,-18 -8,-22 -11,-18 4,-8 5,0 -4,-8 -5,0"],"air":"<rect x=\"-12\" y=\"-34\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>"}
+  },
+  rules:{
+    mimeBox:{people:1,once:true}
+  }
+});
+motif("Moderator",{
+  figures:{
+    moderator:{time:1100,poses:[
+      "1,-37 0,-29 0,-15 6,-24 10,-29 -6,-23 -10,-28 2,-8 3,0 -2,-8 -3,0",
+      "0,-37 0,-29 0,-15 6,-25 11,-31 -6,-25 -12,-33 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 2 3-5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"3.5\" cy=\"-6.5\" r=\"2.2\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    moderator:{people:1,faces:true,once:true}
+  }
+});
+motif("Mönch",{
+  figures:{
+    moench:{time:1100,poses:[
+      "1,-36 0,-29 0,-15 5,-22 9,-22 3,-22 7,-22 3,-8 5,0 -3,-8 -5,0",
+      "1,-36 0,-29 0,-15 5,-22 9,-22 3,-22 7,-22 -3,-8 -5,0 3,-8 5,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"2\"><path d=\"M-6-13H6L8 14H-8Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    moench:{people:1,walk:10,foot:true,once:true}
+  }
+});
+motif("Moonwalk",{
+  figures:{
+    moonwalk:{"time":650,"poses":["3,-36 1,-29 0,-15 7,-23 11,-28 -6,-23 -10,-18 5,-8 10,0 -5,-8 -9,-2","3,-36 1,-29 0,-15 -6,-23 -10,-28 7,-23 11,-18 -5,-8 -10,0 5,-8 9,-2"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-7-2H7M-4-2-3-6H3L4-2Z\" fill=\"#20242f\"/></g>"}
+  },
+  rules:{
+    moonwalk:{people:1,once:true}
+  }
+});
+motif("Zeitungsleser",{
+  figures:{
+    newspaper:{time:1800,poses:[
+      "2,-36 0,-29 0,-15 6,-22 12,-24 4,-22 10,-24 2,-8 3,0 -2,-8 -3,0",
+      "3,-35 1,-29 0,-15 6,-23 13,-26 4,-22 11,-25 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2-8H11V4H-2Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M4.5-8V4M0-5H3M6-5H9M0-2H3M6-2H9M0 1H3M6 1H9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    newspaper:{people:1,faces:true,day:true}
+  }
+});
 motif('Entgegenkommender Läufer',{
   rules:{
     ONCOMING:{people:1,moves:true,
       scene(x,{oncoming}){oncoming(x)}
     }
+  }
+});
+motif("Ordnungsamt",{
+  figures:{
+    ordnungsamt:{time:1500,poses:[
+      "1,-37 0,-29 0,-15 6,-22 9,-20 -5,-22 4,-20 2,-8 3,0 -2,-8 -3,0",
+      "2,-36 0,-29 0,-15 6,-23 11,-19 -5,-22 4,-20 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-5.5-2Q0-7 5.5-2H9\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g data-do=\"follow\" data-j=\"6\"><path d=\"M-2-4H5V4H-2Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    ordnungsamt:{people:1,faces:true,once:true}
   }
 });
 motif('Überholender Läufer',{
@@ -3253,6 +4890,14 @@ motif('Zwei im Gespräch',{
     }
   }
 });
+motif("Lebende Statue",{
+  figures:{
+    pantomimeStatue:{"time":2200,"poses":["0,-41 0,-34 0,-20 8,-31 12,-42 -7,-27 -10,-22 4,-13 5,-6 -4,-13 -5,-6","0,-41 0,-34 0,-20 8,-31 12,-42 -7,-27 -11,-24 4,-13 5,-6 -4,-13 -5,-6"],"floor":"<rect x=\"-10\" y=\"-6\" width=\"20\" height=\"6\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"}
+  },
+  rules:{
+    pantomimeStatue:{people:1,once:true}
+  }
+});
 motif('Radrennen, großes Feld',{
   rules:{
     PELOTON:{people:1,weather:['sun','mixed'],once:true,group:true,
@@ -3274,6 +4919,30 @@ motif('Mit Handy unterwegs',{
     phoneWalk:{people:1,walk:15}
   }
 });
+motif("Picknick",{
+  figures:{
+    picnicSit:{time:1700,poses:[
+      "-4,-24 -4,-16 -4,-4 2,-10 7,-13 -10,-10 -12,-4 3,-4 -1,0 -10,-4 -6,0",
+      "-3,-23 -4,-16 -4,-4 2,-13 0,-18 -10,-10 -12,-4 3,-4 -1,0 -10,-4 -6,0"
+    ],
+      floor:"<path d=\"M-22 1 22 1 18-3 -18-3Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M8-2V-12H20V-2Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M10-12Q14-18 18-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\"/>"}
+  },
+  rules:{
+    picnicSit:{people:1,day:true,weather:["sun","mixed"]}
+  }
+});
+motif("Pilger",{
+  figures:{
+    pilger:{time:950,poses:[
+      "1,-36 0,-29 0,-15 7,-22 10,-16 -5,-22 -7,-15 5,-8 7,0 -4,-8 -7,0",
+      "1,-37 0,-30 0,-16 6,-23 9,-17 -4,-23 -6,-16 -4,-8 -6,0 5,-8 7,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-8-2H8M-5-2Q0-8 5-2Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"4\"><path d=\"M0-24V16\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    pilger:{people:1,walk:12,foot:true,once:true}
+  }
+});
 motif('Mit Ananas auf dem Kopf',{
   figures:{
     pineapple:{time:700,poses:[
@@ -3291,6 +4960,14 @@ motif('Mit Ananas auf dem Kopf',{
     pineapple:{foot:true}
   }
 });
+motif("Pizzabote mit Kartonturm",{
+  figures:{
+    pizzaTurm:{"time":650,"poses":["-1,-36 0,-29 0,-15 6,-22 11,-22 4,-22 9,-22 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 6,-23 12,-23 4,-23 10,-23 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><rect x=\"-3\" y=\"-4\" width=\"14\" height=\"3.2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1\"/><rect x=\"-2\" y=\"-7.5\" width=\"14\" height=\"3.2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1\"/><rect x=\"-4\" y=\"-11\" width=\"14\" height=\"3.2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1\"/><rect x=\"-2\" y=\"-14.5\" width=\"14\" height=\"3.2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1\"/><rect x=\"-3\" y=\"-18\" width=\"14\" height=\"3.2\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    pizzaTurm:{people:1,once:true}
+  }
+});
 motif('Spielplatz',{
   figures:{
     swing:{time:2000,poses:[
@@ -3306,6 +4983,26 @@ motif('Spielplatz',{
     PLAYGROUND:{people:1,weather:['sun','mixed'],day:true,once:true,
       scene(x,{put,person,things}){person(x-10,'swing',{size:.85});put(x+42,things.slide)}
     }
+  }
+});
+motif("Pogo-Stick",{
+  figures:{
+    pogoBounce:{time:760,poses:[
+      "0,-38 0,-30 0,-17 5,-25 3,-23 -5,-25 -3,-23 3,-12 2,-6 -3,-12 -2,-6",
+      "0,-48 0,-40 0,-27 5,-35 3,-33 -5,-35 -3,-33 3,-22 2,-16 -3,-22 -2,-16"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"2\"><path d=\"M0-7V16M-4-7H4M-4 10H4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    pogoBounce:{people:1,faces:true,day:true,weather:["sun","mixed"]}
+  }
+});
+motif("In die Ferne zeigen",{
+  figures:{
+    pointFar:{"time":1100,"poses":["2,-36 0,-29 0,-15 8,-28 16,-32 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","2,-36 0,-29 0,-15 9,-29 18,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"]}
+  },
+  rules:{
+    pointFar:{people:1,once:true}
   }
 });
 motif('Nordic Walking',{
@@ -3356,6 +5053,20 @@ motif('Rennradfahrer',{
   },
   rules:{
     racer:{shown:'RACE'}
+  }
+});
+motif("Turner am Reck",{
+  figures:{
+    reckTurner:{time:1200,poses:[
+      "0,-34 0,-38 0,-24 4,-46 6,-48 -4,-46 -6,-48 2,-16 4,-8 -2,-16 -4,-8",
+      "8,-38 4,-42 -6,-32 5,-47 6,-48 -3,-47 -6,-48 -14,-28 -22,-22 -14,-26 -21,-20",
+      "0,-34 0,-38 0,-24 4,-46 6,-48 -4,-46 -6,-48 2,-16 4,-8 -2,-16 -4,-8",
+      "-8,-38 -4,-42 6,-32 5,-47 6,-48 -3,-47 -6,-48 14,-28 22,-22 14,-26 21,-20"
+    ],
+      floor:"<path d=\"M-16 1V-48H16V1\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"}
+  },
+  rules:{
+    reckTurner:{people:1,day:true,weather:["sun","mixed"],once:true}
   }
 });
 motif('Staffel',{
@@ -3536,6 +5247,38 @@ motif('Läufer von hinten',{
     }
   }
 });
+motif("Saxophonist",{
+  figures:{
+    saxophone:{"time":850,"poses":["2,-36 0,-29 -1,-15 7,-23 11,-24 -3,-23 6,-22 4,-8 5,0 -4,-8 -5,0","4,-35 1,-29 -1,-15 8,-24 12,-26 -2,-23 7,-23 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-4-7L2 4Q6 8 9 3L7-1\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path class=\"l\" data-do=\"pulse\" data-p=\"0\" d=\"M18-36V-44L23-42\"/>"}
+  },
+  rules:{
+    saxophone:{people:1,once:true}
+  }
+});
+motif("Schuhplattler",{
+  figures:{
+    schuhplattler:{time:850,poses:[
+      "0,-37 0,-29 0,-15 6,-22 8,-13 -6,-26 -10,-32 7,-11 6,-5 -2,-8 -3,0",
+      "0,-37 0,-29 0,-15 6,-26 10,-32 -6,-22 -8,-13 2,-8 3,0 -7,-11 -6,-5"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-7-2H7M-4-2-3-7H3L4-2Z\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    schuhplattler:{people:1,faces:true,day:true,once:true}
+  }
+});
+motif("Schweißer",{
+  figures:{
+    schweisser:{time:1000,poses:[
+      "4,-33 1,-26 -1,-14 8,-21 15,-18 5,-20 11,-17 4,-8 5,0 -4,-8 -5,0",
+      "5,-32 2,-25 -1,-14 8,-20 16,-16 5,-19 12,-15 4,-8 5,0 -4,-8 -5,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-4-5H6V4H-4Z\" fill=\"#20242f\"/><path d=\"M0-2H5V1H0Z\" fill=\"#8fa0f0\"/></g><g data-do=\"follow\" data-j=\"4\"><circle data-do=\"pulse\" data-p=\"0\" cx=\"4\" cy=\"0\" r=\"3\" fill=\"#ffe873\"/><path data-do=\"pulse\" data-p=\"0.3\" d=\"M3 0 9-4M3 0 10 2M3 0 7 6\" fill=\"none\" stroke=\"#f28a2e\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    schweisser:{people:1,day:true,once:true}
+  }
+});
 motif('Tretroller',{
   figures:{
     scooter:{time:900,poses:[
@@ -3628,6 +5371,18 @@ motif('Skater unterwegs',{
     }
   }
 });
+motif("Slackline",{
+  figures:{
+    slackliner:{time:1400,poses:[
+      "-1,-45 0,-37 0,-23 10,-39 18,-42 -10,-35 -18,-31 2,-15 0,-8 -2,-15 0,-8",
+      "1,-45 0,-37 0,-23 10,-35 18,-31 -10,-39 -18,-42 2,-15 0,-8 -2,-15 0,-8"
+    ],
+      floor:"<path d=\"M-32 1V-12M32 1V-12\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path d=\"M-32-11Q0-6 32-11\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.4\"/>"}
+  },
+  rules:{
+    slackliner:{people:1,day:true,weather:["sun","mixed"],once:true}
+  }
+});
 motif('Schlitten',{
   things:{
     sled:'<path d="M-15-5H14M-13-5V0M10-5V0M-18 1H14Q21 1 21-6" fill="none" stroke="#8a5a33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3-24-6-8H7L13-3M-4-20 5-15 12-14" fill="none" stroke="#20242f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-1" cy="-30" r="4.6" fill="#d6006e"/><path d="M-6-31Q-5-37 0-36.5T4-32Z" fill="#3640d6"/><path data-do="pulse" data-p="0" d="M-5-24-15-27M-5-23-14-22" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/><path d="M-22-3h-9M-22-9h-6" stroke="#9db0e6" stroke-width="1.8" stroke-linecap="round"/>'
@@ -3663,6 +5418,18 @@ motif('Schneeballschlacht',{
     }
   }
 });
+motif("Balljongleur",{
+  figures:{
+    soccerJuggle:{time:900,poses:[
+      "0,-37 0,-29 0,-15 6,-22 9,-16 -6,-22 -9,-16 7,-11 10,-6 -2,-8 -2,0",
+      "0,-37 0,-29 0,-15 6,-23 10,-18 -6,-23 -10,-18 2,-8 2,0 -2,-8 -2,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"8\"><circle cx=\"2\" cy=\"-7\" r=\"3.4\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.3\"/><circle cx=\"2\" cy=\"-7\" r=\"1.1\" fill=\"#20242f\"/></g>"}
+  },
+  rules:{
+    soccerJuggle:{people:1,faces:true,day:true,weather:["sun","mixed"]}
+  }
+});
 motif('Stelzenläufer',{
   figures:{
     stilts:{time:1300,poses:[
@@ -3677,6 +5444,14 @@ motif('Stelzenläufer',{
     STILTS:{people:1,weather:['sun','mixed'],once:true,moves:true,slow:true,
       scene(x,{person}){person(x+90,'stilts',{v:-24,left:true})}
     }
+  }
+});
+motif("Straßenmaler mit Kreide",{
+  figures:{
+    strassenmaler:{"time":750,"poses":["5,-20 1,-16 -5,-9 6,-11 11,-2 2,-10 7,-3 1,-5 3,0 -6,-4 -9,0","6,-20 2,-16 -5,-9 8,-11 15,-2 2,-10 7,-3 1,-5 3,0 -6,-4 -9,0"],"floor":"<circle cx=\"18\" cy=\"-1.5\" r=\"3\" fill=\"#f2c230\"/><path d=\"M12-1.5H24\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.5\"/>"}
+  },
+  rules:{
+    strassenmaler:{people:1,once:true}
   }
 });
 motif('Streicher',{
@@ -3699,6 +5474,14 @@ motif('Streicher',{
     }
   }
 });
+motif("Sonne genießen",{
+  figures:{
+    sunBask:{"time":1800,"poses":["-5,-31 -6,-23 -4,-10 4,-17 10,-15 -6,-17 -10,-12 5,-10 10,0 3,-9 8,0","-6,-32 -7,-23 -4,-10 4,-17 10,-15 -6,-17 -10,-12 5,-10 10,0 3,-9 8,0"],"floor":"<path class=\"x\" d=\"M-14-8H10M-12-8V0M8-8V0\"/>"}
+  },
+  rules:{
+    sunBask:{people:1,once:true,day:true,weather:['sun']}
+  }
+});
 motif('Superheld',{
   figures:{
     hero:{time:700,poses:[
@@ -3716,12 +5499,52 @@ motif('Superheld',{
     hero:{foot:true}
   }
 });
+motif("Tamburin-Tänzer",{
+  figures:{
+    tambourine:{"time":520,"poses":["0,-37 0,-30 0,-16 8,-28 11,-38 -7,-22 -10,-16 5,-9 7,0 -5,-8 -6,-1","0,-36 0,-29 0,-15 6,-24 9,-32 -8,-25 -12,-31 4,-8 5,-1 -5,-9 -7,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><circle r=\"4.2\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.4\"/></g>"}
+  },
+  rules:{
+    tambourine:{people:1,once:true}
+  }
+});
+motif("Stepptanz",{
+  figures:{
+    tapDance:{"time":480,"poses":["0,-37 0,-30 0,-16 8,-24 13,-20 -8,-25 -13,-29 6,-9 9,-2 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-25 13,-29 -8,-24 -13,-20 4,-8 5,0 -6,-9 -9,-2"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-7-2H7M-4-2-3-8H3L4-2Z\" fill=\"#20242f\"/></g><g data-do=\"follow\" data-j=\"4\"><path d=\"M0 0 2 18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g>"}
+  },
+  rules:{
+    tapDance:{people:1,once:true}
+  }
+});
 // The running group, this time the other way.
 motif('Laufgruppe',{
   rules:{
     TEAM:{people:2,once:true,group:true,
       scene(x,{person}){for(const [i,name] of ['jog','jogWoman','jog','jogWoman','jog'].entries())person(x+80+i*34,name,{v:-60,left:true,size:[1,.94,1.04,.88,1][i]})}
     }
+  }
+});
+motif("Daumen hoch",{
+  figures:{
+    thumbsUp:{time:1200,poses:[
+      "0,-37 0,-29 0,-15 7,-24 13,-28 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0",
+      "1,-38 0,-30 0,-15 8,-26 14,-32 -5,-22 -7,-15 2,-8 3,0 -2,-8 -3,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-2 2V-4L0-8Q2-8 1-4H4Q5-4 4.5-1L3.5 2Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g>"}
+  },
+  rules:{
+    thumbsUp:{people:1,faces:true}
+  }
+});
+motif("Tibetischer Mönch",{
+  figures:{
+    tibetMoench:{time:1100,poses:[
+      "1,-36 0,-29 0,-15 6,-22 10,-25 -4,-22 -6,-16 3,-8 5,0 -3,-8 -5,0",
+      "1,-36 0,-29 0,-15 6,-23 11,-27 -4,-22 -6,-16 -3,-8 -5,0 3,-8 5,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"2\"><path d=\"M-6-13H6L8 14H-8Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M-6-13 6-4\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.4\"/></g><g data-do=\"follow\" data-j=\"4\"><path d=\"M0 2V-6\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"1.8\"/><path d=\"M-2.5-10H2.5V-5H-2.5Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
+  },
+  rules:{
+    tibetMoench:{people:1,walk:10,foot:true,once:true}
   }
 });
 motif('Noch ein Läufer entgegen',{
@@ -3760,6 +5583,25 @@ motif('Trompete',{
     trumpet:{people:1,faces:true}
   }
 });
+motif("Twist-Tänzer",{
+  figures:{
+    twistDance:{time:850,poses:[
+      "0,-36 0,-28 4,-14 9,-22 13,-27 -5,-22 -1,-17 5,-7 4,0 -1,-7 -4,0",
+      "0,-36 0,-28 -4,-14 5,-22 1,-17 -9,-22 -13,-27 1,-7 4,0 -5,-7 -4,0"
+    ]}
+  },
+  rules:{
+    twistDance:{people:1,faces:true}
+  }
+});
+motif("Schirm aufklappen",{
+  figures:{
+    umbrellaFlip:{"time":1100,"poses":["0,-36 0,-29 0,-15 6,-24 8,-33 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 6,-26 8,-37 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M0 4V-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-12-10Q0-22 12-10Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.4\"/></g>"}
+  },
+  rules:{
+    umbrellaFlip:{people:1,once:true,weather:['rain']}
+  }
+});
 motif('Einrad',{
   figures:{
     unicycle:{time:700,poses:[
@@ -3772,6 +5614,22 @@ motif('Einrad',{
     UNICYCLE:{people:1,weather:['sun','mixed'],once:true,moves:true,
       scene(x,{behind}){behind('unicycle',104)}
     }
+  }
+});
+motif("Vermessungstechniker",{
+  figures:{
+    vermesser:{"time":1200,"poses":["3,-35 0,-28 -1,-14 7,-24 12,-28 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","3,-35 0,-28 -1,-14 7,-25 13,-29 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M10 0 16-26 22 0M16-26V0\"/><rect x=\"12\" y=\"-32\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.4\"/>"}
+  },
+  rules:{
+    vermesser:{people:1,once:true}
+  }
+});
+motif("Vogelbeobachter",{
+  figures:{
+    vogelBeobachter:{"time":1200,"poses":["2,-36 0,-29 0,-15 7,-27 6,-35 5,-27 6,-35 4,-8 5,0 -4,-8 -5,0","3,-36 1,-29 0,-15 8,-28 7,-36 6,-28 7,-36 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-7-2H7M-4-2-3-6H3L4-2Z\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-8.5\" r=\"2.4\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g data-do=\"follow\" data-j=\"4\"><rect x=\"0\" y=\"-2\" width=\"6\" height=\"3.5\" rx=\"1\" fill=\"#20242f\"/></g>"}
+  },
+  rules:{
+    vogelBeobachter:{people:1,once:true}
   }
 });
 motif('Kellner im Lauf',{
@@ -3789,6 +5647,34 @@ motif('Kellner im Lauf',{
       scene(x,{behind}){behind('waiter',96)}
     },
     waiter:{foot:true}
+  }
+});
+motif("Beine baumeln lassen",{
+  figures:{
+    wallDangle:{"time":900,"poses":["0,-34 -2,-26 -2,-14 5,-20 8,-14 -5,-20 -8,-14 6,-11 10,-4 4,-11 2,-3","0,-34 -2,-26 -2,-14 5,-20 8,-14 -5,-20 -8,-14 4,-11 2,-3 6,-11 10,-4"],"floor":"<rect x=\"-12\" y=\"-13\" width=\"18\" height=\"13\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"}
+  },
+  rules:{
+    wallDangle:{people:1,once:true}
+  }
+});
+motif("Wandergeselle",{
+  figures:{
+    wandergeselle:{time:900,poses:[
+      "1,-36 0,-29 0,-15 6,-22 9,-16 -6,-24 -8,-30 5,-8 7,0 -4,-8 -7,0",
+      "1,-37 0,-30 0,-16 5,-23 8,-17 -6,-25 -8,-31 -4,-8 -6,0 5,-8 7,0"
+    ],
+      air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-9-2H9M-5-2-4-7H4L5-2Z\" fill=\"#20242f\"/></g><g data-do=\"follow\" data-j=\"6\"><path d=\"M2 2-14-8\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"-13\" cy=\"-8\" r=\"4.5\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g>"}
+  },
+  rules:{
+    wandergeselle:{people:1,walk:14,foot:true,once:true}
+  }
+});
+motif("Ungeduldig auf die Uhr schauen",{
+  figures:{
+    watchLook:{"time":1100,"poses":["2,-35 0,-29 0,-15 6,-22 9,-26 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","3,-34 0,-29 0,-15 7,-23 10,-28 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"follow\" data-j=\"4\"><circle r=\"2\" fill=\"#d6006e\"/></g>"}
+  },
+  rules:{
+    watchLook:{people:1,once:true}
   }
 });
 motif('Trickradfahrer',{
@@ -3826,6 +5712,17 @@ motif('Bauarbeiter',{
     worker:{shown:'WORKS'}
   }
 });
+motif("Gähner",{
+  figures:{
+    yawnStretch:{time:2000,poses:[
+      "0,-37 0,-29 0,-15 6,-22 8,-15 -6,-22 -8,-15 2,-8 3,0 -2,-8 -3,0",
+      "-2,-38 0,-30 0,-15 8,-37 13,-45 -8,-37 -13,-45 2,-8 3,0 -2,-8 -3,0"
+    ]}
+  },
+  rules:{
+    yawnStretch:{people:1}
+  }
+});
 // The yo-yo runs down its string and up again.
 motif('Jo-Jo',{
   figures:{
@@ -3837,6 +5734,14 @@ motif('Jo-Jo',{
   },
   rules:{
     yoyo:{people:2,weather:['sun','mixed'],day:true,once:true,faces:true}
+  }
+});
+motif("Zauberer mit Kaninchen",{
+  figures:{
+    zauberer:{"time":950,"poses":["0,-36 0,-29 0,-15 8,-24 14,-22 -7,-22 -11,-18 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-28 14,-32 -7,-22 -11,-18 4,-8 5,0 -4,-8 -5,0"],"floor":"<path class=\"x\" d=\"M8-16H22M15-16V0\"/>","air":"<path d=\"M10-16H20V-24H10ZM8-24H22\" fill=\"#20242f\"/><g data-do=\"bob\"><path d=\"M13-24 12-32 14-24M17-24 18-32 16-24\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"follow\" data-j=\"6\"><path d=\"M0 0-8-6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/></g>"}
+  },
+  rules:{
+    zauberer:{people:1,once:true}
   }
 });
 motif('Glatzenstein',{
@@ -4732,6 +6637,30 @@ motif('Stadtsilhouette',{
     skyline:'<path d="M-52 1V-30H-38V1H-34V-46H-18V1H-14V-24H-2V1H2V-54H6V-58H8V-54H14V1H18V-34H34V1H38V-22H52V1Z" fill="#dfe2ea"/><path d="M-47-24h4M-47-17h4M-47-10h4M-30-39h8M-30-31h8M-30-23h8M-30-15h8M6-46h4M6-37h4M6-28h4M6-19h4M22-27h8M22-19h8M22-11h8" stroke="white" stroke-width="2.4"/>'
   }
 });
+motif("Alien",{
+  things:{
+    alien:"<path d=\"M0-14V-28M0-25 10-32M0-25-8-18M0-14-5 0M0-14 5 0\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-35\" rx=\"6\" ry=\"7.5\" fill=\"#7fc79b\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"-2.2\" cy=\"-35\" r=\"1.6\" fill=\"#20242f\"/><circle cx=\"2.2\" cy=\"-35\" r=\"1.6\" fill=\"#20242f\"/><path d=\"M-3-42-6-48M3-42 6-48\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"-6\" cy=\"-48\" r=\"1.6\" fill=\"#f2c230\"/><circle cx=\"6\" cy=\"-48\" r=\"1.6\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    alien:{sights:1,dark:1,once:true}
+  }
+});
+motif("Arbeitsbühne auf Auto",{
+  things:{
+    arbeitsbuehne:"<path d=\"M-32-6V-16H14V-26H28L34-16H38V-6Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M18-23H26L30-16H18Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-12-16 6-38-18-48\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30-56H-12V-46H-30Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"-21\" cy=\"-58\" r=\"3\" fill=\"#d6006e\"/><circle cx=\"-20\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"-20\" cy=\"-5\" r=\"2.0\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-20\" data-y=\"-5\" data-r=\"5\" d=\"M-3.3 0H3.3M0 -3.3V3.3\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"24\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"24\" cy=\"-5\" r=\"2.0\" fill=\"white\"/><path data-do=\"spin\" data-x=\"24\" data-y=\"-5\" data-r=\"5\" d=\"M-3.3 0H3.3M0 -3.3V3.3\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    arbeitsbuehne:{sights:1,once:true}
+  }
+});
+motif("Astronom mit Teleskop",{
+  things:{
+    astronom:"<circle cx=\"-12\" cy=\"-36\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-12-32V-15M-12-26-2-26M-12-15-8 0M-12-15-16 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M2 0 10-24 18 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-2-24 22-36\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"-44\" r=\"1.8\" fill=\"#f2c230\"/><circle cx=\"18\" cy=\"-48\" r=\"1.4\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    astronom:{dark:1,once:true}
+  }
+});
 // Out come the notes.
 motif('Geldautomat',{
   things:{
@@ -4741,6 +6670,30 @@ motif('Geldautomat',{
     ATM:{sights:1,once:true,
       scene(x,{put,person,things}){put(x+34,things.atm);person(x+6,'reach');return 90}
     }
+  }
+});
+motif("Autotransporter",{
+  things:{
+    autotransporter:"<path d=\"M-54-7H46V-11H-54ZM-52-26H22V-29H-52ZM-48-26V-11M-8-26V-11M18-26V-11\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M24-11V-32H38Q43-31 45-22L50-18V-11Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M29-28H38L41-20H29Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-46-31V-37L-38-43H-26L-20-37-16-35V-31Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-10-31V-37L-2-43H10L16-37 20-35V-31Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-44-13V-19L-36-24H-24L-18-19-14-17V-13Z\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"-40\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"-40\" cy=\"-5\" r=\"2.0\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-40\" data-y=\"-5\" data-r=\"5\" d=\"M-3.3 0H3.3M0 -3.3V3.3\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"-26\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"-26\" cy=\"-5\" r=\"2.0\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-26\" data-y=\"-5\" data-r=\"5\" d=\"M-3.3 0H3.3M0 -3.3V3.3\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"36\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"36\" cy=\"-5\" r=\"2.0\" fill=\"white\"/><path data-do=\"spin\" data-x=\"36\" data-y=\"-5\" data-r=\"5\" d=\"M-3.3 0H3.3M0 -3.3V3.3\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    autotransporter:{sights:1,dark:1,drive:135,once:true}
+  }
+});
+motif("Rucksack",{
+  things:{
+    backpack:"<path d=\"M-7 1V-12Q-7-17 0-17T7-12V1Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M-5-7H5V-1H-5Z\" fill=\"#6f7bf0\" stroke=\"#20242f\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M-3-17Q0-20 3-17\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    backpack:{sights:1,dark:1,leap:true}
+  }
+});
+motif("Fußball am Weg",{
+  things:{
+    ballWay:"<circle cx=\"0\" cy=\"-6\" r=\"6\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-2-8H2L3-5 0-3-3-5Z\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    ballWay:{sights:1,weather:["sun","mixed"],leap:true}
   }
 });
 motif('Bank',{
@@ -4797,6 +6750,22 @@ motif('Bienen',{
     bees:{weather:['sun','mixed'],leap:true}
   }
 });
+motif("Betonmischer",{
+  things:{
+    betonmischer:"<path d=\"M-44-7H40V-11H-44Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M16-11V-32H30Q36-31 38-22L44-18V-11Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M22-28H31L34-20H22Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"27\" cy=\"-23\" r=\"3.2\" fill=\"#d6006e\"/><path d=\"M-38-18Q-38-36-14-38 8-38 12-22L10-12H-34Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M-28-34-18-12M-14-37-4-12M0-35 8-14\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"3.2\"/><circle cx=\"-30\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-30\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-30\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"-16\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-16\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-16\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"28\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"28\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"28\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    betonmischer:{sights:1,dark:1,drive:130,once:true}
+  }
+});
+motif("Biber am Damm",{
+  things:{
+    biberDamm:"<path d=\"M-26 0H26\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M4 0 10-12 20-10 24 0Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.3\"/><ellipse cx=\"-10\" cy=\"-6\" rx=\"8\" ry=\"5.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.5\"/><ellipse cx=\"-21\" cy=\"-4\" rx=\"5.5\" ry=\"2.5\" fill=\"#20242f\"/><circle cx=\"-3\" cy=\"-9\" r=\"3.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.3\"/><rect x=\"-1\" y=\"-8\" width=\"2\" height=\"3\" fill=\"white\"/>"
+  },
+  rules:{
+    biberDamm:{sights:1,once:true,}
+  }
+});
 motif('Mülleimer',{
   things:{
     bin:'<path class="w" stroke-width="2" stroke-linejoin="round" d="M-6 0-7.5-17H7.5L6 0Z"/><path class="b" stroke-width="2.6" d="M-9.5-18H9.5"/><path class="x" stroke-width="1.4" d="M-3-13-2.5-4M3-13 2.5-4"/><path d="M-3-19-4-25H2L1-19Z" fill="#3a45d6"/>'
@@ -4813,6 +6782,14 @@ motif('Wildschweine',{
     boars:{sights:1,dark:1,roam:13}
   }
 });
+motif("Brezelstand",{
+  things:{
+    brezelstand:"<rect x=\"-26\" y=\"-22\" width=\"52\" height=\"22\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-30-22H30L24-32H-24Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-8-38Q0-48 8-38Q4-32 0-36Q-4-32-8-38Z\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    BREZELSTAND:{sights:1,once:true,scene(x,{put,things}){put(x+38,things.brezelstand,{back:true,room:76});return 106;}}
+  }
+});
 motif('Traktorpanne',{
   things:{
     smoke:'<path class="a" stroke-width="2.6" data-do="pulse" data-p="0" d="M14-20q-5-5 0-10t0-10"/><path class="a" stroke-width="2.6" data-do="pulse" data-p=".4" d="M22-20q-5-5 0-10t0-12"/>'
@@ -4820,6 +6797,42 @@ motif('Traktorpanne',{
   rules:{
     BROKEN:{sights:1,weather:['sun','rain','mixed'],once:true,wide:true,
       scene(x,{put,person,things}){put(x+16,things.tractor);put(x+16,things.smoke);person(x-28,'farmer');return 120}
+    }
+  }
+});
+motif("Eimer",{
+  things:{
+    bucket:"<path d=\"M-7-12H7L5.5 1H-5.5Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M-7-12Q0-19 7-12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    bucket:{sights:1,dark:1,leap:true}
+  }
+});
+motif("Bücherregal",{
+  things:{
+    buecherregal:"<path d=\"M-16 1V-40H16V1Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-14-28H14M-14-15H14\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2\"/><path d=\"M-12-28V-37H-8V-28ZM-2-28V-36H2V-28ZM8-28V-37H12V-28Z\" fill=\"#3a45d6\"/><path d=\"M-8-28V-35H-3V-28ZM3-28V-37H7V-28Z\" fill=\"#d6006e\"/><path d=\"M-12-15V-24H-7V-15ZM-1-15V-23H4V-15ZM6-15V-24H12V-15Z\" fill=\"#2f7d4f\"/><path d=\"M-6-15V-22H-2V-15Z\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    buecherregal:{sights:1,once:true}
+  }
+});
+motif("Bullriding",{
+  things:{
+    bullrider:"<ellipse cx=\"0\" cy=\"-2\" rx=\"32\" ry=\"4\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.4\"/><g data-do=\"bob\"><path d=\"M-16-14H14L18-20H22L16-10H-14Z\" fill=\"#20242f\"/><path d=\"M18-20 24-26M16-20 14-26\" fill=\"none\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M-2-18 2-32M2-30 10-38M2-30-6-22M-2-18 4-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"3\" cy=\"-37\" r=\"4\" fill=\"#d6006e\"/><path d=\"M-3-40H9\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    BULLRIDER:{sights:1,day:true,weather:["sun","mixed"],once:true,
+      scene(x,{put,things}){put(x+42,things.bullrider,{back:true,room:84});return 114}
+    }
+  }
+});
+motif("Bungee-Springer",{
+  things:{
+    bungee:"<path d=\"M-22 1V-56H12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g data-do=\"bob\"><path d=\"M8-56V-30\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.6\" stroke-dasharray=\"3 2\"/><path d=\"M8-30 5-22M8-30 11-22M8-22V-12M8-15 2-10M8-15 14-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"-8\" r=\"3.6\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    BUNGEE:{sights:1,day:true,weather:["sun","mixed"],once:true,
+      scene(x,{put,things}){put(x+35,things.bungee,{back:true,room:70});return 100}
     }
   }
 });
@@ -4890,6 +6903,16 @@ motif('Kuh',{
     cow:{sights:1,weather:['sun','rain','mixed']}
   }
 });
+motif("Cowboy auf Pferd",{
+  things:{
+    cowboy:"<g data-do=\"bob\"><path d=\"M-14-12V0M-8-12V0M8-12V0M14-12V0\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-16-24H14V-12H-16ZM12-23 20-35 27-31 23-27 18-29 14-18Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-2-24 0-38M0-35 8-42M0-35-8-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-43\" r=\"4.2\" fill=\"#d6006e\"/><path d=\"M-8-46H8M-4-46-3-51H3L4-46Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><ellipse cx=\"10\" cy=\"-48\" rx=\"9\" ry=\"3\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"1.6\"/></g>"
+  },
+  rules:{
+    COWBOY:{sights:1,once:true,
+      scene(x,{put,things}){put(x+45,things.cowboy,{back:true,room:90});return 120}
+    }
+  }
+});
 // Only a dent: a warning triangle, and the two of them swap addresses.
 motif('Blechschaden',{
   figures:{
@@ -4908,12 +6931,44 @@ motif('Blechschaden',{
     }
   }
 });
+motif("Curling",{
+  things:{
+    curling:"<path d=\"M-44 0H44\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"3\"/><g transform=\"translate(-22 0)\"><circle cx=\"2\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M0-30-2-15M0-24 8-16M-2-15 4-7 6 0M-2-15-6-7-8 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M8-16 14-2H18\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><g transform=\"translate(16 0)\"><rect x=\"-7\" y=\"-8\" width=\"14\" height=\"7\" rx=\"3\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-3-8V-11H4\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    CURLING:{sights:1,once:true,weather:['winter'],scene(x,{put,things}){put(x+48,things.curling,{back:true,room:96});return 126;}}
+  }
+});
+motif("Cybercab",{
+  things:{
+    cybercab:"<path d=\"M-32-6V-14L-18-26Q0-30 18-24L32-13V-6Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M-16-19Q0-25 16-19L24-13H-22Z\" fill=\"#20242f\"/><circle cx=\"0\" cy=\"-29\" r=\"3\" fill=\"#8fa0f0\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"0\" cy=\"-29\" r=\"6\" fill=\"#8fa0f0\" fill-opacity=\".4\"/><circle cx=\"-18\" cy=\"-5\" r=\"6\" fill=\"#20242f\"/><circle cx=\"-18\" cy=\"-5\" r=\"2.4\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-18\" data-y=\"-5\" data-r=\"6\" d=\"M-3.9 0H3.9M0 -3.9V3.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"18\" cy=\"-5\" r=\"6\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"2.4\" fill=\"white\"/><path data-do=\"spin\" data-x=\"18\" data-y=\"-5\" data-r=\"6\" d=\"M-3.9 0H3.9M0 -3.9V3.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    cybercab:{sights:1,dark:1,drive:215,once:true}
+  }
+});
+motif("Historische Dampflok",{
+  things:{
+    dampflok:"<rect x=\"-32\" y=\"-34\" width=\"22\" height=\"26\" fill=\"#20242f\" stroke=\"#20242f\" stroke-width=\"1.6\"/><rect x=\"-27\" y=\"-30\" width=\"10\" height=\"9\" fill=\"#cfe4fb\"/><rect x=\"-10\" y=\"-24\" width=\"38\" height=\"16\" rx=\"2\" fill=\"#20242f\"/><path d=\"M16-24V-38H24V-24Z\" fill=\"#20242f\"/><path d=\"M28-10 36-4H28Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"-20\" cy=\"-7\" r=\"7\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"-2\" cy=\"-7\" r=\"7\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"18\" cy=\"-5\" r=\"5\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"16\" cy=\"-43\" r=\"4\" fill=\"#dfe2ea\"/><circle cx=\"8\" cy=\"-46\" r=\"5\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    dampflok:{sights:1,once:true,drive:95}
+  }
+});
 motif('Rehe',{
   things:{
     deer:'<g transform="translate(-14) scale(1)"><path d="M-14-22H5l5-9-1-5 9 4 4 4-7 2-4 12H-13Z" fill="#a67c52" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-12-12V0M-7-12V0M4-11V0M8-12V0" stroke="#a67c52" stroke-width="3" stroke-linecap="round"/><circle class="f" cx="22" cy="-28" r="1.5"/><path class="x" d="M11-36q-5-5-3-12M9-42l-6-2M13-36q3-6 8-9M16-41l1-7"/></g><g transform="translate(30) scale(0.8)"><path d="M-14-22H5l5-9-1-5 9 4 4 4-7 2-4 12H-13Z" fill="#a67c52" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-12-12V0M-7-12V0M4-11V0M8-12V0" stroke="#a67c52" stroke-width="3" stroke-linecap="round"/><circle class="f" cx="22" cy="-28" r="1.5"/></g>'
   },
   rules:{
     deer:{sights:1,dark:1}
+  }
+});
+motif("Lieferroboter",{
+  things:{
+    deliveryBot:"<rect x=\"-13\" y=\"-16\" width=\"26\" height=\"12\" rx=\"3\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-13-10H13\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.6\"/><circle cx=\"-8\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><circle cx=\"0\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><circle cx=\"8\" cy=\"-3\" r=\"3\" fill=\"#20242f\"/><path d=\"M-10-16V-32L-2-29-10-26\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    deliveryBot:{sights:1,once:true,drive:32}
   }
 });
 motif('Demonstration',{
@@ -4971,6 +7026,22 @@ motif('Dönerstand',{
     DONER:{place:84}
   }
 });
+motif("Roter Doppeldeckerbus",{
+  things:{
+    doppeldeckerBus:"<rect x=\"-32\" y=\"-42\" width=\"64\" height=\"36\" rx=\"4\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-32-24H32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><rect x=\"-26\" y=\"-38\" width=\"11\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-11\" y=\"-38\" width=\"11\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"4\" y=\"-38\" width=\"11\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"18\" y=\"-38\" width=\"10\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-26\" y=\"-20\" width=\"12\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-8\" y=\"-20\" width=\"12\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"10\" y=\"-20\" width=\"14\" height=\"9\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    doppeldeckerBus:{sights:1,once:true,drive:110}
+  }
+});
+motif("Driving Range",{
+  things:{
+    drivingRange:"<path d=\"M-38 1H-16V-3H-38Z\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-24-3Q4-42 34-8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/><circle data-do=\"toss\" data-w=\"54\" data-h=\"32\" cx=\"-24\" cy=\"-6\" r=\"2.2\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/><path d=\"M28 1V-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M28-18 38-15 28-12Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    drivingRange:{sights:1,day:true,weather:["sun","mixed"],once:true}
+  }
+});
 motif('Enten',{
   things:{
     ducks:'<g transform="translate(20) scale(1)"><path d="M-9-6q8 3 11-2l2-6a4 4 0 0 1 8 1l3 1-4 1q0 9-9 10-9 0-11-5Z" fill="#f2c230" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path class="x" d="M0-1V1M4-1V1"/></g><g data-do="bob"><g transform="translate(2) scale(0.55)"><path d="M-9-6q8 3 11-2l2-6a4 4 0 0 1 8 1l3 1-4 1q0 9-9 10-9 0-11-5Z" fill="#f2c230" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path class="x" d="M0-1V1M4-1V1"/></g><g transform="translate(-12) scale(0.55)"><path d="M-9-6q8 3 11-2l2-6a4 4 0 0 1 8 1l3 1-4 1q0 9-9 10-9 0-11-5Z" fill="#f2c230" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path class="x" d="M0-1V1M4-1V1"/></g></g><g transform="translate(-26) scale(0.55)"><path d="M-9-6q8 3 11-2l2-6a4 4 0 0 1 8 1l3 1-4 1q0 9-9 10-9 0-11-5Z" fill="#f2c230" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path class="x" d="M0-1V1M4-1V1"/></g>'
@@ -4988,6 +7059,30 @@ motif('Osterbrunnen',{
     easterWell:{sights:1,weather:['sun','rain','mixed'],once:true}
   }
 });
+motif("Einhorn mit Glitzer",{
+  things:{
+    einhorn:"<path d=\"M-12-10V0M-6-10V0M6-10V0M12-10V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-14-18H12L15-10H-14Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M10-18 16-30 22-27 18-23 13-12Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M18-30 25-40\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-14-16Q-22-14-20-6\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"-42\" r=\"1.5\" fill=\"#f2c230\"/><circle cx=\"-22\" cy=\"-22\" r=\"1.5\" fill=\"#d6006e\"/>"
+  },
+  rules:{
+    einhorn:{sights:1,once:true,}
+  }
+});
+motif("Eiswagen",{
+  things:{
+    eiswagen:"<rect x=\"-34\" y=\"-30\" width=\"68\" height=\"24\" rx=\"4\" fill=\"#f7a8b8\" stroke=\"#20242f\" stroke-width=\"1.8\"/><rect x=\"-24\" y=\"-24\" width=\"26\" height=\"12\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.4\"/><rect x=\"10\" y=\"-24\" width=\"16\" height=\"12\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-4-30 0-42 4-30Z\" fill=\"#e6b06b\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-44\" r=\"4.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    EISWAGEN:{sights:1,once:true,day:true,weather:['sun'],scene(x,{put,things}){put(x+44,things.eiswagen,{back:true,room:88});return 118;}}
+  }
+});
+motif("Elefant mit Wasserfontäne",{
+  things:{
+    elefantWasser:"<path d=\"M-16-10V0M-8-10V0M6-10V0M14-10V0\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-18\" rx=\"18\" ry=\"12\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.8\"/><ellipse cx=\"-10\" cy=\"-20\" rx=\"6\" ry=\"9\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M16-20Q26-22 24-36\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M16-20Q26-22 24-36\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M24-38Q16-50 4-44M24-38Q32-50 38-42\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.6\" stroke-dasharray=\"3 2\"/>"
+  },
+  rules:{
+    elefantWasser:{sights:1,once:true,}
+  }
+});
 motif('Volksfest',{
   things:{
     ferris:'<path class="b" stroke-width="2.8" d="M-13 1 0-32 13 1"/><g data-do="spin" data-x="0" data-y="-32" data-r="90"><path class="a" stroke-width="1.4" d="M0 0 22.0 0.0M0 0 15.6 15.6M0 0 0.0 22.0M0 0 -15.6 15.6M0 0 -22.0 0.0M0 0 -15.6 -15.6M0 0 -0.0 -22.0M0 0 15.6 -15.6"/><circle r="22" fill="none" stroke="#20242f" stroke-width="2"/><circle cx="22.0" cy="0.0" r="3.6" fill="#d6006e" stroke="#20242f" stroke-width="1.2"/><circle cx="15.6" cy="15.6" r="3.6" fill="#3a45d6" stroke="#20242f" stroke-width="1.2"/><circle cx="0.0" cy="22.0" r="3.6" fill="#f2c230" stroke="#20242f" stroke-width="1.2"/><circle cx="-15.6" cy="15.6" r="3.6" fill="#d6006e" stroke="#20242f" stroke-width="1.2"/><circle cx="-22.0" cy="0.0" r="3.6" fill="#3a45d6" stroke="#20242f" stroke-width="1.2"/><circle cx="-15.6" cy="-15.6" r="3.6" fill="#f2c230" stroke="#20242f" stroke-width="1.2"/><circle cx="-0.0" cy="-22.0" r="3.6" fill="#d6006e" stroke="#20242f" stroke-width="1.2"/><circle cx="15.6" cy="-15.6" r="3.6" fill="#3a45d6" stroke="#20242f" stroke-width="1.2"/></g><circle cx="0" cy="-32" r="3" fill="#d6006e"/>',
@@ -4999,12 +7094,28 @@ motif('Volksfest',{
     }
   }
 });
+motif("Faultier am Ast",{
+  things:{
+    faultierAst:"<path d=\"M-22 0V-38H22\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M-4-38V-28M10-38V-28\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><ellipse cx=\"3\" cy=\"-25\" rx=\"9\" ry=\"5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"-7\" cy=\"-24\" r=\"4.2\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"-8.5\" cy=\"-24.5\" r=\"1\" fill=\"#20242f\"/><circle cx=\"-5.5\" cy=\"-24.5\" r=\"1\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    faultierAst:{sights:1,once:true,}
+  }
+});
 motif('Bauzaun',{
   things:{
     fence:'<path class="x" stroke-width="2.4" d="M-17 1V-20M17 1V-20"/><path d="M-22-21H22V-12H-22Z" fill="white" stroke="#20242f" stroke-width="1.6"/><path d="M-22-12l8-9h7l-8 9ZM-6-12l8-9h7l-8 9ZM10-12l8-9h4v3l-5 6Z" fill="#d6006e"/><circle data-do="pulse" data-p="0" cx="-17" cy="-24" r="3" fill="#f2c230"/><circle data-do="pulse" data-p=".5" cx="17" cy="-24" r="3" fill="#f2c230"/>'
   },
   rules:{
     fence:{shown:'WORKS'}
+  }
+});
+motif("Fecht-Duell",{
+  things:{
+    fencer:"<g transform=\"translate(-26 0)\"><circle cx=\"2\" cy=\"-35\" r=\"4\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M0-31V-15M0-24 12-26M0-24-8-28M0-15 8-6 10 0M0-15-8-6-10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M12-26 30-28\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/></g><g transform=\"translate(26 0)\"><circle cx=\"-2\" cy=\"-35\" r=\"4\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M0-31V-15M0-24-12-26M0-24 8-28M0-15-8-6-10 0M0-15 8-6 10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-12-26-30-28\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/></g>"
+  },
+  rules:{
+    FENCER:{sights:1,once:true,scene(x,{put,things}){put(x+45,things.fencer,{back:true,room:90});return 120;}}
   }
 });
 // Fibre for everybody: a reel of orange pipe, a trench, a grey box, and the light is running through already.
@@ -5015,6 +7126,24 @@ motif('Glasfaserbaustelle',{
   rules:{
     FIBRE:{sights:2,weather:['sun','rain','mixed'],once:true,wide:true,
       scene(x,{put,person,things}){put(x+50,things.fibre,{room:140});person(x+58,'worker',{back:true});put(x+140,things.fence);return 190}
+    }
+  }
+});
+motif("Kleiner Findling",{
+  things:{
+    findling:"<path d=\"M-14 0-12-10-2-14 10-11 14 0Z\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-6-12Q0-15 6-11\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    findling:{leap:true,}
+  }
+});
+motif("Tisch mit Fingerhaklern",{
+  things:{
+    fingerhakler:"<path d=\"M-16-14H16M-12-14V1M12-14V1\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-32-12V0M-26-12V-24M-26-22-8-18M-26-12-18-8-18 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"-26\" cy=\"-30\" r=\"4.4\" fill=\"#d6006e\"/><path d=\"M32-12V0M26-12V-24M26-22 8-18M26-12 18-8 18 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"-30\" r=\"4.4\" fill=\"#d6006e\"/><path data-do=\"bob\" d=\"M-8-18H8\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    FINGERHAKLER:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+48,things.fingerhakler,{back:true,room:96});return 126}
     }
   }
 });
@@ -5032,6 +7161,22 @@ motif('Feuerwehrhaus',{
   },
   rules:{
     firehouse:{sights:1,once:true}
+  }
+});
+motif("Fischkutter",{
+  things:{
+    fischkutter:"<path d=\"M-50 1V-4Q-25-8 0-4T50-4V1Z\" fill=\"#cfd8f7\"/><g data-do=\"bob\"><path d=\"M-34-14H36L28-2H-28Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-31-10H33\" fill=\"none\" stroke=\"#d21f2b\" stroke-width=\"2.5\"/><path d=\"M-22-14V-30H-4V-14Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-18-26H-8V-20H-18Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><path d=\"M8-14V-46M8-42 32-24M8-42-2-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    fischkutter:{sights:1,once:true}
+  }
+});
+motif("Blumentopf",{
+  things:{
+    flowerPot:"<path d=\"M-6-9H6L4.5 1H-4.5Z\" fill=\"#c4622d\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-7-9H7\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M0-9V-16M0-12-4-15M0-12 4-15\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-18\" r=\"3\" fill=\"#d6006e\"/><circle cx=\"0\" cy=\"-18\" r=\"1.1\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    flowerPot:{sights:1,weather:["sun","mixed"],leap:true}
   }
 });
 motif('Brunnen',{
@@ -5115,6 +7260,22 @@ motif('Frosch',{
     frog:{sights:1,weather:['sun','rain','mixed'],roam:9,leap:true}
   }
 });
+motif("Gabelstapler",{
+  things:{
+    gabelstapler:"<path d=\"M-24-6V-20H4V-6Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-18-20V-38H2V-20\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"-8\" cy=\"-29\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M8-46V-3H28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12-5H30V-18H12Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"-17\" cy=\"-4.5\" r=\"4.5\" fill=\"#20242f\"/><circle cx=\"-17\" cy=\"-4.5\" r=\"1.8\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-17\" data-y=\"-4.5\" data-r=\"4.5\" d=\"M-2.9 0H2.9M0 -2.9V2.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"1\" cy=\"-5.5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"1\" cy=\"-5.5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"1\" data-y=\"-5.5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    gabelstapler:{sights:1,once:true}
+  }
+});
+motif("Spritzender Gartenschlauch",{
+  things:{
+    gartenschlauch:"<ellipse cx=\"-6\" cy=\"-3\" rx=\"8\" ry=\"3\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"2.4\"/><path d=\"M2-3Q8-14 16-6\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.8\" stroke-dasharray=\"3 2\"/>"
+  },
+  rules:{
+    gartenschlauch:{leap:true,day:true,weather:['sun','mixed'],}
+  }
+});
 motif('Tankstelle',{
   things:{
     gasstation:'<path d="M-44 0V-44M44 0V-44" fill="none" stroke="#8b90a0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60-54H60V-44H-60Z" fill="#d21f2b" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-58-50.5H58V-47.5H-58Z" fill="white"/><path d="M-8 1V-30H8V1Z" fill="white" stroke="#20242f" stroke-width="1.9" stroke-linejoin="round"/><path d="M-5-27H5V-19H-5Z" fill="#cfe4fb" stroke="#20242f" stroke-width="1.2" stroke-linejoin="round"/><path d="M-8-8H8V-4H-8Z" fill="#d21f2b"/><path d="M8-22Q15-20 14-9 14-4 18-6L18-13 22-15" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(42 0) scale(0.74)"><path d="M-32-6V-15Q-32-19-27-19L-17-20-9-32H9L19-20 28-18Q32-17 32-12V-6Z" fill="#9fb0f5" stroke="#20242f" stroke-width="2.6" stroke-linejoin="round"/><path d="M-14-20H16L8-29H-7Z" fill="white" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-18" cy="-5" r="6" fill="#20242f"/><circle cx="-18" cy="-5" r="2.4" fill="white"/><circle cx="18" cy="-5" r="6" fill="#20242f"/><circle cx="18" cy="-5" r="2.4" fill="white"/></g><path d="M-58 1V-26H-46V1Z" fill="#f2c230" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-55-21H-49M-55-16H-49M-55-11H-49" fill="none" stroke="#20242f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -5132,6 +7293,14 @@ motif('Eisstand',{
   rules:{
     gelato:{sights:1,weather:['sun'],once:true,litter:true},
     GELATO:{weather:['sun'],place:84}
+  }
+});
+motif("Getränkekiste",{
+  things:{
+    getraenkekiste:"<rect x=\"-12\" y=\"-12\" width=\"24\" height=\"12\" rx=\"1.5\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-8-12V-16M-2-12V-16M4-12V-16M9-12V-16\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    getraenkekiste:{leap:true,}
   }
 });
 motif('Gespenst',{
@@ -5152,6 +7321,14 @@ motif('Gespenstergruppe',{
     GHOSTS:{dark:1,once:true,group:true,slow:true,
       scene(x,{put,things}){put(x+20,things.ghosts,{v:-9,back:true});return 110}
     }
+  }
+});
+motif("Giraffe über Zaun",{
+  things:{
+    giraffeZaun:"<path d=\"M-24-12H24M-20 0V-18M0 0V-18M20 0V-18\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2\"/><path d=\"M-6-12L2-44L10-44L4-12Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"9\" cy=\"-46\" rx=\"6\" ry=\"3.6\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M5-49V-54M9-49V-54\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"1.5\"/><circle cx=\"1\" cy=\"-24\" r=\"2\" fill=\"#8a5a33\"/><circle cx=\"4\" cy=\"-34\" r=\"1.8\" fill=\"#8a5a33\"/>"
+  },
+  rules:{
+    giraffeZaun:{sights:1,once:true,}
   }
 });
 motif('Gartenzwerg',{
@@ -5181,12 +7358,36 @@ motif('Pistenraupe',{
     }
   }
 });
+motif("Handyladen",{
+  things:{
+    handyladen:"<path d=\"M-28 1V-38H28V1Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-28-44H28V-38H-28Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-22-30H4V-8H-22Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-14-26H-4V-12H-14Z\" fill=\"#20242f\" stroke=\"#20242f\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-12-24H-6V-15H-12Z\" fill=\"#ffe873\"/><path d=\"M10 1V-26H22V1Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.5\"/>"
+  },
+  rules:{
+    handyladen:{sights:1,dark:1,once:true}
+  }
+});
+motif("Giraffen-Hecke",{
+  things:{
+    heckeGiraffe:"<rect x=\"-26\" y=\"-16\" width=\"52\" height=\"16\" rx=\"4\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M4-16 10-42 18-40 16-35 12-35 10-16Z\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>"
+  },
+  rules:{
+    HECKEGIRAFFE:{sights:1,once:true,scene(x,{put,things}){put(x+37,things.heckeGiraffe,{back:true,room:74});return 104;}}
+  }
+});
 motif('Igel',{
   things:{
     hedgehog:'<path class="f" d="M-10 0q-1-4 1-7l1 2 1-5 2 3 2-5 2 4 3-3 1 4 3-1 1 3 6 4q-1 2-4 2Z"/><circle cx="13" cy="-1" r="1.5" fill="#d6006e"/>'
   },
   rules:{
     hedgehog:{sights:1,dark:1,weather:['sun','rain','mixed'],roam:4,leap:true}
+  }
+});
+motif("Holzspalter",{
+  things:{
+    holzspalter:"<path d=\"M-24 1H24M-6 1V-42H2V1Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-10-16H14V-12H-10Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.5\"/><g data-do=\"bob\"><path d=\"M-2-36V-22L-6-26M-2-22 2-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g><path d=\"M-6-16H6V-22H-6Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"-22\" cy=\"-4\" r=\"4\" fill=\"#ecc88e\" stroke=\"#20242f\" stroke-width=\"1.3\"/><circle cx=\"22\" cy=\"-4\" r=\"4\" fill=\"#ecc88e\" stroke=\"#20242f\" stroke-width=\"1.3\"/>"
+  },
+  rules:{
+    holzspalter:{sights:1,day:true,once:true}
   }
 });
 motif('Heißluftballon',{
@@ -5250,6 +7451,30 @@ motif('Speerwerfen',{
     }
   }
 });
+motif("Kabelbrücke",{
+  things:{
+    kabelbruecke:"<path d=\"M-16 0-10-7H10L16 0Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-6-7V0M0-7V0M6-7V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    kabelbruecke:{leap:true,}
+  }
+});
+motif("Känguru",{
+  things:{
+    kaenguru:"<g data-do=\"bob\"><path d=\"M-18-2Q-10-4-4-12\" fill=\"none\" stroke=\"#b96f2d\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><path d=\"M-4-10Q-6-24 4-26 12-26 12-16 12-8 2-6Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M8-24 14-36 20-34 15-30 12-20Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M13-36 12-42M16-36 18-41\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M2-6 6 0H12M-2-6 2 0H8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"11\" cy=\"-16\" r=\"2.8\" fill=\"#ecc88e\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"
+  },
+  rules:{
+    kaenguru:{sights:1,roam:28,weather:["sun","mixed"],once:true}
+  }
+});
+motif("Kartonstapel",{
+  things:{
+    kartonStapel:"<rect x=\"-12\" y=\"-10\" width=\"24\" height=\"10\" fill=\"#e6b06b\" stroke=\"#20242f\" stroke-width=\"1.6\"/><rect x=\"-9\" y=\"-18\" width=\"18\" height=\"8\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    kartonStapel:{leap:true,}
+  }
+});
 motif('Kajak',{
   figures:{
     kayak:{time:1300,poses:[
@@ -5267,6 +7492,14 @@ motif('Kajak',{
     }
   }
 });
+motif("Kehrmaschine",{
+  things:{
+    kehrmaschine:"<rect x=\"-24\" y=\"-26\" width=\"26\" height=\"18\" rx=\"2\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M2-26H16L22-14V-8H2Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"-23\" width=\"10\" height=\"8\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-14\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><ellipse cx=\"24\" cy=\"-3\" rx=\"5\" ry=\"3\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\"/>"
+  },
+  rules:{
+    kehrmaschine:{sights:1,once:true,drive:28}
+  }
+});
 motif('Kitesurfer',{
   figures:{
     kitesurfer:{time:1700,poses:[
@@ -5281,12 +7514,56 @@ motif('Kitesurfer',{
     }
   }
 });
+motif("Konzert auf kleiner Bühne",{
+  things:{
+    kleineBuehne:"<path d=\"M-44 1V-8H44V1Z\" fill=\"#20242f\"/><path d=\"M-40-8V-46H40V-8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M-44-46H44V-42H-44Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"-26\" cy=\"-40\" r=\"3\" fill=\"#ffe873\"/><circle data-do=\"pulse\" data-p=\"0.4\" cx=\"0\" cy=\"-40\" r=\"3\" fill=\"#ff9fc6\"/><circle data-do=\"pulse\" data-p=\"0.8\" cx=\"26\" cy=\"-40\" r=\"3\" fill=\"#ffe873\"/><g transform=\"translate(0 -8)\"><path d=\"M0-12V-24M0-12-4 0M0-12 4 0M0-21 10-26M0-21-9-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-29\" r=\"4\" fill=\"#d6006e\"/><path d=\"M12 0V-24\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\"/></g>"
+  },
+  rules:{
+    KLEINEBUEHNE:{sights:1,once:true,
+      scene(x,{put,things}){put(x+55,things.kleineBuehne,{back:true,room:110});return 140}
+    }
+  }
+});
+motif("Koala am Eukalyptus",{
+  things:{
+    koalaBaum:"<path d=\"M-4 0V-44\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-4-34 14-42\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"-44\" r=\"5\" fill=\"#2d9a59\"/><ellipse cx=\"4\" cy=\"-22\" rx=\"6\" ry=\"8\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"4\" cy=\"-31\" r=\"5\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.4\"/><circle cx=\"-1\" cy=\"-33\" r=\"2.5\" fill=\"#8b90a0\"/><circle cx=\"9\" cy=\"-33\" r=\"2.5\" fill=\"#8b90a0\"/><ellipse cx=\"4\" cy=\"-30\" rx=\"1.4\" ry=\"2\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    koalaBaum:{sights:1,once:true,}
+  }
+});
+motif('Hafen mit Kreuzfahrtschiff',{
+  things:{
+    kreuzfahrtschiff:'<path d="M-66 1V-4H66V1Z" fill="#cfd8f7"/><path d="M-62-4H62L54-16H-58Z" fill="#20242f"/><path d="M-54-16V-30H50V-16ZM-44-30V-40H40V-30Z" fill="white" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-46-22H42M-36-35H32" fill="none" stroke="#3a45d6" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M-18-40V-52H-6V-40ZM4-40V-52H16V-40Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><circle data-do="pulse" data-p="0" cx="-10" cy="-56" r="3" fill="#dfe2ea"/>'
+  },
+  rules:{
+    KREUZFAHRTSCHIFF:{sights:1,once:true,wide:true,
+      scene(x,{put,things}){put(x+66,things.kreuzfahrtschiff,{back:true,room:136});return 170}
+    }
+  }
+});
 motif('Straßenlaterne',{
   things:{
     lamp:'<path d="M12-46 28 1H-8Z" fill="#f2c230" fill-opacity=".35"/><path class="b" stroke-width="2.8" d="M0 1V-46q0-6 6-6h6"/><path d="M7-51H17L14-46H10Z" fill="#f2c230" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/>'
   },
   rules:{
     lamp:{dark:1}
+  }
+});
+motif("Lastenrad mit Hund",{
+  things:{
+    lastenrad:"<circle cx=\"-18\" cy=\"-7\" r=\"7\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"18\" cy=\"-6\" r=\"6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-18-7-8-18H2L2-7H18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><rect x=\"2\" y=\"-20\" width=\"20\" height=\"12\" rx=\"1.5\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"14\" cy=\"-24\" r=\"3.5\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-10\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-10-30-10-18M-10-26 0-22\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    lastenrad:{sights:1,once:true,drive:105}
+  }
+});
+motif("Laubhaufen",{
+  things:{
+    leafPile:"<path d=\"M-14 1Q-10-12 0-13 10-12 14 1Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"-5\" r=\"2.5\" fill=\"#f2c230\"/><circle cx=\"4\" cy=\"-7\" r=\"2.5\" fill=\"#c4622d\"/><circle cx=\"6\" cy=\"-3\" r=\"2\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    leafPile:{sights:1,weather:["sun","rain","mixed"],leap:true}
   }
 });
 // A child behind the counter, home-made lemonade in front of it.
@@ -5307,6 +7584,38 @@ motif('Leuchtturm',{
   },
   rules:{
     lighthouse:{sights:1,dark:1,once:true}
+  }
+});
+motif("Maronistand",{
+  things:{
+    maronistand:"<rect x=\"-26\" y=\"-22\" width=\"52\" height=\"22\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-30-22H30L24-34H-24Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M16-34V-46\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\"/><circle cx=\"18\" cy=\"-50\" r=\"3\" fill=\"#dfe2ea\"/><circle cx=\"23\" cy=\"-53\" r=\"3.5\" fill=\"#dfe2ea\"/>"
+  },
+  rules:{
+    MARONISTAND:{sights:1,once:true,weather:['winter'],scene(x,{put,things}){put(x+38,things.maronistand,{back:true,room:76});return 106;}}
+  }
+});
+motif("Maulwurfshügel",{
+  things:{
+    maulwurfshuegel:"<path d=\"M-16 0Q-8-14 0 0M-2 0Q8-12 16 0\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"-8\" cy=\"-10\" r=\"3\" fill=\"#20242f\"/><circle cx=\"-7\" cy=\"-10\" r=\"1\" fill=\"#f7a8b8\"/>"
+  },
+  rules:{
+    maulwurfshuegel:{leap:true,}
+  }
+});
+motif("Mini-Trampolin",{
+  things:{
+    miniTrampolin:"<path d=\"M-14-7H14M-11-7V0M11-7V0M0-7V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"14\" ry=\"3\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    miniTrampolin:{leap:true,}
+  }
+});
+motif("Minigolf-Bahn",{
+  things:{
+    minigolf:"<path d=\"M-38 1H38V-4H-38Z\" fill=\"#7fc79b\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-16\" r=\"11\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"3\"/><path d=\"M28-4V-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M28-26 38-22 28-18Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"-26\" cy=\"-6\" r=\"2.2\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1\"/>"
+  },
+  rules:{
+    minigolf:{sights:1,day:true,weather:["sun","mixed"],once:true}
   }
 });
 motif('Maulwurf',{
@@ -5334,6 +7643,14 @@ motif('Rasenmäher',{
     mower:{sights:2,weather:['sun','rain','mixed'],day:true,once:true,roam:7}
   }
 });
+motif("Mähroboter",{
+  things:{
+    mowerBot:"<path d=\"M-12-3Q-12-11 0-11Q12-11 12-3Z\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"-7\" cy=\"-3\" r=\"2.6\" fill=\"#20242f\"/><circle cx=\"7\" cy=\"-3\" r=\"2.6\" fill=\"#20242f\"/><circle cx=\"5\" cy=\"-7\" r=\"1.4\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    mowerBot:{sights:1,once:true,drive:18}
+  }
+});
 motif('Glühweinstand',{
   things:{
     mulled:'<path d="M-30 1V-17H30V1Z" fill="#c58a4a" stroke="#20242f" stroke-width="2.2" stroke-linejoin="round"/><path d="M-27-17V-40M27-17V-40" stroke="#20242f" stroke-width="2.4"/><path d="M-36-38-27-51H27L36-38Z" fill="#d21f2b" stroke="#20242f" stroke-width="2.2" stroke-linejoin="round"/><path d="M-30-47-27-53H27L30-47Q24-44 19-47T8-47-4-47-16-47-30-47Z" fill="white" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="0" cy="-29" r="5" fill="#d6006e"/><path d="M0-24V-17M0-22-7-17M0-22 7-17" stroke="#20242f" stroke-width="3" stroke-linecap="round"/><path d="M-22-17V-23H-15V-17ZM14-17V-23H21V-17Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path data-do="pulse" data-p="0" d="M-20-26q2-2 0-4M-17-26q2-2 0-4M16-26q2-2 0-4M19-26q2-2 0-4" fill="none" stroke="#8b90a0" stroke-width="1.4" stroke-linecap="round"/><path d="M0-10q-4-5-6-1t6 7q8-3 6-7t-6 1Z" fill="white"/>'
@@ -5342,6 +7659,14 @@ motif('Glühweinstand',{
     MULLED:{sights:1,weather:['winter'],once:true,wide:true,
       scene(x,{put,things}){put(x+20,things.mulled);return 90}
     }
+  }
+});
+motif("Nessie im Wasser",{
+  things:{
+    nessie:"<path d=\"M-32 0H32\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M-24 0Q-18-12-12 0M-6 0Q0-14 6 0\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M12 0Q14-24 20-28Q24-28 24-24\" fill=\"none\" stroke=\"#2d9a59\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M12 0Q14-24 20-28Q24-28 24-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"21\" cy=\"-26\" r=\"1\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    nessie:{sights:1,once:true,}
   }
 });
 // Only when it is dark: a bin is burning, and help is there already.
@@ -5360,6 +7685,22 @@ motif('Feuerwehreinsatz bei Nacht',{
     NIGHTCALL:{dark:2,once:true,
       scene(x,{put,person,things}){put(x+48,things.nightcall,{back:true,room:110,name:'nightcall'});person(x+110,'fireman');return 220}
     }
+  }
+});
+motif("Notarzt",{
+  things:{
+    notarzt:"<path d=\"M-32-6V-16L-18-28H8L18-18 30-16V-6Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-31-12H29V-9H-31Z\" fill=\"#d21f2b\"/><path d=\"M-14-18H14L7-25H-8Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-4-28V-32H4V-28Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"0\" cy=\"-31\" r=\"7\" fill=\"#6f7bf0\" fill-opacity=\".55\"/><circle cx=\"-18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-18\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-18\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"18\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    notarzt:{sights:1,dark:1,drive:255,once:true}
+  }
+});
+motif("Oldtimer-Cabrio",{
+  things:{
+    oldtimer:"<path d=\"M-28-6V-16H-12L-6-20H14L28-14V-6Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M8-20 12-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"-2\" cy=\"-24\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-2-20V-15\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"-16\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-16\" cy=\"-5\" r=\"2.4\" fill=\"white\"/><circle cx=\"16\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"16\" cy=\"-5\" r=\"2.4\" fill=\"white\"/>"
+  },
+  rules:{
+    oldtimer:{sights:1,once:true,drive:130}
   }
 });
 motif('Omnibus',{
@@ -5386,6 +7727,38 @@ motif('Pinguine',{
     PENGUINS:{people:1,sights:1,weather:['winter'],group:true,slow:true,
       scene(x,{put,things}){put(x+20,things.penguins,{v:-7});return 90}
     }
+  }
+});
+motif("Hochrad",{
+  things:{
+    pennyFarthing:"<circle cx=\"8\" cy=\"-16\" r=\"16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path data-do=\"spin\" data-x=\"8\" data-y=\"-16\" data-r=\"16\" d=\"M-14 0H14M0-14V14\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"-18\" cy=\"-5\" r=\"5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-18-5Q-4-26 8-34V-16M4-34H12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-45\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M0-41 0-30M0-38 9-35M0-30 6-22\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    pennyFarthing:{sights:1,once:true,drive:30}
+  }
+});
+motif("Pferd",{
+  things:{
+    pferdNah:"<path d=\"M-12-12V0M-7-12V0M8-12V0M13-12V0\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-15-24H14V-12H-15Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M11-23 19-36 26-32 23-28 18-30 14-18Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-15-22Q-22-16-20-6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    pferdNah:{sights:1,weather:["sun","rain","mixed"],once:true}
+  }
+});
+motif("Picknickkorb",{
+  things:{
+    picnicBasket:"<path d=\"M-10-10H10L8 1H-8Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M-11-10H11V-7H-11Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M-6-10Q0-18 6-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    picnicBasket:{sights:1,weather:["sun","mixed"],leap:true}
+  }
+});
+motif("Pinguin-Rutsche",{
+  things:{
+    pinguinRutsche:"<path d=\"M-28 0L28-14V0Z\" fill=\"#cfe4fb\" stroke=\"#8b90a0\" stroke-width=\"1.4\"/><g transform=\"translate(0 -9) rotate(-14)\"><ellipse cx=\"0\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#20242f\"/><ellipse cx=\"0\" cy=\"-2\" rx=\"7\" ry=\"2.8\" fill=\"white\"/><path d=\"M-11-4-16-3-11-1Z\" fill=\"#e8602c\"/></g>"
+  },
+  rules:{
+    pinguinRutsche:{sights:1,once:true,weather:['winter'],}
   }
 });
 motif('Pizzastand',{
@@ -5426,12 +7799,38 @@ motif('Eisbär',{
     polar:{roam:9}
   }
 });
+motif("Kleiner Poller",{
+  things:{
+    poller:"<rect x=\"-4\" y=\"-18\" width=\"8\" height=\"18\" rx=\"3\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><rect x=\"-4\" y=\"-14\" width=\"8\" height=\"4\" fill=\"#d21f2b\"/>"
+  },
+  rules:{
+    poller:{leap:true,}
+  }
+});
 motif('Briefkasten',{
   things:{
     postbox:'<path class="b" d="M0 0V-14"/><path d="M-9-34H9V-14H-9Z" fill="#f2c230" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path class="x" d="M-5-28H5M-4-22q4-3 8 0"/>'
   },
   rules:{
     postbox:{sights:1}
+  }
+});
+motif("Prozession",{
+  things:{
+    prozession:"<g transform=\"translate(-30 0)\"><path d=\"M0-14V-28M0-14-3 0M0-14 3 0M0-24 8-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.2\" fill=\"#d6006e\"/><path d=\"M8-10V-52\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2\"/><path d=\"M8-52H22V-38L15-34 8-38Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/></g><g transform=\"translate(6 0)\"><path d=\"M0-14V-28M0-14-3 0M0-14 3 0M0-24 5-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-33\" r=\"4.2\" fill=\"#d6006e\"/></g><g transform=\"translate(30 0)\"><path d=\"M0-14V-28M0-14-3 0M0-14 3 0M0-24 5-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-33\" r=\"4.2\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    PROZESSION:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+55,things.prozession,{back:true,room:110});return 140}
+    }
+  }
+});
+motif("Kürbis",{
+  things:{
+    pumpkin:"<ellipse cx=\"0\" cy=\"-6\" rx=\"9\" ry=\"7\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.6\"/><ellipse cx=\"0\" cy=\"-6\" rx=\"4.5\" ry=\"7\" fill=\"none\" stroke=\"#b9481c\" stroke-width=\"1.2\"/><path d=\"M0-13Q1-17 4-16\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    pumpkin:{sights:1,weather:["sun","rain","mixed"],leap:true}
   }
 });
 motif('Hase',{
@@ -5478,6 +7877,40 @@ motif('Recyclinghof',{
     }
   }
 });
+motif("Reiter mit Pferd an Leine",{
+  things:{
+    reiterLeine:"<g transform=\"translate(-18 0)\"><path d=\"M-10-12V0M-5-12V0M6-12V0M11-12V0\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-13-22H12V-12H-13ZM10-21 17-33 23-30 19-26 15-28 12-18Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><path d=\"M5-28Q16-20 26-22\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.6\"/><g transform=\"translate(30 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24-6-22M0-24 6-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.5\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    REITERLEINE:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+55,things.reiterLeine,{back:true,room:110});return 140}
+    }
+  }
+});
+motif("Rettungswagen im Einsatz",{
+  things:{
+    rettungswagen:"<path d=\"M-40-6V-32H14V-28H28L36-18 40-16V-6Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-39-14H39V-10H-39Z\" fill=\"#e8602c\"/><path d=\"M18-25H27L32-18H18Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-18-27V-17M-23-22H-13\" fill=\"none\" stroke=\"#d21f2b\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M16-32V-36H24V-32Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"20\" cy=\"-35\" r=\"7\" fill=\"#6f7bf0\" fill-opacity=\".55\"/><circle cx=\"-24\" cy=\"-5.5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-24\" cy=\"-5.5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-24\" data-y=\"-5.5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"24\" cy=\"-5.5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"24\" cy=\"-5.5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"24\" data-y=\"-5.5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    rettungswagen:{sights:1,dark:1,drive:245,once:true}
+  }
+});
+motif("Ritter als Drachentöter",{
+  things:{
+    ritterDrache:"<g transform=\"translate(-22 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24 18-26M0-24-6-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"5\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M0-39Q4-44 8-39\" fill=\"none\" stroke=\"#d21f2b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-10-24H-2V-14L-6-10-10-14Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g><g transform=\"translate(20 0)\"><path d=\"M-8-4Q-14-18-4-22 6-26 14-14 20-6 26-10 20-2 8-2H-8Z\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-4-22-12-28-6-26Z\" fill=\"#2f7d4f\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M4-22 14-36 16-22Z\" fill=\"#7fc79b\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path data-do=\"pulse\" data-p=\"0\" d=\"M-14-26-26-30-22-24-28-22-14-22Z\" fill=\"#f28a2e\"/></g>"
+  },
+  rules:{
+    ritterDrache:{sights:1,once:true}
+  }
+});
+motif("Humanoider Roboter",{
+  things:{
+    roboter:"<path d=\"M-8-12V-28H8V-12Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-6-30V-40H6V-30Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-4-36H4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M0-40V-46\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"0\" cy=\"-47\" r=\"2.2\" fill=\"#d6006e\"/><path d=\"M-8-25-14-18M8-25 14-31M-4-12V0M4-12V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    roboter:{sights:1,dark:1,once:true}
+  }
+});
 motif('Kletterfelsen',{
   figures:{
     climber:{time:2600,poses:[
@@ -5495,6 +7928,14 @@ motif('Kletterfelsen',{
     }
   }
 });
+motif("Badeente",{
+  things:{
+    rubberDuck:"<path d=\"M-8-4Q-9 1 0 1 9 1 8-5 5-7 2-6-2-6-5-8Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"4\" cy=\"-9.5\" r=\"4\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M7.5-10 11.5-9 7.5-8Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1\" stroke-linejoin=\"round\"/><circle cx=\"5.2\" cy=\"-10.5\" r=\"0.9\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    rubberDuck:{sights:1,weather:["sun","rain","mixed"],leap:true}
+  }
+});
 motif('Vogelscheuche',{
   things:{
     scarecrow:'<path class="b" stroke-width="2.6" d="M0 0V-26M-15-23H15"/><path d="M-12-26H12L7-8H-7Z" fill="#3a45d6"/><circle cx="0" cy="-31" r="5" fill="#f2c230" stroke="#20242f" stroke-width="1.4"/><path class="f" d="M-8-35H8L4-37 3-43H-3L-4-37Z"/><path class="x" stroke="#f2c230" d="M-15-23l-4 3M-15-23l-4-2M15-23l4 3M15-23l4-2"/><path class="f" d="M8-31q3-4 6 0 3-4 6 0-3 0-6 3-3-3-6-3Z" data-do="bob"/>'
@@ -5503,12 +7944,36 @@ motif('Vogelscheuche',{
     scarecrow:{sights:1,weather:['sun','rain','mixed']}
   }
 });
+motif("Schneemann im Liegestuhl",{
+  things:{
+    schneemannLiege:"<path d=\"M-24 0 18-16M-18 0-8-12M8 0 14-14\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"-4\" cy=\"-14\" r=\"7\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"4\" cy=\"-24\" r=\"5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.5\"/><rect x=\"1\" y=\"-26\" width=\"7\" height=\"2.4\" rx=\".8\" fill=\"#20242f\"/><path d=\"M8-23 13-22\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    SCHNEEMANNLIEGE:{sights:1,once:true,day:true,weather:['sun'],scene(x,{put,things}){put(x+38,things.schneemannLiege,{back:true,room:76});return 106;}}
+  }
+});
 motif('Meer',{
   things:{
     sea:'<path d="M-95 1V-6Q-87-12-79-6T-63-6-47-6-31-6-15-6 1-6 17-6 33-6 49-6 65-6 81-6 95-6V1Z" fill="#9fb0f5"/><g data-do="drift"><path d="M-80-1q4-3 8 0t8 0M-40-2q4-3 8 0t8 0M4-1q4-3 8 0t8 0M48-2q4-3 8 0t8 0" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round"/></g>'
   },
   rules:{
     sea:{shown:'SURFER'}
+  }
+});
+motif("Seelöwe mit Ball",{
+  things:{
+    seeloeweBall:"<path d=\"M-16 0Q-14-14 0-16Q6-18 8-26Q10-28 12-24Q10-12 16 0Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"10\" cy=\"-34\" r=\"6\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M4-34H16M10-40V-28\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.4\"/>"
+  },
+  rules:{
+    seeloeweBall:{sights:1,once:true,}
+  }
+});
+motif("Seifenkiste",{
+  things:{
+    seifenkiste:"<path d=\"M-20-6 20-6 14-14H-16Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><circle cx=\"-12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"-4\" cy=\"-21\" r=\"3.5\" fill=\"#d6006e\"/><path d=\"M-4-17V-12M-4-16 6-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-16-14V-30L-6-27-16-24\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/>"
+  },
+  rules:{
+    seifenkiste:{sights:1,once:true,drive:115}
   }
 });
 motif('Schaf',{
@@ -5549,6 +8014,14 @@ motif('Simson-Roller',{
   },
   rules:{
     simson:{sights:2,dark:1,weather:['sun','rain','mixed'],once:true,drive:112}
+  }
+});
+motif("Skateboard am Weg",{
+  things:{
+    skateboardPark:"<path d=\"M-12-4Q-14-6-10-6H10Q14-6 12-4Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"-7\" cy=\"-1.5\" r=\"2\" fill=\"#20242f\"/><circle cx=\"7\" cy=\"-1.5\" r=\"2\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    skateboardPark:{sights:1,day:true,weather:["sun","mixed"],leap:true}
   }
 });
 // What the farmer brings out in spring. Hold your nose.
@@ -5607,6 +8080,26 @@ motif('Späti',{
     SPAETI:{place:84}
   }
 });
+motif("Spielmannszug",{
+  things:{
+    spielmannszug:"<g data-do=\"bob\"><g transform=\"translate(-34 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24 10-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/><path d=\"M2-31H18\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.2\"/></g><g transform=\"translate(0 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24 10-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/><path d=\"M2-20H14V-11H2Z\" fill=\"white\" stroke=\"#d21f2b\" stroke-width=\"1.8\"/></g><g transform=\"translate(34 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24 10-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/><circle cx=\"11\" cy=\"-26\" r=\"5\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g></g>"
+  },
+  rules:{
+    SPIELMANNSZUG:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+60,things.spielmannszug,{back:true,room:120});return 150}
+    }
+  }
+});
+motif("Springreiter",{
+  things:{
+    springreiter:"<path d=\"M-6 1V-18M12 1V-18M-8-14H14M-8-8H14\" fill=\"none\" stroke=\"#d21f2b\" stroke-width=\"2.4\"/><g transform=\"translate(2 -26) rotate(-14)\"><path d=\"M-14-6H12V4H-14ZM10-6 20-16 25-12 16-2Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-12 4-18 14M10 4 18 12\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-2-6 4-18M4-16 12-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"6\" cy=\"-22\" r=\"4\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    SPRINGREITER:{sights:1,day:true,weather:["sun","mixed"],once:true,
+      scene(x,{put,things}){put(x+55,things.springreiter,{back:true,room:110});return 140}
+    }
+  }
+});
 // Starting blocks left on the track when the sprinters shoot off.
 motif('Startblöcke',{
   figures:{
@@ -5633,6 +8126,40 @@ motif('Startblöcke',{
     }
   }
 });
+motif("Stadtführung",{
+  things:{
+    stadtfuehrung:"<g transform=\"translate(-28 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24 6-38M0-24-6-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/><path d=\"M6-38V-50\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-4-48Q6-57 16-48Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\"/></g><g transform=\"translate(8 0)\"><path d=\"M0-14V-28M0-14-3 0M0-14 3 0M0-24-6-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-33\" r=\"4.2\" fill=\"#d6006e\"/></g><g transform=\"translate(30 0)\"><path d=\"M0-14V-28M0-14-3 0M0-14 3 0M0-24-7-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-33\" r=\"4.2\" fill=\"#d6006e\"/></g>"
+  },
+  rules:{
+    STADTFUEHRUNG:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+55,things.stadtfuehrung,{back:true,room:110});return 140}
+    }
+  }
+});
+motif("Storch am Weg",{
+  things:{
+    storchNah:"<path d=\"M0 0V-16M0-14 6-10 1-7\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-21\" rx=\"8\" ry=\"5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-6-21H0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M6-23 9-33\" fill=\"none\" stroke=\"white\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M6-23 9-33\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"-34\" r=\"2.8\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M13-34 21-33\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    storchNah:{sights:1,once:true,}
+  }
+});
+motif("Straßenwalze",{
+  things:{
+    strassenwalze:"<path d=\"M-26-10V-24H8V-10Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-18-24V-40H2V-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\"/><circle cx=\"-8\" cy=\"-32\" r=\"3.6\" fill=\"#d6006e\"/><circle cx=\"18\" cy=\"-10\" r=\"10.5\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"2.2\"/><circle cx=\"18\" cy=\"-10\" r=\"3.5\" fill=\"#dfe2ea\"/><path d=\"M8-18H18V-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\"/><circle cx=\"-16\" cy=\"-7\" r=\"7\" fill=\"#20242f\"/><circle cx=\"-16\" cy=\"-7\" r=\"2.8\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-16\" data-y=\"-7\" data-r=\"7\" d=\"M-4.5 0H4.5M0 -4.5V4.5\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    strassenwalze:{sights:1,weather:["sun","mixed"],once:true}
+  }
+});
+motif("Koffer",{
+  things:{
+    suitcase:"<path d=\"M-10 1V-13H10V1Z\" fill=\"#c58a4a\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-4-13V-17H4V-13M-5-13V1M5-13V1\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+  },
+  rules:{
+    suitcase:{sights:1,dark:1,leap:true}
+  }
+});
 motif('Surfer',{
   figures:{
     surfer:{time:1500,poses:[
@@ -5655,12 +8182,86 @@ motif('SUV',{
     suv:{sights:2,dark:1,once:true,drive:195}
   }
 });
+motif("Schwanen-Tretboot",{
+  things:{
+    swanBoat:"<ellipse cx=\"0\" cy=\"-2\" rx=\"36\" ry=\"4\" fill=\"#cfe4fb\"/><path d=\"M-24-4Q-26-18-8-18H14Q24-18 22-4Z\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M16-16Q24-30 16-36Q10-38 12-32\" fill=\"none\" stroke=\"white\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M16-16Q24-30 16-36Q10-38 12-32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M12-34 7-33\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"-4\" cy=\"-25\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-4-21V-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    SWANBOAT:{sights:1,once:true,scene(x,{put,things}){put(x+40,things.swanBoat,{back:true,room:80});return 110;}}
+  }
+});
+motif("Tandem-Rad",{
+  things:{
+    tandemBike:"<circle cx=\"-24\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"-8\" r=\"8\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-24-8-14-20H14L24-8M-14-20 0-8H24M12-22 18-24\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"-35\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M10-31 8-20M10-27 16-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><circle cx=\"-14\" cy=\"-35\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-14-31-14-20M-14-27-6-26\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><rect x=\"-7\" y=\"-32\" width=\"7\" height=\"8\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    tandemBike:{sights:1,once:true,drive:108}
+  }
+});
+motif("Taxi",{
+  things:{
+    taxi:"<path d=\"M-32-6V-15Q-32-19-27-19L-17-20-9-32H9L19-20 28-18Q32-17 32-12V-6Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M-14-20H16L8-29H-7ZM2-29V-20\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"8\" cy=\"-23.5\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-6-32V-37H6V-32Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-28-12H28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-dasharray=\"4 4\"/><circle cx=\"-18\" cy=\"-5\" r=\"6\" fill=\"#20242f\"/><circle cx=\"-18\" cy=\"-5\" r=\"2.4\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-18\" data-y=\"-5\" data-r=\"6\" d=\"M-3.9 0H3.9M0 -3.9V3.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"18\" cy=\"-5\" r=\"6\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"2.4\" fill=\"white\"/><path data-do=\"spin\" data-x=\"18\" data-y=\"-5\" data-r=\"6\" d=\"M-3.9 0H3.9M0 -3.9V3.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    taxi:{sights:1,dark:1,drive:200}
+  }
+});
+motif("Taxistand",{
+  things:{
+    taxistand:"<path d=\"M-40 1V-42\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M-50-44H-30V-32H-50Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><text x=\"-40\" y=\"-35.5\" text-anchor=\"middle\" font-size=\"6.2\" font-weight=\"800\" fill=\"#ffe873\">TAXI</text><g transform=\"translate(8 0)\"><path d=\"M-30-6V-15Q-30-19-25-19L-15-20-7-31H9L18-20 26-18Q30-17 30-12V-6Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M-12-20H14L7-28H-5Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-5-31V-36H6V-31Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.3\"/><circle cx=\"-16\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"16\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/></g>"
+  },
+  rules:{
+    taxistand:{sights:1,dark:1,once:true}
+  }
+});
+motif("Teermaschine",{
+  things:{
+    teermaschine:"<path d=\"M-36-2H-10V-10H-36Z\" fill=\"#20242f\"/><path d=\"M-16-8V-24H22L30-16V-8Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-6-24V-38H14V-24\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"4\" cy=\"-30\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M-34-14q-2-4 0-8M-24-14q-2-4 0-8\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.6\" stroke-linecap=\"round\" data-do=\"pulse\" data-p=\"0\"/><circle cx=\"-6\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"-6\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-6\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"18\" cy=\"-5\" r=\"5.5\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"2.2\" fill=\"white\"/><path data-do=\"spin\" data-x=\"18\" data-y=\"-5\" data-r=\"5.5\" d=\"M-3.6 0H3.6M0 -3.6V3.6\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    teermaschine:{sights:1,weather:["sun","mixed"],once:true}
+  }
+});
+motif("Telefonzelle",{
+  things:{
+    telefonzelle:"<path d=\"M-11 1V-42H11V1Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-8-36H8V-14H-8Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M-11-39H11\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M-3-28Q0-30 3-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    telefonzelle:{sights:1,dark:1,once:true}
+  }
+});
+motif("Englische Telefonzelle",{
+  things:{
+    telefonzelleUk:"<path d=\"M-11 1V-38Q0-44 11-38V1Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-7-32H7V-8H-7Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M0-32V-8M-7-24H7M-7-16H7\" fill=\"none\" stroke=\"#d21f2b\" stroke-width=\"1.6\"/>"
+  },
+  rules:{
+    telefonzelleUk:{sights:1,dark:1,once:true}
+  }
+});
 motif('Zelt',{
   things:{
     tent:'<path d="M-22 0 0-26 22 0Z" fill="#3a45d6" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-6 0 0-16 6 0Z" fill="white"/><path class="x" d="M31 0 41-3M31-3 41 0"/><path data-do="pulse" data-p="0" d="M36-3q-6-4 0-13 6 8 0 13Z" fill="#d6006e"/><path d="M36-3q-3-3 0-7 3 4 0 7Z" fill="#f2c230"/>'
   },
   rules:{
     tent:{sights:1,dark:1,weather:['sun','mixed'],once:true}
+  }
+});
+motif("Werkzeugkasten",{
+  things:{
+    toolbox:"<path d=\"M-10 1V-10H10V1Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-10-6H10M-4-10V-14H4V-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2-6H2V-4H-2Z\" fill=\"#f2c230\"/>"
+  },
+  rules:{
+    toolbox:{sights:1,dark:1,leap:true}
+  }
+});
+motif("Trachtentanz",{
+  things:{
+    trachtentanz:"<g data-do=\"bob\"><g transform=\"translate(-14 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 5 0M0-24 12-26M0-24-8-18\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/><path d=\"M-6-37H6M-3-37-2-41H2L3-37Z\" fill=\"#2f7d4f\"/></g><g transform=\"translate(14 0)\"><path d=\"M0-14V-28M0-14-4 0M0-14 4 0M0-24-12-26M0-24 8-32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M-8-10H8L4-20H-4Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-34\" r=\"4.4\" fill=\"#d6006e\"/></g></g>"
+  },
+  rules:{
+    TRACHTENTANZ:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+42,things.trachtentanz,{back:true,room:84});return 114}
+    }
   }
 });
 motif('Traktor',{
@@ -5671,12 +8272,52 @@ motif('Traktor',{
     tractor:{sights:1,weather:['sun','rain','mixed'],drive:84}
   }
 });
+motif("Tractor Pulling",{
+  things:{
+    tractorPulling:"<path d=\"M-54-6H-16V-16H-46L-54-10Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-16-8H-2\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\"/><path d=\"M0-14H36V-24H14L0-18Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M24-24V-36\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.6\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"22\" cy=\"-42\" r=\"4.5\" fill=\"#8b90a0\" fill-opacity=\".6\"/><circle data-do=\"pulse\" data-p=\"0.4\" cx=\"16\" cy=\"-48\" r=\"5.5\" fill=\"#c3c7d0\" fill-opacity=\".5\"/><circle cx=\"-44\" cy=\"-4.5\" r=\"4.5\" fill=\"#20242f\"/><circle cx=\"-44\" cy=\"-4.5\" r=\"1.8\" fill=\"white\"/><path data-do=\"spin\" data-x=\"-44\" data-y=\"-4.5\" data-r=\"4.5\" d=\"M-2.9 0H2.9M0 -2.9V2.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-8.5\" r=\"8.5\" fill=\"#20242f\"/><circle cx=\"8\" cy=\"-8.5\" r=\"3.4\" fill=\"white\"/><path data-do=\"spin\" data-x=\"8\" data-y=\"-8.5\" data-r=\"8.5\" d=\"M-5.5 0H5.5M0 -5.5V5.5\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/><circle cx=\"32\" cy=\"-4.5\" r=\"4.5\" fill=\"#20242f\"/><circle cx=\"32\" cy=\"-4.5\" r=\"1.8\" fill=\"white\"/><path data-do=\"spin\" data-x=\"32\" data-y=\"-4.5\" data-r=\"4.5\" d=\"M-2.9 0H2.9M0 -2.9V2.9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    tractorPulling:{sights:1,day:true,weather:["sun","mixed"],once:true}
+  }
+});
+motif("Leitkegel",{
+  things:{
+    trafficCone:"<path d=\"M-8 1H8L6-2H-6Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-5-2-1.5-15H1.5L5-2Z\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-3.4-7H3.4M-2.4-11H2.4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.2\"/>"
+  },
+  rules:{
+    trafficCone:{sights:1,dark:1,leap:true}
+  }
+});
+motif("Historische Tram",{
+  things:{
+    tramAlt:"<rect x=\"-30\" y=\"-34\" width=\"60\" height=\"26\" rx=\"3\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"2\"/><rect x=\"-24\" y=\"-28\" width=\"10\" height=\"10\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-10\" y=\"-28\" width=\"10\" height=\"10\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"4\" y=\"-28\" width=\"10\" height=\"10\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"18\" y=\"-28\" width=\"8\" height=\"10\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.2\"/><path d=\"M-8-34 0-44 8-34M-6-44H6\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"-18\" cy=\"-5\" r=\"4.5\" fill=\"#20242f\"/><circle cx=\"18\" cy=\"-5\" r=\"4.5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    tramAlt:{sights:1,once:true,drive:80}
+  }
+});
 motif('Lastwagen',{
   things:{
     truck:'<path d="M-50-38H16V-6H-50Z" fill="#3a45d6" stroke="#20242f" stroke-width="2.6" stroke-linejoin="round"/><path d="M-44-22H10" stroke="white" stroke-width="3" stroke-dasharray="9 5"/><path class="w" stroke-width="2.6" stroke-linejoin="round" d="M19-32H33Q38-31 40-22L46-18V-6H19Z"/><path class="x" d="M24-20V-28H33L36-20Z"/><circle cx="29" cy="-23" r="3.6" fill="#d6006e"/><circle class="f" cx="-38" cy="-4" r="5"/><circle cx="-38" cy="-4" r="2" fill="white"/><path data-do="spin" data-x="-38" data-y="-4" data-r="5" d="M-3.5 0H3.5M0-3.5V3.5" stroke="#8b90a0" stroke-width="1.1"/><circle class="f" cx="-26" cy="-4" r="5"/><circle cx="-26" cy="-4" r="2" fill="white"/><path data-do="spin" data-x="-26" data-y="-4" data-r="5" d="M-3.5 0H3.5M0-3.5V3.5" stroke="#8b90a0" stroke-width="1.1"/><circle class="f" cx="30" cy="-4" r="5"/><circle cx="30" cy="-4" r="2" fill="white"/><path data-do="spin" data-x="30" data-y="-4" data-r="5" d="M-3.5 0H3.5M0-3.5V3.5" stroke="#8b90a0" stroke-width="1.1"/>'
   },
   rules:{
     truck:{sights:1,dark:1,drive:140}
+  }
+});
+motif("Tauziehen",{
+  things:{
+    tugOfWar:"<path d=\"M-46-18H46\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.2\"/><path d=\"M0-18V-12\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2.6\"/><g transform=\"translate(-38 0)\"><circle cx=\"-3\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-2-30 2-15M0-24 8-18M2-15 8-7 10 0M2-15-4-7-6 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></g><g transform=\"translate(-18 0)\"><circle cx=\"-3\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M-2-30 2-15M0-24 8-18M2-15 8-7 10 0M2-15-4-7-6 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></g><g transform=\"translate(18 0)\"><circle cx=\"3\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M2-30-2-15M0-24-8-18M-2-15-8-7-10 0M-2-15 4-7 6 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></g><g transform=\"translate(38 0)\"><circle cx=\"3\" cy=\"-34\" r=\"3.6\" fill=\"#d6006e\"/><path d=\"M2-30-2-15M0-24-8-18M-2-15-8-7-10 0M-2-15 4-7 6 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></g>"
+  },
+  rules:{
+    TUGOFWAR:{sights:1,once:true,scene(x,{put,things}){put(x+58,things.tugOfWar,{back:true,room:116});return 146;}}
+  }
+});
+motif("Tuk-Tuk",{
+  things:{
+    tuktuk:"<path d=\"M-18-6V-26Q-18-30-12-30H10L18-16V-6Z\" fill=\"#2d9a59\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-14-30H10L14-22H-14Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.5\"/><circle cx=\"4\" cy=\"-21\" r=\"3\" fill=\"#d6006e\"/><circle cx=\"-12\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/><circle cx=\"13\" cy=\"-5\" r=\"5\" fill=\"#20242f\"/>"
+  },
+  rules:{
+    tuktuk:{sights:1,once:true,drive:85}
   }
 });
 motif('Windrad',{
@@ -5703,6 +8344,40 @@ motif('UFO',{
     ufo:{sights:1,dark:1,weather:['sun','rain','mixed'],once:true,
       scene(x,{put,things}){put(x+20,`<g data-do="lifted">${things.sheep}</g>${things.ufo}`,{name:'ufo',back:true,age:0,lives:true});return 110}
     }
+  }
+});
+motif("Wal-Fontäne",{
+  things:{
+    walFontaene:"<path d=\"M-30 0H30\" fill=\"none\" stroke=\"#cfe4fb\" stroke-width=\"4\"/><path d=\"M-24 0Q-12-18 8-14Q18-12 22 0Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.6\"/><path d=\"M-20-2-28-14-22-10-16-14Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M4-16V-34M4-34Q-4-42-10-36M4-34Q12-42 18-36\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    walFontaene:{sights:1,once:true,}
+  }
+});
+motif("Walker-Gruppe",{
+  things:{
+    walkerGruppe:"<g data-do=\"bob\"><g transform=\"translate(-32 0)\"><path d=\"M0-14V-28M0-14-5 0M0-14 5 0M0-24 8-18M0-24-6-18M8-18 12 0M-6-18-10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.2\" fill=\"#d6006e\"/></g><g transform=\"translate(0 0)\"><path d=\"M0-14V-28M0-14-5 0M0-14 5 0M0-24 8-18M0-24-6-18M8-18 12 0M-6-18-10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.2\" fill=\"#d6006e\"/></g><g transform=\"translate(32 0)\"><path d=\"M0-14V-28M0-14-5 0M0-14 5 0M0-24 8-18M0-24-6-18M8-18 12 0M-6-18-10 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-34\" r=\"4.2\" fill=\"#d6006e\"/></g></g>"
+  },
+  rules:{
+    WALKERGRUPPE:{sights:1,day:true,once:true,
+      scene(x,{put,things}){put(x+55,things.walkerGruppe,{back:true,room:110});return 140}
+    }
+  }
+});
+motif("Waschbär mit Apfel",{
+  things:{
+    waschbaer:"<ellipse cx=\"10\" cy=\"-1.5\" rx=\"10\" ry=\"2.5\" fill=\"#cfe4fb\"/><ellipse cx=\"-4\" cy=\"-9\" rx=\"8\" ry=\"6\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-12-7Q-22-4-24-12\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M-16-6-18-8M-20-8-22-10\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\"/><circle cx=\"3\" cy=\"-14\" r=\"4.2\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.4\"/><rect x=\"1\" y=\"-15.5\" width=\"5\" height=\"2.2\" rx=\"1\" fill=\"#20242f\"/><circle cx=\"11\" cy=\"-6\" r=\"3\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.1\"/>"
+  },
+  rules:{
+    waschbaer:{sights:1,once:true,}
+  }
+});
+motif("Wasserrad am Fluss",{
+  things:{
+    wasserrad:"<path d=\"M-44 1V-4H44V1Z\" fill=\"#cfd8f7\"/><path d=\"M-36-4V-36H10V-4Z\" fill=\"#fff3cf\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-40-36-13-52 14-36Z\" fill=\"#c4622d\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M-28-26h10v8h-10Z\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><g data-do=\"spin\" data-x=\"20\" data-y=\"-16\" data-r=\"14\"><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2.6\"/><path d=\"M-15 0H15M0-15V15M-11-11 11 11M-11 11 11-11\" fill=\"none\" stroke=\"#8a5a33\" stroke-width=\"2\"/></g>"
+  },
+  rules:{
+    wasserrad:{sights:1,once:true}
   }
 });
 motif('Hochzeit',{
@@ -5747,6 +8422,14 @@ motif('Windsurfer',{
     WINDSURFER:{sights:2,weather:['sun','mixed'],day:true,once:true,wide:true,
       scene(x,{put,person,things}){put(x+110,things.sea,{back:true,room:190});person(x+40,'windsurfer',{v:34,back:true,shore:[x+38,x+178]});return 230}
     }
+  }
+});
+motif("Wolf",{
+  things:{
+    wolfNah:"<path d=\"M-14-8V0M-8-8V0M8-8V0M14-8V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-16-18H14V-8H-16Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14-18 24-20 20-12H14ZM14-18 16-24 19-18Z\" fill=\"#8b90a0\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-16-16-25-9\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>"
+  },
+  rules:{
+    wolfNah:{sights:1,dark:1,roam:18,once:true}
   }
 });
 motif('Holzstoß',{
@@ -5806,7 +8489,7 @@ motif('Yeti',{
 // Capital letters are places and events, small letters are what the figure itself does. Everything else about a motif stands in its own file in src/motive.
 const REGIE=(()=>{
   const BEFORE={
-    plan:['think','draw','heights','desk'],
+    plan:['think','draw','heights','desk','alarmClock','windowCheck','fillBottle','watchCharge'],
     warm:['lunge','toes','thigh','yoga','bend','arms','jack','sideLunge','knees','legSwing','buttKicks','shoulderRoll','hipCircle','calfStretch','lungeTwist','windmillStretch','ankleCircle','neckStretch','catCow','downDog','skaterHops','airRope','shadowBox'],
     strong:['squat','pushup','burpee','plank','sidePlank','climbers','tuckJump'],
     start:['press','forgotStart','satellite']
@@ -5829,18 +8512,18 @@ const REGIE=(()=>{
   };
   const AFTER={
     cool:['toes','thigh','bend','lunge','yoga','squat','sideLunge','pushup','shoulderRoll','hipCircle','calfStretch','lungeTwist','windmillStretch','ankleCircle','neckStretch','catCow','downDog'],
-    finish:[['selfie'],['won'],['cheer'],['BAND','dance']],
+    finish:[['selfie'],['won'],['cheer'],['medalJoy'],['toastGlass'],['BAND','dance']],
     rest:[['SNACK','sausage'],['SPAETI','drink'],['GELATO','cone'],['PIZZA','slice'],['DONER','kebab'],['WATER','drink'],['massage'],['massage'],['flat'],['WATER','drink','talk'],['WATER','banana']],
     // Not everybody goes home at once.
-    outside:[['deckchair'],['bench'],['WATER','drink','deckchair'],['SNACK','sausage','bench'],['deckchair','read']],
-    home:['eat','bed','read','eat','bed']
+    outside:[['deckchair'],['bench'],['hammock'],['WATER','drink','deckchair'],['SNACK','sausage','bench'],['deckchair','read']],
+    home:['eat','bed','read','eat','bed','watchTV','cookPan','catLap','laptopRoute','brushTeeth']
   };
   // CITY is a whole row of streets, one close to the next.
   // The landscape changes from region to region, so that what stands next to each other belongs together.
   const REGIONS=[
-    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','pasture','moritzberg','village','lauf','nuernberg','oak'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
+    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
     ['windfarm','mobile','powerplant','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
-  ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['rothenberg','pine','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
+  ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['delfine','freizeitpark','fallschirmGruppe','golfplatz'],['sonnenblumenfeld','hopfenfeld','springreiten','basketballFeld'],['lavendelfeld','zypressenAllee','santorin','flamingos','biergarten'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['berghuette','gebirge','wolfsrudel','pine'],['weihnachtsmarkt','fachwerkStadt','maerchenschloss','pine'],['dolomiten','seilbahnBerg','fuji','pine'],['rothenberg','pine','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
   return {BEFORE,RUN,AFTER,REGIONS,WARM,WINTER,STREETS};
 })();
 // A silent story. A figure prepares, runs ten kilometres, stops here and there and goes home to bed.
