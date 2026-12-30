@@ -53,8 +53,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
-        teil: [1/2, 2/2]
+        # Chromium prüft sechs Durchgänge, die anderen beiden je zwei. In drei Teilen bleibt er deutlich unter dem Limit.
+        include:
+          - { browser: chromium, teil: 1/3 }
+          - { browser: chromium, teil: 2/3 }
+          - { browser: chromium, teil: 3/3 }
+          - { browser: firefox, teil: 1/2 }
+          - { browser: firefox, teil: 2/2 }
+          - { browser: webkit, teil: 1/2 }
+          - { browser: webkit, teil: 2/2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
