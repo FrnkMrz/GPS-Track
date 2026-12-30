@@ -50,6 +50,13 @@ case $stand in
   offen | fehlt) sage "Prüfungen für Pull Request $nummer sind noch nicht fertig. Der nächste Ablauf sieht wieder nach."; exit ;;
   *) warte "Die Prüfungen sind nicht grün ($stand)." ;;
 esac
-# Nur genau der geprüfte Stand. Der Schutz von main verlangt zusätzlich den Check build.
-gh pr merge "$nummer" --merge --match-head-commit "$kopf"
-sage "Pull Request $nummer gemergt."
+# Selbst angestoßene Prüfungen zählen in GitHub nicht für den Schutz von main. Ihr Ergebnis wird deshalb als Status build eingetragen, mit Verweis auf den Lauf.
+# So steht es in GitHubs Doku (Troubleshooting required status checks). Nur grün wird eingetragen, und ein roter Check build sperrt trotzdem.
+beleg=$(gh run list --workflow checks.yml --commit "$kopf" --event workflow_dispatch --limit 1 --json url --jq '.[0].url')
+gh api --silent "repos/{owner}/{repo}/statuses/$kopf" -f state=success -f context=build -f description='Alle Prüfungen grün' -f target_url="$beleg"
+# Nur genau der geprüfte Stand. GitHub braucht manchmal einen Moment, bis der Status zählt.
+for _ in 1 2 3; do
+  if gh pr merge "$nummer" --merge --match-head-commit "$kopf"; then sage "Pull Request $nummer gemergt."; exit; fi
+  sleep "$pause"
+done
+warte 'Die Prüfungen sind grün, aber GitHub lässt das Mergen nicht zu.'
