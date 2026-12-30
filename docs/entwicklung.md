@@ -130,10 +130,15 @@ Der Nutzer hat am 28.12.2026 festgelegt: Die Testversion zeigt immer, was gerade
 
 ## Neue Fassung der Geschichte übernehmen
 
-Neue Szenen und Figuren entstehen nur in [Strichlauf](https://github.com/FrnkMrz/strichlauf), dort werden auch ihre Regeln geprüft. MissingMile bindet eine feste Version ein und ändert sich erst, wenn jemand eine neue übernimmt:
+Neue Szenen und Figuren entstehen nur in [Strichlauf](https://github.com/FrnkMrz/strichlauf), dort werden auch ihre Regeln geprüft. MissingMile bindet einen festen Stand ein.
 
-1. In Strichlauf auf dem gewünschten Stand von `main`: `npm ci && npm run build`. Hat sich seit der letzten Übernahme etwas geändert, muss dort vorher die Version in `package.json` erhöht sein.
-2. Alle vier Dateien aus `dist/` nach `prototype/vendor/strichlauf/` kopieren.
-3. Dort `shasum -a 256 strichlauf.js strichlauf.css > SHA256SUMS`.
-4. Version und Stand in [prototype/README.md](../prototype/README.md#herkunft-und-tests) nachtragen.
-5. `npm test`. `check.cjs` meldet, wenn Prüfsummen oder Version nicht passen, und wenn der Hilfeseite eine Figur fehlt.
+**Von selbst:** Viermal am Tag sieht [strichlauf.yml](../.github/workflows/strichlauf.yml) nach, ob in Strichlauf etwas Neues auf `main` liegt und dort alle Prüfungen grün sind. Dann öffnet es hier einen Pull Request „A01: Neue Motive aus Strichlauf“ mit der Liste der Änderungen und stößt die Prüfungen an. Sind alle Prüfungen grün, mergt der Ablauf ihn selbst. Das ist die einzige Ausnahme vom Mergen von Hand ([AGENTS.md](../AGENTS.md)).
+
+- **Er wartet auf einen Menschen**, wenn eine Prüfung rot ist, wenn sich mehr ändert als Skript, Stil, Prüfsummen und Stand der Geschichte (auch bei den Lizenztexten) oder wenn die Datei gepackt um mehr als 50 KB wächst. Der Grund steht als Kommentar im Pull Request. Kommt vorher noch mehr dazu, wächst derselbe Pull Request mit.
+- **Aufhalten:** Als Entwurf markiert bleibt er liegen. Wer ihn ohne Mergen schließt, lehnt diesen Stand ab. Der nächste neue Stand kommt wieder.
+- Auf Testversion und Webseite kommt der neue Stand erst mit der nächsten [Veröffentlichung](#webseite-veröffentlichen).
+- Sofort nachsehen: in GitHub unter **Actions → Neue Motive aus Strichlauf → Run workflow**.
+- Nötig ist die Einstellung **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**. Ein eigener Zugangsschlüssel ist nicht nötig.
+- GitHub schaltet Zeitpläne in öffentlichen Repos ab, wenn dort 60 Tage nichts passiert. Unter **Actions** lässt sich der Ablauf dann wieder einschalten.
+
+**Von Hand:** in Strichlauf auf dem gewünschten Stand `npm run build`, dann hier `node prototype/strichlauf.cjs <Ordner dist> <volle Nummer des Commits>` und `npm test`. `check.cjs` meldet, wenn Prüfsummen oder Version nicht passen und wenn der Hilfeseite eine Figur fehlt.
