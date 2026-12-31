@@ -350,7 +350,7 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(await spoken(),says(!still));
     if(!still)await page.click('#story');
     // What may happen when is checked in the project of the story, see docs/entwicklung.md. Here is only what this page adds.
-    // Changing the unit on the way changes the whole time, not only what is still to come: about six minutes per kilometre, a good nine and a half per mile.
+    // Changing the unit on the way changes the whole time, not only what is still to come: every run has a pace of its own, between a good four and a half and seven and a half minutes per kilometre, and a mile takes 1.61 times as long.
     assert.deepEqual(await page.evaluate(()=>{
       const before=units,pace=unit=>{
         units=unit;const [far,time]=[...document.querySelectorAll('#storyWatch>*')].map(e=>(story.advance(0),e.textContent));
@@ -358,7 +358,7 @@ const server=http.createServer((q,r)=>{
       };
       story.restart(1);let s;do s=story.advance(1000);while(s.run<3);
       const [km,kmPace]=pace('km'),[mi,miPace]=pace('mi');units=before;story.advance(0);
-      return [km,mi,kmPace>300&&kmPace<420,Math.abs(miPace/kmPace-1.61)<.02];
+      return [km,mi,kmPace>250&&kmPace<470,Math.abs(miPace/kmPace-1.61)<.02];
     }),[true,true,true,true]);
     // The M rests, gets up, runs over into the strip, and a new one grows. Then whole rounds, without leaving anything behind.
     const opening=await page.evaluate(()=>{
@@ -369,11 +369,11 @@ const server=http.createServer((q,r)=>{
     assert.deepEqual(opening,[['0','block'],['1','none'],'']);
     assert.deepEqual(await page.evaluate(()=>{
       const wrong=[];
-      // A round takes about nine minutes, never eleven.
+      // A round takes six to eleven minutes, never thirteen: the runs are seven to twelve kilometres long.
       for(const seed of [5]){
         story.restart(seed);
         let s,ends=false,most=0,time=0;
-        for(;time<660&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
+        for(;time<780&&!ends;time+=.3){s=story.advance(300);most=Math.max(most,s.things);ends=s.told.at(-1)==='END'}
         const seen=new Set([...s.met,...s.told]).size;
         if(!ends||most>70||seen<30||seen>170)wrong.push([seed,time,most,s.told.join(' ')]);
         if(/NaN|undefined/.test($('story').innerHTML+document.querySelector('.strichlauf-start').innerHTML))wrong.push(seed+' NaN');
