@@ -1729,6 +1729,32 @@ motif('Dusche',{
     curtain:'<path d="M-20-56H4V-53" fill="none" stroke="#20242f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2-53H10L8-50H0Z" fill="#20242f"/><path d="M-20-1V-56M20-1V-56" stroke="#20242f" stroke-width="2.2" stroke-linecap="round"/><path d="M-20-29H20V-3Q15-1 10-3T0-3 -10-3 -20-3Z" fill="#d9e2ff" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-12-28V-4M-4-28V-4M4-28V-4M12-28V-4" stroke="#aab9f3" stroke-width="1.6"/><path d="M-23 1V-1.5H23V1Z" fill="white" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-21-29H21" stroke="#20242f" stroke-width="2"/>'
   }
 });
+// Sunny outdoor garden shower with a wooden solar shower pole, greenery, and sparkling spray.
+motif('Gartendusche',{
+  figures:{
+    showerGarden:{time:760,poses:[
+      '1,-36 0,-29 0,-15 11,-33 6,-41 -8,-30 -12,-24 -2,-8 -4,0 2,-8 4,0',
+      '-1,-35.5 0,-29 0,-15 8,-30 12,-24 -11,-33 -6,-41 -2,-8 -4,0 2,-8 4,0'
+    ],
+      air:'<path data-do="pulse" data-p="0" d="M-4-47-6-41M1-47V-40M6-47 8-41M-5-31-7-24M5-31 7-24" stroke="#3640d6" stroke-width="1.5" stroke-linecap="round"/><path data-do="pulse" data-p=".5" d="M-2-41-3-34M4-41 5-34M-3-18-4-11M3-18 4-11" stroke="#3640d6" stroke-width="1.5" stroke-linecap="round"/>'}
+  },
+  things:{
+    gardenShower:'<path d="M-28 1Q-24-12-16-10Q-12-18-4-12Q4-16 10-8Q18-12 24 1Z" fill="#a8d5a2" opacity=".75"/><path d="M-16 1V-54H2V-50" fill="none" stroke="#8a5a33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3-50H7L5-47H-1Z" fill="#20242f"/><path d="M-14 1H14" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M-16-30H-12" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/>'
+  }
+});
+// Open walk-in rain shower without a curtain: the runner happily rinses off in full view.
+motif('Offene Dusche',{
+  figures:{
+    showerOpen:{time:760,poses:[
+      '1,-36 0,-29 0,-15 10,-32 5,-40 -9,-31 -3,-40 -2,-8 -4,0 2,-8 4,0',
+      '-1,-35.5 0,-29 0,-15 9,-31 3,-40 -10,-32 -5,-40 -2,-8 -4,0 2,-8 4,0'
+    ],
+      air:'<path data-do="pulse" data-p="0" d="M-5-48-7-42M0-48V-41M5-48 7-42M-6-32-7-25M6-32 7-25" stroke="#3640d6" stroke-width="1.5" stroke-linecap="round"/><path data-do="pulse" data-p=".5" d="M-3-42-4-35M3-42 4-35M-4-19-5-12M4-19 5-12" stroke="#3640d6" stroke-width="1.5" stroke-linecap="round"/>'}
+  },
+  things:{
+    showerWalkin:'<path d="M-20-56H3V-52" fill="none" stroke="#20242f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5-52H11L9-49H-3Z" fill="#20242f"/><path d="M-20 0V-56" stroke="#20242f" stroke-width="2.4" stroke-linecap="round"/><path d="M18 0V-52" stroke="#8abef0" stroke-width="2" opacity=".75" stroke-linecap="round"/><path d="M-23 1V-1.5H23V1Z" fill="white" stroke="#20242f" stroke-width="1.6" stroke-linejoin="round"/>'
+  }
+});
 motif('Seitlicher Ausfallschritt',{
   figures:{
     sideLunge:{time:2600,poses:[
@@ -2059,6 +2085,26 @@ motif('Stolpern',{
     trip:{over:[-6,26]}
   }
 });
+// Triple jump: hop, step, and soaring jump into the sandpit.
+motif('Dreisprung',{
+  figures:{
+    tripleJump:{time:920,once:true,poses:[
+      '5,-36 3,-28 0,-15 9,-20 14,-25 -4,-25 -9,-19 8,-10 6,0 -4,-9 -13,-7',
+      '6,-44 4,-36 0,-22 10,-34 15,-39 -4,-29 -10,-25 10,-16 8,-7 -5,-14 -11,-8',
+      '5,-34 3,-27 0,-14 8,-22 13,-27 -5,-22 -10,-17 6,-9 4,0 -4,-8 -10,-5',
+      '6,-46 4,-38 0,-24 11,-38 17,-44 -5,-32 -11,-28 11,-18 14,-9 -6,-16 -12,-9',
+      '5,-34 3,-27 0,-14 9,-21 14,-26 -4,-23 -9,-18 -4,-9 -6,0 7,-9 11,-4',
+      '4,-52 3,-44 0,-30 10,-49 17,-52 -5,-45 -10,-50 9,-22 14,-14 -5,-22 -11,-16',
+      '5,-39 4,-31 -2,-19 13,-29 20,-24 11,-26 18,-21 10,-21 20,-14 8,-18 18,-11',
+      '6,-29 3,-22 -5,-10 11,-19 18,-18 9,-17 15,-14 6,-11 12,0 3,-9 8,0',
+      '5,-36 3,-28 0,-15 7,-21 12,-24 -4,-23 -7,-17 7,-9 5,0 -5,-9 -9,-3'
+    ]}
+  },
+  rules:{
+    TRIPLEJUMP:{ten:true},
+    tripleJump:{over:[-32,36]}
+  }
+});
 // The last metres go up the avenue to the great arch of Paris.
 motif('Ziel am Triumphbogen in Paris',{
   things:{
@@ -2358,6 +2404,12 @@ motif('Kunstflug-Show (Looping & Schraube)',{
     aerobatShow:{sky:32}
   }
 });
+// European Ariane 6 heavy-lift rocket with two solid side boosters that jettison mid-ascent while the core climbs completely out of the sky.
+motif('Ariane 6',{
+  things:{
+    ariane6:'<path d="M12 1V-36H17V1M12-28 17-22M17-28 12-22M12-14 17-8M17-14 12-8M12-30H5" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12 1H20" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-15" cy="-4" r="7"/><circle cx="-4" cy="-6" r="8.5"/><circle cx="8" cy="-5" r="8"/><circle cx="19" cy="-3" r="6"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -2 0|2600 0 -8 0|3500 0 -19 2|4500 4 -34 6|5600 14 -56 14|6800 32 -88 24|8200 62 -140 34|9600 105 -208 40|10600 145 -268 44"><path d="M-2.2-1V-24L0-31 2.2-24V-1Z" fill="#f2f4f8" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-2.2-20H2.2V-17H-2.2Z" fill="#3a45d6"/><path d="M-2.2-10H2.2V-8.5H-2.2Z" fill="#f2c230"/><g data-do="phase" data-t="10000000" data-a="950" data-b="10600"><path d="M-2.2 0H2.2L0 14Z" fill="#f7c948"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -2 0|2600 0 -8 0|3500 0 -19 2|4200 2.5 -29 5|5000 -6 -30 -28|5900 -16 -19 -72|6900 -24 -2 -125"><path d="M-5.2-1V-14L-3.8-17 -2.4-14V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width=".9" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="950" data-b="4200"><path d="M-5.2 0H-2.4L-3.8 11Z" fill="#f2a03d"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -2 0|2600 0 -8 0|3500 0 -19 2|4200 2.5 -29 5|5000 12 -30 34|5900 22 -18 82|6900 30 -1 135"><path d="M2.4-1V-14L3.8-17 5.2-14V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width=".9" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="950" data-b="4200"><path d="M2.4 0H5.2L3.8 11Z" fill="#f2a03d"/></g></g>'
+  }
+});
 motif('Landung der Raumkapsel',{
   things:{
     capsule:'<g data-do="along" data-t="10000000" data-path="0 -26 -66 -9|700 -23.4 -59.9 8.54086|1400 -20.8 -53.8 5.38625|2100 -18.2 -47.7 -5.14405|2800 -15.6 -41.6 -8.63032|3500 -13 -35.5 -0.298613|4200 -10.4 -29.4 8.442|4900 -7.8 -23.3 5.62252|5600 -5.2 -17.2 -4.89619|6300 -2.6 -11.1 -8.71027|7000 0 -4 4|7300 0 -1 -5|8200 0 -3.5 4|9200 0 -2.5 -4|10300 0 -3.5 4|11500 0 -2.5 -3|13000 0 -3.5 3|1e+07 0 -3 0"><g data-do="phase" data-t="10000000" data-a="0" data-b="7050"><path d="M-18 -24Q-18 -34 -10 -34T-2 -24Q-6 -26 -10 -24T-18 -24Z" fill="#f6cf9a" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-18 -24L0-9 -2 -24M-10 -24L0-9" fill="none" stroke="#8b90a0" stroke-width=".7"/><path d="M2 -24Q2 -34 10 -34T18 -24Q14 -26 10 -24T2 -24Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M2 -24L0-9 18 -24M10 -24L0-9" fill="none" stroke="#8b90a0" stroke-width=".7"/><path d="M-8 -28Q-8 -38 0 -38T8 -28Q4 -30 0 -28T-8 -28Z" fill="#f6cf9a" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-8 -28L0-9 8 -28M0 -28L0-9" fill="none" stroke="#8b90a0" stroke-width=".7"/></g><path d="M-6 0-3.5-8Q0-10 3.5-8L6 0Q0 2.5-6 0Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.2" stroke-linejoin="round"/><circle cx="-1.5" cy="-5" r="1" fill="white"/><circle cx="1.8" cy="-5" r="1" fill="white"/></g><g data-do="phase" data-t="10000000" data-a="7000" data-b="7900"><path d="M-8-4Q-14-14-18-6" fill="none" stroke="#9fb0f5" stroke-width="2" stroke-linecap="round"/><path d="M8-4Q14-14 18-6" fill="none" stroke="#9fb0f5" stroke-width="2" stroke-linecap="round"/><path d="M-5-6Q-8-18-10-14" fill="none" stroke="#9fb0f5" stroke-width="2" stroke-linecap="round"/><path d="M5-6Q8-18 10-14" fill="none" stroke="#9fb0f5" stroke-width="2" stroke-linecap="round"/></g><path d="M-84 1V-1Q-77-4-70-1T-56-1-42-1-28-1-14-1 0-1 14-1 28-1 42-1 56-1 70-1 84-1V1Z" fill="#cfd8f7"/><g transform="translate(52 0)"><g data-do="drift"><path d="M-14-7H14L9 0H-10ZM-6-13H4V-7H-6Z" fill="#c3c7d0"/><path d="M0-13V-20" fill="none" stroke="#c3c7d0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
@@ -2365,7 +2417,7 @@ motif('Landung der Raumkapsel',{
 });
 motif('Fangturm',{
   things:{
-    catcher:'<path d="M13 1V-40H18V1M13-32 18-26M18-32 13-26M13-18 18-12M18-18 13-12M13-40 15.5-45 18-40" fill="none" stroke="#c3c7d0" stroke-width="1.6"/><path d="M-10 1H20" stroke="#c3c7d0" stroke-width="3"/><g data-do="return"><path d="M-3-1V-9Q-2.5-14 0-16 2.5-14 3-9V-1Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-4-6-1H-3ZM3-4 6-1H3Z" fill="#8b90a0"/><path data-do="relight" d="M-2 0H2L0 10Z" fill="#f2a03d"/></g><path data-do="arms" data-part="ship" d="M0-17.5H-18M0-15H-18" fill="none" stroke="#8b90a0" stroke-width="1.7"/>'
+    catcher:'<path d="M13 1V-40H18V1M13-32 18-26M18-32 13-26M13-18 18-12M18-18 13-12M13-40 15.5-45 18-40" fill="none" stroke="#c3c7d0" stroke-width="1.6"/><path d="M-10 1H20" stroke="#c3c7d0" stroke-width="3"/><g data-do="return"><path d="M-3-1V-9Q-2.5-14 0-16 2.5-14 3-9V-1Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-4-6-1H-3ZM3-4 6-1H3Z" fill="#8b90a0"/><path data-do="relight" d="M-2 0H2L0 10Z" fill="#f2a03d"/></g><path data-do="arms" data-part="ship" d="M0-32.5H-18M0-30H-18" fill="none" stroke="#8b90a0" stroke-width="1.7"/>'
   }
 });
 motif('Doppeldecker mit Banner',{
@@ -2376,10 +2428,22 @@ motif('Doppeldecker mit Banner',{
     doppeldecker:{sky:52}
   }
 });
-// The other rocket: the first stage lands beside the pad on its own legs, and later the capsule comes down to the sea.
+// Sleek black carbon-composite orbital rocket whose spent first stage separates, tumbles down, and smashes into a dust puff on the ground.
+motif('Schwarze Orbitalrakete',{
+  things:{
+    electron:'<path d="M7 1V-29H10.5V1M7-22 10.5-17M10.5-22 7-17M7-10 10.5-5M7-25H3" fill="none" stroke="#c3c7d0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 1H14" stroke="#c3c7d0" stroke-width="2.8" stroke-linecap="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-11" cy="-3" r="5.5"/><circle cx="-2" cy="-5" r="7"/><circle cx="7" cy="-4" r="6.5"/><circle cx="15" cy="-2.5" r="4.5"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1100 0 0 0|1650 0 -2.5 0|2400 0 -10 1|3300 1.5 -23 4|4300 7 -41 10|5400 19 -68 18|6600 42 -112 28|8000 78 -176 38|9500 128 -258 44"><path d="M-1.5-13V-21L0-27 1.5-21V-13Z" fill="#20242f" stroke="#5a6070" stroke-width=".9" stroke-linejoin="round"/><path d="M-1.5-19H1.5V-17.2H-1.5Z" fill="#d21f2b"/><g data-do="phase" data-t="10000000" data-a="4350" data-b="9500"><path d="M-1.4-13H1.4L0-4Z" fill="#f2a03d"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1100 0 0 0|1650 0 -2.5 0|2400 0 -10 1|3300 1.5 -23 4|4300 7 -41 10|5000 -2 -44 -48|5800 -12 -36 -135|6700 -21 -19 -240|7550 -26 -1 -345"><path d="M-1.5-1V-13H1.5V-1Z" fill="#20242f" stroke="#5a6070" stroke-width=".9" stroke-linejoin="round"/><path d="M-1.5-4H1.5V-2.5H-1.5Z" fill="#d21f2b"/><g data-do="phase" data-t="10000000" data-a="900" data-b="4300"><path d="M-1.8 0H1.8L0 13Z" fill="#f2a03d"/><path d="M-1 0H1L0 8Z" fill="#fff1a8"/></g></g><g data-do="phase" data-t="10000000" data-a="7550" data-b="9200"><circle cx="-32" cy="-3" r="4.5" fill="#dfe2ea"/><circle cx="-26" cy="-5" r="6" fill="#dfe2ea"/><circle cx="-20" cy="-3" r="4.5" fill="#dfe2ea"/><path d="M-33-2L-30-6M-26-4L-24-9M-20-2L-17-6" stroke="#20242f" stroke-width="1.3" stroke-linecap="round"/><path d="M-29-1H-23" stroke="#d21f2b" stroke-width="1.4" stroke-linecap="round"/></g>'
+  }
+});
+// Falcon 9: launches, flies high away after stage separation, and returns later to land on its concrete land pad (LZ-1).
 motif('Rakete mit landender Stufe',{
   things:{
-    falcon:'<path d="M10 1V-36H14V1M10-28 14-22M14-28 10-22M10-14 14-8M14-14 10-8M10-30H4M10-20H4" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1H18M-50 1H-26" fill="none" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-14" cy="-4" r="7"/><circle cx="-3" cy="-5" r="8"/><circle cx="9" cy="-4" r="8"/><circle cx="20" cy="-3" r="6"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1560 0 -0.753566 0|1920 0 -2.28438 0|2280 0 -4.37034 0|2640 0 -6.92496 0|3000 0 -9.89631 0|3360 0 -13.2484 0|3720 0 -16.9542 0|4080 0 -20.9926 0|4440 0 -25.346 0|4800 0 -30 0|5000 -0.2755 -32.2692 -10.7662|5200 -1.064 -34.2013 -21.2052|5400 -2.3085 -35.5093 -31|5600 -3.952 -35.9989 -39.8528|5800 -5.9375 -33.5035 -47.4948|6000 -8.208 -30.956 -53.6936|6200 -10.7065 -28.492 -58.2609|6400 -13.376 -26.1128 -61.0581|6600 -16.1595 -23.8196 -62|6800 -19 -21.614 -61.0581|7000 -21.8405 -19.4974 -58.2609|7200 -24.624 -17.4714 -53.6936|7400 -27.2935 -15.5378 -47.4948|7600 -29.792 -13.6986 -39.8528|7800 -32.0625 -11.9558 -31|8000 -34.048 -10.3119 -21.2052|8200 -35.6915 -8.76944 -10.7662|8400 -36.936 -7.33135 -7.59281e-15|8600 -37.7245 -6.00102 -7.59281e-15|8800 -38 -4.78232 -7.59281e-15|9000 -38 -3.67984 -7.59281e-15|9200 -38 -2.69911 -7.59281e-15|9400 -38 -1.84703 -7.59281e-15|9600 -38 -1.1326 -7.59281e-15|9800 -38 -0.56849 -7.59281e-15|10000 -38 -0.174973 -7.59281e-15|10200 -38 -0 -7.59281e-15|1e+07 -38 0 0"><path d="M-1.9-1V-18H1.9V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-1.9-18H1.9V-15.5H-1.9Z" fill="#8b90a0"/><path d="M-4-16.5H4" stroke="#8b90a0" stroke-width="1.2"/><g data-do="phase" data-t="10000000" data-a="1000" data-b="4800"><path d="M-2-1H2L0 11Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="8300" data-b="10250"><path d="M-1.6-1H1.6L0 10Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="9200" data-b="10000001"><path d="M-1.8-4-6 0M1.8-4 6 0" stroke="#8b90a0" stroke-width="1.4" stroke-linecap="round"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1560 0 -0.753566 0|1920 0 -2.28438 0|2280 0 -4.37034 0|2640 0 -6.92496 0|3000 0 -9.89631 0|3360 0 -13.2484 0|3720 0 -16.9542 0|4080 0 -20.9926 0|4440 0 -25.346 0|4800 0 -30 0|5140 0.66 -33.4 5|5480 2.64 -36.8 10|5820 5.94 -40.2 15|6160 10.56 -43.6 20|6500 16.5 -47 25|6840 23.76 -50.4 30|7180 32.34 -53.8 35|7520 42.24 -57.2 40|7860 53.46 -60.6 45|8200 66 -64 50"><path d="M-1.9-18V-25L-1.2-26 0-30 1.2-26 1.9-25V-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="4900" data-b="10000000"><path d="M-1.4-18H1.4L0-10Z" fill="#f2a03d"/></g></g><g data-do="phase" data-t="10000000" data-a="9900" data-b="11200"><circle cx="-50" cy="-2" r="4" fill="#dfe2ea"/><circle cx="-43" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-33" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-26" cy="-2" r="4" fill="#dfe2ea"/></g>'
+    falcon:'<path d="M10 1V-36H14V1M10-28 14-22M14-28 10-22M10-14 14-8M14-14 10-8M10-30H4M10-20H4" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1H18M-50 1H-26" fill="none" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-14" cy="-4" r="7"/><circle cx="-3" cy="-5" r="8"/><circle cx="9" cy="-4" r="8"/><circle cx="20" cy="-3" r="6"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2400 0 -5.2 0|3000 0 -10.2 0|3600 0 -16.5 0|4200 0 -23.5 0|4800 0 -31 0|5400 -1.5 -39 -12|6000 -4 -47 -24|6800 -9 -56 -38|7600 -16 -62 -52|8400 -24 -64 -58|9600 -31 -58 -48|10800 -35 -46 -32|11800 -37 -34 -18|12800 -38 -22 -6|13600 -38 -13 0|14400 -38 -6.5 0|15000 -38 -2.6 0|15500 -38 -0.6 0|15800 -38 0 0|1e+07 -38 0 0"><path d="M-1.9-1V-18H1.9V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-1.9-18H1.9V-15.5H-1.9Z" fill="#8b90a0"/><path d="M-4-16.5H4" stroke="#8b90a0" stroke-width="1.2"/><g data-do="phase" data-t="10000000" data-a="1000" data-b="4800"><path d="M-2-1H2L0 11Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="13400" data-b="15850"><path d="M-1.6-1H1.6L0 10Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="14600" data-b="10000001"><path d="M-1.8-4-6 0M1.8-4 6 0" stroke="#8b90a0" stroke-width="1.4" stroke-linecap="round"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2400 0 -5.2 0|3000 0 -10.2 0|3600 0 -16.5 0|4200 0 -23.5 0|4800 0 -31 0|5400 2 -38 10|6000 7 -45 20|6800 18 -53 32|7600 34 -60 42|8400 56 -66 50"><path d="M-1.9-18V-25L-1.2-26 0-30 1.2-26 1.9-25V-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="4900" data-b="10000000"><path d="M-1.4-18H1.4L0-10Z" fill="#f2a03d"/></g></g><g data-do="phase" data-t="10000000" data-a="15500" data-b="16900"><circle cx="-50" cy="-2" r="4" fill="#dfe2ea"/><circle cx="-43" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-33" cy="-2" r="5" fill="#dfe2ea"/><circle cx="-26" cy="-2" r="4" fill="#dfe2ea"/></g>'
+  }
+});
+// Falcon 9 drone-ship landing: launches, flies high away after separation, then returns to land on an autonomous drone ship at sea.
+motif('Rakete mit Drohnenschiff-Landung',{
+  things:{
+    falconShip:'<path d="M10 1V-36H14V1M10-28 14-22M14-28 10-22M10-14 14-8M14-14 10-8M10-30H4M10-20H4" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 1H18" fill="none" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><path d="M-64 1Q-56-2-48 1Q-40-2-32 1Q-24-2-16 1" fill="none" stroke="#9ec5e8" stroke-width="2.6" stroke-linecap="round"/><path d="M-54 0L-51-3.5H-25L-22 0Z" fill="#8b90a0" stroke="#5f6678" stroke-width="1" stroke-linejoin="round"/><path d="M-43-3.5H-33" stroke="#f2c230" stroke-width="1.4"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-14" cy="-4" r="7"/><circle cx="-3" cy="-5" r="8"/><circle cx="9" cy="-4" r="8"/><circle cx="20" cy="-3" r="6"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2400 0 -5.2 0|3000 0 -10.2 0|3600 0 -16.5 0|4200 0 -23.5 0|4800 0 -31 0|5400 -1.5 -39 -12|6000 -4 -47 -24|6800 -9 -56 -38|7600 -16 -62 -52|8400 -24 -64 -58|9600 -31 -58 -48|10800 -35 -46 -32|11800 -37 -34 -18|12800 -38 -23 -6|13600 -38 -15 0|14400 -38 -9 0|15000 -38 -5.5 0|15500 -38 -3.9 0|15800 -38 -3.5 0|1e+07 -38 -3.5 0"><path d="M-1.9-1V-18H1.9V-1Z" fill="#dfe2ea" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-1.9-18H1.9V-15.5H-1.9Z" fill="#8b90a0"/><path d="M-4-16.5H4" stroke="#8b90a0" stroke-width="1.2"/><g data-do="phase" data-t="10000000" data-a="1000" data-b="4800"><path d="M-2-1H2L0 11Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="13400" data-b="15850"><path d="M-1.6-1H1.6L0 10Z" fill="#f2a03d"/></g><g data-do="phase" data-t="10000000" data-a="14600" data-b="10000001"><path d="M-1.8-4-6 0M1.8-4 6 0" stroke="#8b90a0" stroke-width="1.4" stroke-linecap="round"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2400 0 -5.2 0|3000 0 -10.2 0|3600 0 -16.5 0|4200 0 -23.5 0|4800 0 -31 0|5400 2 -38 10|6000 7 -45 20|6800 18 -53 32|7600 34 -60 42|8400 56 -66 50"><path d="M-1.9-18V-25L-1.2-26 0-30 1.2-26 1.9-25V-18Z" fill="#c3c7d0" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><g data-do="phase" data-t="10000000" data-a="4900" data-b="10000000"><path d="M-1.4-18H1.4L0-10Z" fill="#f2a03d"/></g></g><g data-do="phase" data-t="10000000" data-a="15500" data-b="16900"><circle cx="-51" cy="-5" r="4" fill="#dfe2ea"/><circle cx="-43" cy="-5" r="5" fill="#dfe2ea"/><circle cx="-33" cy="-5" r="5" fill="#dfe2ea"/><circle cx="-25" cy="-5" r="4" fill="#dfe2ea"/></g>'
   }
 });
 motif("Fallschirmspringer",{
@@ -2422,12 +2486,27 @@ motif('Hubschrauber',{
     heli:{sky:62}
   }
 });
+// International Space Station (ISS) gliding calmly high across the sky with its four pairs of golden solar arrays.
+motif('Internationale Raumstation (ISS)',{
+  things:{
+    iss:'<g data-do="drift" data-p="0.4"><path d="M-21-48H21" stroke="#8b90a0" stroke-width="1.5" stroke-linecap="round"/><path d="M-18-56H-14V-49.5H-18ZM-18-46.5H-14V-40H-18ZM-12-56H-8V-49.5H-12ZM-12-46.5H-8V-40H-12ZM8-56H12V-49.5H8ZM8-46.5H12V-40H8ZM14-56H18V-49.5H14ZM14-46.5H18V-40H14Z" fill="#d9a12b" stroke="#6b5218" stroke-width=".75" stroke-linejoin="round"/><path d="M-5-49.5H5V-46.5H-5ZM-2-52.5H2V-43.5H-2Z" fill="#f2f4f8" stroke="#8b90a0" stroke-width=".9" stroke-linejoin="round"/><circle cx="0" cy="-48" r="1.2" fill="#3a45d6"/></g>'
+  },
+  rules:{
+    iss:{sky:22}
+  }
+});
 motif('Düsenflugzeug',{
   things:{
     jet:'<path d="M-84-44H-28M-78-47H-26" stroke="#dfe2ea" stroke-width="2" stroke-linecap="round" stroke-dasharray="14 4"/><path d="M-26-44H-16L-22-46Z" fill="#f6cf9a"/><path d="M26-44-22-58M26-44-22-30" fill="none" stroke="#dfe2ea" stroke-width="1.6" stroke-linecap="round"/><path d="M18-44-16-55M18-44-16-33" fill="none" stroke="#c3c7d0" stroke-width="1.2" stroke-linecap="round"/><ellipse data-do="pulse" data-p="0" cx="6" cy="-44" rx="2.6" ry="9" fill="none" stroke="#c3c7d0" stroke-width="1.4"/><path d="M-20-45.5H14L26-44 14-42.5H-20L-24-44Z" fill="#8b90a0"/><path d="M-20-45.5-27-53H-21L-13-45.5Z" fill="#c3c7d0"/><path d="M4-43.5-10-35H-4L11-43.5Z" fill="#c3c7d0"/><path d="M4-44.5-8-52H-3L10-44.5Z" fill="#dfe2ea"/><path d="M12-45.2H18L20-44H12Z" fill="white"/>'
   },
   rules:{
     jet:{sky:340}
+  }
+});
+// Chinese Long March 5 heavy-lift rocket with side boosters that jettison mid-ascent while the core climbs completely out of the sky.
+motif('Langer Marsch 5',{
+  things:{
+    longMarch:'<path d="M13 1V-37H18V1M13-29 18-23M18-29 13-23M13-15 18-9M18-15 13-9" fill="none" stroke="#c3c7d0" stroke-width="1.5" stroke-linecap="round"/><path d="M13-31H6M13-21H6" stroke="#d21f2b" stroke-width="1.3" stroke-linecap="round"/><path d="M-13 1H21" stroke="#c3c7d0" stroke-width="3" stroke-linecap="round"/><g data-do="smoke" fill="#dfe2ea"><circle cx="-16" cy="-4" r="7.5"/><circle cx="-4" cy="-6" r="9"/><circle cx="9" cy="-5" r="8.5"/><circle cx="20" cy="-3" r="6.5"/></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2600 0 -7.5 0|3600 0 -19 2|4700 4 -35 7|5900 15 -58 15|7200 36 -92 25|8600 68 -148 35|10000 115 -216 41|11000 155 -272 45"><path d="M-2.6-1V-24L0-31.5 2.6-24V-1Z" fill="#f2f4f8" stroke="#8b90a0" stroke-width="1" stroke-linejoin="round"/><path d="M-2.6-23H2.6V-20.5H-2.6ZM-2.6-9H2.6V-7.2H-2.6Z" fill="#d21f2b"/><path d="M-2.6-19.5H2.6V-18.3H-2.6Z" fill="#f2c230"/><g data-do="phase" data-t="10000000" data-a="950" data-b="11000"><path d="M-2.6 0H2.6L0 15Z" fill="#f7c948"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2600 0 -7.5 0|3600 0 -19 2|4400 2.5 -30 5|5200 -7 -31 -26|6100 -18 -19 -70|7100 -27 -1 -125"><path d="M-6-1V-13.5L-4.5-16.5 -3-13.5V-1Z" fill="#f2f4f8" stroke="#8b90a0" stroke-width=".9" stroke-linejoin="round"/><path d="M-6-11H-3V-9.5H-6Z" fill="#d21f2b"/><g data-do="phase" data-t="10000000" data-a="950" data-b="4400"><path d="M-6 0H-3L-4.5 11Z" fill="#f2a03d"/></g></g><g data-do="along" data-t="10000000" data-path="0 0 0 0|1200 0 0 0|1800 0 -1.8 0|2600 0 -7.5 0|3600 0 -19 2|4400 2.5 -30 5|5200 13 -31 32|6100 24 -18 78|7100 32 -1 132"><path d="M3-1V-13.5L4.5-16.5 6-13.5V-1Z" fill="#f2f4f8" stroke="#8b90a0" stroke-width=".9" stroke-linejoin="round"/><path d="M3-11H6V-9.5H3Z" fill="#d21f2b"/><g data-do="phase" data-t="10000000" data-a="950" data-b="4400"><path d="M3 0H6L4.5 11Z" fill="#f2a03d"/></g></g>'
   }
 });
 motif('Modellflugzeug',{
@@ -2453,10 +2532,10 @@ motif('Starship',{
 });
 motif("Wasserflugzeug",{
   things:{
-    wasserflugzeug:"<g transform=\"translate(0 -24) scale(.78)\"><path d=\"M-22-22 22-22 14-28H-14Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-22-22-26-30-16-22Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-4-28H8V-31H-4Z\" fill=\"#d21f2b\"/><path d=\"M-12-12H16M-6-22V-12M6-22V-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><g data-do=\"spin\" data-x=\"23\" data-y=\"-22\" data-r=\"5\"><path d=\"M0-5V5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g></g>"
+    wasserflugzeug:'<g><path d="M-24-44-28-54H-21L-16-44Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-24-44L-6-45L5-50H17Q24-49 24-43Q24-39 18-39H-24Z" fill="#f5c531" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-22-42H21" fill="none" stroke="#d21f2b" stroke-width="2"/><path d="M6-49H15L18-44H6Z" fill="#a9d6ff" stroke="#20242f" stroke-width="1.1" stroke-linejoin="round"/><path d="M-3-47H3V-44H-3Z" fill="#a9d6ff" stroke="#20242f" stroke-width="1"/><path d="M-3-51H15" fill="none" stroke="#d21f2b" stroke-width="2.4" stroke-linecap="round"/><path d="M2-50L6-40M-1-39L-5-32M11-39L13-32" fill="none" stroke="#20242f" stroke-width="1.4" stroke-linecap="round"/><path d="M-14-31Q-14-34-9-34H16Q22-34 24-31Q20-29 14-29H-10Q-14-29-14-31Z" fill="#eef2f8" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M16-34Q21-34 23-31Q20-30 16-30Z" fill="#d21f2b"/><g data-do="spin" data-x="25.5" data-y="-43" data-r="5"><path d="M0-6V6" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/></g></g>'
   },
   rules:{
-    wasserflugzeug:{sky:58}
+    wasserflugzeug:{sky:56}
   }
 });
 motif("Zeppelin",{
@@ -6644,6 +6723,7 @@ motif("Schweißer",{
       "4,-33 1,-26 -1,-14 8,-21 15,-18 5,-20 11,-17 4,-8 5,0 -4,-8 -5,0",
       "5,-32 2,-25 -1,-14 8,-20 16,-16 5,-19 12,-15 4,-8 5,0 -4,-8 -5,0"
     ],
+      floor:"<g transform=\"translate(28 0)\"><circle cx=\"-10\" cy=\"-6\" r=\"5.5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"-6\" r=\"5.5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><path d=\"M-10-6L-3-16H6L10-6M-4-16L-8-22H-12M6-16L9-21H14M-12-1H12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2-18H7L5-13H-3Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.1\"/><rect x=\"-26\" y=\"-9\" width=\"8\" height=\"9\" rx=\"1\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.1\"/></g>",
       air:"<g data-do=\"follow\" data-j=\"0\"><path d=\"M-4-5H6V4H-4Z\" fill=\"#20242f\"/><path d=\"M0-2H5V1H0Z\" fill=\"#8fa0f0\"/></g><g data-do=\"follow\" data-j=\"4\"><circle data-do=\"pulse\" data-p=\"0\" cx=\"4\" cy=\"0\" r=\"3\" fill=\"#ffe873\"/><path data-do=\"pulse\" data-p=\"0.3\" d=\"M3 0 9-4M3 0 10 2M3 0 7 6\" fill=\"none\" stroke=\"#f28a2e\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g>"}
   },
   rules:{
@@ -7118,7 +7198,7 @@ motif('Kellner im Lauf',{
   },
   rules:{
     WAITER:{people:1,weather:['sun','mixed'],once:true,moves:true,
-      scene(x,{behind}){behind('waiter',96)}
+      scene(x,{behind}){behind('waiter',76)}
     },
     waiter:{foot:true}
   }
@@ -10837,6 +10917,11 @@ const COMBOS=(()=>{
     heli:'lookUpRun',
     starship:'lookUpRun',
     falcon:'lookUpRun',
+    falconShip:'lookUpRun',
+    ariane6:'lookUpRun',
+    longMarch:'lookUpRun',
+    electron:'lookUpRun',
+    iss:'lookUpRun',
     drachenLenken:'lookUpRun',
     herbstDrachen:'lookUpRun',
     kite:'lookUpRun',
@@ -10939,7 +11024,7 @@ const COMBOS=(()=>{
     {id:'clusterStrassenbau',title:'Straßenbau-Kolonne',weather:['sun','mixed'],items:[{id:'trafficCone',room:32},{id:'teermaschine',room:78},{id:'strassenwalze',room:64},{id:'worker',room:50,left:true}]},
     {id:'clusterKranKlavier',title:'Klavier am Kran',items:[{id:'trafficCone',room:32},{id:'kranKlavier',room:70},{id:'headScratch',room:34,left:true},{id:'fotograf',room:38,left:true}]},
     {id:'clusterVermessung',title:'Vermessungstrupp',weather:['sun','mixed'],items:[{id:'vermesser',room:104},{id:'trafficCone',keep:true,room:32},{id:'reflektor',keep:true,room:42,left:true},{id:'toolbox',room:32}]},
-    {id:'clusterSchweisswerk',title:'Werkstatt-Hof',items:[{id:'workshop',room:98},{id:'schweisser',room:50},{id:'gabelstapler',room:66},{id:'toolbox',room:32}]},
+    {id:'clusterSchweisswerk',title:'Werkstatt-Hof',items:[{id:'workshop',room:98},{id:'schweisser',room:94},{id:'gabelstapler',room:66}]},
     {id:'clusterHolzplatz',title:'Holzplatz am Waldrand',weather:['sun','mixed'],items:[{id:'woodpile',room:86},{id:'holzspalter',room:58},{id:'digger',room:98}]},
     // Street-Food, Genuss & Märkte (8)
     {id:'clusterFoodFestival',title:'Street-Food-Festival',seasons:['summer','spring'],items:[{id:'pizza',room:76},{id:'snack',room:76},{id:'doner',room:76},{id:'brezelstand',room:66}]},
@@ -10966,7 +11051,7 @@ const COMBOS=(()=>{
     {id:'clusterTanzBattle',title:'Streetdance-Battle',items:[{id:'breakdance',room:50},{id:'moonwalk',room:40},{id:'flossDance',room:42},{id:'tapDance',room:44,left:true}]},
     {id:'clusterJonglierTreff',title:'Jonglier-Wiese',weather:['sun','mixed'],items:[{id:'ringJonglage',room:44},{id:'diabolo',room:48},{id:'jojoProfi',room:46},{id:'hulaDrei',room:42,left:true}]},
     {id:'clusterKunstMeile',title:'Künstler-Allee',weather:['sun','mixed'],items:[{id:'strassenmaler',room:54},{id:'parkMaler',room:62},{id:'painter',room:82},{id:'benchSketch',room:38}]},
-    {id:'clusterTortenSlapstick',title:'Kellner-Chaos',items:[{id:'torteFliegt',room:54},{id:'waiter',room:40},{id:'pizzaTurm',room:42},{id:'fotograf',room:38,left:true}]},
+    {id:'clusterTortenSlapstick',title:'Kellner-Chaos',items:[{id:'torteFliegt',room:54},{id:'pizzaTurm',room:42},{id:'fotograf',room:38,left:true}]},
     // Sport, Fitness & Park (8)
     {id:'clusterParkSport',title:'Park-Sporttag',weather:['sun','mixed'],seasons:['spring','summer'],items:[{id:'parkYoga',room:54},{id:'taiChi',room:48},{id:'slackliner',room:70},{id:'bballDribble',room:44,left:true}]},
     {id:'clusterTrampolinSpass',title:'Sprung-Arena',weather:['sun','mixed'],items:[{id:'miniTrampolin',room:34},{id:'trampolinSalto',room:44},{id:'pogoBounce',room:34},{id:'seilspringer',room:42,left:true}]},
@@ -11185,9 +11270,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       }
       // The arms of the tower open for the start and close round what comes back.
       else if(what==='arms'){const q=d.part==='ship'?smooth_(t,4300,5300):Math.max(1-smooth_(t,300,1100),smooth_(t,9000,10000));e.setAttribute('transform',`translate(13 0) scale(${(.3+.7*q).toFixed(2)} 1)`)}
-      // Later the ship comes back: flat through the air, upright at the last moment, and into the arms.
+      // Later the ship comes back: flat through the air, upright at the last moment, and caught high in the tower arms.
       else if(what==='return'){
-        const q=Math.min(1,t/5200),fall=q*(2-q),up_=smooth_(t,2500,4200),x=-70*(1-smooth_(t,0,4400)),y=-62*(1-fall)-9*smooth_(t,3600,5200);
+        const q=Math.min(1,t/5200),fall=q*(2-q),up_=smooth_(t,2500,4200),x=-70*(1-smooth_(t,0,4400)),y=-62*(1-fall)-22*smooth_(t,3600,5200);
         e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(78*(1-up_)).toFixed(1)} 0 -9)`);
       }
       // The yo-yo goes down its string and comes up again.
@@ -11367,13 +11452,15 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     if(!winds.size)winds.add(midIdx.find(i=>!kilometres[i].includes('FAR'))??3);
     // Now and then the run begins before sunrise (waking up in bed), or it gets dark towards the end (optionally heading to bed).
     const firstPlan=pick('plan',BEFORE.plan),homeEnd=season==='newyear'&&AFTER.home.includes('toastGlass')&&random()<.55?'toastGlass':hour==='evening'&&random()<.5?'bed':pick('home',AFTER.home);
+    // At the finish: 1 brief celebration, optional single quick stretch, 1 of 3 showers (curtain / open / garden), then straight home to fix the track & relax.
+    const showerKind=fine&&random()<.35?'showerGarden':random()<.5?'showerOpen':'shower';
     return Object.assign([
       ...(hour==='morning'?['NIGHT',...(random()<.65&&firstPlan!=='alarmClock'?['alarmClock']:[])]:[]),firstPlan,...(early?['COFFEE']:[]),...(random()<.8?[choice('wear',WEAR)]:[]),...(random()<.4?['SHOES']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),{sun:'SUN',rain:'WET',winter:'SNOW',mixed:'RUN'}[weather],
       ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<lastIdx?['STONE']:[]),...(vaults.includes(i)?['VAULT']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(winds.has(i)&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
-      ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.65?some('cool',AFTER.cool,2):[]),
-      // The shower belongs to the finish, everything else comes after it.
-      'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||hour==='evening'||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),homeEnd]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
+      ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.35?[pick('cool',AFTER.cool)]:[]),
+      // One of three showers, 1 brief post-run refresh, then straight home or outside to fix the track & unwind.
+      showerKind,...(!early?['COFFEE']:choice('rest',AFTER.rest)),...(!fine||hour==='evening'||random()<.55?['house',...(random()<.35?['kiss']:[]),...(random()<.25?['LAUNDRY']:[]),...(missed?['draw']:[]),homeEnd]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
     ].filter((what,i,all)=>what!==all[i-1]).map(what=>what==='forgotStart'?pick('notice',NOTICE):what==='drone'?pick('drones',DRONES):what==='pram'?pick('prams',PRAMS):what),{line,mood,goalKm,paceSec,season});
   }
 
@@ -11739,7 +11826,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const x=free(X+80,90),box=put(x+36,STORY_THINGS[name],{age:0,back:true});end=Math.max(end,x+100);
     now={stop:FIGS.reach,x,ms:4000,during(t){box.age=t;if(t>3100)become(FIGS.cheer,fig!==FIGS.cheer)}};
   };
-  const discipline=(what,how,long)=>{makeRoom(long+40);const x=end+70;put(x,STORY_THINGS[what]);end=x+long-60;now={over:FIGS[how],x:x+(how==='longJump'?40:0),range:OVER[how]}};
+  const discipline=(what,how,long)=>{makeRoom(long+40);const x=end+70;put(x,STORY_THINGS[what]);end=x+long-60;now={over:FIGS[how],x:x+(how==='longJump'||how==='tripleJump'?40:0),range:OVER[how]}};
   const pane=(who,what)=>{
     makeRoom(150);const x=end+50,first=person(x-22,who,{back:true}),glass=put(x,STORY_THINGS[what],{front:true,age:0}),second=person(x+22,who,{left:true});
     end=x+80;return [x,glass,first,second];
@@ -11834,7 +11921,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       now=how==='statue'?{stop:FIGS.statue,x,ms:2600,hop:true}:{over:FIGS[how],x,range:OVER[how]};
     },
     // Into the sand, over the bar and over three hurdles.
-    LONGJUMP(){discipline('sandpit','longJump',170)},HIGHJUMP(){discipline('highbar','highJump',150)},POLEVAULT(){discipline('vaultbar','poleVault',150)},
+    LONGJUMP(){discipline('sandpit','longJump',170)},TRIPLEJUMP(){discipline('sandpit','tripleJump',170)},HIGHJUMP(){discipline('highbar','highJump',150)},POLEVAULT(){discipline('vaultbar','poleVault',150)},
     HURDLES(){makeRoom(290);const x=end+40;for(const i of [0,1,2])put(x+i*82,STORY_THINGS.hurdle);end=x+240;now={over:FIGS.bales,x,range:OVER.bales,more:2,gap:82}},
     // Straight through the pane, or below it.
     PANE(){
@@ -11968,7 +12055,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
         if(pickItem.plan.includes('START')&&pickItem.line?.start&&STORY_THINGS[pickItem.line.start]){end=Math.max(end,X+ahead()+12);place(pickItem.line.start,pickItem.line.start==='start'?20:96,{name:pickItem.line.start})}
         if(pickItem.plan.includes('FINISH')&&pickItem.line?.finish&&STORY_THINGS[pickItem.line.finish]){end=Math.max(end,X+ahead()+12);place(pickItem.line.finish,96,{name:pickItem.line.finish})}
         if(pickItem.name==='eclipse')eclipse=1;
-        else if(['starship','falcon'].includes(pickItem.name)){ship=pickItem.name;put(X+ahead()-40,STORY_THINGS[ship],{sky:true,flat:true,up:1,hold:true,distant:true,age:950,lives:true})}
+        else if(ROCKETS.includes(pickItem.name)){ship=pickItem.name;put(X+ahead()-40,STORY_THINGS[ship],{sky:true,flat:true,up:1,hold:true,distant:true,age:950,lives:true})}
         else if(['catcher','capsule'].includes(pickItem.name)){ship=pickItem.name==='capsule'?'falcon':'starship';put(X+ahead()-40,STORY_THINGS[pickItem.name],{sky:true,flat:true,up:1,hold:true,distant:true,age:0,lives:true})}
         else if(pickItem.sky){const v=SKY[pickItem.name];put(X-heroX-30,STORY_THINGS[pickItem.name],{name:pickItem.name,sky:true,up:1,hold:true,flat:true,fly:true,v})}
       }else{single=null;plan=['RUN']}
@@ -12025,7 +12112,10 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       now={stop:f,x,ms:3600};person(x+34,'listen',{left:true});return;
     }
     // Behind the curtain only the head can be seen.
-    if(what==='shower'){const x=free(X+80,70);put(x,STORY_THINGS.curtain,{front:true,cabin:true});end=Math.max(end,x+80);now={stop:f,x,ms:5200};return}
+    if(what==='shower'||what==='showerOpen'||what==='showerGarden'){
+      const x=free(X+80,70),prop=what==='shower'?STORY_THINGS.curtain:what==='showerOpen'?STORY_THINGS.showerWalkin:STORY_THINGS.gardenShower;
+      put(x,prop,{front:what==='shower',back:what!=='shower',cabin:true});end=Math.max(end,x+80);now={stop:f,x,ms:4600};return;
+    }
     // First sit down on the table, then swing the legs up and lie down. Afterwards the same way back.
     if(what==='massage'){
       const x=free(X+80,90);
@@ -12070,11 +12160,12 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     // One motif alone: no opening, no rockets but the one that is wanted, and the right one on top of every bag.
     weather=single.weather;opening=opened;nextFlight=single.sky?3000:Infinity;launch=landing=eclipseAt=0;
     for(const [bag,name] of Object.entries(single.bags||{}))bags.set(bag,Array(9).fill(name));
-    if(single.name==='eclipse')eclipseAt=.62;else if(['starship','falcon'].includes(single.name))launch=.62;else if(['catcher','capsule'].includes(single.name)){landing=.62;ship=single.name==='capsule'?'falcon':'starship'}
+    if(single.name==='eclipse')eclipseAt=.62;else if(ROCKETS.includes(single.name))launch=.62;else if(['catcher','capsule'].includes(single.name)){landing=.62;ship=single.name==='capsule'?'falcon':'starship'}
   }
   // How a motif can be seen: the plan of a short run, its weather and what has to come out of which bag. Null for what is only a part of others.
   let single=null,playlist=null;
-  const LANDS=[...REGIONS,...WARM,...WINTER,STREETS].flat(),WAYS=Object.values(RUN).flat(),STANDING=[['COFFEE'],['SHOES'],['load'],['shower'],['forgotStop'],['house','kiss'],['house','LAUNDRY'],...AFTER.home.map(what=>['house',what]),...[...Object.values(BEFORE).flat(),...AFTER.cool,...NOTICE,...WEAR].map(what=>[what]),...AFTER.finish,...AFTER.rest,...AFTER.outside];
+  const ROCKETS=['starship','falcon','falconShip','ariane6','longMarch','electron'];
+  const LANDS=[...REGIONS,...WARM,...WINTER,STREETS].flat(),WAYS=Object.values(RUN).flat(),STANDING=[['COFFEE'],['SHOES'],['load'],['shower'],['showerOpen'],['showerGarden'],['forgotStop'],['house','kiss'],['house','LAUNDRY'],...AFTER.home.map(what=>['house',what]),...[...Object.values(BEFORE).flat(),...AFTER.cool,...NOTICE,...WEAR].map(what=>[what]),...AFTER.finish,...AFTER.rest,...AFTER.outside];
   function alone_(name){
     const rules=STORY_RULES[name]||{},short=list=>list.filter(what=>what.includes(name)).sort((a,b)=>a.length-b.length)[0];
     if(rules.shown)return alone_(rules.shown);
@@ -12086,7 +12177,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       const c=COMBOS.CLUSTERS.find(it=>it.id===name);
       return run(['SHOW'],{cluster:c.id,weather:c.weather?.[0]||'sun'});
     }
-    if(['starship','falcon','catcher','capsule'].includes(name))return run(['RUN','RUN','RUN','RUN'],{bags:{rockets:name}});
+    if([...ROCKETS,'catcher','capsule'].includes(name))return run(['RUN','RUN','RUN','RUN'],{bags:{rockets:name}});
     const line=LINES.find(it=>it.start!=='start'&&it.start===name||it.finish===name);
     if(line)return run(line.start===name?['RUN']:['FINISH'],{line});
     if(rules.sky)return run(['RUN'],{sky:true,bags:{sky:name}});
@@ -12293,15 +12384,15 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       // The landscape waits until it has the sky to itself. Far away as it is, it stays in view for long.
       const x=X+ahead()-60,edge=X+width-heroX+30;
       grove=Math.max(grove,edge+10);
-      if(!red&&!things.some(o=>(o.land||o.grove)&&o.x+(o.half||20)>x-45)){ship=pick('rockets',['starship','falcon']);put(x,STORY_THINGS[ship],{sky:true,flat:true,up:1,hold:true,distant:true,age:950,lives:true});launch=0;rockets++;grove=edge+430;nextFlight=Math.max(nextFlight,14000);
-        // The ship needs its time in space. Only what has started can come back.
-        const back=(X-marks[0])/KILOMETRE+1.2+random()*.8;if(back<goalKm-.8)landing=back;
+      if(!red&&!things.some(o=>(o.land||o.grove)&&o.x+(o.half||20)>x-45)){ship=pick('rockets',ROCKETS);put(x,STORY_THINGS[ship],{sky:true,flat:true,up:1,hold:true,distant:true,age:950,lives:true});launch=0;rockets++;grove=edge+430;nextFlight=Math.max(nextFlight,14000);
+        // The ship needs its time in space. Reusable rockets return later for a landing.
+        const back=(X-marks[0])/KILOMETRE+1.2+random()*.8;if(back<goalKm-.8&&(ship==='starship'||ship==='falcon'||ship==='falconShip'))landing=back;
       }
     }
     if(landing&&running&&X>marks[0]+KILOMETRE*landing){
       const x=X+ahead()-60,edge=X+width-heroX+30;
       grove=Math.max(grove,edge+10);
-      if(!red&&!things.some(o=>(o.land||o.grove)&&o.x+(o.half||20)>x-45)){put(x,STORY_THINGS[ship==='falcon'?'capsule':'catcher'],{sky:true,flat:true,up:1,hold:true,distant:true,age:0,lives:true});landing=0;landings++;grove=edge+(ship==='falcon'?380:330);nextFlight=Math.max(nextFlight,12000)}
+      if(!red&&!things.some(o=>(o.land||o.grove)&&o.x+(o.half||20)>x-45)){const isFalcon=ship==='falcon'||ship==='falconShip';put(x,STORY_THINGS[isFalcon?'capsule':'catcher'],{sky:true,flat:true,up:1,hold:true,distant:true,age:0,lives:true});landing=0;landings++;grove=edge+(isFalcon?380:330);nextFlight=Math.max(nextFlight,12000)}
     }
     // On a sunny day the sun may go dark for a moment, once on a run at most.
     if(eclipseAt&&running&&weather==='sun'&&!night&&X>marks[0]+KILOMETRE*eclipseAt){eclipse=1;eclipseAt=0;eclipses++}
@@ -12488,7 +12579,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   const nameOf=o=>o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'';
   const cover_=()=>eclipse>0;
   const near_=()=>[...new Set([fig.name,...(eclipse>ECLIPSE*.35&&eclipse<ECLIPSE*.65?['eclipse']:[]),...things.filter(o=>o.up>.8&&o.x>X-heroX*.5&&o.x<X+ahead()*.8).map(nameOf)])];
-  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],line:[line_.start,line_.finish],near:near_(),rockets,landings,ship,eclipses,eclipse:cover_(),figure:fig.name,moved:figTime,crowd:crowd(),who:[...new Map(things.filter(o=>!o.land&&!o.sky&&!o.stone&&!o.gone&&!o.minor&&o.x>X-heroX&&o.x<X+width-heroX).map(o=>[o.scene,(o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'?')+(Math.abs(o.v)>FAST?'>':'')])).values()].join(' '),crossed:(()=>{const all=things.filter(o=>stays(o)&&!o.minor&&o.up>.5&&o.x>X-heroX*.8&&o.x<X+ahead());return all.flatMap(a=>all.filter(b=>b.scene>a.scene&&Math.abs(a.x-b.x)<(a.f&&b.f?18:30)).map(b=>[a,b].map(o=>o.f?.name||o.name||o.g.innerHTML.length).join('+')))})(),flying:things.filter(o=>o.fly).map(o=>[o.g.dataset.n||=String(++flights),o.x-X]),beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,scene:things.map(o=>o.land?o.name:'').join(' '),stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,falling:snow>0||wet>0,watch:(watch?.textContent||''),run,seconds,paused:watch?.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*goalKm+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,goalKm,paceSec,mood:runMood,season:currentSeason(),misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)&&!REGIONS.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what)&&!showered.has(what))].join(),company:!!now?.t&&now.pass===undefined||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
+  const advance=ms=>{for(let i=0;i<ms;i+=16)step(16);paint();return {told:[...told],line:[line_.start,line_.finish],near:near_(),rockets,landings,ship,eclipses,eclipse:cover_(),figure:fig.name,moved:figTime,crowd:crowd(),who:[...new Map(things.filter(o=>!o.land&&!o.sky&&!o.stone&&!o.gone&&!o.minor&&o.x>X-heroX&&o.x<X+width-heroX).map(o=>[o.scene,(o.f?.name||o.name||Object.keys(STORY_THINGS).find(k=>STORY_THINGS[k].length>30&&o.src===STORY_THINGS[k])||'?')+(Math.abs(o.v)>FAST?'>':'')])).values()].join(' '),crossed:(()=>{const all=things.filter(o=>stays(o)&&!o.minor&&o.up>.5&&o.x>X-heroX*.8&&o.x<X+ahead());return all.flatMap(a=>all.filter(b=>b.scene>a.scene&&Math.abs(a.x-b.x)<(a.f&&b.f?18:30)).map(b=>[a,b].map(o=>o.f?.name||o.name||o.g.innerHTML.length).join('+')))})(),flying:things.filter(o=>o.fly).map(o=>[o.g.dataset.n||=String(++flights),o.x-X]),beside:things.some(o=>o.home&&o.up>.05)&&things.some(o=>o.cabin&&o.up>.05),waiting:things.filter(o=>o.held).length,scene:things.map(o=>o.land?o.name:'').join(' '),stuck:things.some(o=>(o.sky||o.air)&&o.held),umbrellas:things.some(o=>/Wet$/.test(o.f?.name)),wet:wet>0,falling:snow>0||wet>0,watch:(watch?.textContent||''),run,seconds,paused:watch?.classList.contains('paused'),marks:[...marks],laps:[...laps],red:!!red,moving:red?things.filter(o=>!o.sky&&!o.air&&!o.land&&!o.shore&&!o.held&&o.up>.5&&Math.abs(o.v)>3&&(o.v>0?o.x<red.left+20&&o.x>red.left-20:o.x>red.right-10&&o.x<red.right+20)).length:0,strangers:part==='after'&&now&&X>marks[0]+KILOMETRE*goalKm+60?things.filter(o=>!o.gone&&o.way_).length:0,land:things.filter(o=>o.land&&!o.gone).length,packed:things.some(o=>o.land&&things.some(q=>q!==o&&(q.land?Math.abs(q.x-o.x)<o.half+q.half+(STREETS.includes(o.name)&&STREETS.includes(q.name)?0:165):q.grove&&Math.abs(q.x-o.x)<o.half+20))),weather,goalKm,paceSec,mood:runMood,season:currentSeason(),misfit:[...things.filter(o=>o.land&&(weather==='winter'||weather==='rain')&&WARM.flat().includes(o.name)&&!REGIONS.flat().includes(o.name)).map(o=>o.name),...met.filter(what=>part==='run'&&UNFIT[weather].has(what)&&!showered.has(what))].join(),company:!!now?.t&&now.pass===undefined||told.at(-1)==='urgent'||things.some(o=>!o.land&&!o.sky&&!o.grove&&!o.stone&&!o.flat&&Math.abs(o.x-X)<240),crowded:things.some(o=>o.stone&&things.some(q=>q!==o&&!q.land&&!q.v&&!q.flat&&!q.grove&&Math.abs(q.x-o.x)<22)),met:[...met],now:now?.stop?.name||now?.rush?.name||'',X,part,running,blocked:!!now?.stop&&!!now.t&&(things.some(o=>o.street&&X>o.x+o.street[0]-4&&X<o.x+o.street[1]+4)||hills.some(h=>!h.far&&X>h.x&&X<h.x+h.length)),things:things.length}};
   const loop=at=>{
     const dt=Math.min(50,at-before);
     before=at;
