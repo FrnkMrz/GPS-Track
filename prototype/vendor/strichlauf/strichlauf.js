@@ -446,7 +446,7 @@ motif('Kaffeemaschine',{
       air:'<g data-do="follow" data-j="4"><path d="M-3-4H5V2Q5 5 1 5T-3 2Z" fill="white" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M5-2q4 0 3 3-1 2-3 1" fill="none" stroke="#20242f" stroke-width="1.3"/><path d="M-2-2.5H4" stroke="#8a5a33" stroke-width="1.6"/><path data-do="pulse" data-p="0" d="M-1-7q-2-2 0-4M3-7q-2-2 0-4" fill="none" stroke="#8b90a0" stroke-width="1.3" stroke-linecap="round"/></g>'}
   },
   things:{
-    espresso:'<path class="b" stroke-width="3" d="M-17-14H17M-13-13V0M13-13V0"/><path d="M-12-16V-40H12V-34H2V-20H12V-16Z" fill="#d6006e" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-9-36H-4" stroke="white" stroke-width="2" stroke-linecap="round"/><path class="x" stroke-width="2" d="M5-34V-31H9V-34"/><circle cx="-7" cy="-29" r="1.8" fill="#f2c230"/><path data-do="during" data-a="900" data-b="2500" d="M7-31V-20" stroke="#8a5a33" stroke-width="1.7"/><g data-do="during" data-a="-1" data-b="2700"><path d="M3.5-23H10.5L9.5-16.5H4.5Z" fill="white" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g>'
+    espresso:'<g transform="scale(.76)"><path class="b" stroke-width="3" d="M-17-14H17M-13-13V0M13-13V0"/><path d="M-12-16V-40H12V-34H2V-20H12V-16Z" fill="#d6006e" stroke="#20242f" stroke-width="2" stroke-linejoin="round"/><path d="M-9-36H-4" stroke="white" stroke-width="2" stroke-linecap="round"/><path class="x" stroke-width="2" d="M5-34V-31H9V-34"/><circle cx="-7" cy="-29" r="1.8" fill="#f2c230"/><path data-do="during" data-a="900" data-b="2500" d="M7-31V-20" stroke="#8a5a33" stroke-width="1.7"/><g data-do="during" data-a="-1" data-b="2700"><path d="M3.5-23H10.5L9.5-16.5H4.5Z" fill="white" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g>'
   },
   rules:{
     coffee:{shown:'COFFEE'}
@@ -950,6 +950,14 @@ motif('Laufen',{
     jog:{foot:true,shown:'RUN'}
   }
 });
+motif('Orangensaft-Presse',{
+  things:{
+    juicer:'<g transform="scale(.78)"><path class="b" stroke-width="3" d="M-17-14H17M-13-13V0M13-13V0"/><path d="M-11-15H2V-24H-11Z" fill="white" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9-24Q-4.5-33 0-24Z" fill="#e8602c" stroke="#20242f" stroke-width="1.5"/><path d="M2-22H9" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/><path data-do="during" data-a="900" data-b="2500" d="M8-22V-17" fill="none" stroke="#f2c230" stroke-width="1.8"/><g data-do="during" data-a="-1" data-b="2700"><path d="M5-21H11L10-15.5H6Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g>'
+  },
+  rules:{
+    juicer:{shown:'COFFEE'}
+  }
+});
 motif('Döner essen',{
   figures:{
     kebab:{time:1500,poses:[
@@ -1021,7 +1029,7 @@ motif("Strecke am Laptop",{
 });
 motif('Waschmaschine',{
   things:{
-    washer:'<path d="M-17-37H17V0H-17Z" fill="white" stroke="#20242f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17-30H17" stroke="#20242f" stroke-width="1.6"/><path d="M-13-33.5H-5" stroke="#8b90a0" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="-33.5" r="1.8" fill="#d6006e"/><circle cx="0" cy="-15" r="11" fill="#e3e9fb" stroke="#20242f" stroke-width="2.4"/><g data-do="tumble"><g transform="translate(-3.5 -3) scale(.62)"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(4 1) scale(.62)"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g transform="translate(-2 4.5) scale(.55)"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g><path d="M-6-21Q-3-24 1-24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/><g data-do="stuff" data-p="250"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="stuff" data-p="900"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g data-do="stuff" data-p="1550"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="fling" data-x="39" data-p="5500"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="fling" data-x="49" data-p="6050"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g data-do="fling" data-x="44" data-p="6600"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g>',
+    washer:'<g transform="scale(.78)"><path d="M-17-37H17V0H-17Z" fill="white" stroke="#20242f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17-30H17" stroke="#20242f" stroke-width="1.6"/><path d="M-13-33.5H-5" stroke="#8b90a0" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="-33.5" r="1.8" fill="#d6006e"/><circle cx="0" cy="-15" r="11" fill="#e3e9fb" stroke="#20242f" stroke-width="2.4"/><g data-do="tumble"><g transform="translate(-3.5 -3) scale(.62)"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(4 1) scale(.62)"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g transform="translate(-2 4.5) scale(.55)"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g><path d="M-6-21Q-3-24 1-24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/><g data-do="stuff" data-p="250"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="stuff" data-p="900"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g data-do="stuff" data-p="1550"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="fling" data-x="39" data-p="5500"><path d="M-5-5H5L6 6H1L0-1-1 6H-6Z" fill="#3640d6" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g><g data-do="fling" data-x="49" data-p="6050"><path d="M-3-5H2V0L6 3Q7 6 3 6L-3 3Z" fill="#f2c230" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3-3H2" stroke="white" stroke-width="1.3"/></g><g data-do="fling" data-x="44" data-p="6600"><path d="M-3-5-8-2-6 2-4 1V7H4V1L6 2 8-2 3-5Q0-2-3-5Z" fill="#d6006e" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g>',
     basket:'<g transform="translate(-44 0)"><path d="M32-10H57L54 0H35Z" fill="#c58a4a" stroke="#20242f" stroke-width="1.8" stroke-linejoin="round"/><path d="M35-5H54M40-9 41-1M44.5-9V-1M49-9 48-1" stroke="#7a5230" stroke-width="1.2"/></g>'
   },
   rules:{
@@ -1115,14 +1123,13 @@ motif('Baumstamm',{
 // Into the sand, over the bar with the back first, and over the bar with a pole.
 motif('Weitsprung',{
   figures:{
-    longJump:{time:900,once:true,poses:[
+    longJump:{time:680,once:true,poses:[
       '5,-36 3,-28 0,-15 9,-20 14,-25 -4,-25 -9,-19 8,-10 6,0 -4,-9 -13,-7',
-      '6,-44 4,-36 0,-22 10,-39 15,-46 -4,-31 -10,-27 11,-21 13,-12 -5,-14 -9,-5',
-      '3,-53 2,-45 0,-31 8,-51 13,-57 -5,-50 -8,-57 6,-23 1,-15 -4,-23 -10,-17',
-      '2,-51 2,-43 0,-29 11,-46 19,-46 9,-42 18,-41 9,-25 15,-18 5,-23 11,-17',
-      '5,-42 4,-34 -2,-22 13,-32 20,-27 12,-29 19,-24 11,-24 21,-19 10,-21 20,-15',
-      '5,-31 2,-24 -6,-12 11,-21 18,-19 10,-19 16,-16 5,-13 14,-3 4,-10 12,-1',
-      '10,-28 5,-22 -3,-11 13,-19 18,-23 11,-16 17,-17 6,-12 7,0 3,-9 3,0',
+      '6,-45 4,-37 0,-23 10,-40 15,-47 -4,-32 -10,-28 11,-22 13,-13 -5,-15 -9,-6',
+      '3,-51 2,-43 0,-29 9,-48 16,-51 -5,-45 -9,-50 8,-22 13,-14 -4,-22 -10,-16',
+      '5,-40 4,-32 -2,-20 13,-30 20,-25 11,-27 18,-22 10,-22 20,-15 8,-19 18,-12',
+      '6,-29 3,-22 -5,-10 11,-19 18,-18 9,-17 15,-14 6,-11 12,0 3,-9 8,0',
+      '9,-28 5,-22 -2,-11 12,-19 17,-22 10,-16 15,-17 6,-11 7,0 2,-9 2,0',
       '5,-36 3,-28 0,-15 7,-21 12,-24 -4,-23 -7,-17 7,-9 5,0 -5,-9 -9,-3'
     ]}
   },
@@ -1131,7 +1138,7 @@ motif('Weitsprung',{
   },
   rules:{
     LONGJUMP:{ten:true},
-    longJump:{over:[-44,48]}
+    longJump:{over:[-26,34]}
   }
 });
 motif('Blick zurück',{
@@ -1491,7 +1498,7 @@ motif('Pfütze',{
       '6,-46 3,-38 0,-25 10,-41 15,-46 -5,-41 -11,-42 11,-24 17,-17 -9,-22 -16,-27',
       '6,-40 3,-32 0,-19 10,-35 15,-40 -5,-35 -11,-36 11,-18 17,-8 -9,-16 -16,-18'
     ],
-      floor:'<path class="l" d="M-11-2q3-4 8-2t9-1 6 3-7 3-13-1-3-2Z"/>'}
+      floor:'<path d="M-16 0Q-14-4.5-6-3.8Q2-5.2 10-3.2Q17-2.5 16 0Q10 2.4-2 2.2Q-13 2.4-16 0Z" fill="#cfe4fb" stroke="#3a45d6" stroke-width="1.3"/><path d="M-8-1.4Q0-2.6 8-1.2" fill="none" stroke="white" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="2" cy="-0.6" rx="5.5" ry="1.1" fill="none" stroke="#3a45d6" stroke-width=".9" opacity=".55"/>'}
   },
   rules:{
     puddle:{weather:['sun','rain','mixed'],over:[-32,16]}
@@ -1910,6 +1917,14 @@ motif('Plaudern',{
       air:'<path class="w" d="M8-52H25a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H14l-5 4 1-4a4 4 0 0 1-4-4v-3a4 4 0 0 1 2-4Z"/><path class="x" d="M12-46.5h.1M17-46.5h.1M22-46.5h.1"/>'}
   }
 });
+motif('Teekanne',{
+  things:{
+    teapot:'<g transform="scale(.78)"><path class="b" stroke-width="3" d="M-17-14H17M-13-13V0M13-13V0"/><ellipse cx="-3" cy="-24" rx="8.5" ry="7" fill="#3a45d6" stroke="#20242f" stroke-width="1.8"/><path d="M-11.5-24Q-16-24-15-20Q-14-17-10-19M5-25 11-28" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/><circle cx="-3" cy="-32" r="2" fill="#f2c230" stroke="#20242f" stroke-width="1.2"/><path data-do="during" data-a="900" data-b="2500" d="M10-27Q12-23 11-18" fill="none" stroke="#c58a4a" stroke-width="1.6"/><g data-do="during" data-a="-1" data-b="2700"><path d="M7-21H14L13-15.5H8Z" fill="white" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/></g></g>'
+  },
+  rules:{
+    teapot:{shown:'COFFEE'}
+  }
+});
 motif('Oberschenkel dehnen',{
   figures:{
     thigh:{time:1500,poses:[
@@ -2259,22 +2274,31 @@ motif('Zebrastreifen',{
     zebra:{shown:'LIGHT'}
   }
 });
-// A glider that turns somersaults.
+// A glider that flies level and turns occasional wide-spaced loops.
 motif('Kunstflug',{
   things:{
-    aerobat:'<circle data-do="pulse" data-p="0.00" cx="0.0" cy="-30.0" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.08" cx="5.5" cy="-31.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.17" cx="9.5" cy="-35.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.25" cx="11.0" cy="-41.0" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.33" cx="9.5" cy="-46.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.42" cx="5.5" cy="-50.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.50" cx="0.0" cy="-52.0" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.58" cx="-5.5" cy="-50.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.67" cx="-9.5" cy="-46.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.75" cx="-11.0" cy="-41.0" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.83" cx="-9.5" cy="-35.5" r="1.6" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.92" cx="-5.5" cy="-31.5" r="1.6" fill="#dfe2ea"/><g data-do="along" data-t="7000" data-path="0 -22 -30 0|900 0 -30 0|1160 5.5 -31.4737 -30|1420 9.52628 -35.5 -60|1680 11 -41 -90|1940 9.52628 -46.5 -120|2200 5.5 -50.5263 -150|2460 1.34711e-15 -52 -180|2720 -5.5 -50.5263 -210|2980 -9.52628 -46.5 -240|3240 -11 -41 -270|3500 -9.52628 -35.5 -300|3760 -5.5 -31.4737 -330|4020 -2.69422e-15 -30 -360|4900 14 -30 -360|5600 22 -33 -378|6300 0 -36 -360|7000 -22 -30 -352"><path d="M-15 1Q-4-2 8-1.5 12-1 12 0 8 1.5-2 1.5L-15 1Z" fill="#8b90a0"/><path d="M2-.5-9 6H-5L6 0Z" fill="#c3c7d0"/><path d="M2-1-7-6H-4L6-1Z" fill="#c3c7d0"/><path d="M-15 1-17-4H-14L-11 .5Z" fill="#8b90a0"/></g>'
+    aerobat:'<g data-do="along" data-t="11500" data-path="0 -26 -32 0|2800 0 -32 0|3150 5.5 -33.5 -30|3500 9.5 -37.5 -60|3850 11 -43 -90|4200 9.5 -48.5 -120|4550 5.5 -52.5 -150|4900 0 -54 -180|5250 -5.5 -52.5 -210|5600 -9.5 -48.5 -240|5950 -11 -43 -270|6300 -9.5 -37.5 -300|6650 -5.5 -33.5 -330|7000 0 -32 -360|9800 22 -32 -360|11500 -26 -32 -360"><path d="M-15 1Q-4-2 8-1.5 12-1 12 0 8 1.5-2 1.5L-15 1Z" fill="#8b90a0"/><path d="M2-.5-9 6H-5L6 0Z" fill="#c3c7d0"/><path d="M2-1-7-6H-4L6-1Z" fill="#c3c7d0"/><path d="M-15 1-17-4H-14L-11 .5Z" fill="#8b90a0"/></g>'
   },
   rules:{
     aerobat:{sky:30}
   }
 });
-// An aerobatic plane flying corkscrew barrel rolls.
+// An aerobatic plane flying level with wide-spaced barrel rolls.
 motif('Kunstflug mit Schrauben',{
   things:{
-    aerobatRoll:'<path d="M-30-38Q-23-45-16-38T-2-38 12-38 26-38" fill="none" stroke="#dfe2ea" stroke-width="1.5" stroke-dasharray="3 3"/><circle data-do="pulse" data-p="0.00" cx="-24" cy="-42" r="1.5" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.20" cx="-12" cy="-34" r="1.5" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.40" cx="0" cy="-42" r="1.5" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.60" cx="12" cy="-34" r="1.5" fill="#dfe2ea"/><circle data-do="pulse" data-p="0.80" cx="24" cy="-42" r="1.5" fill="#dfe2ea"/><g data-do="roll" data-t="4400"><path d="M-14 0Q-4-2 8-1.5 12-1 12 0 8 1.5-2 1.5L-14 0Z" fill="#8b90a0"/><path d="M2-.5-8 8H-4L6 0Z" fill="#c3c7d0"/><path d="M2-.5-7-8H-3L6-.5Z" fill="#c3c7d0"/><path d="M-14 0-16-5H-13L-10 0Z" fill="#8b90a0"/></g>'
+    aerobatRoll:'<g data-do="roll" data-t="9000"><path d="M-14 0Q-4-2 8-1.5 12-1 12 0 8 1.5-2 1.5L-14 0Z" fill="#8b90a0"/><path d="M2-.5-8 8H-4L6 0Z" fill="#c3c7d0"/><path d="M2-.5-7-8H-3L6-.5Z" fill="#c3c7d0"/><path d="M-14 0-16-5H-13L-10 0Z" fill="#8b90a0"/></g>'
   },
   rules:{
     aerobatRoll:{sky:38}
+  }
+});
+// An aerobatic show plane: straight flight, loop, straight flight, barrel roll, straight flight.
+motif('Kunstflug-Show (Looping & Schraube)',{
+  things:{
+    aerobatShow:'<g data-do="acroShow" data-t="15000"><path d="M-15 1Q-4-2 8-1.5 12-1 12 0 8 1.5-2 1.5L-15 1Z" fill="#d6006e"/><path d="M2-.5-9 6H-5L6 0Z" fill="#f2c230"/><path d="M2-1-7-6H-4L6-1Z" fill="#f2c230"/><path d="M-15 1-17-4H-14L-11 .5Z" fill="#d6006e"/></g>'
+  },
+  rules:{
+    aerobatShow:{sky:32}
   }
 });
 motif('Landung der Raumkapsel',{
@@ -2289,7 +2313,7 @@ motif('Fangturm',{
 });
 motif('Doppeldecker mit Banner',{
   things:{
-    doppeldecker:'<path d="M2-46H26L30-43 26-40H2Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12-52H24M12-38H24M15-52V-38M21-52V-38" fill="none" stroke="#20242f" stroke-width="1.6"/><path d="M2-43H-8" fill="none" stroke="#20242f" stroke-width="1.2"/><path d="M-46-49H-8V-37H-46L-42-43Z" fill="#fff1c2" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-38-43H-14" fill="none" stroke="#d6006e" stroke-width="2.4" stroke-dasharray="5 3"/>'
+    doppeldecker:'<path d="M-2-44L14-46H26Q30-46 30-42Q30-39 26-39H12L-2-42Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-2-44-5-50H0L3-44Z" fill="#d21f2b" stroke="#20242f" stroke-width="1.3" stroke-linejoin="round"/><circle cx="14" cy="-47.5" r="2.2" fill="#d6006e"/><path d="M9-52H26M11-38H25M13-52V-38M22-52V-38" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/><path d="M18-39L16-34M22-39L20-34" fill="none" stroke="#20242f" stroke-width="1.3"/><circle cx="18" cy="-34" r="2" fill="#20242f"/><g data-do="spin" data-x="31.5" data-y="-42.5" data-r="5"><path d="M0-6V6" fill="none" stroke="#20242f" stroke-width="1.8" stroke-linecap="round"/></g><path d="M-2-43H-11" fill="none" stroke="#20242f" stroke-width="1.2"/><path d="M-49-49H-11V-37H-49L-45-43Z" fill="#fff1c2" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M-41-43H-17" fill="none" stroke="#d6006e" stroke-width="2.4" stroke-dasharray="5 3"/>'
   },
   rules:{
     doppeldecker:{sky:52}
@@ -2311,7 +2335,7 @@ motif("Fallschirmspringer",{
 });
 motif("Fliegender Teppich",{
   things:{
-    fliegenderTeppich:"<path d=\"M-22-14Q0-18 22-14Q0-10-22-14Z\" fill=\"#d6006e\" stroke=\"#f2c230\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"-29\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M0-25V-16M0-22 8-20M0-22-8-20\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>"
+    fliegenderTeppich:"<g transform=\"translate(0 -24) scale(.78)\"><g data-do=\"bob\"><path d=\"M-24-13Q-10-18 2-14T24-16L20-10Q8-8-4-11T-26-9Z\" fill=\"#d6006e\" stroke=\"#f2c230\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-14-12-4-13 4-11-6-10Z\" fill=\"#f2c230\"/><path d=\"M-24-13-30-14M-25-11-31-11M-26-9-31-8M24-16 29-18M22-13 28-14M20-10 26-10\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"2\" cy=\"-29\" r=\"3.4\" fill=\"#d6006e\"/><path d=\"M2-25 0-15M1-22 10-19M1-22-7-20M0-15 8-14M0-15-8-13\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g></g>"
   },
   rules:{
     fliegenderTeppich:{sky:28}
@@ -2327,10 +2351,10 @@ motif('Segelflugzeug',{
 });
 motif("Hängegleiter",{
   things:{
-    hangGlider:"<path d=\"M-20-26 22-34 2-20Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-2-25 4-16M6-27 4-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"8\" cy=\"-15\" r=\"2.8\" fill=\"#d6006e\"/><path d=\"M5-15-8-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+    hangGlider:"<g transform=\"translate(0 -18) scale(.8)\"><path d=\"M-20-26 22-34 2-20Z\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-2-25 4-16M6-27 4-16\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.2\"/><circle cx=\"8\" cy=\"-15\" r=\"2.8\" fill=\"#d6006e\"/><path d=\"M5-15-8-14\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g>"
   },
   rules:{
-    hangGlider:{sky:32,deep:-34}
+    hangGlider:{sky:32}
   }
 });
 motif('Hubschrauber',{
@@ -2359,10 +2383,10 @@ motif('Modellflugzeug',{
 });
 motif("Gleitschirm",{
   things:{
-    paraglider:"<path d=\"M-18-32Q0-44 18-32Q0-36-18-32Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-14-33-2-16M14-33 2-16M-6-35-1-16M6-35 1-16\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-18\" r=\"3\" fill=\"#d6006e\"/><path d=\"M0-15V-8L4-4M0-8-4-4\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+    paraglider:"<g transform=\"translate(0 -16) scale(.78)\"><path d=\"M-18-32Q0-44 18-32Q0-36-18-32Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-14-33-2-16M14-33 2-16M-6-35-1-16M6-35 1-16\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"-18\" r=\"3\" fill=\"#d6006e\"/><path d=\"M0-15V-8L4-4M0-8-4-4\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"
   },
   rules:{
-    paraglider:{sky:24,deep:-39}
+    paraglider:{sky:24}
   }
 });
 motif('Starship',{
@@ -2372,7 +2396,7 @@ motif('Starship',{
 });
 motif("Wasserflugzeug",{
   things:{
-    wasserflugzeug:"<path d=\"M-22-22 22-22 14-28H-14Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-22-22-26-30-16-22Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-4-28H8V-31H-4Z\" fill=\"#d21f2b\"/><path d=\"M-12-12H16M-6-22V-12M6-22V-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+    wasserflugzeug:"<g transform=\"translate(0 -24) scale(.78)\"><path d=\"M-22-22 22-22 14-28H-14Z\" fill=\"#fff1c2\" stroke=\"#20242f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-22-22-26-30-16-22Z\" fill=\"#d21f2b\" stroke=\"#20242f\" stroke-width=\"1.3\"/><path d=\"M-4-28H8V-31H-4Z\" fill=\"#d21f2b\"/><path d=\"M-12-12H16M-6-22V-12M6-22V-12\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\" stroke-linecap=\"round\"/><g data-do=\"spin\" data-x=\"23\" data-y=\"-22\" data-r=\"5\"><path d=\"M0-5V5\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g></g>"
   },
   rules:{
     wasserflugzeug:{sky:58}
@@ -2380,7 +2404,7 @@ motif("Wasserflugzeug",{
 });
 motif("Zeppelin",{
   things:{
-    zeppelin:"<ellipse cx=\"0\" cy=\"-16\" rx=\"28\" ry=\"10\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\"/><path d=\"M-24-22-32-27V-19ZM-24-10-32-5V-13Z\" fill=\"#d6006e\" stroke=\"#20242f\" stroke-width=\"1.2\"/><rect x=\"-7\" y=\"-6\" width=\"14\" height=\"5\" rx=\"1.5\" fill=\"#20242f\"/><path d=\"M-24-16H24\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2\"/>"
+    zeppelin:"<g data-do=\"drift\"><ellipse cx=\"0\" cy=\"-48\" rx=\"16\" ry=\"5.5\" fill=\"#dfe2ea\" stroke=\"#8b90a0\" stroke-width=\"1.2\"/><path d=\"M-14-51.5-19-54.5V-49.5ZM-14-44.5-19-41.5V-46.5Z\" fill=\"#d6006e\" stroke=\"#8b90a0\" stroke-width=\"1\"/><rect x=\"-4\" y=\"-42.5\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#8b90a0\"/><path d=\"M-13-48H13\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.4\"/></g>"
   },
   rules:{
     zeppelin:{sky:16}
@@ -2515,7 +2539,7 @@ motif("Basaltsäulen-Küste",{
 });
 motif("Basketballplatz",{
   things:{
-    basketballFeld:"<path d=\"M-84 1H84\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-74 1V-36M-74-30H-64M-64-36V-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M74 1V-36M74-30H64M64-36V-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-24 1V-16M-24-14-14-24M-24-14-30-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"-24\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><path d=\"M24 1V-16M24-14 14-22M24-14 30-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><circle data-do=\"toss\" data-w=\"44\" data-h=\"22\" cx=\"-18\" cy=\"-24\" r=\"2.6\" fill=\"#e8cfb8\"/>"
+    basketballFeld:"<path d=\"M-84 1H84\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2\"/><path d=\"M-74 1V-36M-74-30H-64M-64-36V-26\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M74 1V-36M74-30H64M64-36V-26M58-28H64\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-18 1V-16M-18-14-8-26M-18-14-24-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"-18\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><path d=\"M30 1V-16M30-14 40-26M30-14 24-10\" fill=\"none\" stroke=\"#c3c7d0\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"30\" cy=\"-21\" r=\"3\" fill=\"#c3c7d0\"/><g data-do=\"along\" data-t=\"2200\" data-path=\"0 40 -27 0|450 48 -46 0|900 58 -42 0|1200 61 -28 0|1450 61 -18 0|1850 61 -2 0\"><circle r=\"2.8\" fill=\"#e8cfb8\"/></g>"
   },
   rules:{
     basketballFeld:{half:88}
@@ -4402,7 +4426,7 @@ motif('Kuhglocke',{
       '0,-34 0,-27 0,-13 6,-27 9,-35 -5,-21 -2,-15 -2,-6 -3,0 2,-6 3,0',
       '0,-34 0,-27 0,-13 7,-25 14,-32 -5,-21 -2,-15 -2,-6 -3,0 2,-6 3,0'
     ],
-      air:'<g data-do="follow" data-j="4"><path d="M-2 1H2L5 8H-5Z" fill="#f2c230" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path class="r" data-do="pulse" data-p=".2" d="M8 2q3 3 1 6M-8 2q-3 3-1 6"/></g>'}
+      air:'<g data-do="follow" data-j="4"><path d="M-2.5 0Q0-3.5 2.5 0" fill="none" stroke="#20242f" stroke-width="1.5" stroke-linecap="round"/><path d="M-3.5 0H3.5L6.5 9.5Q0 11-6.5 9.5Z" fill="#d9a426" stroke="#20242f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-4.5 7.5H4.5" fill="none" stroke="#8a5a33" stroke-width="1.1"/><circle cx="0" cy="11.2" r="1.5" fill="#20242f"/><path class="r" data-do="pulse" data-p=".2" d="M9 2q3 3.5 1 7M-9 2q-3 3.5-1 7"/></g>'}
   },
   rules:{
     bell:{after:1,faces:true,shown:'CROWD'}
@@ -4691,8 +4715,8 @@ motif("Dartspieler",{
       "2,-36 0,-29 0,-15 6,-31 3,-36 -5,-22 -7,-15 4,-8 5,0 -3,-8 -5,0",
       "3,-36 1,-29 0,-15 8,-30 16,-31 -5,-22 -7,-15 4,-8 5,0 -3,-8 -5,0"
     ],
-      floor:"<path d=\"M36 1V-32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"-32\" r=\"7.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"36\" cy=\"-32\" r=\"4.5\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"-32\" r=\"1.8\" fill=\"#d21f2b\"/>",
-      air:"<g data-do=\"toss\" data-w=\"22\" data-h=\"6\"><path d=\"M12-31H18\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"}
+      floor:"<path d=\"M38 1V-32\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2\"/><circle cx=\"38\" cy=\"-32\" r=\"7.5\" fill=\"white\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle cx=\"38\" cy=\"-32\" r=\"4.5\" fill=\"none\" stroke=\"#2f7d4f\" stroke-width=\"2\"/><circle cx=\"38\" cy=\"-32\" r=\"1.8\" fill=\"#d21f2b\"/>",
+      air:"<g data-do=\"along\" data-t=\"1300\" data-path=\"0 14 -31 -6|360 25 -34 2|620 35 -32 0|1180 35 -32 0\"><path d=\"M-4 0H3\" fill=\"none\" stroke=\"#d6006e\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M-5-2-3 0-5 2\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g>"}
   },
   rules:{
     dartPlayer:{people:1,day:true,once:true}
@@ -4890,7 +4914,12 @@ motif('Schnellerer Läufer',{
 });
 motif("Fensterputzer",{
   figures:{
-    fensterputzer:{"time":700,"poses":["1,-36 0,-29 0,-15 7,-26 12,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0","1,-36 0,-29 0,-15 8,-22 14,-24 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"],"floor":"<rect x=\"13\" y=\"-42\" width=\"14\" height=\"30\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.5\"/>","air":"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-1-4V4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g>"}
+    fensterputzer:{time:700,poses:[
+      "1,-36 0,-29 0,-15 7,-26 12,-34 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0",
+      "1,-36 0,-29 0,-15 8,-22 14,-24 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0"
+    ],
+      floor:"<path d=\"M8 1V-46H34V1Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M6-46 21-54 36-46Z\" fill=\"#c3c7d0\" stroke=\"#20242f\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"-40\" width=\"16\" height=\"22\" fill=\"#cfe4fb\" stroke=\"#20242f\" stroke-width=\"1.4\"/><path d=\"M11-18H31\" fill=\"none\" stroke=\"#8b90a0\" stroke-width=\"2\"/><path d=\"M-12-6H-5L-6 1H-11Z\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1.2\"/>",
+      air:"<g data-do=\"follow\" data-j=\"4\"><path d=\"M-1-4V4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g>"}
   },
   rules:{
     fensterputzer:{people:1,once:true}
@@ -5311,10 +5340,14 @@ motif("Jo-Jo-Profi",{
 });
 motif("Keulen-Jonglage",{
   figures:{
-    jonglageKeulen:{"time":560,"poses":["0,-36 0,-29 0,-15 8,-22 13,-24 -8,-22 -13,-20 4,-8 5,0 -4,-8 -5,0","0,-36 0,-29 0,-15 8,-22 13,-20 -8,-22 -13,-24 4,-8 5,0 -4,-8 -5,0"],"air":"<g data-do=\"bob\"><path d=\"M-8-46-6-38M0-50 0-42M8-46 6-38\" fill=\"none\" stroke=\"#e8602c\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g>"}
+    jonglageKeulen:{time:720,poses:[
+      "0,-36 0,-29 0,-15 8,-22 13,-25 -8,-22 -13,-19 4,-8 5,0 -4,-8 -5,0",
+      "0,-36 0,-29 0,-15 8,-22 13,-19 -8,-22 -13,-25 4,-8 5,0 -4,-8 -5,0"
+    ],
+      air:"<g data-do=\"along\" data-t=\"1440\" data-path=\"0 -12 -24 -25|360 0 -52 140|720 12 -24 310|1080 0 -46 180|1440 -12 -24 -25\"><path d=\"M0 4V-1\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-3.5\" rx=\"1.9\" ry=\"3.6\" fill=\"#e8602c\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g data-do=\"along\" data-t=\"1440\" data-path=\"0 12 -24 25|360 0 -46 -160|720 -12 -24 -310|1080 0 -52 -140|1440 12 -24 25\"><path d=\"M0 4V-1\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-3.5\" rx=\"1.9\" ry=\"3.6\" fill=\"#3a45d6\" stroke=\"#20242f\" stroke-width=\"1\"/></g><g data-do=\"along\" data-t=\"1440\" data-path=\"0 0 -50 160|360 12 -24 320|720 0 -46 180|1080 -12 -24 20|1440 0 -50 160\"><path d=\"M0 4V-1\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-3.5\" rx=\"1.9\" ry=\"3.6\" fill=\"#f2c230\" stroke=\"#20242f\" stroke-width=\"1\"/></g>"}
   },
   rules:{
-    jonglageKeulen:{people:1,once:true,}
+    jonglageKeulen:{people:1,once:true}
   }
 });
 motif("Jubel-Fan mit Fahne",{
@@ -6576,7 +6609,7 @@ motif('Vermessungsteam',{
       '3,-35 0,-28 -1,-14 7,-24 12,-28 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0',
       '3,-35 0,-28 -1,-14 7,-25 13,-29 -5,-22 -7,-16 4,-8 5,0 -4,-8 -5,0'
     ],
-      floor:'<path class="x" d="M10 0 16-26 22 0M16-26V0"/><path d="M12-33H20V-26H12Z" fill="#f2c230" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M20-29.5H23" stroke="#20242f" stroke-width="2.6"/><path data-do="phase" data-t="3000" data-a="1500" data-b="2300" d="M25-29.5H49" stroke="#d21f2b" stroke-width="1.3" stroke-dasharray="3 2.5"/>'},
+      floor:'<path class="x" d="M10 0 16-26 22 0M16-26V0"/><path d="M12-33H20V-26H12Z" fill="#f2c230" stroke="#20242f" stroke-width="1.4" stroke-linejoin="round"/><path d="M20-29.5H23" stroke="#20242f" stroke-width="2.6"/><path data-do="phase" data-t="3000" data-a="1500" data-b="2300" d="M25-29.5H109" stroke="#d21f2b" stroke-width="1.3" stroke-dasharray="3 2.5"/>'},
     reflektor:{time:3600,poses:[
       '0,-37 0,-29 0,-15 6,-23 12,-20 -5,-22 -5,-14 2,-8 3,0 -2,-8 -3,0',
       '0.6,-36.6 0,-29 0,-15 6,-23 12,-20 -5,-22 -5,-14 2,-8 3,0 -2,-8 -3,0',
@@ -6588,7 +6621,7 @@ motif('Vermessungsteam',{
   },
   rules:{
     VERMESSER:{people:1,once:true,
-      scene(x,{person}){person(x-14,'vermesser');person(x+54,'reflektor',{left:true})}
+      scene(x,{person}){person(x-36,'vermesser');person(x+92,'reflektor',{left:true})}
     }
   }
 });
@@ -8090,11 +8123,11 @@ motif('Kuh',{
 });
 motif("Cowboy auf Pferd",{
   things:{
-    cowboy:"<g data-do=\"bob\"><path d=\"M-14-12V0M-8-12V0M8-12V0M14-12V0\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-16-24H14V-12H-16ZM12-23 20-35 27-31 23-27 18-29 14-18Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-2-24 0-38M0-35 8-42M0-35-8-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-43\" r=\"4.2\" fill=\"#d6006e\"/><path d=\"M-8-46H8M-4-46-3-51H3L4-46Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/><ellipse cx=\"10\" cy=\"-48\" rx=\"9\" ry=\"3\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"1.6\"/></g>"
+    cowboy:"<g data-do=\"bob\"><path d=\"M-14-12V0M-8-12V0M8-12V0M14-12V0\" fill=\"none\" stroke=\"#7a5230\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-16-24H14V-12H-16ZM12-23 20-35 27-31 23-27 18-29 14-18Z\" fill=\"#b96f2d\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-2-24 0-38M0-35 9-40M0-35-8-28\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-43\" r=\"4.2\" fill=\"#d6006e\"/><path d=\"M-8-46H8M-4-46-3-51H3L4-46Z\" fill=\"#8a5a33\" stroke=\"#20242f\" stroke-width=\"1.2\"/></g><g data-do=\"along\" data-t=\"2400\" data-path=\"0 10 -48 0|450 12 -49 12|900 28 -44 18|1350 42 -28 24|1700 44 -16 10|2150 12 -47 0|2400 10 -48 0\"><path d=\"M-10 4Q-4 0 0 0\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"1.5\"/><ellipse cx=\"6\" cy=\"0\" rx=\"8\" ry=\"3\" fill=\"none\" stroke=\"#c58a4a\" stroke-width=\"1.7\"/></g>"
   },
   rules:{
     COWBOY:{sights:1,once:true,
-      scene(x,{put,things}){put(x+45,things.cowboy,{back:true,room:90});return 120}
+      scene(x,{put,things}){put(x+45,things.cowboy,{back:true,room:96});return 126}
     }
   }
 });
@@ -9200,10 +9233,10 @@ motif("Prozession",{
 });
 motif("Tiefe Regenpfütze",{
   things:{
-    puddleJump:"<ellipse cx=\"0\" cy=\"-2\" rx=\"18\" ry=\"3.5\" fill=\"#3a45d6\" fill-opacity=\".35\" stroke=\"#3a45d6\" stroke-width=\"1.4\"/><path d=\"M-8-5-10-10M0-6 0-12M8-5 10-10\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>"
+    puddleJump:"<path d=\"M-20 0Q-17-5.5-7-4.5Q3-6.5 13-4Q21-3 20 0Q12 2.8-2 2.6Q-15 2.8-20 0Z\" fill=\"#cfe4fb\" stroke=\"#3a45d6\" stroke-width=\"1.4\"/><path d=\"M-10-2Q0-3.6 10-1.8\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><ellipse cx=\"2\" cy=\"-1\" rx=\"7\" ry=\"1.3\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1\" opacity=\".6\"/><path data-do=\"pulse\" data-p=\"0\" d=\"M-8-6-10-10M0-7V-12M8-6 10-10\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>"
   },
   rules:{
-    puddleJump:{leap:true,weather:['rain','mixed'],}
+    puddleJump:{leap:true,weather:['rain','mixed']}
   }
 });
 motif("Kürbis",{
@@ -9294,7 +9327,7 @@ motif("Ritter als Drachentöter",{
 });
 motif("Humanoider Roboter",{
   things:{
-    roboter:"<path d=\"M-8-12V-28H8V-12Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-6-30V-40H6V-30Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-4-36H4\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M0-40V-46\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"1.6\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"0\" cy=\"-47\" r=\"2.2\" fill=\"#d6006e\"/><path d=\"M-8-25-14-18M8-25 14-31M-4-12V0M4-12V0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+    roboter:"<circle cx=\"0\" cy=\"-37\" r=\"4.8\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.5\"/><path d=\"M-2.8-37.5H3.8\" fill=\"none\" stroke=\"#3a45d6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-4.5-30H4.5L3-15H-3Z\" fill=\"#dfe2ea\" stroke=\"#20242f\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle data-do=\"pulse\" data-p=\"0\" cx=\"0\" cy=\"-24\" r=\"1.5\" fill=\"#3a45d6\"/><path d=\"M0-32V-30M-4.5-28-9-21-12-16M4.5-28 10-23 14-31M-2.5-15-4-7-5 0M2.5-15 4-7 5 0\" fill=\"none\" stroke=\"#20242f\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-4.5\" cy=\"-28\" r=\"1.5\" fill=\"#8b90a0\"/><circle cx=\"4.5\" cy=\"-28\" r=\"1.5\" fill=\"#8b90a0\"/><circle cx=\"-4\" cy=\"-7\" r=\"1.4\" fill=\"#8b90a0\"/><circle cx=\"4\" cy=\"-7\" r=\"1.4\" fill=\"#8b90a0\"/>"
   },
   rules:{
     roboter:{sights:1,dark:1,once:true}
@@ -9449,7 +9482,7 @@ motif('Kugelstoßen',{
 });
 motif("Silvester-Feuerwerk",{
   things:{
-    silvesterRakete:"<path d=\"M0-36 0-48M0-36 10-44M0-36 12-34M0-36 8-26M0-36-10-44M0-36-12-34M0-36-8-26\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-36\" r=\"2.6\" fill=\"#d6006e\"/><circle cx=\"12\" cy=\"-44\" r=\"1.6\" fill=\"#d6006e\"/><circle cx=\"-12\" cy=\"-44\" r=\"1.6\" fill=\"#3a45d6\"/><circle cx=\"0\" cy=\"-50\" r=\"1.6\" fill=\"#2d9a59\"/>"
+    silvesterRakete:"<g data-do=\"along\" data-t=\"2600\" data-path=\"0 0 -2 0|700 0 -38 0|760 0 -38 0\"><path d=\"M0 0V-6\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-6\" r=\"1.6\" fill=\"#d6006e\"/></g><g data-do=\"phase\" data-t=\"2600\" data-a=\"700\" data-b=\"2350\"><g data-do=\"pulse\" data-p=\"0\"><path d=\"M0-38 0-52M0-38 11-48M0-38 14-36M0-38 10-26M0-38-11-48M0-38-14-36M0-38-10-26\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-38\" r=\"2.8\" fill=\"#d6006e\"/><circle cx=\"13\" cy=\"-49\" r=\"1.8\" fill=\"#d6006e\"/><circle cx=\"-13\" cy=\"-49\" r=\"1.8\" fill=\"#3a45d6\"/><circle cx=\"0\" cy=\"-54\" r=\"1.8\" fill=\"#2d9a59\"/><circle cx=\"16\" cy=\"-36\" r=\"1.6\" fill=\"#f2c230\"/><circle cx=\"-16\" cy=\"-36\" r=\"1.6\" fill=\"#d6006e\"/></g></g>"
   },
   rules:{
     silvesterRakete:{dark:1,once:true}
@@ -10056,7 +10089,7 @@ const REGIE=(()=>{
   // CITY is a whole row of streets, one close to the next.
   // The landscape changes from region to region, so that what stands next to each other belongs together.
   const REGIONS=[
-    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','rollhofen','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['erdbeerfeld','spargelfeld','kaffeeplantage','streichelzoo','eselhof'],['basteibruecke','basaltsaeulen','kalksinter','hoehleneingang','almkapelle'],['bergsee','flussschleife','waldWasserfall','schilfturm','seehundbank'],['kletterwald','sommerrodelbahn','sessellift','vogelpark','schmetterlingshaus'],['klosterBerg','amphitheater','kuestendorfBunt','schwedenHaeuser','strandpromenade'],['schuleHof','kindergartenHaus','ruderclub','kartbahn','polizeiwache'],['molkerei','tischlerei','wertstoffhof','pumpspeicher','schiffshebewerk'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','tree'],['chargers','billboard'],['brewery','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
+    ['oak','cottage','village','mobile','barn','pasture','fields','apple','hedge','cloud'],['wood','mountains','mobile','pine','birches','cloud','cottage'],['rothenberg','pasture','pferdeweide','hopfenfeld','rollhofen','schnaittach','fields','glatzenstein','wood','cloud'],['hohenstein','schafweide','moritzberg','village','lauf','nuernberg','oak'],['almabtrieb','bergweide','berghuette','gebirge','pine'],['pferdeweide','schafweide','schweineweide','heuballenFarm','getreidefeld','sonnenblumenfeld','hopfenfeld'],['deich','flussfaehre','harbour','delfine'],['wildgehege','wolfSchafe','wolfsrudel','forest','wood'],['zooPark','zirkuszelt','freizeitpark','dreiFlaggen'],['autohaus','anhaengerverleih','baumarkt','supermarkt','lkwParkplatz'],['datencenter','klaerwerk','fitnesscenter','reihenhaus','stadtmauer'],['dachdecker','zimmermann','village','oak'],['basketballFeld','golfplatz','springreiten','fallschirmGruppe','stadium'],['lavendelfeld','zypressenAllee','tulpenfeld','windmuehlenReihe','kuerbisfeld'],['reisterrassen','kirschblueten','bambuswald','fuji','japanGarten','pagode'],['dolomiten','seilbahnBerg','haengebrueckeTal','fjordWasserfall','staudamm'],['tafelberg','naturbogen','kreidefelsen','vulkan','geysirfeld'],['baumwipfelpfad','storchenwiese','alpakafarm','botanischerGarten','aquariumHaus'],['savanne','flamingos','pyramiden','santorin'],['maerchenschloss','ritterburg','fachwerkStadt','biergarten','sternwarte'],['aquaedukt','stonehenge','eisenbahnViadukt','radioteleskop'],['schokoladenfabrik','containerhafen','waschanlage','feuerwehrhaus','flughafenTower'],['dorfbaeckerei','eisdieleHaus','strassencafe','buchhandlung','fahrradladen','laufschuhLaden'],['gaertnerei','kaeserei','weingut','toepferei','uhrmacher','friseur','apotheke','packstation','schmiede'],['rapsfeld','maisfeld','mohnfeld','heidelandschaft','streuobstwiese'],['sandduenen','wattenmeer','korallenLagune','seenplatte','seerosenteich','moorsteg'],['gletscher','canyonStufen','wetterstation','fernsehturmBerg'],['opernhaus','freilichttheater','museumSaeulen','planetarium','campusUhrturm','wochenmarkt'],['autokino','schrebergarten','hausboote','freibadTurm','pferderennbahn','segelMarina'],['getreidesilos','werftDock','logistikHalle','solarCarport','solarfarm','krankenhaus','bahnhofshalle','haengebrueckeGross','kanalschleuse'],['erdbeerfeld','spargelfeld','kaffeeplantage','streichelzoo','eselhof'],['basteibruecke','basaltsaeulen','kalksinter','hoehleneingang','almkapelle'],['bergsee','flussschleife','waldWasserfall','schilfturm','seehundbank'],['kletterwald','sommerrodelbahn','sessellift','vogelpark','schmetterlingshaus'],['klosterBerg','amphitheater','kuestendorfBunt','schwedenHaeuser','strandpromenade'],['schuleHof','kindergartenHaus','ruderclub','kartbahn','polizeiwache'],['molkerei','tischlerei','wertstoffhof','pumpspeicher','schiffshebewerk'],['skyBerlin','skyHamburg','skyKoeln','skyFrankfurt','skyMuenchen','skyDresden','skyUlm'],['skyWien','skySalzburg','skyInnsbruck','skyZuerich','skyBern','skyLuzern','skyGenf'],['skyParis','skyStrassburg','skyLondon','skyDublin','skyEdinburgh','skyAmsterdam','skyBruessel'],['skyRom','skyVenedig','skyFlorenz','skyPisa','skyBarcelona','skyMadrid','skyBilbao','skyLissabon'],['skyPrag','skyBudapest','skyKrakau','skyWarschau','skyBukarest','skyAthen','skyIstanbul'],['skyKopenhagen','skyMalmoe','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyBoston','skyWashington','skyChicago','skyStLouis','skyToronto','skyMontreal'],['skySanFrancisco','skyLosAngeles','skySeattle','skyVancouver','skyLasVegas','skyDallas','skyAustin'],['skyMexikoStadt','skyHavanna','skyPanamaStadt','skyBogota','skyLima','skySantiago','skyBuenosAires','skySaoPaulo','skyRio'],['skyTokio','skyKyoto','skyOsaka','skySeoul','skyTaipeh','skyShanghai','skyPeking','skyChongqing','skyXian'],['skyHongkong','skyShenzhen','skyGuangzhou','skyMacau','skySingapur','skyKualaLumpur','skyBangkok','skyHanoi'],['skyDubai','skyMumbai','skyNeuDelhi','skyAgra','skyKairo','skyTunis','skyCasablanca','skyMarrakesch'],['skyKapstadt','skyJohannesburg','skyNairobi','skyAddisAbeba','skyLagos','skyDakar'],['skySydney','skyMelbourne','skyBrisbane','skyPerth','skyAuckland','skyHonolulu'],['forest','lumberjack','forest'],['chargers','solarfarm','tree'],['chargers','solarfarm','billboard'],['brewery','hopfenfeld','fields','hotel'],['sawmill','forest'],['greenhouse','fields','greenhouse'],['hotel','brewery','hopfenfeld'],['sawmill','oak'],['village','cemetery','oak'],['lowlands','billboard','vineyard','ruin','oak','lowlands'],['harbour','oilrig','beach'],['alps','pine','alps','cottage'],['factory','billboard','stadium','billboard','tree'],['willow','campsite','pond','poplars','shrubs','bush','broom'],
     ['windfarm','mobile','powerplant','pylon','solarfarm','fields','tree','cloud'],['tree','cottage','autumn','shrubs','village','oak'],['pasture','barn','tree','willow'],['railway','tree','barn'],['CITY']
   ],WARM=[['cottage','washday','apple'],['beach','volleyball','palms'],['delfine','freizeitpark','fallschirmGruppe','golfplatz'],['sonnenblumenfeld','hopfenfeld','springreiten','basketballFeld'],['lavendelfeld','zypressenAllee','santorin','flamingos','biergarten'],['skyMiami','palms','beach','skyHonolulu'],['skyRio','skySydney','skyKapstadt','palms'],['campsite','festival'],['bonfire','birches'],['beach','palms','oilrig'],['billboard','soccer','billboard','beach'],['palms','pool','cactus','palm'],['soccer','tennis','padel','pingpong','skatepark']],WINTER=[['hotel','alps'],['berghuette','gebirge','wolfsrudel','pine'],['weihnachtsmarkt','fachwerkStadt','maerchenschloss','pine'],['dolomiten','seilbahnBerg','fuji','pine'],['rothenberg','pine','rollhofen','schnaittach','glatzenstein','wood'],['hohenstein','moritzberg','pine','lauf','nuernberg'],['skyInnsbruck','pine','skySalzburg','skyWien','skyZuerich'],['skyBerlin','skyMuenchen','skyPrag','skyStockholm','skyOslo','skyHelsinki','skyReykjavik','skyMoskau'],['skyNewYork','skyChicago','skyToronto','skyMontreal','skyVancouver','skyTokio'],['sawmill','pine','brewery'],['trickSki','pine','snowboard'],['skiJump','pine'],['biathlon','snowboard'],['skiJump','trickSki'],['forest','lumberjack'],['village','cemetery','pine'],['alps','pine','alps','lowlands'],['factory','billboard','stadium'],['pine','cottage','mountains','wood','cloud'],['village','birches','mobile','pine','barn','cloud'],['mountains','pine','wood'],['railway','pine','cottage'],['CITY']];
   // Where a run begins and where it ends. What stands at the start belongs to what stands at the finish.
@@ -10300,11 +10333,13 @@ const COMBOS=(()=>{
     comboBallonPlatzt:'duckRun',
     jet:'lookUpRun',
     aerobatRoll:'lookUpRun',
+    aerobatShow:'lookUpRun',
     starship:'lookUpRun',
     falcon:'lookUpRun',
     zeppelin:'lookUpRun',
     fliegenderTeppich:'lookUpRun',
     doppeldecker:'lookUpRun',
+    cowboy:'sprint',
     alien:'wave',
     roboter:'wave',
     roboterNachmacher:'wave',
@@ -10398,8 +10433,73 @@ const COMBOS=(()=>{
     {id:'clusterWintermarkt',title:'Weihnachtsmarkt',weather:['winter'],seasons:['christmas','winter'],items:[{id:'xmas',dx:0,room:58},{id:'mulled',dx:70,room:78},{id:'maronistand',dx:146,room:66},{id:'nikolaus',dx:202,room:40,left:true}]},
     {id:'clusterWinterSpass',title:'Winter-Gaudi',weather:['winter'],seasons:['winter','christmas'],items:[{id:'snowman',dx:0,room:34},{id:'schneemannLiege',dx:48,room:54},{id:'eisstock',dx:118,room:90},{id:'snowball',dx:187,room:46,left:true}]},
     {id:'clusterOsterFruehling',title:'Oster- & Frühlingsfest',weather:['sun','mixed'],seasons:['easter','spring'],items:[{id:'easterWell',dx:0,room:64},{id:'osterhase',dx:54,room:40},{id:'blumenfahrrad',dx:105,room:56},{id:'blumenGiesserWeg',dx:154,room:66,left:true}]},
-    {id:'clusterHerbstWind',title:'Herbst- & Kürbisfest',weather:['sun','mixed'],seasons:['autumn'],items:[{id:'kuerbisWeg',dx:0,room:32},{id:'kuerbisLaterne',dx:32,room:32},{id:'herbstDrachen',dx:68,room:54},{id:'laubWind',dx:133,room:68}]}
+    {id:'clusterHerbstWind',title:'Herbst- & Kürbisfest',weather:['sun','mixed'],seasons:['autumn'],items:[{id:'kuerbisWeg',dx:0,room:32},{id:'kuerbisLaterne',dx:32,room:32},{id:'herbstDrachen',dx:68,room:54},{id:'laubWind',dx:133,room:68}]},
+    // Musik, Tanz & Bühne (8)
+    {id:'clusterJazzEcke',title:'Jazz-Trio am Eck',items:[{id:'saxophone',dx:0,room:52},{id:'bass',dx:47,room:52},{id:'bongo',dx:94,room:58},{id:'clap',dx:144,room:42,left:true}]},
+    {id:'clusterStrassenGeige',title:'Straßenmusik-Runde',items:[{id:'strassenGeiger',dx:0,room:46},{id:'accordion',dx:46,room:38},{id:'mundharmonika',dx:86,room:40},{id:'benchBook',dx:127,room:34}]},
+    {id:'clusterBallettPark',title:'Tanz am Springbrunnen',weather:['sun','mixed'],items:[{id:'balletSpin',dx:0,room:34},{id:'fountainJets',dx:58,room:74},{id:'twistDance',dx:121,room:44},{id:'violin',dx:164,room:52,left:true}]},
+    {id:'clusterEinMannShow',title:'Ein-Mann-Orchester',items:[{id:'einMannBand',dx:0,room:42},{id:'drummer',dx:42,room:48},{id:'tambourine',dx:91,room:42},{id:'jubelFan',dx:137,room:50,left:true}]},
+    {id:'clusterCapoeiraKreis',title:'Capoeira-Kreis',weather:['sun','mixed'],items:[{id:'capoeiraDuo',dx:0,room:66},{id:'bongo',dx:50,room:58},{id:'clap',dx:100,room:42,left:true},{id:'thumbsUp',dx:142,room:46,left:true}]},
+    {id:'clusterGitarrenBank',title:'Parkbank-Gitarre',weather:['sun','mixed'],items:[{id:'benchGuitar',dx:0,room:42},{id:'banjoSpieler',dx:42,room:46},{id:'cloudGazer',dx:86,room:34},{id:'dogTree',dx:129,room:96}]},
+    {id:'clusterTrommelWirbel',title:'Trommel-Parade',items:[{id:'drummer',dx:0,room:48},{id:'bigDrum',dx:45,room:56},{id:'bell',dx:94,room:46},{id:'polonaise',dx:158,room:86}]},
+    {id:'clusterKonzertPause',title:'Backstage-Pause',weather:['sun','mixed'],items:[{id:'kleineBuehne',dx:0,room:94},{id:'coffeeBlow',dx:68,room:38},{id:'benchNap',dx:108,room:44},{id:'backpack',dx:144,room:32}]},
+    // Sport, Bewegung & Outdoor (8)
+    {id:'clusterSkaterEck',title:'Skater-Treff',weather:['sun','mixed'],items:[{id:'skateboardPark',dx:0,room:32},{id:'skateboard',dx:42,room:50},{id:'scooter',dx:90,room:44},{id:'thumbsUp',dx:133,room:46,left:true}]},
+    {id:'clusterFechtDuell',title:'Turnier-Wiese',weather:['sun','mixed'],items:[{id:'fencer',dx:0,room:78},{id:'archer',dx:60,room:86},{id:'judge',dx:124,room:38,left:true},{id:'clap',dx:164,room:42,left:true}]},
+    {id:'clusterBungeeSprung',title:'Bungee-Spektakel',weather:['sun','mixed'],items:[{id:'bungee',dx:0,room:50},{id:'fotograf',dx:38,room:38,left:true},{id:'headScratch',dx:78,room:34},{id:'pointFar',dx:116,room:54,left:true}]},
+    {id:'clusterBullRodeo',title:'Rodeo-Arena',weather:['sun','mixed'],items:[{id:'fence',dx:0,room:50},{id:'bullrider',dx:64,room:70},{id:'cowboy',dx:122,room:60},{id:'jubelFan',dx:178,room:50,left:true}]},
+    {id:'clusterBallWiese',title:'Ball-Akrobatik',weather:['sun','mixed'],items:[{id:'soccerJuggle',dx:0,room:38},{id:'bballDribble',dx:40,room:44},{id:'ballWay',dx:75,room:32},{id:'kegelStrike',dx:107,room:78}]},
+    {id:'clusterWanderRast',title:'Wander-Rastplatz',items:[{id:'wanderPause',dx:0,room:40},{id:'mapFold',dx:41,room:48},{id:'backpackDig',dx:86,room:40},{id:'fernglasWanderer',dx:127,room:34,left:true}]},
+    {id:'clusterKaeserollen',title:'Dorfwettkampf',weather:['sun','mixed'],items:[{id:'kaeseroller',dx:0,room:58},{id:'tugOfWar',dx:82,room:98},{id:'eierlaufen',dx:153,room:48},{id:'clap',dx:198,room:42,left:true}]},
+    {id:'clusterSchaukelPark',title:'Spielplatz-Nachmittag',weather:['sun','mixed'],day:true,items:[{id:'swing',dx:0,room:60},{id:'slide',dx:59,room:70},{id:'balloons',dx:116,room:36},{id:'grandma',dx:154,room:34,left:true}]},
+    // Alltag, Stadt & Nachbarschaft (8)
+    {id:'clusterBankPause',title:'Gemütliche Parkbank-Reihe',weather:['sun','mixed'],items:[{id:'benchBook',dx:0,room:34},{id:'benchCrossword',dx:38,room:38},{id:'benchKnit',dx:78,room:36},{id:'benchNap',dx:117,room:44}]},
+    {id:'clusterFensterPutz',title:'Hausputz-Brigade',items:[{id:'fensterputzer',dx:0,room:76},{id:'chimneySweep',dx:64,room:40},{id:'bucket',dx:98,room:32},{id:'trafficCone',dx:124,room:32}]},
+    {id:'clusterBuecherEcke',title:'Offener Bücherschrank',items:[{id:'buecherregal',dx:0,room:38},{id:'benchBook',dx:40,room:34},{id:'newspaper',dx:78,room:44},{id:'kaffeeToGo',dx:121,room:40,left:true}]},
+    {id:'clusterGartenTag',title:'Garten-Bewässerung',weather:['sun','mixed'],seasons:['spring','summer'],items:[{id:'gardener',dx:0,room:82},{id:'gartenschlauch',dx:62,room:38},{id:'rasensprenger',dx:118,room:66},{id:'flowerPot',dx:165,room:32}]},
+    {id:'clusterHeckenKunst',title:'Hecken-Kunstwerk',weather:['sun','mixed'],items:[{id:'heckeGiraffe',dx:0,room:58},{id:'gardener',dx:50,room:82},{id:'fotograf',dx:112,room:38,left:true},{id:'blumenfahrrad',dx:162,room:56}]},
+    {id:'clusterTelefonKult',title:'Nostalgie-Ecke',items:[{id:'telefonzelle',dx:0,room:32},{id:'telefonzelleUk',dx:32,room:32},{id:'postbox',dx:62,room:32},{id:'zeitungWinker',dx:95,room:50,left:true}]},
+    {id:'clusterSchaufenster',title:'Einkaufsbummel',items:[{id:'handyladen',dx:0,room:62},{id:'schaufensterGucker',dx:52,room:58},{id:'watchLook',dx:102,room:38},{id:'kaffeeToGo',dx:142,room:40,left:true}]},
+    {id:'clusterHundeWiese',title:'Hundewiese',weather:['sun','mixed'],items:[{id:'hundStreicheln',dx:0,room:58},{id:'selfieHund',dx:50,room:50},{id:'dogTree',dx:101,room:96},{id:'ballWay',dx:162,room:32}]},
+    // Natur, Tiere & Wetter-Spaß (8)
+    {id:'clusterPinguinParty',title:'Pinguin-Paradies',weather:['winter'],seasons:['winter','christmas'],items:[{id:'penguins',dx:0,room:76},{id:'pinguinRutsche',dx:71,room:62},{id:'igloo',dx:137,room:62},{id:'curling',dx:219,room:94}]},
+    {id:'clusterSchneeEngel',title:'Schneetag',weather:['winter'],seasons:['winter','christmas'],items:[{id:'schneeflockenFanger',dx:0,room:52},{id:'snowman',dx:47,room:34},{id:'sled',dx:102,room:68},{id:'snowball',dx:150,room:46,left:true}]},
+    {id:'clusterMaulwurfGarten',title:'Maulwurf-Alarm',weather:['sun','mixed'],items:[{id:'maulwurfshuegel',dx:0,room:38},{id:'mole',dx:42,room:38},{id:'gardener',dx:82,room:82,left:true},{id:'headScratch',dx:144,room:34,left:true}]},
+    {id:'clusterSchmetterling',title:'Blumenwiese',weather:['sun','mixed'],seasons:['spring','summer'],items:[{id:'butterflies',dx:0,room:48},{id:'flowerSmell',dx:45,room:36},{id:'blumenGiesserWeg',dx:84,room:66},{id:'picnicBasket',dx:135,room:32}]},
+    {id:'clusterEntenTeich',title:'Ententeich',weather:['sun','mixed'],items:[{id:'fountain',dx:0,room:60},{id:'duckFeed',dx:51,room:74},{id:'rubberDuck',dx:104,room:32},{id:'grandpa',dx:140,room:36,left:true}]},
+    {id:'clusterVogelscheuche',title:'Herbst-Acker',weather:['sun','mixed'],seasons:['autumn'],items:[{id:'scarecrow',dx:0,room:46},{id:'pumpkin',dx:39,room:32},{id:'chestnut',dx:86,room:62},{id:'leafPile',dx:138,room:34}]},
+    {id:'clusterLaubSchlacht',title:'Laubbläser vs. Wind',weather:['sun','mixed'],seasons:['autumn'],items:[{id:'laubblaeser',dx:0,room:74},{id:'leafPile',dx:58,room:34},{id:'laubWind',dx:113,room:68},{id:'headScratch',dx:147,room:34,left:true}]},
+    {id:'clusterRegenSpass',title:'Pfützen-Spaß',weather:['rain'],items:[{id:'puddleJump',dx:0,room:42},{id:'umbrellaFlip',dx:42,room:34},{id:'duckFeed',dx:80,room:74},{id:'hydrant',dx:131,room:32}]},
+    // Kurioses, Humor & Fantasie (6)
+    {id:'clusterBumerangGag',title:'Bumerang-Panne',weather:['sun','mixed'],items:[{id:'bumerang',dx:0,room:50},{id:'bumerangHut',dx:56,room:54},{id:'headScratch',dx:102,room:34,left:true},{id:'fotograf',dx:140,room:38,left:true}]},
+    {id:'clusterKonfettiParty',title:'Konfetti-Empfang',items:[{id:'konfettiTor',dx:0,room:70},{id:'ballonSchwebt',dx:56,room:34},{id:'balloons',dx:95,room:36},{id:'jubelFan',dx:138,room:50,left:true}]},
+    {id:'clusterProzession',title:'Feierlicher Umzug',items:[{id:'prozession',dx:0,room:78},{id:'chorgruppe',dx:78,room:86},{id:'bell',dx:142,room:46},{id:'flowerPot',dx:179,room:32}]},
+    {id:'clusterWalkerTreff',title:'Nordic-Walking-Treff',items:[{id:'walkerGruppe',dx:0,room:94},{id:'schuhBindenWeg',dx:68,room:40},{id:'watchLook',dx:109,room:38},{id:'yawnStretch',dx:154,room:44}]},
+    {id:'clusterMauerPause',title:'Chillen auf der Mauer',weather:['sun','mixed'],items:[{id:'wallDangle',dx:0,room:38},{id:'cloudGazer',dx:40,room:34},{id:'appleBite',dx:78,room:36},{id:'cat',dx:117,room:34}]},
+    {id:'clusterLaternenAbend',title:'Laternen-Abend',seasons:['autumn'],items:[{id:'laternenzug',dx:0,room:58},{id:'kuerbisLaterne',dx:43,room:32},{id:'owl',dx:79,room:40},{id:'lamp',dx:114,room:62}]},
+    // Essen, Technik & Reise (6)
+    {id:'clusterZeltPlatz',title:'Camping-Abend',weather:['sun','mixed'],seasons:['summer'],items:[{id:'tent',dx:0,room:88},{id:'grill',dx:66,room:36},{id:'backpack',dx:98,room:32},{id:'benchGuitar',dx:129,room:42}]},
+    {id:'clusterTankeBox',title:'Boxenstopp',items:[{id:'gasstation',dx:0,room:138},{id:'workshop',dx:122,room:98},{id:'toolbox',dx:188,room:32},{id:'trafficCone',dx:216,room:32}]},
+    {id:'clusterRecyclingHof',title:'Wertstoffhof',items:[{id:'recycling',dx:0,room:148},{id:'bin',dx:91,room:32},{id:'kartonStapel',dx:123,room:32},{id:'gabelstapler',dx:169,room:66}]},
+    {id:'clusterKuehlPause',title:'Abkühlung im Sommer',weather:['sun'],seasons:['summer'],items:[{id:'fountainTrough',dx:0,room:66},{id:'elefantWasser',dx:58,room:82},{id:'iceLick',dx:120,room:34},{id:'sunBask',dx:160,room:38}]},
+    {id:'clusterSchornstein',title:'Glücksbringer & Feuerwehr',items:[{id:'chimneySweep',dx:0,room:40},{id:'firehouse',dx:84,room:120},{id:'hydrant',dx:156,room:32},{id:'thumbsUp',dx:187,room:46,left:true}]},
+    {id:'clusterSilvesterNacht',title:'Silvester-Countdown',seasons:['newyear'],items:[{id:'silvesterRakete',dx:0,room:34},{id:'konfettiTor',dx:56,room:70},{id:'jubelFan',dx:117,room:50,left:true},{id:'clap',dx:163,room:42,left:true}]}
   ];
+  // Recurring sidekicks that pop up twice in the same run (~3-4 km apart) as a friendly running gag.
+  const RUNNING_GAGS=[
+    {id:'juggler',title:'Der Jongleur'},
+    {id:'airGuitar',title:'Der Luftgitarrist'},
+    {id:'balloons',title:'Der Ballon-Fan'},
+    {id:'dogTree',title:'Der neugierige Hund'},
+    {id:'blitzerGag',title:'Der Blitzer'},
+    {id:'eiswagen',title:'Der Eiswagen',weather:['sun','mixed']},
+    {id:'blumenfahrrad',title:'Das Blumenfahrrad',weather:['sun','mixed']},
+    {id:'cat',title:'Die neugierige Katze'}
+  ];
+  const runningGag=(weather,rnd)=>{
+    const list=RUNNING_GAGS.filter(g=>!g.weather||g.weather.includes(weather));
+    return list.length?list[Math.floor(rnd()*list.length)]:null;
+  };
   const cluster=(weather,night,season,canUse,rnd)=>{
     const pool=[];
     for(const c of CLUSTERS){
@@ -10423,7 +10523,7 @@ const COMBOS=(()=>{
     return hits.length?hits[Math.floor(rnd()*hits.length)]:null;
   };
   const all=()=>Object.entries(THROW).flatMap(([kind,list])=>list.map(c=>({kind,...c,svg:STORY_THINGS[c.id]})));
-  return {THROW,THEMES,REACT,CLUSTERS,seasonOf,cluster,react,pick,regional,all};
+  return {THROW,THEMES,REACT,CLUSTERS,RUNNING_GAGS,seasonOf,cluster,runningGag,react,pick,regional,all};
 })();
 // A silent story. A figure prepares, runs ten kilometres, stops here and there and goes home to bed.
 // Every round is put together anew. What happens belongs to its part of the day: before the run, on the way or after it.
@@ -10431,7 +10531,7 @@ const COMBOS=(()=>{
 // start: what the figure is made of at the beginning, optional. Without it the figure runs in from the left and leaves to the right.
 //   mark is the svg on the page with a viewBox of 100 by 100, strokes are its five lines in the order of LIMBS, dot is its head, weight and radius are their sizes.
 // units and language are asked again and again, so they may change on the way. label names the button.
-function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.documentElement.lang||'de',label=playing=>playing?'Geschichte anhalten':'Geschichte weitererzählen',calm=matchMedia('(prefers-reduced-motion: reduce)').matches,date=()=>new Date()}){
+function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.documentElement.lang||'de',label=playing=>playing?'Geschichte anhalten':'Geschichte weitererzählen',calm=matchMedia('(prefers-reduced-motion: reduce)').matches,date=()=>new Date(),mood:wantedMood=()=>''}){
   const logo=start?.mark;
   const currentSeason=()=>typeof COMBOS!=='undefined'?COMBOS.seasonOf(typeof date==='function'?date():date):'summer';
   // The colours have names, so that night can fall. By day everything is as in figures.js.
@@ -10572,7 +10672,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
       else if(what==='splash'){const q=(t%5200-2620)/600;e.style.opacity=q>0&&q<1?1-q:0}
       else if(what==='tilt')e.setAttribute('transform',`rotate(${(40*Math.cos(2*Math.PI*t/d.t)).toFixed(1)})`);
       else if(what==='spill')e.style.opacity=Math.max(0,d.s*Math.cos(2*Math.PI*t/620)*1.4-.3);
-      else if(what==='roll'){const q=t%d.t/d.t,x=-28+56*q,y=-38+5*Math.sin(q*Math.PI*4),s=Math.cos(q*Math.PI*6);e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1 ${(Math.abs(s)<.15?(s<0?-.15:.15):s).toFixed(2)})`)}
+      else if(what==='roll'){const q=t%d.t/d.t,inRoll=q>.35&&q<.65,u=inRoll?(q-.35)/.3:0,y=-38+(inRoll?4*Math.sin(u*Math.PI*2):0),s=inRoll?Math.cos(u*Math.PI*2):1;e.setAttribute('transform',`translate(0 ${y.toFixed(1)}) scale(1 ${(Math.abs(s)<.15?(s<0?-.15:.15):s).toFixed(2)})`)}
+      else if(what==='acroShow'){const q=t%d.t/d.t;let x=0,y=-34,rot=0,sy=1;if(q>.18&&q<.42){const a=(q-.18)/.24*Math.PI*2;x=11*Math.sin(a);y=-45+11*Math.cos(a);rot=-a*180/Math.PI}else if(q>.66&&q<.86){const u=(q-.66)/.2;y=-34+4*Math.sin(u*Math.PI*2);sy=Math.cos(u*Math.PI*2);if(Math.abs(sy)<.15)sy=sy<0?-.15:.15}e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1 ${sy.toFixed(2)})`)}
     }
   };
   // ---- What the motifs say about themselves ----
@@ -10598,7 +10699,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
 
   // ---- What may happen when ----
   // There is far more than one round shows, so that there is always something new to discover. Chance decides, but only within what belongs together: a cup needs a water station, whoever drank has to go some time later and then finds a tree, a bush or a toilet at once, and the satellites are looked for before the run only.
-  const DEPTHS=[[.42],[1.42],[1.38,1.15,1.42],[.85,1.42],[1.42,.82,1.38],[.7,1.28],[.26],[.6,1.38],[1.4,.42],[.7,.3,.8],[.4,.8,.28],[1.35,.75,1.42],[.55,.9,.5,1.35],[1.32,.62,1.28,.4],[.34,.62,.3]],GENTLE=[[1.28],[1.22,.82],[.8,1.32],[1.18,.75,1.28],[.74,1.2],[.66,.95,.72]];
+  const DEPTHS=[[.42],[1.42],[1.38,1.15,1.42],[.85,1.42],[1.42,.82,1.38],[.7,1.28],[.26],[.6,1.38],[1.4,.42],[.7,.3,.8],[.4,.8,.28],[1.35,.75,1.42],[.55,.9,.5,1.35],[1.32,.62,1.28,.4],[.34,.62,.3],[.62,1.42],[1.44,.72]],GENTLE=[[1.28],[1.22,.82],[.8,1.32],[1.18,.75,1.28],[.74,1.2],[.66,.95,.72]],SHORT_DEPTHS=[[.78],[.66],[1.26],[1.36],[.76,1.32],[1.32,.74],[.82,.62],[1.28,.82]];
   // Every run has its weather from beginning to end, and only what belongs to it happens on the way.
   // Full-rain runs are rare; most wet moments are short passing showers in mixed weather.
   const WEATHER=['sun','rain','winter','mixed'],WEATHER_MIX=['sun','sun','sun','mixed','mixed','mixed','mixed','winter','winter','rain'];
@@ -10610,7 +10711,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const weather=pick('weather',WEATHER_MIX),choice=(bag,list)=>choose(bag,list,weather),snowy=weather==='winter',fine=weather!=='rain'&&!snowy;
     const season=currentSeason();
     // Every run has its own character: leisurely, fast, chaotic (more mishaps/showers), or globetrotter.
-    const mood=pick('mood',['genuss','tempo','pannen','welt']);
+    const forcedMood=typeof wantedMood==='function'?wantedMood():wantedMood;
+    const mood=['genuss','tempo','pannen','welt'].includes(forcedMood)?forcedMood:pick('mood',['genuss','tempo','pannen','welt']);
     const goalKm=mood==='tempo'?7+Math.floor(random()*2):mood==='genuss'?11+Math.floor(random()*2):mood==='welt'?10+Math.floor(random()*2):10;
     const paceSec=mood==='tempo'?275+Math.floor(random()*30):mood==='genuss'?395+Math.floor(random()*45):mood==='welt'?335+Math.floor(random()*35):345+Math.floor(random()*35);
     const midCount=goalKm-3,lastIdx=goalKm-1;
@@ -10676,15 +10778,17 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const vaults=easy.slice(2).filter(i=>kilometres[i+1]?.[0]!=='urgent').slice(0,1+Math.floor(random()*2));
     // Coffee either before the start or at the finish.
     const early=random()<.5;
-    // The way winds into the depth once more, somewhere else than in the middle of something.
-    const windPool=midIdx.filter(i=>i>=3&&kilometres[i+1]?.[0]!=='urgent'&&!kilometres[i].includes('FAR'));
-    const wind=windPool.length?windPool[Math.floor(random()*windPool.length)]:midIdx.find(i=>!kilometres[i].includes('FAR'))??3;
+    // The way winds into the depth and toward the foreground several times, where nothing urgent is ahead.
+    const windPool=midIdx.filter(i=>i>=2&&kilometres[i+1]?.[0]!=='urgent'&&!kilometres[i].includes('FAR'));
+    for(let i=windPool.length;i-->1;){const j=Math.floor(random()*(i+1));[windPool[i],windPool[j]]=[windPool[j],windPool[i]]}
+    const winds=new Set(windPool.slice(0,Math.min(windPool.length,2+Math.floor(random()*2))));
+    if(!winds.size)winds.add(midIdx.find(i=>!kilometres[i].includes('FAR'))??3);
     // Now and then the run begins before sunrise (waking up in bed), or it gets dark towards the end (optionally heading to bed).
     const firstPlan=pick('plan',BEFORE.plan),homeEnd=season==='newyear'&&AFTER.home.includes('toastGlass')&&random()<.55?'toastGlass':hour==='evening'&&random()<.5?'bed':pick('home',AFTER.home);
     return Object.assign([
       ...(hour==='morning'?['NIGHT',...(random()<.65&&firstPlan!=='alarmClock'?['alarmClock']:[])]:[]),firstPlan,...(early?['COFFEE']:[]),...(random()<.8?[choice('wear',WEAR)]:[]),...(random()<.4?['SHOES']:[]),...(random()<.6?['load']:[]),...some('warm',BEFORE.warm,3),pick('strong',BEFORE.strong),
       ...(start==='forgotStart'?['START','PEOPLE','forgotStart','RECORD']:[start,'START','RECORD']),{sun:'SUN',rain:'WET',winter:'SNOW',mixed:'RUN'}[weather],
-      ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<lastIdx?['STONE']:[]),...(vaults.includes(i)?['VAULT']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(i===wind&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
+      ...kilometres.flatMap((what,i)=>[...(hour==='evening'&&i===late?['NIGHT']:hour==='morning'&&i===bright?['DAY']:[]),...what,...(i<lastIdx?['STONE']:[]),...(vaults.includes(i)?['VAULT']:[]),...(i===wheel?['cartwheel']:i===trick?[joy]:[]),...(winds.has(i)&&kilometres[i+1]?.[0]!=='urgent'&&!what.includes('FAR')?['FAR']:[]),...about(i)]),'LAST','CROWD','sprint',
       ...(stopLate?['FINISH',...pick('finish',AFTER.finish),'forgotStop','STOP']:['FINISH','STOP',...pick('finish',AFTER.finish)]),...(random()<.65?some('cool',AFTER.cool,2):[]),
       // The shower belongs to the finish, everything else comes after it.
       'shower','PEOPLE',...(early?[]:['COFFEE']),...choice('rest',AFTER.rest),...(!fine||hour==='evening'||random()<.5?['house',...(random()<.5?['kiss']:[]),...(random()<.8?['LAUNDRY']:[]),...(missed?['draw']:[]),homeEnd]:[...(missed?['draw']:[]),...choice('outside',AFTER.outside)]),'END'
@@ -10722,7 +10826,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   prologue.append(thread,letter,letterDot,threadDot);if(logo)strip.before(prologue);
 
   // ---- Things and people ----
-  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],record=null,done=[],missed=[],streets=[],region=[],marks=[],lampOn=0,lamp=0,nextFlight=0,ship='starship',eclipse=0,eclipseAt=0,eclipses=0,running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[],react=null,goalKm=10,paceSec=360,runMood='pannen';
+  let things=[],hills=[],X=0,end=0,tip=0,tipOn=1,up=0,upTo=1,now=null,plan=[],record=null,done=[],missed=[],streets=[],region=[],marks=[],lampOn=0,lamp=0,nextFlight=0,ship='starship',eclipse=0,eclipseAt=0,eclipses=0,running=false,gait=FIGS.walk,fig=FIGS.walk,figTime=0,time=0,speed=0,lift=0,mix=1,from=null,pose=poseAt(FIGS.walk,0),grove=0,part='before',visible=true,opening=0,arrived=false,told=[],met=[],react=null,goalKm=10,paceSec=360,runMood='pannen',gag=null;
   // Everything that is put up together is one scene. Each has its own ground, together with the way it still walks while it can be seen.
   let scene=0;
   const FAST=40,stays=o=>!o.gone&&!o.land&&!o.grove&&!o.sky&&!o.air&&!o.stone&&!o.act&&Math.abs(o.v)<=FAST;
@@ -10751,6 +10855,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   const put=(x,html,more={})=>{
     const g=piece('g',{}),thing={x,g,v:0,up:0,scene,src:html,...more};
     draw(html,g);
+    const tag=more.f?.name||more.name||'';
+    if(tag)g.dataset.motif=tag;
+    if(more.cluster)g.dataset.cluster=more.cluster;
     if(thing.land||thing.sky)land.append(g);else if(thing.back)land.after(g);else(thing.front?front:world).append(g);
     things.push(thing);
     return thing;
@@ -10819,24 +10926,30 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   const scene_=(name,x)=>STORY_RULES[name].scene(x,helpers);
   // Places a multi-motif themed ensemble cluster (all items share one scene ID, so apart() shifts them together).
   const ruleKeysFor=id=>NAMES.filter(k=>k.toLowerCase()===id.toLowerCase());
-  const placeCluster=x=>{
+  const placeCluster=(x,wantedId)=>{
     if(typeof COMBOS==='undefined'||!COMBOS.cluster)return 0;
     const now_=raining&&weather==='mixed'?'rain':weather;
-    const canUse=id=>{
-      if(id.startsWith('cluster'))return !before_(id);
-      if(!(id in STORY_THINGS)&&!(id in FIGS))return false;
-      const keys=[id,...ruleKeysFor(id)];
-      if(keys.some(k=>UNFIT[now_].has(k)||UNFIT[weather].has(k)))return false;
-      if(night&&keys.some(k=>DAYLIGHT.includes(k)))return false;
-      return !before_(id);
-    };
-    const picked=COMBOS.cluster(now_,!!night,currentSeason(),canUse,random);
-    if(!picked)return 0;
+    let picked=null;
+    if(wantedId){
+      const found=COMBOS.CLUSTERS?.find(c=>c.id===wantedId);
+      if(found)picked={...found,active:found.items.filter(it=>it.id in STORY_THINGS||it.id in FIGS)};
+    }else{
+      const canUse=id=>{
+        if(id.startsWith('cluster'))return !before_(id);
+        if(!(id in STORY_THINGS)&&!(id in FIGS))return false;
+        const keys=[id,...ruleKeysFor(id)];
+        if(keys.some(k=>UNFIT[now_].has(k)||UNFIT[weather].has(k)))return false;
+        if(night&&keys.some(k=>DAYLIGHT.includes(k)))return false;
+        return !before_(id);
+      };
+      picked=COMBOS.cluster(now_,!!night,currentSeason(),canUse,random);
+    }
+    if(!picked||!picked.active?.length)return 0;
     met.push(picked.id);
     for(const it of picked.active){
       met.push(it.id);
-      if(it.id in STORY_THINGS)put(x+it.dx,STORY_THINGS[it.id],{back:true,name:it.id,room:it.room||42});
-      else if(it.id in FIGS)person(x+it.dx,it.id,{back:true,left:!!it.left,room:it.room||42});
+      if(it.id in STORY_THINGS)put(x+it.dx,STORY_THINGS[it.id],{back:true,name:it.id,cluster:picked.id,room:it.room||42});
+      else if(it.id in FIGS)person(x+it.dx,it.id,{back:true,left:!!it.left,cluster:picked.id,room:it.room||42});
     }
     const last=picked.active.at(-1);
     return (last?.dx||0)+(last?.room||56)/2+16;
@@ -10927,9 +11040,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
         return [-(h.length-d)*.3,1,1];
       }
       if(h.far){
-        // From one depth to the next in waves, nowhere straight.
+        // From one depth to the next in waves, nowhere straight: size < 1 rises into the distance, size > 1 sweeps down into the foreground.
         const all=[1,...h.far,1],i=Math.min(all.length-2,Math.floor(d/h.bend)),q=(1-Math.cos((d/h.bend-i)*Math.PI))/2,size=all[i]+(all[i+1]-all[i])*q;
-        return [Math.max(0,1-size)*43,0,size];
+        return [(1-size)*(size<1?43:18),0,size];
       }
       if(d<56)return [d*.3,1,1];
       if(d<86)return [16.8,0,1];
@@ -11046,7 +11159,11 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     WIDE(){if(!roomy()){now={pass:X+20,then(){}};return}makeRoom(330);end=Math.max(end+30,apart(()=>sight(end+30,true),space())+70)},
     SIGHT(){if(!roomy())return;makeRoom(130);end=Math.max(end+30,apart(()=>sight(end+30),space())+70)},
     // The one motif somebody wants to see.
-    SHOW(){end+=30;const target=single?.name;end=apart(()=>(PEOPLE.run.includes(target)||!SIGHTS.includes(target)&&!DARK.includes(target)?somebodyOf:sightOf)(target,end),space())+70},
+    SHOW(){
+      end+=30;
+      if(single?.cluster){end=apart(()=>placeCluster(end,single.cluster),space())+70;return}
+      const target=single?.name;end=apart(()=>(PEOPLE.run.includes(target)||!SIGHTS.includes(target)&&!DARK.includes(target)?somebodyOf:sightOf)(target,end),space())+70;
+    },
     // The couple stands in front of the church, so that there is a picture to take.
     WEDDING(){makeRoom(170);spot=end+50;person(spot,'bride');person(spot+30,'groom',{left:true});put(spot+15,STORY_THINGS.heart);put(spot+74,STORY_THINGS.church,{back:true});end+=180},
     XMAS(){makeRoom(90);put(end+30,STORY_THINGS.xmas);end+=78},
@@ -11101,7 +11218,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     // Getting changed happens behind closed doors, and not everything fits.
     WARDROBE(){const x=free(X+80,90),box=put(x,STORY_THINGS.wardrobe,{age:0,back:true});end=Math.max(end,x+100);now={stop:FIGS.listen,x,ms:4600,during(t){visible=t<350||t>3900;box.age=t;box.shake=t>500&&t<3700&&t%700<420?Math.sin(t/26)*1.6:0}}},
     // The cup fills, then it is drunk.
-    COFFEE(){const x=free(X+80,90),bar=put(x+32,STORY_THINGS.espresso,{age:0});end=Math.max(end,x+90);now={stop:FIGS.press,x,ms:6400,during(t){bar.age=t;if(t>900)become(t<2700?FIGS.listen:FIGS.coffee,t>=2700&&fig!==FIGS.coffee)}}},
+    COFFEE(){const kind=single?.asked==='teapot'?'teapot':single?.asked==='juicer'?'juicer':single?.asked==='espresso'||single?.asked==='coffee'?'espresso':['espresso','teapot','juicer'][Math.abs(seed)%3],x=free(X+80,90),bar=put(x+32,STORY_THINGS[kind],{age:0,name:kind});end=Math.max(end,x+90);now={stop:FIGS.press,x,ms:6400,during(t){bar.age=t;if(t>900)become(t<2700?FIGS.listen:FIGS.coffee,t>=2700&&fig!==FIGS.coffee)}}},
     // What has been worn goes into the washing machine, gets spun and comes out clean into the basket.
     LAUNDRY(){
       const x=free(X+80,90),box=put(x+38,STORY_THINGS.washer,{age:0});put(x+82,STORY_THINGS.basket);end=Math.max(end,x+140);
@@ -11138,11 +11255,13 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     // An underpass where the path dips down below the road and climbs back up.
     DIP(){makeRoom(220);const x=end+10,length=180;hills.push({x,length,dip:true});clear(x+15,length-30);put(x+length/2,STORY_THINGS.senke,{front:true,wide:true,street:[-86,86],name:'senke'});now={pass:x+length+6,then(){}};end=x+length+24},
     TOILET(){const x=free(X+110,125),hut=put(x,STORY_THINGS.toilet);end=Math.max(end,x+150);now={stop:FIGS.listen,x,ms:4200,during(t){visible=t<500||t>3500;hut.shake=t>900&&t<3000&&t%900<350?Math.sin(t/30):0}}},
-    // Into the distance, where everything gets smaller and higher up, or towards the reader, where it gets bigger.
+    // Into the distance, where everything gets smaller and higher up, or towards the reader, where it sweeps down and grows larger.
     FAR(){
-      const x=end+10,first=!told.slice(0,-1).includes('FAR'),far=first?pick('gentle',GENTLE):pick('depth',DEPTHS),bend=BEND[0]+random()*(BEND[1]-BEND[0]),length=(far.length+1)*bend;
+      const x=end+10,first=!told.slice(0,-1).includes('FAR'),short=!first&&random()<.5;
+      const far=first?pick('gentle',GENTLE):short?pick('shortDepth',SHORT_DEPTHS):pick('depth',DEPTHS);
+      const bend=short?95+random()*55:BEND[0]+random()*(BEND[1]-BEND[0]),length=(far.length+1)*bend;
       hills.push({x,length,far,bend});
-      for(let d=150;d<length-110;d+=130)if(!things.some(o=>o.land&&Math.abs(o.x-x-d)<o.half+44))put(x+d,STORY_THINGS[weather==='winter'?pick('white',['pine','pine','tree']):pick('grove',['tree','bush','pine','shrubs','tree','broom'])],{back:true,grove:true});
+      for(let d=Math.max(85,Math.min(150,length*.42));d<length-75;d+=125)if(!things.some(o=>o.land&&Math.abs(o.x-x-d)<o.half+44))put(x+d,STORY_THINGS[weather==='winter'?pick('white',['pine','pine','tree']):pick('grove',['tree','bush','pine','shrubs','tree','broom'])],{back:true,grove:true});
       now={pass:x+length+6,then(){}};end=x+length+24;
     },
     // Off without the watch. It takes a while until that is noticed.
@@ -11187,10 +11306,22 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const most=Math.max(end,now?.pass||0)-(plan[0]==='urgent'?260:HALTING.includes(plan[0])?250:90),limit=Math.min(most,X+ahead()+60);
     for(let x=X+170;x<limit;x+=30){
       if(red&&x+30>red.left-170&&x+30<red.right+60||Math.abs(x+30-nearest(x))<100||things.some(o=>company(o)&&Math.abs(o.x-x-30)<(o.stone?75:o.wide?330:180)||o.street&&Math.abs(o.x-x-30)<190)||hills.some(h=>!h.far&&x+90>h.x&&x-30<h.x+h.length))continue;
-      const before=things.length;
-      const seen_=met.length,to=apart(()=>{if(limit-x>220&&!night&&random()<.18&&placeCluster(x+20))return;if(limit-x>120&&random()<.68)sight(x+20);else somebody(x+20)},space());
+      const before=things.length,seen_=met.length;
+      const nowW=raining&&weather==='mixed'?'rain':weather;
+      const wantGag=gag&&gag.seen<2&&!night&&X>marks[0]+KILOMETRE*gag.nextKm&&![gag.id,...ruleKeysFor(gag.id)].some(k=>UNFIT[nowW].has(k)||UNFIT[weather].has(k));
+      const to=apart(()=>{
+        if(wantGag){
+          met.push(gag.id);
+          if(gag.id in STORY_THINGS)put(x+20,STORY_THINGS[gag.id],{back:true,name:gag.id});
+          else if(gag.id in FIGS)person(x+20,gag.id,{back:true,left:true});
+          return;
+        }
+        if(limit-x>220&&!night&&random()<.18&&placeCluster(x+20))return;
+        if(limit-x>120&&random()<.68)sight(x+20);else somebody(x+20);
+      },space());
       // Where there is no room before what is planned next, nobody comes.
       if(to>most+60){for(const it of things)if(it.scene===scene)it.g.remove();things=things.filter(it=>it.scene!==scene);met.length=seen_;lonely=300;return}
+      if(wantGag){gag.seen++;gag.nextKm=(X-marks[0])/KILOMETRE+2.6+random()*1.4}
       end=Math.max(end,to);
       // Whoever only rushes past is no company for long.
       lonely=things.slice(before).some(company)?500:2200;
@@ -11223,7 +11354,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
         else if(pickItem.sky){const v=SKY[pickItem.name];put(X-heroX-30,STORY_THINGS[pickItem.name],{name:pickItem.name,sky:true,up:1,hold:true,flat:true,fly:true,v})}
       }else{single=null;plan=['RUN']}
     }else if(!plan.length&&single)plan=[...single.plan];
-    else if(!plan.length){plan=round();line_=plan.line;goalKm=plan.goalKm||10;paceSec=plan.paceSec||360;runMood=plan.mood||'pannen';if(isCity(line_.after||line_.before||[]))cities=1;if(line_.after)outlook(line_.after);weather=plan.includes('SNOW')?'winter':plan.includes('WET')?'rain':plan.includes('SUN')?'sun':'mixed'}
+    else if(!plan.length){plan=round();line_=plan.line;goalKm=plan.goalKm||10;paceSec=plan.paceSec||360;runMood=plan.mood||'pannen';if(isCity(line_.after||line_.before||[]))cities=1;if(line_.after)outlook(line_.after);weather=plan.includes('SNOW')?'winter':plan.includes('WET')?'rain':plan.includes('SUN')?'sun':'mixed';const g=typeof COMBOS!=='undefined'&&COMBOS.runningGag?COMBOS.runningGag(weather,random):null;gag=g?{...g,seen:0,nextKm:2.1+random()*1.2}:null}
     const what=plan.shift(),f=FIGS[what];
     told.push(what);scene++;
     end=Math.max(end,X+(running?ahead()+12:110));
@@ -11313,7 +11444,7 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
   function begin(){
     for(const it of things)it.g.remove();
     things=[];hills=[];done=[];missed=[];streets=[];region=[];marks=[];showered.clear();nextFlight=9000+random()*14000;alone=0;lampOn=lamp=0;lonely=0;red=null;launch=random()<.7?2+random()*6:0;eclipse=eclipses=cities=0;eclipseAt=random()<.6?3.2+random()*3:0;rockets=0;landing=landings=0;resting=new Set([...PEOPLE.run,...SIGHTS].filter(name=>(BIG.has(name.toLowerCase())||moves(name)&&!DRIVE[name]&&!ROAM[name])&&random()<.42));run=seconds=0;lost=repaired=false;lap=lapTime=0;laps=[];record=null;plan=[];told=[];met=[];now=null;
-    X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';react=null;goalKm=10;paceSec=360;runMood='pannen';
+    X=0;end=0;grove=200;tip=-heroX-10;tipOn=1;up=0;upTo=1;speed=0;lift=0;running=false;visible=true;part='before';react=null;goalKm=10;paceSec=360;runMood='pannen';gag=null;
     gait=FIGS.walk;become(gait);from=null;opening=0;closing=0;arrived=false;snowing=0;snow=0;raining=0;wet=0;sunny=0;hatOn=0;night=0;
     if(!single)return;
     line_=single.line||LINES[0];
@@ -11332,6 +11463,10 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     const run=(what,more)=>{const weather=more?.weather||(kind(what)==='mixed'?'sun':kind(what));return {name,weather:what.some(it=>UNFIT[weather].has(it))?kind(what):weather,plan:['START','RECORD',...({sun:['SUN'],rain:['WET'],winter:['SNOW']}[weather]||[]),...(more?.night?['NIGHT']:[]),...what,'RUN','END'],...more}};
     if(name==='RUN')return run(['RUN']);
     if(name==='eclipse')return run(['RUN','RUN'],{weather:'sun'});
+    if(typeof COMBOS!=='undefined'&&COMBOS.CLUSTERS?.some(c=>c.id===name)){
+      const c=COMBOS.CLUSTERS.find(it=>it.id===name);
+      return run(['SHOW'],{cluster:c.id,weather:c.weather?.[0]||'sun'});
+    }
     if(['starship','falcon','catcher','capsule'].includes(name))return run(['RUN','RUN','RUN','RUN'],{bags:{rockets:name}});
     const line=LINES.find(it=>it.start!=='start'&&it.start===name||it.finish===name);
     if(line)return run(line.start===name?['RUN']:['FINISH'],{line});
@@ -11405,6 +11540,8 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     if(!arrived){arrived=true;up=1;tip=26/SCALE;pose=poseAt(FIGS.jog,logo?opened-OFF:opened);from=pose;mix=0;speed=PACE_OUT*1000/SCALE}
     time+=dt;figTime+=dt;setStones();
     snowing=Math.max(0,snowing-dt);snow=toward(snow,snowing?1:0,dt/1500);raining=Math.max(0,raining-dt);wet=toward(wet,raining?1:0,dt/900);if(sunny)sunny=Math.min(1,sunny+dt/1500);
+    // When a passing shower ends, passersby fold their umbrellas away.
+    if(!wet)for(const it of things)if(it.f&&/Wet$/.test(it.f.name)&&FIGS[it.f.name.replace(/Wet$/,'')]){it.f=FIGS[it.f.name.replace(/Wet$/,'')];draw(it.f.floor+it.f.air,it.extra)}
     hatOn=toward(hatOn,(weather==='winter'||weather==='sun')&&(running||part==='before'&&told.slice(0,-1).some(what=>WEAR.includes(what)))?1:0,dt/300);dusk=toward(dusk,night,dt/2600);lamp=toward(lamp,lampOn,dt/260);
     while(!now)next();
     const [,slope,size]=heightAt(X),act=now;
@@ -11587,9 +11724,11 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     things=things.filter(it=>{
       if(it.x<left-Math.max(120,it.half||0)||it.v>0&&it.x>left+width+60||it.gone&&it.up<=0){it.g.remove();return false}
       // Everything grows out of the line. Above the ground it cannot come from below, there it gets bigger.
-      const [height,,size]=it.flat||it.name==='senke'?[0,0,1]:heightAt(it.x),high=height>1,k=size*(high?smooth(it.up):1);
-      it.g.setAttribute('transform',`translate(${(it.x-left+(it.shake||0)).toFixed(1)} ${(-height+(high?0:(1-it.up)**2*RISE)).toFixed(1)})`+(k<1?` scale(${k.toFixed(3)})`:''));
+      const [height,,size]=it.flat||it.land||it.name==='senke'?[0,0,1]:heightAt(it.x),high=height>1,k=size*(high?smooth(it.up):1);
+      it.g.setAttribute('transform',`translate(${(it.x-left+(it.shake||0)).toFixed(1)} ${(-height+(high?0:(1-it.up)**2*RISE)).toFixed(1)})`+(Math.abs(k-1)>.001?` scale(${k.toFixed(3)})`:''));
+      if(it.grove)it.g.style.opacity=size<.72?(0.62+0.38*(size/.72)).toFixed(2):'';
       if(it.f){
+        if(it.g.dataset.motif!==it.f.name)it.g.dataset.motif=it.f.name;
         const at=time+it.shift,t=it.reverse?it.f.time-at%it.f.time:at,own=poseAt(it.f,t),calm=it.calm&&ON_FOOT.includes(it.f.name),rest=calm?poseAt(it.f.name==='joggling'?FIGS.juggler:FIGS.listen,time):it.rest&&poseAt(it.rest,t),busy=calm?1-it.calm:it.busy,joints=rest?rest.map((p,i)=>p.map((v,d)=>v+(own[i][d]-v)*busy)):own;
         it.body.setAttribute('d',bodyPath(joints));
         it.head.setAttribute('cx',joints[0][0].toFixed(1));it.head.setAttribute('cy',joints[0][1].toFixed(1));
@@ -11626,8 +11765,9 @@ function strichlauf({strip,watch,start,units=()=>'km',language=()=>document.docu
     all.forEach((r,i)=>recorded.children[i].setAttribute('d',way(r.a,r.b)||'M-99 0h0'));
     body.setAttribute('d',bodyPath(pose));
     head.setAttribute('cx',pose[0][0].toFixed(1));head.setAttribute('cy',pose[0][1].toFixed(1));
+    hero.dataset.role='hero';hero.dataset.motif=react?.upper?react.fig.name:fig.name;
     hero.setAttribute('transform',`translate(${(heroX+aside()).toFixed(1)} ${(-lift+(1-up)**2*RISE).toFixed(1)}) scale(${heightAt(X)[2].toFixed(3)})`);
-    const dip=hills.some(h=>h.dip&&h.x<left+width+40&&h.x+h.length>left-40)?22:0,cam=Math.max(0,-lift);
+    const dip=hills.some(h=>h.dip&&h.x<left+width+40&&h.x+h.length>left-40)?22:hills.some(h=>h.far&&h.far.some(s=>s>1)&&h.x<left+width+40&&h.x+h.length>left-40)?14:0,cam=Math.max(0,-lift);
     clipRect.setAttribute('height',(92.6+dip).toFixed(1));
     svg.setAttribute('viewBox',`0 ${(-60.5+cam).toFixed(1)} ${width} ${VIEW_HEIGHT}`);
     hero.style.opacity=visible&&(!logo||opening>=opened&&!closing)?1:0;
