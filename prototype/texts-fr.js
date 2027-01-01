@@ -423,6 +423,7 @@ const FRENCH={
   'in Fuß über dem Meer, unten Meilen':'en pieds au-dessus du niveau de la mer, miles en bas',
   'in Metern über dem Meer, unten Kilometer':'en mètres au-dessus du niveau de la mer, kilomètres en bas',
   // The story in the header.
+  'Männchen laufen lassen':'Laisser courir le personnage',
   'Geschichte anhalten':'Arrêter l’histoire',
   'Geschichte weitererzählen':'Reprendre l’histoire'
 };
