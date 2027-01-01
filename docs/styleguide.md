@@ -60,7 +60,8 @@ Wege unterscheiden sich nach Zustand durch Breite und Strichmuster (`prototype/b
 | --- | --- | --- | --- | --- |
 | Primärfarbe / Text | `#20242f` (`--ink`) | Fließtext, Überschriften, `.primary`-Buttons, Signet-Linie, Auswahlringe | `15,5 : 1` auf Weiß | — |
 | Aktive Auswahlfläche | `#ffd3e6` (`--active`) | Aktiver Zeichenmodus im Dock, gewählte `.pick`-Option, Icon im `.primary`-Button | `11,6 : 1` mit `--ink` | `2 px` bzw. `1,5 px` dunkler Rand `#20242f` |
-| Nebentext | `#5a6170` | Unterzeile, Kicker (`small`), Hilfetexte, offene Lücke, Abschneide-Vorschau | `6,2 : 1` auf Weiß (`5,6 : 1` auf `#f3f3f1`) | Gepunktet (`2 9`) bei Lücke, gestrichelt (`5 6`) beim Kürzen |
+| Nebentext | `#5a6170` | Unterzeile, Kicker (`small`), Hilfetexte, offene Lücke | `6,2 : 1` auf Weiß (`5,6 : 1` auf `#f3f3f1`) | Gepunktet (`2 9`) bei Lücke |
+| Alte Linie | `#00c4b8`, `60 %` Deckkraft | Was beim Kürzen, Ersetzen und „Auf Wege legen“ wegfällt (Nutzerwunsch vom 01.01.2027) | nur Vorschau, der Hinweis nennt sie | Breit (`9 px`), durchscheinend, ohne Striche und ohne weißen Rand, damit sie nicht wie ein Weg aussieht |
 | Formular-Label | `#3d4250` | Feldbezeichnungen (`.field`), Beschreibung in gewählter `.pick`-Karte | `10,1 : 1` auf Weiß (`7,5 : 1` auf `--active`) | Fettschnitt `600` |
 | Aufgezeichnet | `#3a45d6` | Gemessene GPS-Strecke, Messpunkt-Anker, `:focus-visible`-Rahmen, Links | `7,0 : 1` auf Weiß | Durchgezogene Linie (`7 px` auf `11 px` Weiß) |
 | Ergänzt (Weg / Frei) | `#d6006e` | Berechnete Wege, freie Querung, Signet-Punkt, Griff, `#added`, Regler | `5,1 : 1` auf Weiß | Am Weg: `1,5 px` weißer Innenkern · Frei: gestrichelt (`10 8`) |

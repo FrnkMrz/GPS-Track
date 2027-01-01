@@ -938,7 +938,7 @@ $('lay').onclick=()=>{
     symbol(next.at(-1).line.at(-1),'stop');
     $('km').textContent=km(trackLength(next));
     $('added').hidden=true;
-    $('hint').textContent=say`${share} % auf Wegen, ${far(trackLength(next))} statt ${far(before)}. Grau ist die alte Linie.`;
+    $('hint').textContent=say`${share} % auf Wegen, ${far(trackLength(next))} statt ${far(before)}. Türkis ist die alte Linie.`;
     $('cutDone').focus({preventScroll:true});
   });
 };
@@ -972,11 +972,12 @@ function showRange(){
   $('cutDone').disabled=set<2||less<=0||length<1;
   $('save').disabled=true;
 }
+// Like a highlighter: broad, see-through and without dashes. Thin or dashed it would look like a path of the map (A16).
 function drawGone(line){
-  for(const [color,weight,dashArray] of [['white',6,null],['#5a6170',3,'5 6']])L.polyline(line,{interactive:false,color,weight,dashArray,smoothFactor:1,kind:'cut'}).addTo(drawing);
+  L.polyline(line,{interactive:false,color:'#00c4b8',weight:9,opacity:.6,smoothFactor:1,kind:'cut'}).addTo(drawing);
 }
 const symbol=(at,name)=>L.marker(at,{interactive:false,keyboard:false,icon:L.divIcon({className:'anchor '+name,iconSize:[44,44]})}).addTo(drawing);
-// The part to be removed turns grey. Nothing is changed yet.
+// The part to be removed turns turquoise. Nothing is changed yet.
 function showCut(){
   if(cutting.range)return showRange();
   const {start,spots}=cutting,at=+$('cutAt').value,[j,k]=spots[at],point=parts[j].line[k];

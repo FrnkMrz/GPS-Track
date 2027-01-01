@@ -16,13 +16,13 @@ Zuerst die Aktivität als GPX, FIT oder TCX exportieren und mit **Datei öffnen*
 
 **Zu spät gestoppt**
 1. Den roten Endpunkt antippen und **Kürzen** wählen.
-2. Mit dem Regler oder einem Tipp auf die Strecke den letzten richtigen Punkt wählen. Was wegfällt, wird grau.
+2. Mit dem Regler oder einem Tipp auf die Strecke den letzten richtigen Punkt wählen. Was wegfällt, wird türkis.
 3. **Abschneiden** wählen. Am Start geht es genauso.
 
 **Kürzen** gibt es nur an Enden, die aus der Aufzeichnung stammen. Also zuerst kürzen, dann weiterzeichnen.
 
 **Falsches Stück in der Mitte**
-1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird grau. Mit den beiden Reglern lässt es sich genau einstellen: Der linke führt von der Unterbrechung zurück bis zum Start, der rechte weiter bis zum Ziel. Nach dem ersten Tipp genügt auch ein Regler für das andere Ende.
+1. Direkt nach dem Öffnen auf die Strecke tippen, wo das falsche Stück beginnt, dann auf sein Ende. Es wird türkis. Mit den beiden Reglern lässt es sich genau einstellen: Der linke führt von der Unterbrechung zurück bis zum Start, der rechte weiter bis zum Ziel. Nach dem ersten Tipp genügt auch ein Regler für das andere Ende.
 2. **Herausnehmen** wählen.
 3. Die **Lücke** antippen, dann schließt sie sich entlang der Wege. Oder selbst Punkte setzen und zum Schluss den rosa umrandeten Punkt gegenüber antippen, dann ist die Strecke wieder angeschlossen.
 
@@ -41,7 +41,7 @@ Eine Lücke darf auch offen bleiben, etwa bei einer Bahnfahrt. Sie zählt dann n
 GPS liegt oft ein paar Meter daneben. Wer eine saubere Linie möchte:
 
 1. Einen Punkt der Aufzeichnung antippen, zum Beispiel das Ende, und **Auf Wege legen** wählen.
-2. Die Karte zeigt die neue Linie, darunter grau die Aufzeichnung. Der Hinweis nennt den Anteil auf Wegen und die Länge vorher und nachher.
+2. Die Karte zeigt die neue Linie, darunter türkis die Aufzeichnung. Der Hinweis nennt den Anteil auf Wegen und die Länge vorher und nachher.
 3. **Übernehmen** oder **Abbrechen**. Rückgängig geht auch später noch.
 
 Zeiten, Puls und Höhen bleiben an ihren Messpunkten. Wo kein Weg passt, bleibt die Aufzeichnung, wie sie war. Liegen zwei Wege dicht nebeneinander, kann der falsche gewählt sein. Deshalb kurz hinsehen.

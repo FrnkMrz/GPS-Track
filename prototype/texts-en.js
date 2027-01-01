@@ -332,7 +332,7 @@ const ENGLISH={
   'Übernehmen':'Apply',
   'Die Aufzeichnung ist zu lang, um sie auf Wege zu legen.':'The recording is too long to be laid on paths.',
   'Neben der Aufzeichnung liegen keine passenden Wege. Sie bleibt, wie sie ist.':'There are no matching paths beside the recording. It stays as it is.',
-  '{} % auf Wegen, {} statt {}. Grau ist die alte Linie.':'{} % on ways, {} instead of {}. Grey is the old line.',
+  '{} % auf Wegen, {} statt {}. Türkis ist die alte Linie.':'{} % on ways, {} instead of {}. Turquoise is the old line.',
   'Auf Wege gelegt. Rückgängig holt die Aufzeichnung zurück.':'Laid on the ways. Undo brings the recording back.',
   'Trage ein Datum ein.':'Enter a date.',
   'An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.':'The clocks change on one of the two days, so times of day would shift. Choose another date.',
