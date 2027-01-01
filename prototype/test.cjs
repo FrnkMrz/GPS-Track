@@ -38,6 +38,8 @@ const server=http.createServer((q,r)=>{
   r.writeHead(200,{'Content-Type':types[path.extname(file)]?types[path.extname(file)]+'; charset=utf-8':'application/octet-stream','X-Content-Type-Options':'nosniff'});
   r.end(fs.readFileSync(file));
 });
+// What goes away must not look like a path of the map: one broad see-through line without dashes, below the track.
+const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.options.kind),old=all.filter(l=>l.options.kind==='cut');return old.length>0&&old.every((l,i)=>l===all[i]&&!l.options.dashArray&&l.options.color==='#00c4b8'&&l.options.weight===9&&l.options.opacity===.6)});
 (async()=>{
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const home='http://127.0.0.1:'+server.address().port+'/';
@@ -1684,6 +1686,7 @@ const server=http.createServer((q,r)=>{
     // With the arrow keys, one recorded point after the other. Nothing changes before it is confirmed.
     await page.keyboard.press('ArrowLeft');
     assert.match(await page.textContent('#hint'),/^Neues Ende um \d\d:06:40\. 0,14 km fallen weg/);
+    assert(await gone(page));
     assert.match(await page.getAttribute('#cutAt','aria-valuetext'),/06:40/);
     assert.equal(await page.evaluate(()=>JSON.stringify(parts)),whole[0]);
     await page.keyboard.press('Escape');
@@ -1750,6 +1753,7 @@ const server=http.createServer((q,r)=>{
     }
     await page.locator('#cutAt').fill('3');
     await page.locator('#cutTo').fill('6');
+    assert(await gone(page));
     assert.match(await page.getAttribute('#cutTo','aria-valuetext'),/01:00/);
     await page.keyboard.press('Escape');
     assert.deepEqual(await page.evaluate(()=>[JSON.stringify(parts),$('km').textContent,cutting,$('hint').textContent]),[...whole,null,'Nichts geändert.']);
@@ -1868,8 +1872,9 @@ const server=http.createServer((q,r)=>{
         await page.waitForFunction(()=>cutting?.lay);
       };
       await preview();
-      assert.match(await page.textContent('#hint'),/^100 % auf Wegen, [\d,]+ (m|km) statt [\d,]+ (m|km)\./);
+      assert.match(await page.textContent('#hint'),/^100 % auf Wegen, [\d,]+ (m|km) statt [\d,]+ (m|km)\. Türkis ist die alte Linie\.$/);
       assert.deepEqual(await page.evaluate(()=>[$('cutAt').offsetWidth,$('cutTo').offsetWidth,$('save').disabled,$('cutDone').textContent,document.activeElement.id]),[0,0,true,'Übernehmen','cutDone']);
+      assert(await gone(page));
       assert.deepEqual(await checked(),[]);
       // A tap on the map changes nothing now. Both ways out leave everything as it was.
       await page.evaluate(()=>place([49.5555,11.356]));

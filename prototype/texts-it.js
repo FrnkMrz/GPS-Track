@@ -332,7 +332,7 @@ const ITALIAN={
   'Übernehmen':'Applica',
   'Die Aufzeichnung ist zu lang, um sie auf Wege zu legen.':'La registrazione è troppo lunga per essere allineata ai sentieri.',
   'Neben der Aufzeichnung liegen keine passenden Wege. Sie bleibt, wie sie ist.':'Vicino alla registrazione non ci sono sentieri adatti. Resta com’è.',
-  '{} % auf Wegen, {} statt {}. Grau ist die alte Linie.':'{} % su sentieri, {} invece di {}. La vecchia linea è in grigio.',
+  '{} % auf Wegen, {} statt {}. Türkis ist die alte Linie.':'{} % su sentieri, {} invece di {}. La vecchia linea è in turchese.',
   'Auf Wege gelegt. Rückgängig holt die Aufzeichnung zurück.':'Allineata ai sentieri. «Indietro» ripristina la registrazione.',
   'Trage ein Datum ein.':'Inserisci una data.',
   'An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.':'In uno dei due giorni cambia l’ora, quindi gli orari si sposterebbero. Scegli un’altra data.',

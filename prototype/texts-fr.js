@@ -332,7 +332,7 @@ const FRENCH={
   'Übernehmen':'Appliquer',
   'Die Aufzeichnung ist zu lang, um sie auf Wege zu legen.':'L’enregistrement est trop long pour être calé sur les chemins.',
   'Neben der Aufzeichnung liegen keine passenden Wege. Sie bleibt, wie sie ist.':'Aucun chemin ne correspond à l’enregistrement. Il reste tel quel.',
-  '{} % auf Wegen, {} statt {}. Grau ist die alte Linie.':'{} % sur des chemins, {} au lieu de {}. L’ancienne ligne est en gris.',
+  '{} % auf Wegen, {} statt {}. Türkis ist die alte Linie.':'{} % sur des chemins, {} au lieu de {}. L’ancienne ligne est en turquoise.',
   'Auf Wege gelegt. Rückgängig holt die Aufzeichnung zurück.':'Calé sur les chemins. « Défaire » rétablit l’enregistrement.',
   'Trage ein Datum ein.':'Indique une date.',
   'An einem der beiden Tage wird die Uhr umgestellt, dadurch würden sich Uhrzeiten verschieben. Wähle ein anderes Datum.':'L’un des deux jours est celui du changement d’heure, les heures seraient donc décalées. Choisis une autre date.',
