@@ -1377,7 +1377,7 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
     await page.click('#save');
     await page.locator('input[value=course]').check();
     const plain=(await download()).bytes;
-    assert.deepEqual(await tree(plain),['metadata(name desc author(name) link(text))','wpt(ele name sym)','wpt','rte(name rtept(name))','trk(name cmt desc src link(text) number trkseg)']);
+    assert.deepEqual(await tree(plain),['metadata(name desc author(name) link(text))','wpt(ele name sym)','wpt','rte(name rtept(name))','trk(name cmt desc src link(text) number type trkseg)']);
     assert.doesNotMatch(plain.toString(),/<time>/);
     // An earlier start is the start of the whole file.
     await page.evaluate(()=>{magnetic=false;atStart=true;add([49.5535,11.3535])});
@@ -2867,6 +2867,62 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
       if(format==='fit')near(back,first);
       assert.deepEqual(back,without(first,...lost),format);
     }
+    // A09/A10: the sport of the file stays, in every format as exactly as it can. It can be changed, and a missing one is not made up.
+    {
+      const typed=type=>Buffer.from(run.replace(/<type>.*?<\/type>/,'').replace(/<trk>(<name>.*?<\/name>)?/,'$&'+(type&&'<type>'+type+'</type>')));
+      const list=()=>page.evaluate(()=>[$('sport').value,$('sport').selectedOptions[0].textContent,$('sport').options.length]),note=()=>page.textContent('#saveNote'),type=()=>page.evaluate(()=>originalText('type'));
+      const look=async format=>{await page.click('#save');await page.selectOption('#format',format);const got=await list(),said=await note();await page.click('#cancelSave');return [...got,/Andere/.test(said)]};
+      for(const [given,key,name,count,sport,sub,tcx,back] of [['running','running','Laufen',4,'running','generic','Running','running'],['trail_running','trail_running','Trailrunning',4,'running','trail','Running','running'],['Trail Run','trail_running','Trailrunning',4,'running','trail','Running','running'],
+        ['hiking','hiking','Wandern',4,'hiking','generic','Other',''],['walking','walking','Gehen',4,'walking','generic','Other',''],['road_biking','road_biking','Rennrad',5,'cycling','road','Biking','cycling'],['ultra_running','ultra_running','Ultra running',5,'running','generic','Running','running'],['toString','toString','ToString',5,'generic','generic','Other',''],['','','Nicht angegeben',5,'generic','generic','Other','']]){
+        await open('sport.gpx',typed(given));
+        assert.deepEqual(await look('gpx'),[key,name,count,false],given);
+        assert.equal((await look('tcx'))[3],!!given&&tcx==='Other',given);
+        assert.equal((await look('fit'))[3],given==='toString',given);
+        const files={};
+        for(const format of ['gpx','fit','tcx'])files[format]=(await save(format)).bytes;
+        // Untouched it is written exactly as it was.
+        assert.equal(/<type>(.*?)<\/type>/.exec(files.gpx.toString())?.[1]||'',given);
+        const {sessions:[session],laps:[lap]}=await readBack(files.fit);
+        assert.deepEqual([session.sport,session.sub_sport,lap.sport,lap.sub_sport],[sport,sub,sport,sub],given);
+        assert(files.tcx.toString().includes('<Activity Sport="'+tcx+'">'),given);
+        await open('sport.fit',files.fit);
+        assert.equal(await type(),given==='toString'?'':given==='ultra_running'?'running':key,given);
+        await open('sport.tcx',files.tcx);
+        assert.equal(await type(),back,given);
+      }
+      // Chosen by hand, kept while the menu is closed, and taken along into a course.
+      await open('sport.gpx',typed(''));
+      await page.click('#save');
+      await page.selectOption('#sport','trail_running');
+      assert.deepEqual(await checked(),[]);
+      await page.click('#cancelSave');
+      assert.equal((await look('gpx'))[0],'trail_running');
+      assert.match((await save('gpx')).bytes.toString(),/<type>trail_running<\/type>/);
+      await page.click('#save');
+      await page.locator('input[value=course]').check();
+      assert(await page.isHidden('#sportAndDay'));
+      await page.click('#cancelSave');
+      for(const format of ['gpx','fit','geojson']){
+        await open('sport.gpx',typed('trail_running'));
+        await page.click('#save');
+        await page.locator('input[value=course]').check();
+        await page.click('#cancelSave');
+        await open('strecke.'+format,(await save(format,'course')).bytes);
+        assert.equal(await type(),'trail_running',format);
+      }
+      // A course that loses its sport says so, one that keeps it or has none does not.
+      for(const [given,format,lost] of [['football','gpx',false],['football','fit',true],['football','tcx',true],['trail_running','fit',false],['trail_running','geojson',false],['trail_running','tcx',true],['trail_running','kml',true],['trail_running','kmz',true],['','fit',false],['','kml',false]]){
+        await open('sport.gpx',typed(given));
+        await page.click('#save');
+        await page.locator('input[value=course]').check();
+        await page.selectOption('#format',format);
+        assert.equal(/speichert nicht: [^.]*Sportart/.test(await note()),lost,given+' '+format);
+        await page.click('#cancelSave');
+      }
+      // The next file brings its own.
+      await open('sport.gpx',typed('hiking'));
+      assert.deepEqual(await look('gpx'),['hiking','Wandern',4,false]);
+    }
     // Points on the date line stay, from both sides.
     assert.deepEqual(await page.evaluate(()=>{
       const point=lon=>({lat:-17,lon,height:null,time:null,pulse:null,steps:null,power:null,temperature:null});
@@ -2878,7 +2934,7 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
       await page.click('#save');
       await page.selectOption('#format',format);
       assert(await page.isHidden('#kinds')&&await page.isHidden('#recordedDay'));
-      assert.match(await page.textContent('#saveNote'),/ohne Zeiten, Höhen und Sensorwerte\..* speichert nicht: 1 Wegpunkt\./);
+      assert.match(await page.textContent('#saveNote'),/ohne Zeiten, Höhen und Sensorwerte\..* speichert nicht: 1 Wegpunkt, Sportart\./);
       await page.selectOption('#format','tcx');
       assert(await page.isVisible('#kinds')&&await page.locator('input[value=activity]').isChecked());
       await page.click('#cancelSave');

@@ -1,7 +1,24 @@
 // Opens FIT, TCX, KML, KMZ, GeoJSON and ZIP archives. All of them become GPX first, so the rest of the app knows only one format.
 // What was changed into GPX when it was opened, and what it had besides.
 const converted=new WeakMap();
-const SPORTS={1:'running',2:'cycling',11:'walking',17:'hiking',Running:'running',Biking:'cycling'};
+// Kinds of sport as Garmin writes them into GPX, with the two numbers FIT has for them: sport and, more exactly, sub sport.
+const SPORTS={running:[1,0],trail_running:[1,3],street_running:[1,2],track_running:[1,4],treadmill_running:[1,1],walking:[11,0],hiking:[17,0],mountaineering:[16,0],
+  cycling:[2,0],road_biking:[2,7],mountain_biking:[2,8],gravel_cycling:[2,46],cyclocross:[2,11],e_bike_fitness:[2,28],e_bike_mountain:[2,47],e_biking:[21,0],
+  cross_country_skiing:[12,0],skate_skiing:[12,42],alpine_skiing:[13,0],backcountry_skiing:[13,37],snowboarding:[14,0],snowshoeing:[35,0],ice_skating:[33,0],inline_skating:[30,0],
+  swimming:[5,0],open_water_swimming:[5,18],rowing:[15,0],paddling:[19,0],kayaking:[41,0],stand_up_paddleboarding:[37,0],sailing:[32,0],horseback_riding:[27,0]};
+const SAME_SPORT={run:'running',trail_run:'trail_running',walk:'walking',hike:'hiking',ride:'cycling',biking:'cycling',bike:'cycling',road_cycling:'road_biking',mountain_bike_ride:'mountain_biking',gravel_biking:'gravel_cycling',gravel_ride:'gravel_cycling'};
+// One way of writing for the same sport. What is not known here stays as it is.
+function sportKey(text){
+  const key=text.trim().toLowerCase().replace(/[\s-]+/g,'_'),known=Object.hasOwn(SAME_SPORT,key)?SAME_SPORT[key]:key;
+  return Object.hasOwn(SPORTS,known)?known:text.trim();
+}
+// An unknown kind of running is still running.
+function fitSport(text){
+  const key=sportKey(text),word=key.toLowerCase();
+  return Object.hasOwn(SPORTS,key)?SPORTS[key]:/running|_run\b/.test(word)?[1,0]:/biking|cycling/.test(word)?[2,0]:/walking/.test(word)?[11,0]:/hiking/.test(word)?[17,0]:null;
+}
+// Back from the numbers. An unknown sub sport leaves the sport itself.
+const sportOf=(sport,sub)=>[sub,0].map(n=>Object.keys(SPORTS).find(k=>SPORTS[k][0]===sport&&SPORTS[k][1]===n)).find(Boolean)||'';
 const isNumber=v=>typeof v==='number'&&Number.isFinite(v);
 // lines: the parts of one track, each a list of points {lat, lon, time, height, temperature, pulse, steps, power}.
 function toGpx({name='',sport,lines,lost}){
@@ -15,7 +32,7 @@ function toGpx({name='',sport,lines,lost}){
   root.setAttributeNS('http://www.w3.org/2000/xmlns/','xmlns:gpxtpx',POINT);
   const trk=add(root,'trk');
   if(name)add(trk,'name',name);
-  if(SPORTS[sport])add(trk,'type',SPORTS[sport]);
+  if(sport)add(trk,'type',sport);
   const segments=lines.map(line=>{
     const segment=add(trk,'trkseg');
     for(const p of line){
@@ -53,7 +70,7 @@ function openFit(buffer){
     // The times of a planned course are only a suggestion of the program that made it.
     lines.at(-1).push(fit.course?{lat:p.lat,lon:p.lon,height:p.height}:p);
   });
-  return toGpx({...fit,lines,lost:fit.course?null:()=>say`Aus der FIT-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz, Temperatur und Leistung mit. Runden und weitere Werte fallen weg.`});
+  return toGpx({...fit,sport:sportOf(fit.sport,fit.sub),lines,lost:fit.course?null:()=>say`Aus der FIT-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz, Temperatur und Leistung mit. Runden und weitere Werte fallen weg.`});
 }
 const all=(node,tag)=>[...node.getElementsByTagNameNS('*',tag)];
 const numberIn=(node,tag)=>{const text=node&&all(node,tag)[0]?.textContent.trim();return text?+text:null};
@@ -85,7 +102,7 @@ function openTcx(doc){
     const [a,b]=[lines[i-1].at(-1),lines[i][0]];
     if(!elsewhere(a,b)||!stops[i]&&step(a,b)<=2*usual)lines.splice(i-1,2,lines[i-1].concat(lines[i]));
   }
-  return toGpx({lines,sport:track?.getAttribute('Sport'),name:course?courseName(track):'',
+  return toGpx({lines,sport:{Running:'running',Biking:'cycling'}[track?.getAttribute('Sport')],name:course?courseName(track):'',
     lost:course?null:()=>say`Aus der TCX-Datei kommen Weg, Zeiten, Höhen, Puls, Schrittfrequenz und Leistung mit. Runden und weitere Werte fallen weg.`});
 }
 // Programs without heights write zeros.
@@ -140,7 +157,7 @@ function openGeoJson(text){
   let times=about.coordTimes??about.coordinateProperties?.times;
   if(Array.isArray(times)&&!Array.isArray(times[0]))times=[times];
   return toGpx({lines:withoutZeros(shapes.map((l,j)=>l.map((c,i)=>({lat:c?.[1],lon:c?.[0],height:c?.[2],time:parseTime(typeof times?.[j]?.[i]==='string'?times[j][i]:'')})))),
-    name:typeof about.name==='string'?about.name.trim():'',lost:()=>say`Aus der GeoJSON-Datei kommen Weg, Höhen und Zeiten mit. Weitere Angaben fallen weg.`});
+    name:typeof about.name==='string'?about.name.trim():'',sport:typeof about.type==='string'&&/^[\p{L}\d _-]{1,40}$/u.test(about.type.trim())?about.type.trim():'',lost:()=>say`Aus der GeoJSON-Datei kommen Weg, Höhen und Zeiten mit. Weitere Angaben fallen weg.`});
 }
 function zipCrc(bytes){
   let crc=-1;

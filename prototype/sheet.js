@@ -108,7 +108,7 @@ function sheetFacts(track,times){
     const rest=track.timed?pauses():new Map(),start=times[0]+track.shift,end=times.at(-1)+track.shift;
     let still=[...rest.values()].reduce((sum,ms)=>sum+(ms||0),0);
     for(const i of breaks)still+=times[i]-times[i-1];
-    const moving=end-start-still,sport=track.timed?originalText('type').toLowerCase():$('sport').value,walk=/hik|walk/.test(sport);
+    const moving=end-start-still,sport=sportFor(true).toLowerCase(),walk=/hik|walk/.test(sport);
     kind=!track.timed?(walk?say`Wanderung`:say`Lauf`):walk?say`Aufgezeichnete Wanderung`:!sport||/run/.test(sport)?say`Aufgezeichneter Lauf`:say`Aufzeichnung`;
     when=day(start)===day(end)?say`${day(start)}, ${time(start)} bis ${time(end)} Uhr`:say`${day(start)}, ${time(start)} Uhr bis ${day(end)}, ${time(end)} Uhr`;
     if(moving>0&&total>0)facts.push([say`Dauer`,formatDuration(moving)+(moving<3600000?' min':' h')],[say`Tempo`,pace(moving,total)]);

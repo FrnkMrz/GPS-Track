@@ -45,7 +45,7 @@ Runden gehen schon heute beim Öffnen verloren und werden dabei genannt. Sie sin
 
 - **FIT:** Garmin verlangt für eine Strecke die Teile File Id, Course, Lap, Event und Record in fester Reihenfolge ([Garmin-Anleitung](https://developer.garmin.com/fit/cookbook/encoding-course-files/)). Eine Aktivität braucht File Id, Record, Lap, Session und Activity. Geschrieben wird mit eigenem Code, so wie wir FIT heute lesen.
 - **FIT und TCX brauchen auch für geplante Strecken Zeiten.** Wir tragen ein gleichmäßiges Tempo ein und sagen das im Menü. Beim Öffnen verwirft MissingMile diese Zeiten schon heute, eine Strecke wird also nicht zum Lauf.
-- **TCX** verlangt einen Kalorienwert, dort steht 0. Als Sportart gibt es nur Laufen, Radfahren und „Andere“, Wandern wird zu „Andere“.
+- **TCX** verlangt einen Kalorienwert, dort steht 0. Als Sportart gibt es nur Laufen, Radfahren und „Andere“, Gehen und Wandern werden zu „Andere“. Das Speichermenü weist darauf hin.
 - **KML** bekommt eine einfache Linie, weil das Ziel Google My Maps ist. Die Zeiten fallen dabei weg.
 - **Zeichen und Rundung:** Umlaute im Namen, Datumsgrenze, Sommerzeit und sehr kurze Strecken werden eigens geprüft.
 

@@ -178,17 +178,15 @@
     </fieldset>
     <label class="field" for="trackName">Name<input id="trackName" maxlength="80"></label>
     <label class="field" for="format">Dateiformat<select id="format" aria-describedby="saveNote"><option value="gpx">GPX – passt fast überall</option><option value="fit">FIT – Garmin und andere Sportuhren</option><option value="tcx">TCX – älteres Garmin-Format</option><option value="kml">KML – Google My Maps und Earth</option><option value="kmz">KMZ – wie KML, kleinere Datei</option><option value="geojson">GeoJSON – Kartenprogramme</option><option value="pdf">PDF – Blatt zum Drucken</option><option value="png">Bild – Blatt zum Zeigen</option><option value="link">Link – zum Verschicken</option></select></label>
-    <div id="newTimes">
-      <div class="pair">
-        <label class="field" for="sport">Sportart<select id="sport"><option value="running">Laufen</option><option value="hiking">Wandern</option></select></label>
-        <label class="field" for="date">Datum<input id="date" type="date" aria-describedby="saveNote"></label>
-      </div>
-      <div class="pair">
-        <label class="field" for="startTime">Start<input id="startTime" type="time" aria-describedby="saveNote"></label>
-        <label class="field" for="endTime">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
-      </div>
+    <div class="pair" id="sportAndDay">
+      <label class="field" for="sport">Sportart<select id="sport" aria-describedby="saveNote"></select></label>
+      <label class="field" id="newDay" for="date">Datum<input id="date" type="date" aria-describedby="saveNote"></label>
+      <label class="field" id="recordedDay" for="recordedDate">Datum<input id="recordedDate" type="date" aria-describedby="saveNote"></label>
     </div>
-    <label class="field" id="recordedDay" for="recordedDate">Datum<input id="recordedDate" type="date" aria-describedby="saveNote"></label>
+    <div class="pair" id="newTimes">
+      <label class="field" for="startTime">Start<input id="startTime" type="time" aria-describedby="saveNote"></label>
+      <label class="field" for="endTime">Ende<input id="endTime" type="time" aria-describedby="saveNote"></label>
+    </div>
     <dl id="facts"></dl>
     <div id="gaps"></div>
     <div class="pair" id="before">

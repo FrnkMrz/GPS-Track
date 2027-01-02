@@ -27,7 +27,7 @@ function sensor(point,kind){
 const utc=time=>time===null?null:new Date(time).toISOString().replace('.000Z','Z');
 function readGpx(doc){
   const trk=childrenOf(doc.documentElement,'trk')[0],text=(node,tag)=>childrenOf(node,tag)[0]?.textContent.trim()||'';
-  return {name:text(trk,'name'),sport:text(trk,'type').toLowerCase(),remark:text(trk,'src'),lines:childrenOf(trk,'trkseg').map(s=>childrenOf(s,'trkpt').map(p=>{
+  return {name:text(trk,'name'),sport:text(trk,'type'),remark:text(trk,'src'),lines:childrenOf(trk,'trkseg').map(s=>childrenOf(s,'trkpt').map(p=>{
     const point={lat:+p.getAttribute('lat'),lon:+p.getAttribute('lon'),height:text(p,'ele')===''?null:+text(p,'ele'),time:utc(parseTime(text(p,'time')))};
     for(const kind in SENSORS)point[kind]=sensor(p,kind);
     return point;
@@ -40,9 +40,11 @@ const degrees=v=>String(+v.toFixed(7)).includes('e')?v.toFixed(7):String(+v.toFi
 const tall=v=>String(+v.toFixed(2));
 // TCX wants a time at every point, also for a course. An even pace says the least.
 const COURSE_PACE=360;
+// TCX knows two sports by name.
+const tcxSport=sport=>({1:'Running',2:'Biking',21:'Biking'})[fitSport(sport)?.[0]]||'Other';
 function toTcx({name,sport,remark,lines},activity,now=Date.now()){
   const whole=(v,min,max)=>v!==null&&Math.round(v)>=min&&Math.round(v)<=max?Math.round(v):null;
-  const start=Math.floor(now/1000)*1000,cycling=sport==='cycling'||sport==='biking';
+  const start=Math.floor(now/1000)*1000,kind=tcxSport(sport),cycling=kind==='Biking';
   let metres=0,seconds=0;
   const tracks=lines.map(line=>{
     const from=metres;
@@ -64,12 +66,11 @@ function toTcx({name,sport,remark,lines},activity,now=Date.now()){
   const notes='<Notes>'+xmlText([name,remark].filter(Boolean).join('\n'))+'</Notes>',begin=lines[0][0].time;
   const body=activity
     // Calories are mandatory. 0 means not measured.
-    ?'<Activities><Activity Sport="'+(cycling?'Biking':sport==='running'?'Running':'Other')+'"><Id>'+begin+'</Id><Lap StartTime="'+begin+'">'+totals+'<Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>\n'+tracks+'\n</Lap>'+notes+'</Activity></Activities>'
+    ?'<Activities><Activity Sport="'+kind+'"><Id>'+begin+'</Id><Lap StartTime="'+begin+'">'+totals+'<Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>\n'+tracks+'\n</Lap>'+notes+'</Activity></Activities>'
     :'<Courses><Course><Name>'+xmlText([...name].slice(0,15).join('').trim())+'</Name><Lap>'+totals+'<Intensity>Active</Intensity></Lap>\n'+tracks+'\n'+notes+'</Course></Courses>';
   return XML+'<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">'+body+'</TrainingCenterDatabase>\n';
 }
 // FIT as Garmin describes it: a course has its summary first, an activity last. Both need a time at every point, in whole seconds.
-const FIT_SPORTS={running:1,cycling:2,biking:2,walking:11,hiking:17};
 function toFit({name,sport,lines},activity,now=Date.now()){
   // 180 degrees east is the same line as 180 degrees west, and only that one has a number.
   const stamp=ms=>Math.round((ms-FIT_EPOCH)/1000),turn=v=>(v===180?-180:v)*2**31/180,all=lines.flat();
@@ -94,7 +95,7 @@ function toFit({name,sport,lines},activity,now=Date.now()){
     steps.push(timer(4));
   }
   const elapsed=activity?Date.parse(all.at(-1).time)-Date.parse(all[0].time):(time-begin)*1000;
-  const first=all[0],last=all.at(-1),kind=FIT_SPORTS[sport]||0,pulse=values('pulse').filter(v=>v>0);
+  const first=all[0],last=all.at(-1),[kind,sub]=fitSport(sport)||[0,0],pulse=values('pulse').filter(v=>v>0);
   // The same summary for lap and session, each with its own numbers for the fields.
   const totals=[[253,'uint32',time],[2,'uint32',begin],[3,'sint32',turn(first.lat)],[4,'sint32',turn(first.lon)],[7,'uint32',elapsed],[8,'uint32',moving],[9,'uint32',metres*100]];
   const extra=(beat,most,up,down)=>{
@@ -105,11 +106,11 @@ function toFit({name,sport,lines},activity,now=Date.now()){
     const rise=climb(all.map(p=>p.height),starts);
     return [...fields,[up,'uint16',rise.up],[down,'uint16',rise.down]];
   };
-  const lap=[19,[...totals,[5,'sint32',turn(last.lat)],[6,'sint32',turn(last.lon)],...(activity?[[254,'uint16',0],[0,'enum',9],[1,'enum',1],[24,'enum',7],[25,'enum',kind]]:[]),...extra(15,16,21,22)]];
+  const lap=[19,[...totals,[5,'sint32',turn(last.lat)],[6,'sint32',turn(last.lon)],...(activity?[[254,'uint16',0],[0,'enum',9],[1,'enum',1],[24,'enum',7],[25,'enum',kind],[39,'enum',sub]]:[]),...extra(15,16,21,22)]];
   // 255 stands for programs without a number of their own. Type, maker and serial number together must be unique on a watch.
   const id=[0,[[0,'enum',activity?4:6],[1,'uint16',255],[2,'uint16',0],[3,'uint32z',stamp(now)],[4,'uint32',begin],[8,'string','MissingMile']]];
-  if(!activity)return writeFit([id,[31,[[5,'string',name],...(kind?[[4,'enum',kind]]:[])]],lap,...steps]);
-  const session=[18,[...totals,[254,'uint16',0],[0,'enum',8],[1,'enum',1],[5,'enum',kind],[6,'enum',0],[25,'uint16',0],[26,'uint16',1],[28,'enum',0],...extra(16,17,22,23)]];
+  if(!activity)return writeFit([id,[31,[[5,'string',name],...(kind?[[4,'enum',kind],[7,'enum',sub]]:[])]],lap,...steps]);
+  const session=[18,[...totals,[254,'uint16',0],[0,'enum',8],[1,'enum',1],[5,'enum',kind],[6,'enum',sub],[25,'uint16',0],[26,'uint16',1],[28,'enum',0],...extra(16,17,22,23)]];
   // The local time tells the time zone.
   const local=time-new Date(time*1000+FIT_EPOCH).getTimezoneOffset()*60;
   return writeFit([id,...steps,lap,session,[34,[[253,'uint32',time],[0,'uint32',moving],[1,'uint16',1],[2,'enum',0],[3,'enum',26],[4,'enum',1],[5,'uint32',local]]]]);
