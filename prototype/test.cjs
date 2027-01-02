@@ -2896,6 +2896,15 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
         await open('strecke.'+format,(await save(format,'course')).bytes);
         assert.equal(await type(),'trail_running',format);
       }
+      // A course that loses its sport says so, one that keeps it or has none does not.
+      for(const [given,format,lost] of [['football','gpx',false],['football','fit',true],['football','tcx',true],['trail_running','fit',false],['trail_running','geojson',false],['trail_running','tcx',true],['trail_running','kml',true],['trail_running','kmz',true],['','fit',false],['','kml',false]]){
+        await open('sport.gpx',typed(given));
+        await page.click('#save');
+        await page.locator('input[value=course]').check();
+        await page.selectOption('#format',format);
+        assert.equal(/speichert nicht: [^.]*Sportart/.test(await note()),lost,given+' '+format);
+        await page.click('#cancelSave');
+      }
       // The next file brings its own.
       await open('sport.gpx',typed('hiking'));
       assert.deepEqual(await look('gpx'),['hiking','Wandern',4,false]);
@@ -2911,7 +2920,7 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
       await page.click('#save');
       await page.selectOption('#format',format);
       assert(await page.isHidden('#kinds')&&await page.isHidden('#recordedDay'));
-      assert.match(await page.textContent('#saveNote'),/ohne Zeiten, Höhen und Sensorwerte\..* speichert nicht: 1 Wegpunkt\./);
+      assert.match(await page.textContent('#saveNote'),/ohne Zeiten, Höhen und Sensorwerte\..* speichert nicht: 1 Wegpunkt, Sportart\./);
       await page.selectOption('#format','tcx');
       assert(await page.isVisible('#kinds')&&await page.locator('input[value=activity]').isChecked());
       await page.click('#cancelSave');

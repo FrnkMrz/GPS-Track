@@ -115,7 +115,9 @@ function dropped(activity){
   if(format()==='gpx'||onSheet()||asLink())return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
-  const sport=activity&&sportFor(true),unknown=sport&&(format()==='tcx'?tcxSport(sport)==='Other':format()==='fit'&&!fitSport(sport));
+  const sport=sportFor(activity),unknown=sport&&activity&&(format()==='tcx'?tcxSport(sport)==='Other':format()==='fit'&&!fitSport(sport));
+  // Courses have a place for it in FIT and GeoJSON only.
+  if(sport&&!activity&&format()!=='geojson'&&!(format()==='fit'&&fitSport(sport)))list.push(say`Sportart`);
   return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,unknown&&say`${label} kennt diese Sportart nicht, dort steht dann „Andere“.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
 }
 // Start and end of a new activity in local time. An end before the start is on the next day.
