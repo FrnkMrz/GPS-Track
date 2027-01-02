@@ -357,6 +357,34 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
       assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'startAbout']);
       assert.deepEqual(await checked('#start'),[]);
     }
+    // The two ways in move once for the mouse and for the keyboard, and not at all with less motion.
+    await resize({width:1280,height:800});
+    const names=()=>page.evaluate(()=>$('start').getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean).sort()),shape=id=>page.evaluate(id=>getComputedStyle($(id).querySelector('path+path')).transform!=='none',id);
+    const hover=await page.evaluate(()=>matchMedia('(hover:hover)').matches);
+    for(const motion of ['no-preference','reduce']){
+      const moves=motion!=='reduce';
+      await page.emulateMedia({reducedMotion:motion});
+      for(const [id,all] of [['startOpen',['wiggle']],['startNew',['draw','hop','wiggle']]])for(const keys of [false,true]){
+        await page.mouse.move(2,300);
+        await page.evaluate(()=>{document.activeElement.blur();for(const b of document.querySelectorAll('.wiggle'))b.classList.remove('wiggle')});
+        await page.waitForFunction(()=>!$('start').getAnimations({subtree:true}).length);
+        // From one button to the next, as somebody at the keyboard gets there.
+        if(keys){await page.locator(id==='startNew'?'#startOpen':'#startAbout').focus();await page.evaluate(()=>{for(const b of document.querySelectorAll('.wiggle'))b.classList.remove('wiggle')});await page.keyboard.press(engine==='webkit'?'Alt+Tab':'Tab')}
+        // The very edge, which the movement takes away from under the mouse.
+        else{const box=await page.locator('#'+id).boundingBox();await page.mouse.move(box.x+4,box.y+box.height-2)}
+        const got=await names();
+        assert.deepEqual(got,moves?all:[],[motion,id,keys].join());
+        if(hover||keys)await page.waitForFunction(id=>getComputedStyle($(id)).backgroundColor==='rgb(58, 64, 82)',id,{timeout:5000});
+        if(moves)await page.waitForFunction(id=>!$(id).classList.contains('wiggle'),id,{timeout:5000});
+        if(id==='startOpen'){await page.waitForTimeout(300);assert.equal(await shape(id),moves&&(hover||keys))}
+        await page.waitForTimeout(150);
+        assert.deepEqual(await names(),[]);
+        assert.deepEqual(await checked('#start'),[]);
+      }
+    }
+    await page.mouse.move(2,300);
+    await page.evaluate(()=>document.activeElement.blur());
+    await page.emulateMedia({reducedMotion:null});
     await resize(size);
     await page.waitForFunction(own=>!own||!openFireMap||base===openFireMap.layer,own);
     allowOsm=wide;if(own&&!wide)hosts.delete('tile.openstreetmap.org');
