@@ -67,7 +67,10 @@ function drawAboutTrack(){
   };
   // The dialog hands the focus to the text. Safari marks it even after a click or a tap, which looks like two blue lines. The first key brings the mark back.
   dialog.addEventListener('keydown',()=>text.classList.remove('quiet'));
-  $('about').onclick=e=>{
+  // The logo in the header and the large one above the two ways in open the same dialog. Closing leads back to the one that was pressed.
+  let opener=$('about');
+  $('about').onclick=$('startAbout').onclick=e=>{
+    opener=e.currentTarget;
     text.classList.toggle('quiet',e.detail>0);
     for(const name of ['impressum','datenschutz'])dialog.querySelector('a[href^='+name+']').href=name+'/'+(language==='de'?'':'#'+language);
     // The help page is written in German only so far.
@@ -80,5 +83,5 @@ function drawAboutTrack(){
     if(!calm)requestAnimationFrame(go);
   };
   // Safari does not focus a clicked button, so it would not find its way back.
-  dialog.onclose=()=>{seen.disconnect();$('about').focus()};
+  dialog.onclose=()=>{seen.disconnect();(opener.offsetWidth?opener:$('about')).focus()};
 }

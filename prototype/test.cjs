@@ -162,7 +162,7 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
   assert.deepEqual(await page.locator('#start h3').allTextContents(),['Vergessen, Start oder Stopp zu drücken?','Neue Strecke planen']);
   // A01/A15: the start page follows the chosen language, at once and after loading again. Only the slogan stays English.
   assert.deepEqual(await page.evaluate(()=>{
-    const texts=()=>[...document.querySelectorAll('#start h2,#start h3,#start p,#start button')].map(e=>e.textContent),was=language,first=texts();
+    const texts=()=>[...document.querySelectorAll('#start h2,#start h3,#start p,#start button:not(#startAbout)')].map(e=>e.textContent),was=language,first=texts();
     language='en';translatePage();const english=texts();language=was;translatePage();
     return [english.filter((t,i)=>t===first[i]),english.includes('Forgot to hit Start/Stop?'),texts().join()===first.join()];
   }),[[],true,true]);
@@ -342,6 +342,20 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
         language=was;translatePage();showCredit();
         return [!!document.querySelector('.start-head').offsetWidth,bad];
       }),[logo,[]],[w,h].join());
+    }
+    // It opens the info dialog as the logo in the header does, and gets the focus back. A page without room for it has the other one.
+    for(const [w,h] of [[1280,800],[375,667]]){
+      await resize({width:w,height:h});
+      assert(await page.evaluate(()=>{const b=$('startAbout').getBoundingClientRect();return b.height>=44&&b.width>200}));
+      await page.click('#startAbout b');
+      assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,$('helpLink').offsetWidth>0,starting]),[true,true,true]);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'startAbout');
+      await page.keyboard.press('Enter');
+      assert(await page.evaluate(()=>$('aboutDialog').open));
+      await page.click('#aboutDialog .actions button');
+      assert.deepEqual(await page.evaluate(()=>[$('aboutDialog').open,document.activeElement.id]),[false,'startAbout']);
+      assert.deepEqual(await checked('#start'),[]);
     }
     await resize(size);
     await page.waitForFunction(own=>!own||!openFireMap||base===openFireMap.layer,own);
