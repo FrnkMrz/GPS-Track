@@ -423,6 +423,7 @@ const ITALIAN={
   'in Fuß über dem Meer, unten Meilen':'in piedi sul livello del mare, miglia in basso',
   'in Metern über dem Meer, unten Kilometer':'in metri sul livello del mare, chilometri in basso',
   // The story in the header.
+  'Männchen laufen lassen':'Lascia correre l’omino',
   'Geschichte anhalten':'Ferma la storia',
   'Geschichte weitererzählen':'Continua la storia'
 };

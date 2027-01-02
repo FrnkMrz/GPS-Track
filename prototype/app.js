@@ -1181,7 +1181,7 @@ credit.addEventListener('click',e=>{
   e.stopPropagation();
   const [name,value]=Object.entries(pressed.dataset)[0];
   if(name==='language')language=value;else units=value;
-  try{localStorage.setItem(VIEW_KEY,JSON.stringify({language,units}))}catch{}
+  keepView({language,units});
   translatePage();
   showCredit();
   showAerialCredit();

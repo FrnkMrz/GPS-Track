@@ -313,7 +313,8 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
   await page.evaluate(axe);
   const checked=selector=>page.evaluate(async selector=>{
     const result=await axe.run(selector?document.querySelector(selector):document,{rules:{'target-size':{enabled:true}}});
-    return result.violations.flatMap(v=>v.nodes.map(n=>{
+    // The signs along the way in the story are scenery, hidden from screen readers, and no label of its button.
+    return result.violations.flatMap(v=>v.nodes.filter(n=>v.id!=='label-content-name-mismatch'||n.target[0]!=='#story').map(n=>{
       const e=document.querySelector(n.target[0]),b=e?.getBoundingClientRect();
       return v.id+': '+n.target.join(' ')+' '+(b?`${b.width}×${b.height} bei ${b.left},${b.top} in ${innerWidth}×${innerHeight}`:'ohne Element')+' '+(n.failureSummary||'');
     }));
@@ -324,7 +325,29 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
   await (await chooser).setFiles({name:'x.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from('kein GPX')});
   await page.waitForFunction(()=>/unbekanntes Format/.test($('hint').textContent));
   assert(await page.isVisible('#start')&&await page.isVisible('#hint'));
-  // A01: the story in the header, only with room for it and before anything is drawn.
+  // A01: the logo above the two ways in. Both stay in sight, in every language.
+  {
+    // The view of the start page may reach beyond the own map in another size.
+    const size=page.viewportSize(),wide=allowOsm;
+    allowOsm=true;
+    for(const [w,h,logo] of [[1280,800,true],[1000,521,true],[721,521,true],[375,667,true],[320,720,true],[320,660,false],[320,568,false],[667,375,false]]){
+      await resize({width:w,height:h});
+      assert.deepEqual(await page.evaluate(()=>{
+        const was=language,bad=[],main=document.querySelector('main').getBoundingClientRect();
+        for(language of LANGUAGES){
+          translatePage();showCredit();
+          const box=id=>$(id).getBoundingClientRect(),card=box('start'),credit=document.querySelector('.leaflet-control-attribution').getBoundingClientRect();
+          if(card.top<main.top||card.bottom>credit.top||$('start').scrollHeight>$('start').clientHeight+1)bad.push([language,card.top,card.bottom,main.top,credit.top].join());
+        }
+        language=was;translatePage();showCredit();
+        return [!!document.querySelector('.start-head').offsetWidth,bad];
+      }),[logo,[]],[w,h].join());
+    }
+    await resize(size);
+    await page.waitForFunction(own=>!own||!openFireMap||base===openFireMap.layer,own);
+    allowOsm=wide;if(own&&!wide)hosts.delete('tile.openstreetmap.org');
+  }
+  // A01: the story in the header, only with room for it and until somebody switches it off.
   {
     const size=page.viewportSize(),still=await page.evaluate(()=>calm);
     await resize({width:375,height:667});
@@ -337,7 +360,7 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
       assert.equal(await page.isVisible('#storyWatch'),w>1000);
       await page.waitForFunction(still=>story.moving!==still,still);
       assert.deepEqual(await page.evaluate(()=>{
-        const [a,s,n]=['about','story','newTrack'].map(id=>$(id).getBoundingClientRect());
+        const [a,s,n]=['about','story','storySwitch'].map(id=>$(id).getBoundingClientRect());
         return [s.left>=a.right-1,s.right<=n.left+1,s.width>250,document.documentElement.scrollWidth<=innerWidth];
       }),[true,true,true,true],String(w));
     }
@@ -394,6 +417,29 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
   await page.keyboard.press('Enter');
   assert(await page.isHidden('#start')&&await page.isVisible('#tools'));
   assert.equal(await page.evaluate(()=>document.activeElement.id),'map');
+  // It runs on while a track is made, without its watch. The switch takes it away for good, and nothing of that stays once it is back.
+  {
+    const size=page.viewportSize(),still=await page.evaluate(()=>calm),kept=()=>page.evaluate(()=>localStorage.getItem('missingmile-ansicht'));
+    const state=()=>page.evaluate(()=>[!!$('story').offsetWidth,!!$('storyWatch').offsetWidth,$('storySwitch').getAttribute('aria-checked'),document.documentElement.scrollWidth<=innerWidth]);
+    const before=await kept();
+    for(const w of [1000,1280]){
+      await resize({width:w,height:800});
+      assert.deepEqual(await state(),[true,false,'true',true],String(w));
+      assert.deepEqual(await page.evaluate(()=>{const [a,s,n]=['about','story','storySwitch'].map(id=>$(id).getBoundingClientRect());return [s.left>=a.right-1,s.right<=n.left+1,s.width>250,n.width>=44&&n.height>=44]}),[true,true,true,true]);
+      await page.waitForFunction(still=>story.moving!==still,still);
+      await page.click('#storySwitch');
+      assert.deepEqual(await state(),[false,false,'false',true],String(w));
+      await page.waitForFunction(()=>!story.moving&&!document.querySelector('#about svg').style.opacity);
+      assert.equal(JSON.parse(await kept()).story,false);
+      assert.deepEqual(await checked('header'),[]);
+      await page.focus('#storySwitch');await page.keyboard.press('Enter');
+      assert.deepEqual(await state(),[true,false,'true',true],String(w));
+      assert.equal(await kept(),before);
+    }
+    await resize({width:375,height:667});
+    assert(await page.isHidden('#storySwitch'));
+    await resize(size);
+  }
   // Back to the start page as long as nothing is drawn, with the button in the place of New or with Escape.
   assert.deepEqual(await page.evaluate(()=>[$('newTrack').hidden,$('home').hidden]),[true,false]);
   await page.click('#home');
@@ -530,6 +576,8 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
   }
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand div')).clipPath==='none'),width>365);
   assert(await page.evaluate(()=>{
+    // While the M grows back it swings a little beyond the header. Only what stays counts.
+    story.advance(20000);
     const header=document.querySelector('header'),boxes=[...header.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());
     return header.scrollHeight<=header.offsetHeight&&boxes.every((b,i)=>b.right<=innerWidth&&(!i||b.left>=boxes[i-1].right));
   }));
@@ -2679,12 +2727,13 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
     map.setView(...old,{animate:false});
     return [...own,...at];
   }),['0-18-20 0-19-20 16-19-20',20,20,true,true]);
-  // A02: on wide screens the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
+  // A02: on wide screens without the story the track stands in the header and covers neither name nor buttons, with long numbers as well. Elsewhere it lies on the map.
   {
     const old=page.viewportSize();
-    for(const [w,h,inside] of [[1240,700,true],[1600,900,true],[1239,700,false],[1300,620,false],[320,568,false],[667,375,false]])for(const update of [false,true]){
+    for(const [w,h,inside] of [[1280,700,true],[1600,900,true],[1279,700,false],[1240,700,false],[1239,700,false],[1300,620,false],[320,568,false],[667,375,false]])for(const update of [false,true])for(const off of [false,true]){
       await page.setViewportSize({width:w,height:h});
-      const got=await page.evaluate(update=>{
+      const got=await page.evaluate(([update,off])=>{
+        storyOn=!off;showStory();
         dirty=false;reset([]);
         commitParts([{line:[[49.555,11.35]],free:true},{line:[[49.555,11.35],[49.555,11.36]],free:true}]);
         const keep=['km','points','added'].map(id=>[id,$(id).textContent,$(id).hidden]);
@@ -2695,9 +2744,10 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
         const hit=box($('profile')),reached=document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)?.closest('button')?.id;
         for(const [id,text,hidden] of keep){$(id).textContent=text;$(id).hidden=hidden}
         $('update').hidden=true;nameFile('');
+        storyOn=true;showStory();
         return [within,touching,reached,hit.height>=44];
-      },update);
-      assert.deepEqual(got,[inside,[],'profile',true],[w,h,update].join());
+      },[update,off]);
+      assert.deepEqual(got,[inside&&off,[],'profile',true],[w,h,update,off].join());
     }
     await page.setViewportSize(old);
     // A06: the name of the opened file stands beside the length. It stays if another file cannot be read, and goes with a new track.
@@ -3534,6 +3584,13 @@ const gone=page=>page.evaluate(()=>{const all=drawing.getLayers().filter(l=>l.op
     await start(()=>page.reload());
     assert.deepEqual(await page.evaluate(()=>[language,units]),['de','km'],bad);
   }
+  // A01: a story that was switched off stays away after loading, and a new language does not bring it back.
+  await page.evaluate(()=>localStorage.setItem('missingmile-ansicht','{"story":false}'));
+  await start(()=>page.reload());
+  assert.deepEqual(await page.evaluate(()=>[language,$('storySwitch').getAttribute('aria-checked'),$('story').offsetWidth,story.moving]),['de','false',0,false]);
+  await page.evaluate(()=>keepView({language:'de',units:'km'}));
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('missingmile-ansicht'))),{story:false,language:'de',units:'km'});
+  await page.evaluate(()=>{$('storySwitch').onclick()});
   await page.evaluate(()=>{localStorage.clear();map.setView([49.55,11.35],15,{animate:false})});
   await openRecording(recordedXml);
   // A20: the A4 page as PDF and picture. It is no copy of the track, asks nobody for heights unasked and leaves no map behind.

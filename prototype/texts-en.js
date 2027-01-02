@@ -423,6 +423,7 @@ const ENGLISH={
   'in Fuß über dem Meer, unten Meilen':'in feet above sea level, miles below',
   'in Metern über dem Meer, unten Kilometer':'in metres above sea level, kilometres below',
   // The story in the header.
+  'Männchen laufen lassen':'Let the figure run',
   'Geschichte anhalten':'Pause the story',
   'Geschichte weitererzählen':'Go on with the story'
 };

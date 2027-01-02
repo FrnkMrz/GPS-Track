@@ -8,12 +8,22 @@ function browserView(tag){
   try{locale=new Intl.Locale(tag).maximize()}catch{locale=new Intl.Locale('en')}
   return {language:LANGUAGES.includes(locale.language)?locale.language:'en',units:['US','GB','LR'].includes(locale.region)?'mi':'km'};
 }
-let {language,units}=browserView(navigator.language);
+let {language,units}=browserView(navigator.language),storyOn=true;
+// Only what was chosen is stored. What is undefined goes, and with the last choice the whole entry.
+function keepView(change){
+  try{
+    let kept;
+    try{kept=JSON.parse(localStorage.getItem(VIEW_KEY))}catch{}
+    const view=JSON.stringify({...(kept&&typeof kept==='object'&&!Array.isArray(kept)?kept:{}),...change});
+    if(view==='{}')localStorage.removeItem(VIEW_KEY);else localStorage.setItem(VIEW_KEY,view);
+  }catch{}
+}
 try{
-  // Only what was chosen is stored, and only known values are taken over.
+  // Only known values are taken over.
   const chosen=JSON.parse(localStorage.getItem(VIEW_KEY));
   if(LANGUAGES.includes(chosen?.language))language=chosen.language;
   if(['km','mi'].includes(chosen?.units))units=chosen.units;
+  if(chosen?.story===false)storyOn=false;
 }catch{}
 // say`Lücke ${n}` gives the text in the chosen language. Its other forms have {} at the same place, or {1}, {2} in another order.
 function say(parts,...values){
