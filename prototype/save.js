@@ -90,12 +90,33 @@ function heightOf(entry){
 const format=()=>$('format').value,timeless=()=>!FORMATS[format()].holds.includes('time');
 const onSheet=()=>!!FORMATS[format()].sheet,asLink=()=>!!FORMATS[format()].link;
 const chosen=()=>timeless()?'course':new FormData($('saveForm')).get('kind');
+// The kinds on offer, and with them the one of the file. The list stays short: this app is for running and hiking.
+const sportNames=()=>({running:say`Laufen`,trail_running:say`Trailrunning`,walking:say`Gehen`,hiking:say`Wandern`});
+const otherSports=()=>({cycling:say`Radfahren`,road_biking:say`Rennrad`,mountain_biking:say`Mountainbike`,gravel_cycling:say`Gravelbike`,cross_country_skiing:say`Langlauf`,snowshoeing:say`Schneeschuhwandern`,inline_skating:say`Inlineskaten`,swimming:say`Schwimmen`});
+function offerSports(chosen){
+  const own=sportKey(originalText('type')),names=sportNames(),list=Object.entries(names);
+  // Nothing is made up: a recording that does not say what it was keeps saying nothing until somebody chooses.
+  if(track.timed&&!own)list.unshift(['',say`Nicht angegeben`]);
+  if(own&&!Object.hasOwn(names,own)){
+    const others=otherSports(),word=own.replaceAll('_',' ').trim().slice(0,40)||own;
+    list.unshift([own,Object.hasOwn(others,own)?others[own]:word[0].toUpperCase()+word.slice(1)]);
+  }
+  $('sport').replaceChildren(...list.map(([value,name])=>new Option(name,value)));
+  $('sport').value=chosen??own;
+  if($('sport').selectedIndex<0)$('sport').selectedIndex=0;
+}
+// What goes into the file. Untouched it is written exactly as it was. A drawn course has no sport, nobody was asked for one.
+function sportFor(activity){
+  const own=originalText('type'),value=$('sport').value;
+  return !activity&&!track.timed&&!own?'':value===sportKey(own)?own:value;
+}
 // What this format cannot take along, in the words of the summary.
 function dropped(activity){
   if(format()==='gpx'||onSheet()||asLink())return [];
   const {label,holds}=FORMATS[format()],names=sensorsOf(),list=activity?track.sensors.filter(k=>!holds.includes(k)).map(k=>names[k]):[];
   if(track.kept)list.push(track.kept);
-  return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
+  const sport=activity&&sportFor(true),unknown=sport&&(format()==='tcx'?tcxSport(sport)==='Other':format()==='fit'&&!fitSport(sport));
+  return [list.length&&say`${label} speichert nicht: ${list.join(', ')}.`,unknown&&say`${label} kennt diese Sportart nicht, dort steht dann „Andere“.`,original&&!converted.has(original)&&say`Beschreibungen und weitere Angaben deiner Datei bleiben nur als GPX erhalten.`].filter(Boolean);
 }
 // Start and end of a new activity in local time. An end before the start is on the next day.
 function newRange(){
@@ -152,7 +173,8 @@ function update(){
   $('heightOption').hidden=$('heightInfo').hidden=asLink();
   $('linkField').hidden=true;
   $('kinds').hidden=timeless();
-  $('newTimes').hidden=!activity||timed;
+  $('sportAndDay').hidden=!activity||conflict;
+  $('newTimes').hidden=$('newDay').hidden=!activity||timed;
   $('recordedDay').hidden=!activity||!timed||conflict;
   $('gaps').hidden=!activity||conflict||!!half;
   $('before').hidden=!activity||conflict||!front;
@@ -284,7 +306,7 @@ function buildGpx(times,name){
   const source=original?.querySelector('trkseg')?.parentNode,iso=t=>new Date(Math.round(t)+track.shift).toISOString().replace('.000Z','Z');
   const begun=source&&parseTime(childrenOf(source.querySelector('trkpt'),'time')[0]?.textContent);
   if(original)writeHead(root,original,{name,oldName:originalText('name'),first:times&&iso(times[0]),begun});
-  const trk=add(root,'trk'),fixed={name,type:!times?null:track.timed?originalText('type'):$('sport').value};
+  const trk=add(root,'trk'),fixed={name,type:sportFor(!!times)};
   // The file says where calculated heights come from. GPX has no mark for single points.
   if(track.heights&&track.points.some(p=>measuredHeight(p)===null))fixed.src=[originalText('src'),say`Höhen teilweise berechnet: Mapzen Terrain Tiles`].filter(Boolean).join('; ');
   writeTrack(trk,source,fixed,!!times);
@@ -365,12 +387,11 @@ $('save').onclick=async()=>{
   if(!last){
     $('saveForm').reset();
     codeDecided=false;
-    // Only the kinds of sport on offer. Everything else stays with the default.
-    const sport=originalText('type').toLowerCase();
-    if([...$('sport').options].some(o=>o.value===sport))$('sport').value=sport;
   }
   touched.clear();
   track=collect();
+  // Written anew every time, the language may have changed.
+  offerSports(last?$('sport').value:undefined);
   $('heights').checked=false;$('heightError').textContent='';
   const {timed,conflict,front,back,ownLength,ownTime}=track;
   const speed=ownLength>0?ownTime/ownLength:0;

@@ -95,7 +95,7 @@ Die Angaben kommen aus OpenStreetMap und können fehlen oder veraltet sein.
 **Speichern** öffnet das Speichermenü.
 
 - **Strecke** enthält den Weg ohne Zeiten, zum Beispiel zum Nachlaufen.
-- **Aktivität** enthält auch Datum und Zeiten. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert. Stimmt das Datum der Uhr nicht, lässt es sich ändern. Die Uhrzeiten bleiben dabei gleich.
+- **Aktivität** enthält auch Datum und Zeiten. Die Sportart kommt aus der Datei und lässt sich hier ändern. Bei einer Aufzeichnung mit Zeiten fragt das Menü nur nach dem, was fehlt: der Dauer der ergänzten Enden und Pausen in geschlossenen Lücken. Gemessene Zeiten bleiben unverändert. Stimmt das Datum der Uhr nicht, lässt es sich ändern. Die Uhrzeiten bleiben dabei gleich.
 - Wegpunkte, Routen und Beschreibungen aus deiner Datei bleiben als GPX in beiden Fällen erhalten. Was wegfällt, steht vor dem Speichern im Menü.
 - **Dateiformat** bestimmt, wohin die Datei passt. Ohne Änderung ist es GPX.
   - **GPX** nehmen fast alle Programme an. Nur hier bleiben alle Angaben deiner Datei erhalten.

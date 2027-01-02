@@ -12,7 +12,7 @@ function fitCrc(bytes){
 const FIT_TYPES={0:[1,'getUint8',0xff],1:[1,'getInt8',0x7f],2:[1,'getUint8',0xff],0x83:[2,'getInt16',0x7fff],0x84:[2,'getUint16',0xffff],0x85:[4,'getInt32',0x7fffffff],0x86:[4,'getUint32',0xffffffff],0x0a:[1,'getUint8',0],0x8b:[2,'getUint16',0],0x8c:[4,'getUint32',0]};
 // Plain function without page access, checked by check.cjs. Throws if the file is damaged.
 function readFit(bytes){
-  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),result={course:false,sport:null,name:'',tracks:0,points:[]};
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),result={course:false,sport:null,sub:null,name:'',tracks:0,points:[]};
   // Several files may be joined to one.
   for(let start=0;start<bytes.length;){
     const head=bytes[start],end=start+head+view.getUint32(start+4,true);
@@ -61,10 +61,11 @@ function readMessages(view,at,end,result){
     // A short header holds only the last five bits of the time.
     const time=header&0x80?clock+((header&31)-(clock&31)&31):value(253);
     if(time!==null)clock=time;
+    const sport=(id,sub)=>{if(result.sport===null){result.sport=value(id);result.sub=value(sub)}};
     if(kind.number===0)result.course||=value(0)===6;
-    else if(kind.number===18)result.sport??=value(5);
-    else if(kind.number===12){result.sport??=value(0);result.name||=text(3)}
-    else if(kind.number===31)result.name=text(5)||result.name;
+    else if(kind.number===18)sport(5,6);
+    else if(kind.number===12){sport(0,1);result.name||=text(3)}
+    else if(kind.number===31){sport(4,7);result.name=text(5)||result.name}
     else if(kind.number===21&&value(0)===0){
       const what=value(1);
       if([1,4,8,9].includes(what))stopped=true;
